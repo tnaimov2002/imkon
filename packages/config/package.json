@@ -1,0 +1,12 @@
+{
+  "name": "@imkon/config",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared configuration for IMKON monorepo (TypeScript, ESLint, Tailwind)",
+  "files": [
+    "tsconfig.base.json",
+    "eslint.base.js",
+    "tailwind.base.js",
+    "prettier.config.js"
+  ]
+}
