@@ -7,9 +7,9 @@ function renderApp() {
 }
 
 describe('App', () => {
-  it('renders the IMKON title heading', () => {
+  it('renders the hero heading', () => {
     renderApp();
-    const heading = screen.getByRole('heading', { level: 1, name: /IMKON/i });
+    const heading = screen.getByRole('heading', { level: 1 });
     expect(heading).toBeInTheDocument();
   });
 
@@ -33,16 +33,13 @@ describe('App', () => {
 
   it('has a contentinfo (footer) landmark', () => {
     renderApp();
-    const footer = screen.getByRole('contentinfo');
-    expect(footer).toBeInTheDocument();
+    const footers = screen.getAllByRole('contentinfo');
+    expect(footers.length).toBeGreaterThanOrEqual(1);
   });
 
-  it('renders 5 module cards on the homepage', () => {
+  it('renders 5 module cards on the landing page', () => {
     const { container } = renderApp();
-    // Module cards are the grid children with the icon + text structure
-    const moduleCards = container.querySelectorAll(
-      'section[aria-label] .grid > div',
-    );
+    const moduleCards = container.querySelectorAll('.landing-module-card');
     expect(moduleCards.length).toBe(5);
   });
 

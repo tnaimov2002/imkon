@@ -1,0 +1,152 @@
+{
+  "nav": {
+    "modules": "Modules",
+    "stories": "Stories",
+    "partners": "Partners",
+    "help": "Help",
+    "sign_in": "Sign In",
+    "sign_up": "Sign Up"
+  },
+  "hero": {
+    "headline": "Equal opportunities for every person",
+    "sub": "IMKON — a modern AI platform uniting education, employment, health, and social support for persons with disabilities in Uzbekistan.",
+    "cta_primary": "Start for free",
+    "cta_secondary": "Explore the platform",
+    "trust": "Free · Government-supported · 100% confidential"
+  },
+  "stats": {
+    "people": "Persons with disabilities in Uzbekistan",
+    "modules": "Integrated modules",
+    "ai": "AI assistant",
+    "languages": "UZ · UZ-Cyrl · RU · EN"
+  },
+  "modules_section": {
+    "heading": "One platform — five directions",
+    "sub": "Each module is designed to meet the specific needs of persons with disabilities",
+    "learn_more": "Learn more"
+  },
+  "module_education": {
+    "name": "IMKON Education",
+    "tagline": "Careers and courses matched to your interests",
+    "f1": "AI identifies your interests",
+    "f2": "Courses adapted to your disability type",
+    "f3": "Sign language and audio descriptions included",
+    "f4": "Government-licensed certificates"
+  },
+  "module_employment": {
+    "name": "IMKON Employment",
+    "tagline": "Find the right job with AI assistance",
+    "f1": "Organizations that hire persons with disabilities",
+    "f2": "AI polishes your CV",
+    "f3": "Remote work prioritized — work from home",
+    "f4": "AI-assisted interview preparation"
+  },
+  "module_health": {
+    "name": "IMKON Health",
+    "tagline": "AI analysis of VTEK documents and treatment",
+    "f1": "AI analyzes VTEK documents",
+    "f2": "Step-by-step treatment plan",
+    "f3": "Online doctor consultation (telemedicine)",
+    "f4": "Application for subsidized medications and prosthetics"
+  },
+  "module_social": {
+    "name": "Social Support",
+    "tagline": "Help, community, and charity in one place",
+    "f1": "Direct connection with volunteers",
+    "f2": "Transparent charity campaigns",
+    "f3": "Free legal consultation",
+    "f4": "Experience-sharing community"
+  },
+  "module_accessibility": {
+    "name": "Accessibility",
+    "tagline": "Software that adapts to every user",
+    "f1": "Voice control",
+    "f2": "Sign language translation",
+    "f3": "Simplified language mode",
+    "f4": "High contrast and large font modes"
+  },
+  "how_it_works": {
+    "heading": "How does it work?",
+    "step1_title": "Sign up",
+    "step1_desc": "Create a profile, indicate your disability type and interests",
+    "step2_title": "AI understands you",
+    "step2_desc": "Our AI identifies your needs through conversation",
+    "step3_title": "Use the opportunities",
+    "step3_desc": "Matching courses, jobs, treatment, and support are found for you"
+  },
+  "a11y_section": {
+    "heading": "Software that adapts to your needs",
+    "description": "IMKON is the only platform fully compliant with WCAG 2.2 AAA standards. Every button, page, and feature is guaranteed to be accessible to all users.",
+    "badge_sign_language": "Sign Language",
+    "badge_voice_control": "Voice Control",
+    "badge_screen_reader": "Screen Reader",
+    "badge_high_contrast": "High Contrast",
+    "badge_simple_language": "Simple Language",
+    "badge_keyboard_nav": "Keyboard Navigation"
+  },
+  "ai_section": {
+    "heading": "Powered by AI",
+    "sub": "Modern artificial intelligence works as your personal assistant",
+    "f1_title": "Course recommendations",
+    "f1_desc": "AI selects the most suitable courses based on your interests",
+    "f2_title": "Job matching",
+    "f2_desc": "Finds vacancies matching your skills and abilities",
+    "f3_title": "Document analysis",
+    "f3_desc": "Automatic analysis of VTEK and medical documents",
+    "f4_title": "24/7 chat",
+    "f4_desc": "AI assistant for quick answers to any question",
+    "f5_title": "Language adaptation",
+    "f5_desc": "Translates content to simple language or other languages"
+  },
+  "testimonials": {
+    "heading": "Success stories",
+    "t1_name": "Aziza, age 24",
+    "t1_city": "Tashkent",
+    "t1_quote": "Through IMKON Education I learned the Frontend Developer profession. Now I work from home at an international company.",
+    "t1_module": "Education",
+    "t2_name": "Bobur, age 31",
+    "t2_city": "Samarkand",
+    "t2_quote": "AI analyzed my VTEK document and showed me all the benefits I was entitled to. I didn't know about them before.",
+    "t2_module": "Health",
+    "t3_name": "Dilnoza, age 28",
+    "t3_city": "Bukhara",
+    "t3_quote": "Through the volunteer program I receive help 3 times a week. IMKON changed my life.",
+    "t3_module": "Social Support"
+  },
+  "partners": {
+    "heading": "Partners and supporters",
+    "p1": "Ministry of Employment and Poverty Reduction",
+    "p2": "Ministry of Health",
+    "p3": "Ministry of Digital Technologies",
+    "p4": "UNDP Uzbekistan",
+    "p5": "UNICEF",
+    "p6": "IT Park"
+  },
+  "final_cta": {
+    "heading": "Start discovering your opportunities today",
+    "sub": "Registration is free. Create a profile in 5 minutes and start accessing opportunities matched to you.",
+    "cta_primary": "Start now",
+    "cta_secondary": "Watch demo"
+  },
+  "footer": {
+    "tagline": "Equal opportunities for every person",
+    "col_modules": "Modules",
+    "col_users": "For Users",
+    "col_org": "Organization",
+    "col_legal": "Legal",
+    "help": "Help",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "legal_consultation": "Legal Consultation",
+    "about": "About Us",
+    "partnership": "Partnership",
+    "careers": "Careers",
+    "press": "Press",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "cookies": "Cookie Policy",
+    "accessibility_statement": "Accessibility Statement",
+    "made_in": "Made in Bukhara",
+    "copyright": "© {{year}} IMKON. All rights reserved."
+  }
+}
