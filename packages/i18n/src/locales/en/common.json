@@ -1,0 +1,40 @@
+{
+  "app_name": "IMKON",
+  "app_tagline": "Equal opportunities for every person",
+  "welcome": "Welcome",
+  "loading": "Loading...",
+  "error": "An error occurred",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "edit": "Edit",
+  "close": "Close",
+  "back": "Back",
+  "next": "Next",
+  "previous": "Previous",
+  "submit": "Submit",
+  "search": "Search",
+  "filter": "Filter",
+  "sort": "Sort",
+  "yes": "Yes",
+  "no": "No",
+  "confirm": "Confirm",
+  "skip_to_content": "Skip to main content",
+  "open_accessibility": "Open accessibility preferences",
+  "language_switcher": "Language",
+  "copyright": "© {{year}} IMKON. All rights reserved.",
+  "modules": {
+    "education": "Education",
+    "employment": "Employment",
+    "health": "Healthcare",
+    "social": "Social Support",
+    "accessibility": "Accessibility"
+  },
+  "nav": {
+    "home": "Home",
+    "profile": "Profile",
+    "settings": "Settings",
+    "sign_out": "Sign Out"
+  }
+}

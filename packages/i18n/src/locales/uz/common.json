@@ -1,0 +1,40 @@
+{
+  "app_name": "IMKON",
+  "app_tagline": "Har bir inson uchun teng imkoniyatlar",
+  "welcome": "Xush kelibsiz",
+  "loading": "Yuklanmoqda...",
+  "error": "Xatolik yuz berdi",
+  "retry": "Qayta urinish",
+  "cancel": "Bekor qilish",
+  "save": "Saqlash",
+  "delete": "O'chirish",
+  "edit": "Tahrirlash",
+  "close": "Yopish",
+  "back": "Orqaga",
+  "next": "Keyingisi",
+  "previous": "Oldingi",
+  "submit": "Yuborish",
+  "search": "Qidirish",
+  "filter": "Filtrlash",
+  "sort": "Saralash",
+  "yes": "Ha",
+  "no": "Yo'q",
+  "confirm": "Tasdiqlash",
+  "skip_to_content": "Asosiy kontentga o'tish",
+  "open_accessibility": "Maxsus imkoniyatlar panelini ochish",
+  "language_switcher": "Til",
+  "copyright": "© {{year}} IMKON. Barcha huquqlar himoyalangan.",
+  "modules": {
+    "education": "Ta'lim",
+    "employment": "Ish joylari",
+    "health": "Sog'liq",
+    "social": "Ijtimoiy yordam",
+    "accessibility": "Maxsus imkoniyatlar"
+  },
+  "nav": {
+    "home": "Bosh sahifa",
+    "profile": "Profil",
+    "settings": "Sozlamalar",
+    "sign_out": "Chiqish"
+  }
+}
