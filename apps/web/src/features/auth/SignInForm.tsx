@@ -3,10 +3,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { Mail, Phone, Eye, EyeOff, ArrowRight, LogIn } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { translateSupabaseError } from './errorTranslator';
 
 type AuthMethod = 'email' | 'phone';
 
@@ -24,10 +26,12 @@ type PhoneFormData = z.infer<typeof phoneSchema>;
 
 export function SignInForm() {
   const { t } = useTranslation(['auth', 'common']);
+  const navigate = useNavigate();
   const [authMethod, setAuthMethod] = useState<AuthMethod>('email');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isEmailNotConfirmed, setIsEmailNotConfirmed] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpValue, setOtpValue] = useState('');
 
@@ -40,24 +44,90 @@ export function SignInForm() {
   });
 
   const handleEmailSignIn = async (data: EmailFormData) => {
+    if (isLoading) return; // Guard against double-submit
     setIsLoading(true);
     setError(null);
+    setIsEmailNotConfirmed(false);
+
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({
+      if (import.meta.env.DEV) {
+        console.log('[SignIn] Attempting email sign-in');
+      }
+
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
         email: data.email,
         password: data.password,
       });
+
       if (authError) {
-        setError(t('auth:errors.sign_in_failed'));
+        if (import.meta.env.DEV) {
+          console.error('[SignIn] Error:', authError.message, authError.status);
+        }
+
+        // Specific handling for unconfirmed email
+        if (authError.message.toLowerCase().includes('email not confirmed')) {
+          setIsEmailNotConfirmed(true);
+          setError(t('auth:errors.email_not_confirmed'));
+          return;
+        }
+
+        setError(translateSupabaseError(authError, t));
+        return;
+      }
+
+      if (!authData.session) {
+        setError(t('auth:errors.auth_generic'));
+        return;
+      }
+
+      if (import.meta.env.DEV) {
+        console.log('[SignIn] Success, navigating to dashboard');
+      }
+
+      // Success — navigate to dashboard
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? translateSupabaseError(err, t)
+          : t('auth:errors.auth_generic');
+      setError(message);
+      if (import.meta.env.DEV) {
+        console.error('[SignIn] Unexpected error:', err);
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    const email = emailForm.getValues('email');
+    if (!email) return;
+
+    setIsLoading(true);
+    try {
+      const { error: resendError } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: {
+          emailRedirectTo: `${window.location.origin}/dashboard`,
+        },
+      });
+      if (resendError) {
+        setError(translateSupabaseError(resendError, t));
+      } else {
+        // Redirect to check-email screen
+        navigate(`/auth/check-email?email=${encodeURIComponent(email)}`);
       }
     } catch {
-      setError(t('auth:errors.sign_in_failed'));
+      setError(t('auth:errors.auth_generic'));
     } finally {
       setIsLoading(false);
     }
   };
 
   const handlePhoneSignIn = async (data: PhoneFormData) => {
+    if (isLoading) return;
     setIsLoading(true);
     setError(null);
     try {
@@ -65,32 +135,35 @@ export function SignInForm() {
         phone: data.phone,
       });
       if (authError) {
-        setError(t('auth:errors.sign_in_failed'));
+        setError(translateSupabaseError(authError, t));
       } else {
         setOtpSent(true);
       }
     } catch {
-      setError(t('auth:errors.sign_in_failed'));
+      setError(t('auth:errors.auth_generic'));
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleVerifyOtp = async () => {
+    if (isLoading) return;
     setIsLoading(true);
     setError(null);
     try {
       const phone = phoneForm.getValues('phone');
-      const { error: authError } = await supabase.auth.verifyOtp({
+      const { data: authData, error: authError } = await supabase.auth.verifyOtp({
         phone,
         token: otpValue,
         type: 'sms',
       });
       if (authError) {
-        setError(t('auth:errors.sign_in_failed'));
+        setError(translateSupabaseError(authError, t));
+      } else if (authData.session) {
+        navigate('/dashboard', { replace: true });
       }
     } catch {
-      setError(t('auth:errors.sign_in_failed'));
+      setError(t('auth:errors.auth_generic'));
     } finally {
       setIsLoading(false);
     }
@@ -121,6 +194,7 @@ export function SignInForm() {
               setAuthMethod('email');
               setOtpSent(false);
               setError(null);
+              setIsEmailNotConfirmed(false);
             }}
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
@@ -137,6 +211,7 @@ export function SignInForm() {
             onClick={() => {
               setAuthMethod('phone');
               setError(null);
+              setIsEmailNotConfirmed(false);
             }}
           >
             <Phone className="h-4 w-4" aria-hidden="true" />
@@ -147,10 +222,36 @@ export function SignInForm() {
         {/* Error banner */}
         {error && (
           <div
-            className="mb-4 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-[#b00020]"
+            className="mb-4 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-[#b00020] flex items-start gap-2"
             role="alert"
+            tabIndex={-1}
+            ref={(el) => el?.focus()}
           >
-            {error}
+            <svg
+              className="h-5 w-5 flex-shrink-0 mt-0.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <div>
+              <span>{error}</span>
+              {/* Show resend confirmation link for unconfirmed email */}
+              {isEmailNotConfirmed && (
+                <button
+                  type="button"
+                  className="block mt-2 text-[#0050b3] font-medium hover:underline min-h-[44px]"
+                  onClick={handleResendConfirmation}
+                >
+                  {t('auth:errors.resend_confirmation')}
+                </button>
+              )}
+            </div>
           </div>
         )}
 
@@ -202,9 +303,9 @@ export function SignInForm() {
                 {t('auth:forgot_password')}
               </a>
             </div>
-            <Button type="submit" className="w-full" isLoading={isLoading}>
+            <Button type="submit" className="w-full" isLoading={isLoading} disabled={isLoading}>
               {t('auth:sign_in')}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {!isLoading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
             </Button>
           </form>
         )}
@@ -224,9 +325,9 @@ export function SignInForm() {
               error={phoneForm.formState.errors.phone ? t('auth:errors.invalid_phone') : undefined}
               {...phoneForm.register('phone')}
             />
-            <Button type="submit" className="w-full" isLoading={isLoading}>
+            <Button type="submit" className="w-full" isLoading={isLoading} disabled={isLoading}>
               {t('auth:verify_phone')}
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              {!isLoading && <ArrowRight className="h-4 w-4" aria-hidden="true" />}
             </Button>
           </form>
         )}
@@ -251,6 +352,7 @@ export function SignInForm() {
               type="button"
               className="w-full"
               isLoading={isLoading}
+              disabled={isLoading}
               onClick={handleVerifyOtp}
             >
               {t('common:confirm')}

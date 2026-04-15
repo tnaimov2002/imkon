@@ -3,11 +3,13 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import { ArrowRight, ArrowLeft, UserPlus, Check } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select, type SelectOption } from '@/components/ui/Select';
+import { translateSupabaseError } from './errorTranslator';
 
 const STEPS = ['account', 'profile', 'consent'] as const;
 type Step = (typeof STEPS)[number];
@@ -43,7 +45,8 @@ type AccountFormData = z.infer<typeof accountSchema>;
 type ProfileFormData = z.infer<typeof profileSchema>;
 
 export function SignUpFlow() {
-  const { t } = useTranslation(['auth', 'common']);
+  const { t, i18n } = useTranslation(['auth', 'common']);
+  const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState<Step>('account');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,16 +90,22 @@ export function SignUpFlow() {
   };
 
   const handleFinalSubmit = async () => {
-    if (!consent || !accountData) return;
+    if (!consent || !accountData || isLoading) return; // Guard: prevent double-submit
     setIsLoading(true);
     setError(null);
 
     try {
       const profileData = profileForm.getValues();
-      const { error: authError } = await supabase.auth.signUp({
+
+      if (import.meta.env.DEV) {
+        console.log('[SignUp] Starting signup for:', accountData.email);
+      }
+
+      const { data, error: authError } = await supabase.auth.signUp({
         email: accountData.email,
         password: accountData.password,
         options: {
+          emailRedirectTo: `${window.location.origin}/dashboard`,
           data: {
             full_name: profileData.fullName,
             account_type: accountData.accountType,
@@ -104,14 +113,46 @@ export function SignUpFlow() {
             date_of_birth: profileData.dateOfBirth,
             gender: profileData.gender,
             region: profileData.region,
+            preferred_language: i18n.language,
           },
         },
       });
+
+      // Handle explicit Supabase error
       if (authError) {
-        setError(t('auth:errors.sign_up_failed'));
+        if (import.meta.env.DEV) {
+          console.error('[SignUp] Supabase error:', authError.message, authError.status);
+        }
+        setError(translateSupabaseError(authError, t));
+        return;
       }
-    } catch {
-      setError(t('auth:errors.sign_up_failed'));
+
+      // Signup succeeded
+      if (import.meta.env.DEV) {
+        console.log('[SignUp] Success. Session:', !!data.session, 'User:', data.user?.id);
+      }
+
+      if (data.session) {
+        // Email confirmation NOT required — user has a session immediately
+        navigate('/dashboard', { replace: true });
+      } else if (data.user) {
+        // Email confirmation IS required — redirect to check-email screen
+        navigate(`/auth/check-email?email=${encodeURIComponent(accountData.email)}`, {
+          replace: true,
+        });
+      } else {
+        // Edge case: no user AND no session AND no error
+        setError(t('auth:errors.auth_generic'));
+      }
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? translateSupabaseError(err, t)
+          : t('auth:errors.auth_generic');
+      setError(message);
+      if (import.meta.env.DEV) {
+        console.error('[SignUp] Unexpected error:', err);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -180,10 +221,24 @@ export function SignUpFlow() {
         {/* Error banner */}
         {error && (
           <div
-            className="mb-4 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-[#b00020]"
+            className="mb-4 rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-[#b00020] flex items-start gap-2"
             role="alert"
+            tabIndex={-1}
+            ref={(el) => el?.focus()}
           >
-            {error}
+            <svg
+              className="h-5 w-5 flex-shrink-0 mt-0.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span>{error}</span>
           </div>
         )}
 
@@ -335,12 +390,13 @@ export function SignUpFlow() {
               <Button
                 type="button"
                 className="flex-1"
-                disabled={!consent}
+                disabled={!consent || isLoading}
                 isLoading={isLoading}
                 onClick={handleFinalSubmit}
+                aria-disabled={!consent || isLoading}
               >
-                {t('auth:sign_up')}
-                <Check className="h-4 w-4" aria-hidden="true" />
+                {isLoading ? t('auth:errors.signup_creating') : t('auth:sign_up')}
+                {!isLoading && <Check className="h-4 w-4" aria-hidden="true" />}
               </Button>
             </div>
           </div>
