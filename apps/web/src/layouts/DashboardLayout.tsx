@@ -18,6 +18,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { AIChatWidget } from '@/components/AIChatWidget';
 
 const NAV_ITEMS = [
   { path: '/dashboard/education', icon: GraduationCap, labelKey: 'modules.education' },
@@ -163,6 +164,9 @@ export function DashboardLayout() {
           <Outlet />
         </main>
       </div>
+
+      {/* AI Chat Widget */}
+      <AIChatWidget />
     </div>
   );
 }
