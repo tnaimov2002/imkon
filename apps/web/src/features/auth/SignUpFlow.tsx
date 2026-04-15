@@ -90,7 +90,7 @@ export function SignUpFlow() {
   };
 
   const handleFinalSubmit = async () => {
-    if (!consent || !accountData || isLoading) return; // Guard: prevent double-submit
+    if (!consent || !accountData || isLoading) return;
     setIsLoading(true);
     setError(null);
 
@@ -98,14 +98,13 @@ export function SignUpFlow() {
       const profileData = profileForm.getValues();
 
       if (import.meta.env.DEV) {
-        console.log('[SignUp] Starting signup for:', accountData.email);
+        console.log('[SignUp] Starting signup');
       }
 
-      const { data, error: authError } = await supabase.auth.signUp({
+      const { data, error: signUpError } = await supabase.auth.signUp({
         email: accountData.email,
         password: accountData.password,
         options: {
-          emailRedirectTo: `${window.location.origin}/dashboard`,
           data: {
             full_name: profileData.fullName,
             account_type: accountData.accountType,
@@ -118,32 +117,44 @@ export function SignUpFlow() {
         },
       });
 
-      // Handle explicit Supabase error
-      if (authError) {
+      if (signUpError) {
         if (import.meta.env.DEV) {
-          console.error('[SignUp] Supabase error:', authError.message, authError.status);
+          console.error('[SignUp] Error:', signUpError.message);
         }
-        setError(translateSupabaseError(authError, t));
+        setError(translateSupabaseError(signUpError, t));
         return;
       }
 
-      // Signup succeeded
-      if (import.meta.env.DEV) {
-        console.log('[SignUp] Success. Session:', !!data.session, 'User:', data.user?.id);
+      if (!data.user) {
+        setError(t('auth:errors.auth_generic'));
+        return;
       }
 
-      if (data.session) {
-        // Email confirmation NOT required — user has a session immediately
-        navigate('/dashboard', { replace: true });
-      } else if (data.user) {
-        // Email confirmation IS required — redirect to check-email screen
-        navigate(`/auth/check-email?email=${encodeURIComponent(accountData.email)}`, {
-          replace: true,
+      // User is auto-confirmed — session should be available immediately
+      if (!data.session) {
+        // Defensive fallback: if session somehow missing, sign in explicitly
+        if (import.meta.env.DEV) {
+          console.warn('[SignUp] No session returned, attempting explicit sign-in');
+        }
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: accountData.email,
+          password: accountData.password,
         });
-      } else {
-        // Edge case: no user AND no session AND no error
-        setError(t('auth:errors.auth_generic'));
+        if (signInError) {
+          if (import.meta.env.DEV) {
+            console.error('[SignUp] Fallback sign-in failed:', signInError.message);
+          }
+          setError(translateSupabaseError(signInError, t));
+          return;
+        }
       }
+
+      if (import.meta.env.DEV) {
+        console.log('[SignUp] Success, navigating to dashboard');
+      }
+
+      // Navigate immediately to dashboard
+      navigate('/dashboard', { replace: true });
     } catch (err) {
       const message =
         err instanceof Error

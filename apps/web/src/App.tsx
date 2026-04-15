@@ -4,7 +4,6 @@ import './features/landing/landing.css';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { SignInForm } from '@/features/auth/SignInForm';
 import { SignUpFlow } from '@/features/auth/SignUpFlow';
-import { CheckEmailScreen } from '@/features/auth/CheckEmailScreen';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { DashboardOverview } from '@/features/dashboard/DashboardOverview';
 import { EducationPage } from '@/features/education/EducationPage';
@@ -70,7 +69,6 @@ export default function App() {
           {/* Auth routes */}
           <Route path="/sign-in" element={<AuthLayout><SignInForm /></AuthLayout>} />
           <Route path="/sign-up" element={<AuthLayout><SignUpFlow /></AuthLayout>} />
-          <Route path="/auth/check-email" element={<AuthLayout><CheckEmailScreen /></AuthLayout>} />
 
           {/* Protected dashboard routes */}
           <Route path="/dashboard" element={<DashboardLayout />}>

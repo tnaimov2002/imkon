@@ -31,7 +31,6 @@ export function SignInForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [isEmailNotConfirmed, setIsEmailNotConfirmed] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otpValue, setOtpValue] = useState('');
 
@@ -44,10 +43,9 @@ export function SignInForm() {
   });
 
   const handleEmailSignIn = async (data: EmailFormData) => {
-    if (isLoading) return; // Guard against double-submit
+    if (isLoading) return;
     setIsLoading(true);
     setError(null);
-    setIsEmailNotConfirmed(false);
 
     try {
       if (import.meta.env.DEV) {
@@ -61,16 +59,8 @@ export function SignInForm() {
 
       if (authError) {
         if (import.meta.env.DEV) {
-          console.error('[SignIn] Error:', authError.message, authError.status);
+          console.error('[SignIn] Error:', authError.message);
         }
-
-        // Specific handling for unconfirmed email
-        if (authError.message.toLowerCase().includes('email not confirmed')) {
-          setIsEmailNotConfirmed(true);
-          setError(t('auth:errors.email_not_confirmed'));
-          return;
-        }
-
         setError(translateSupabaseError(authError, t));
         return;
       }
@@ -84,7 +74,6 @@ export function SignInForm() {
         console.log('[SignIn] Success, navigating to dashboard');
       }
 
-      // Success — navigate to dashboard
       navigate('/dashboard', { replace: true });
     } catch (err) {
       const message =
@@ -95,32 +84,6 @@ export function SignInForm() {
       if (import.meta.env.DEV) {
         console.error('[SignIn] Unexpected error:', err);
       }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleResendConfirmation = async () => {
-    const email = emailForm.getValues('email');
-    if (!email) return;
-
-    setIsLoading(true);
-    try {
-      const { error: resendError } = await supabase.auth.resend({
-        type: 'signup',
-        email,
-        options: {
-          emailRedirectTo: `${window.location.origin}/dashboard`,
-        },
-      });
-      if (resendError) {
-        setError(translateSupabaseError(resendError, t));
-      } else {
-        // Redirect to check-email screen
-        navigate(`/auth/check-email?email=${encodeURIComponent(email)}`);
-      }
-    } catch {
-      setError(t('auth:errors.auth_generic'));
     } finally {
       setIsLoading(false);
     }
@@ -194,7 +157,6 @@ export function SignInForm() {
               setAuthMethod('email');
               setOtpSent(false);
               setError(null);
-              setIsEmailNotConfirmed(false);
             }}
           >
             <Mail className="h-4 w-4" aria-hidden="true" />
@@ -211,7 +173,6 @@ export function SignInForm() {
             onClick={() => {
               setAuthMethod('phone');
               setError(null);
-              setIsEmailNotConfirmed(false);
             }}
           >
             <Phone className="h-4 w-4" aria-hidden="true" />
@@ -239,19 +200,7 @@ export function SignInForm() {
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
-            <div>
-              <span>{error}</span>
-              {/* Show resend confirmation link for unconfirmed email */}
-              {isEmailNotConfirmed && (
-                <button
-                  type="button"
-                  className="block mt-2 text-[#0050b3] font-medium hover:underline min-h-[44px]"
-                  onClick={handleResendConfirmation}
-                >
-                  {t('auth:errors.resend_confirmation')}
-                </button>
-              )}
-            </div>
+            <span>{error}</span>
           </div>
         )}
 

@@ -14,9 +14,6 @@ export function translateSupabaseError(
   if (msg.includes('already registered') || msg.includes('already exists') || msg.includes('user already registered')) {
     return t('auth:errors.email_already_registered');
   }
-  if (msg.includes('email not confirmed')) {
-    return t('auth:errors.email_not_confirmed');
-  }
   if (msg.includes('invalid login credentials') || msg.includes('invalid credentials')) {
     return t('auth:errors.invalid_credentials');
   }
