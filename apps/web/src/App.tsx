@@ -2,8 +2,16 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import '@imkon/i18n';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { AuthProvider } from '@/features/auth/AuthProvider';
 import { SignInForm } from '@/features/auth/SignInForm';
 import { SignUpFlow } from '@/features/auth/SignUpFlow';
+import { DashboardLayout } from '@/layouts/DashboardLayout';
+import { DashboardOverview } from '@/features/dashboard/DashboardOverview';
+import { EducationPage } from '@/features/education/EducationPage';
+import { EmploymentPage } from '@/features/employment/EmploymentPage';
+import { HealthPage } from '@/features/health/HealthPage';
+import { SocialSupportPage } from '@/features/social/SocialSupportPage';
+import { AccessibilityPage } from '@/features/accessibility/AccessibilityPage';
 import {
   GraduationCap,
   Building2,
@@ -51,9 +59,6 @@ function Footer() {
         <p className="text-sm text-gray-500">
           {t('copyright', { year: new Date().getFullYear() })}
         </p>
-        <p className="text-xs text-gray-400 mt-2">
-          Alt+A — {t('open_accessibility')}
-        </p>
       </div>
     </footer>
   );
@@ -72,7 +77,6 @@ function HomePage() {
 
   return (
     <>
-      {/* Hero section */}
       <section className="bg-gradient-to-b from-blue-50 to-white py-20 px-4">
         <div className="max-w-4xl mx-auto text-center">
           <h1 className="text-4xl sm:text-5xl font-extrabold text-gray-900 leading-tight mb-6">
@@ -92,8 +96,7 @@ function HomePage() {
         </div>
       </section>
 
-      {/* Modules section */}
-      <section className="py-16 px-4" aria-label={t('modules.education', { defaultValue: 'Modullar' })}>
+      <section className="py-16 px-4" aria-label="Modullar">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 sm:gap-6">
             {(Object.keys(MODULE_ICONS) as Array<keyof typeof MODULE_ICONS>).map((key) => {
@@ -104,10 +107,7 @@ function HomePage() {
                   className="flex flex-col items-center gap-3 p-6 rounded-xl border border-gray-200 bg-white hover:border-[#0050b3]/30 hover:shadow-md transition-all group cursor-pointer"
                 >
                   <div className="p-3 rounded-lg bg-blue-50 group-hover:bg-[#0050b3]/10 transition-colors">
-                    <Icon
-                      className="h-7 w-7 text-[#0050b3]"
-                      aria-hidden="true"
-                    />
+                    <Icon className="h-7 w-7 text-[#0050b3]" aria-hidden="true" />
                   </div>
                   <span className="text-sm font-medium text-gray-700 text-center">
                     {t(`modules.${key}`)}
@@ -122,47 +122,57 @@ function HomePage() {
   );
 }
 
+function PublicLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <Header />
+      <main id="main-content" role="main">
+        {children}
+      </main>
+      <Footer />
+    </>
+  );
+}
+
 function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gradient-to-b from-blue-50 to-white py-12 px-4">
-      {children}
-    </div>
+    <PublicLayout>
+      <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center bg-gradient-to-b from-blue-50 to-white py-12 px-4">
+        {children}
+      </div>
+    </PublicLayout>
   );
 }
 
 export default function App() {
   return (
     <BrowserRouter>
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:bg-[#0050b3] focus:text-white focus:rounded-lg"
-      >
-        Skip to main content
-      </a>
-      <Header />
-      <main id="main-content" role="main">
+      <AuthProvider>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:bg-[#0050b3] focus:text-white focus:rounded-lg"
+        >
+          Skip to main content
+        </a>
         <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route
-            path="/sign-in"
-            element={
-              <AuthLayout>
-                <SignInForm />
-              </AuthLayout>
-            }
-          />
-          <Route
-            path="/sign-up"
-            element={
-              <AuthLayout>
-                <SignUpFlow />
-              </AuthLayout>
-            }
-          />
+          {/* Public routes */}
+          <Route path="/" element={<PublicLayout><HomePage /></PublicLayout>} />
+          <Route path="/sign-in" element={<AuthLayout><SignInForm /></AuthLayout>} />
+          <Route path="/sign-up" element={<AuthLayout><SignUpFlow /></AuthLayout>} />
+
+          {/* Protected dashboard routes */}
+          <Route path="/dashboard" element={<DashboardLayout />}>
+            <Route index element={<DashboardOverview />} />
+            <Route path="education" element={<EducationPage />} />
+            <Route path="employment" element={<EmploymentPage />} />
+            <Route path="health" element={<HealthPage />} />
+            <Route path="social" element={<SocialSupportPage />} />
+            <Route path="accessibility" element={<AccessibilityPage />} />
+          </Route>
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </main>
-      <Footer />
+      </AuthProvider>
     </BrowserRouter>
   );
 }
