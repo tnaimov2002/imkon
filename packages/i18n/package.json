@@ -1,0 +1,16 @@
+{
+  "name": "@imkon/i18n",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Internationalization for IMKON — Uzbek (Latin), Uzbek (Cyrillic), Russian, English",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "type-check": "tsc --noEmit",
+    "lint": "eslint src/",
+    "clean": "rimraf dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}
