@@ -6,8 +6,11 @@
  * - Shared domain types used across apps and packages
  */
 
-// Database types will be generated here after Supabase schema migration
-// export type { Database } from './database';
+// Database types — re-generated on each schema change
+export type { Database } from './database';
+
+// Re-export utility types from database
+export type { Json, Tables, TablesInsert, TablesUpdate, Enums } from './database';
 
 // Common domain types
 export type SupportedLanguage = 'uz' | 'uz-cyrl' | 'ru' | 'en';
