@@ -15,6 +15,29 @@ import { LandingPage } from '@/features/landing/LandingPage';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
+/* ── Footer pages ─────────────────────────────────────────── */
+// Legal
+import { PrivacyPolicyPage } from '@/features/pages/legal/PrivacyPolicyPage';
+import { TermsOfServicePage } from '@/features/pages/legal/TermsOfServicePage';
+import { CookiePolicyPage } from '@/features/pages/legal/CookiePolicyPage';
+import { AccessibilityStatementPage } from '@/features/pages/legal/AccessibilityStatementPage';
+// Organization
+import { AboutPage } from '@/features/pages/organization/AboutPage';
+import { PartnershipPage } from '@/features/pages/organization/PartnershipPage';
+import { CareersPage } from '@/features/pages/organization/CareersPage';
+import { PressPage } from '@/features/pages/organization/PressPage';
+// Support
+import { HelpCenterPage } from '@/features/pages/support/HelpCenterPage';
+import { FAQPage } from '@/features/pages/support/FAQPage';
+import { ContactPage } from '@/features/pages/support/ContactPage';
+import { LegalAidPage } from '@/features/pages/support/LegalAidPage';
+// Module landing pages
+import { EducationModulePage } from '@/features/pages/modules/EducationModulePage';
+import { EmploymentModulePage } from '@/features/pages/modules/EmploymentModulePage';
+import { HealthModulePage } from '@/features/pages/modules/HealthModulePage';
+import { SocialSupportModulePage } from '@/features/pages/modules/SocialSupportModulePage';
+import { AccessibilityModulePage } from '@/features/pages/modules/AccessibilityModulePage';
+
 /* ============================================================
    Auth layout — centered card on gradient backdrop
    ============================================================ */
@@ -65,6 +88,31 @@ export default function App() {
         <Routes>
           {/* Landing — full standalone page with its own header/footer */}
           <Route path="/" element={<LandingPage />} />
+
+          {/* ── Legal pages ────────────────────────────────────── */}
+          <Route path="/legal/privacy" element={<PrivacyPolicyPage />} />
+          <Route path="/legal/terms" element={<TermsOfServicePage />} />
+          <Route path="/legal/cookies" element={<CookiePolicyPage />} />
+          <Route path="/legal/accessibility-statement" element={<AccessibilityStatementPage />} />
+
+          {/* ── Organization pages ──────────────────────────────── */}
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/partnership" element={<PartnershipPage />} />
+          <Route path="/careers" element={<CareersPage />} />
+          <Route path="/press" element={<PressPage />} />
+
+          {/* ── Support pages ───────────────────────────────────── */}
+          <Route path="/help" element={<HelpCenterPage />} />
+          <Route path="/faq" element={<FAQPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+          <Route path="/legal-aid" element={<LegalAidPage />} />
+
+          {/* ── Module landing pages ───────────────────────────── */}
+          <Route path="/modules/education" element={<EducationModulePage />} />
+          <Route path="/modules/employment" element={<EmploymentModulePage />} />
+          <Route path="/modules/health" element={<HealthModulePage />} />
+          <Route path="/modules/social" element={<SocialSupportModulePage />} />
+          <Route path="/modules/accessibility" element={<AccessibilityModulePage />} />
 
           {/* Auth routes */}
           <Route path="/sign-in" element={<AuthLayout><SignInForm /></AuthLayout>} />

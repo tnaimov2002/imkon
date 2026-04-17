@@ -1,0 +1,122 @@
+{
+  "toc": {
+    "label": "Mundarija",
+    "title": "Mundarija"
+  },
+  "feedback": {
+    "question": "Bu sahifa foydali bo'ldimi?",
+    "yes": "Ha",
+    "no": "Yo'q",
+    "thanks": "Fikringiz uchun rahmat!"
+  },
+  "share": {
+    "label": "Ulashish",
+    "telegram": "Telegramda ulashish",
+    "whatsapp": "WhatsAppda ulashish",
+    "copy": "Havolani nusxalash",
+    "copied": "Nusxalandi!"
+  },
+  "contact_cta": {
+    "heading": "Savollaringiz bormi?",
+    "sub": "Jamoamiz sizga yordam berishga tayyor",
+    "btn": "Bog'lanish"
+  },
+  "related": {
+    "heading": "Foydali havolalar"
+  },
+  "back_to_top": "Yuqoriga qaytish",
+  "last_updated": "Oxirgi yangilanish",
+  "breadcrumb_home": "Bosh sahifa",
+
+  "privacy": {
+    "title": "Maxfiylik siyosati",
+    "subtitle": "O'zbekiston Respublikasining \"Shaxsga doir ma'lumotlar to'g'risida\"gi Qonuniga muvofiq"
+  },
+  "terms": {
+    "title": "Foydalanish shartlari",
+    "subtitle": "IMKON platformasidan foydalanish qoidalari va shartlari"
+  },
+  "cookies": {
+    "title": "Cookie siyosati",
+    "subtitle": "Cookie fayllari va kuzatuv texnologiyalari haqida"
+  },
+  "accessibility_statement": {
+    "title": "Accessibility bayonnomasi",
+    "subtitle": "IMKON ning WCAG 2.2 AAA standartlariga muvofiqligi"
+  },
+  "about": {
+    "title": "Biz haqimizda",
+    "subtitle": "IMKON — nogironligi bo'lgan shaxslar uchun ta'lim, ish va salomatlik platformasi"
+  },
+  "partnership": {
+    "title": "Hamkorlik",
+    "subtitle": "Birgalikda ko'proq imkoniyat yaratamiz"
+  },
+  "careers": {
+    "title": "Karyera",
+    "subtitle": "IMKON jamoasiga qo'shiling — biz bilan ishlang",
+    "filter_all": "Barchasi",
+    "filter_remote": "Remote",
+    "filter_pwd": "Nogironlar ustuvor",
+    "apply": "Ariza topshirish"
+  },
+  "press": {
+    "title": "Matbuot",
+    "subtitle": "Yangiliklar, press-relizlar va media aloqalar"
+  },
+  "help": {
+    "title": "Yordam markazi",
+    "subtitle": "IMKON platformasidan qanday foydalanish bo'yicha qo'llanmalar",
+    "search_placeholder": "Savolni yozing...",
+    "all_categories": "Barchasi",
+    "no_results": "Hech narsa topilmadi",
+    "still_need_help": "Javob topa olmadingizmi?"
+  },
+  "faq": {
+    "title": "Ko'p so'raladigan savollar",
+    "subtitle": "IMKON platformasi haqida eng ko'p beriladigan savollar va javoblar",
+    "search_placeholder": "Savolni qidiring..."
+  },
+  "contact": {
+    "title": "Bog'lanish",
+    "subtitle": "Biz bilan bog'laning — har qanday savolingizga javob beramiz",
+    "form_submit": "Yuborish",
+    "form_sending": "Yuborilmoqda...",
+    "success": "Xabaringiz yuborildi! 1-3 ish kuni ichida javob beramiz."
+  },
+  "legal_aid": {
+    "title": "Yuridik maslahat",
+    "subtitle": "Nogironligi bo'lgan shaxslar uchun bepul huquqiy yordam"
+  },
+  "modules": {
+    "education": {
+      "title": "IMKON Ta'lim",
+      "subtitle": "AI tomonidan moslashtirilgan kurslar va kasbiy sertifikatlar"
+    },
+    "employment": {
+      "title": "IMKON Ish",
+      "subtitle": "AI yordamida mos ish topish va CV yaratish"
+    },
+    "health": {
+      "title": "IMKON Salomatlik",
+      "subtitle": "VITEK tahlili, telemeditsina va dori imtiyozlari"
+    },
+    "social": {
+      "title": "Ijtimoiy qo'llab-quvvatlash",
+      "subtitle": "Volontyorlar, xayriya va bepul yuridik maslahat"
+    },
+    "accessibility": {
+      "title": "Maxsus imkoniyatlar",
+      "subtitle": "Dasturni har bir foydalanuvchiga moslashtirish"
+    }
+  },
+  "common": {
+    "read_more": "Batafsil o'qish",
+    "learn_more": "Ko'proq bilish",
+    "get_started": "Bepul boshlash",
+    "view_all": "Barchasini ko'rish",
+    "loading": "Yuklanmoqda...",
+    "error": "Xatolik yuz berdi",
+    "minutes_read": "{{count}} daqiqa o'qish"
+  }
+}

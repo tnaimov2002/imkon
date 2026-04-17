@@ -508,24 +508,39 @@ function LandingFooter() {
           {/* Users */}
           <div className="landing-footer__col">
             <h3 className="landing-footer__col-title">{t('footer.col_users')}</h3>
-            {['help', 'faq', 'contact', 'legal_consultation'].map((key) => (
-              <a key={key} href="#" className="landing-footer__link">{t(`footer.${key}`)}</a>
+            {[
+              { key: 'help', to: '/help' },
+              { key: 'faq', to: '/faq' },
+              { key: 'contact', to: '/contact' },
+              { key: 'legal_consultation', to: '/legal-aid' },
+            ].map(({ key, to }) => (
+              <Link key={key} to={to} className="landing-footer__link">{t(`footer.${key}`)}</Link>
             ))}
           </div>
 
           {/* Organization */}
           <div className="landing-footer__col">
             <h3 className="landing-footer__col-title">{t('footer.col_org')}</h3>
-            {['about', 'partnership', 'careers', 'press'].map((key) => (
-              <a key={key} href="#" className="landing-footer__link">{t(`footer.${key}`)}</a>
+            {[
+              { key: 'about', to: '/about' },
+              { key: 'partnership', to: '/partnership' },
+              { key: 'careers', to: '/careers' },
+              { key: 'press', to: '/press' },
+            ].map(({ key, to }) => (
+              <Link key={key} to={to} className="landing-footer__link">{t(`footer.${key}`)}</Link>
             ))}
           </div>
 
           {/* Legal */}
           <div className="landing-footer__col">
             <h3 className="landing-footer__col-title">{t('footer.col_legal')}</h3>
-            {['privacy', 'terms', 'cookies', 'accessibility_statement'].map((key) => (
-              <a key={key} href="#" className="landing-footer__link">{t(`footer.${key}`)}</a>
+            {[
+              { key: 'privacy', to: '/legal/privacy' },
+              { key: 'terms', to: '/legal/terms' },
+              { key: 'cookies', to: '/legal/cookies' },
+              { key: 'accessibility_statement', to: '/legal/accessibility-statement' },
+            ].map(({ key, to }) => (
+              <Link key={key} to={to} className="landing-footer__link">{t(`footer.${key}`)}</Link>
             ))}
           </div>
         </div>

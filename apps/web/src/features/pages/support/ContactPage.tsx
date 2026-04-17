@@ -1,0 +1,220 @@
+import { useState } from 'react';
+import { PageLayout, PageHeader, Breadcrumbs, FeedbackWidget } from '../_shared';
+import { Mail, Phone, MapPin, MessageCircle, Clock, Send, CheckCircle } from 'lucide-react';
+import { Input, Textarea, Select, Button } from '@/components/ui';
+
+const CONTACT_CHANNELS = [
+  { icon: Mail, title: "Email", value: "salom@imkon.uz", sub: "Javob: 1 ish kuni", href: "mailto:salom@imkon.uz" },
+  { icon: Phone, title: "Telefon", value: "+998 (XX) XXX-XX-XX", sub: "Dush-Jum: 9:00–18:00", href: "tel:+998XXXXXXXXX" },
+  { icon: MessageCircle, title: "Telegram", value: "@imkon_support", sub: "Javob: 2 soat", href: "https://t.me/imkon_support" },
+  { icon: MapPin, title: "Manzil", value: "Buxoro shahri, O'zbekiston", sub: "Qabul: oldindan kelishilgan holda", href: undefined },
+];
+
+const TOPIC_OPTIONS = [
+  { value: '', label: "Mavzuni tanlang" },
+  { value: 'technical', label: "Texnik muammo" },
+  { value: 'account', label: "Hisob bilan bog'liq" },
+  { value: 'education', label: "Ta'lim moduli" },
+  { value: 'employment', label: "Ish moduli" },
+  { value: 'health', label: "Salomatlik moduli" },
+  { value: 'social', label: "Ijtimoiy yordam" },
+  { value: 'accessibility', label: "Maxsus imkoniyatlar" },
+  { value: 'partnership', label: "Hamkorlik" },
+  { value: 'press', label: "Matbuot" },
+  { value: 'legal', label: "Huquqiy savol" },
+  { value: 'feedback', label: "Fikr-mulohaza" },
+  { value: 'other', label: "Boshqa" },
+];
+
+export function ContactPage() {
+  const [submitted, setSubmitted] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [needsInterpreter, setNeedsInterpreter] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setIsLoading(true);
+    // TODO: Submit to contact-submit Edge Function
+    await new Promise(r => setTimeout(r, 1500));
+    setSubmitted(true);
+    setIsLoading(false);
+  }
+
+  return (
+    <PageLayout
+      title="Bog'lanish"
+      description="IMKON jamoasi bilan bog'laning — savollar, takliflar va texnik yordam"
+      showContactCTA={false}
+      relatedLinks={[
+        { to: '/help', label: "Yordam markazi" },
+        { to: '/faq', label: "Ko'p so'raladigan savollar" },
+        { to: '/legal-aid', label: "Yuridik maslahat" },
+      ]}
+    >
+      <PageHeader
+        title="Bog'lanish"
+        subtitle="Savollar, takliflar yoki texnik muammolar — biz doimo javob beramiz"
+        gradient="blue"
+      >
+        <Breadcrumbs items={[{ label: "Bog'lanish" }]} />
+      </PageHeader>
+
+      {/* Contact channels */}
+      <section className="page-section" aria-label="Aloqa kanallari">
+        <div className="page-container">
+          <div className="page-feature-grid page-feature-grid--4col">
+            {CONTACT_CHANNELS.map(({ icon: Icon, title, value, sub, href }) => (
+              <div key={title} className="page-feature-card" style={{ textAlign: 'center' }}>
+                <div className="page-feature-card__icon" style={{ background: 'var(--page-bg-accent)', margin: '0 auto 12px' }}>
+                  <Icon size={22} style={{ color: 'var(--page-primary)' }} aria-hidden="true" />
+                </div>
+                <h3 className="page-feature-card__title">{title}</h3>
+                {href ? (
+                  <a href={href} style={{ color: 'var(--page-primary)', fontWeight: 500, textDecoration: 'none', fontSize: '0.9375rem' }}>
+                    {value}
+                  </a>
+                ) : (
+                  <p style={{ color: 'var(--page-fg)', fontWeight: 500, margin: 0, fontSize: '0.9375rem' }}>{value}</p>
+                )}
+                <p style={{ color: 'var(--page-fg-subtle)', fontSize: '0.8125rem', margin: '4px 0 0' }}>{sub}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* SLA */}
+      <section className="page-section page-section--muted" aria-label="Javob vaqtlari">
+        <div className="page-container page-container--narrow">
+          <h2 className="page-section__heading">Javob muddatlari</h2>
+          <div className="page-stats-row">
+            <div className="page-stat">
+              <Clock size={24} style={{ color: 'var(--page-primary)', margin: '0 auto 8px' }} aria-hidden="true" />
+              <span className="page-stat__value" style={{ fontSize: '1.5rem' }}>2 soat</span>
+              <span className="page-stat__label">Telegram'da</span>
+            </div>
+            <div className="page-stat">
+              <Clock size={24} style={{ color: 'var(--page-primary)', margin: '0 auto 8px' }} aria-hidden="true" />
+              <span className="page-stat__value" style={{ fontSize: '1.5rem' }}>1 ish kuni</span>
+              <span className="page-stat__label">Email'da</span>
+            </div>
+            <div className="page-stat">
+              <Clock size={24} style={{ color: 'var(--page-primary)', margin: '0 auto 8px' }} aria-hidden="true" />
+              <span className="page-stat__value" style={{ fontSize: '1.5rem' }}>Darhol</span>
+              <span className="page-stat__label">Telefonda (ish vaqtida)</span>
+            </div>
+            <div className="page-stat">
+              <Clock size={24} style={{ color: 'var(--page-primary)', margin: '0 auto 8px' }} aria-hidden="true" />
+              <span className="page-stat__value" style={{ fontSize: '1.5rem' }}>5 ish kuni</span>
+              <span className="page-stat__label">Maxsus imkoniyat muammolari</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Contact form */}
+      <section className="page-section" aria-labelledby="form-heading">
+        <div className="page-container page-container--narrow">
+          <h2 id="form-heading" className="page-section__heading">Xabar yuboring</h2>
+
+          {submitted ? (
+            <div style={{ textAlign: 'center', padding: '3rem 1rem' }} role="status">
+              <CheckCircle size={48} style={{ color: 'var(--page-success)', margin: '0 auto 16px' }} aria-hidden="true" />
+              <h3 style={{ fontFamily: 'var(--page-font-heading)', fontSize: '1.25rem', fontWeight: 700, margin: '0 0 8px' }}>
+                Xabaringiz qabul qilindi!
+              </h3>
+              <p style={{ color: 'var(--page-fg-muted)' }}>
+                Tanlagan kanalingiz orqali tez orada javob beramiz. Murojaat raqamingiz: <strong>IMKON-{Date.now().toString(36).toUpperCase()}</strong>
+              </p>
+            </div>
+          ) : (
+            <form className="page-form" onSubmit={handleSubmit}>
+              <div className="page-form__row page-form__row--2col">
+                <div className="page-form__field">
+                  <label className="page-form__label" htmlFor="contact-name">Ismingiz *</label>
+                  <Input id="contact-name" label="Ismingiz" hideLabel required placeholder="To'liq ismingiz" />
+                </div>
+                <div className="page-form__field">
+                  <label className="page-form__label" htmlFor="contact-email">Email *</label>
+                  <Input id="contact-email" label="Email" hideLabel type="email" required placeholder="email@misol.uz" />
+                </div>
+              </div>
+              <div className="page-form__row page-form__row--2col">
+                <div className="page-form__field">
+                  <label className="page-form__label page-form__label--optional" htmlFor="contact-phone">Telefon</label>
+                  <Input id="contact-phone" label="Telefon" hideLabel type="tel" placeholder="+998 XX XXX XX XX" />
+                </div>
+                <div className="page-form__field">
+                  <label className="page-form__label" htmlFor="contact-topic">Mavzu *</label>
+                  <Select id="contact-topic" label="Mavzu" hideLabel required options={TOPIC_OPTIONS} />
+                </div>
+              </div>
+              <div className="page-form__field">
+                <label className="page-form__label" htmlFor="contact-message">Xabaringiz *</label>
+                <Textarea id="contact-message" label="Xabaringiz" hideLabel required rows={5} placeholder="Savolingiz yoki muammongizni batafsil yozing..." />
+              </div>
+              <div className="page-form__field">
+                <label className="page-form__label" htmlFor="contact-language">Javob tili</label>
+                <Select
+                  id="contact-language"
+                  label="Javob tili"
+                  hideLabel
+                  options={[
+                    { value: 'uz', label: "O'zbekcha (lotin)" },
+                    { value: 'uz-cyrl', label: "Ўзбекча (кирилл)" },
+                    { value: 'ru', label: "Русский" },
+                    { value: 'en', label: "English" },
+                  ]}
+                />
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <input
+                  type="checkbox"
+                  id="contact-interpreter"
+                  checked={needsInterpreter}
+                  onChange={(e) => setNeedsInterpreter(e.target.checked)}
+                  style={{ width: '20px', height: '20px', accentColor: 'var(--page-primary)' }}
+                />
+                <label htmlFor="contact-interpreter" style={{ fontSize: '0.9375rem', color: 'var(--page-fg-muted)' }}>
+                  Imo-ishora tili tarjimoni kerak
+                </label>
+              </div>
+              <Button type="submit" isLoading={isLoading} style={{ alignSelf: 'flex-start' }}>
+                <Send size={16} aria-hidden="true" />
+                Xabar yuborish
+              </Button>
+            </form>
+          )}
+        </div>
+      </section>
+
+      {/* Map placeholder */}
+      <section className="page-section page-section--muted" aria-labelledby="map-heading">
+        <div className="page-container page-container--narrow">
+          <h2 id="map-heading" className="page-section__heading">Bizning manzil</h2>
+          <div style={{
+            width: '100%', height: '300px',
+            background: 'var(--page-bg)', border: '1px solid var(--page-border)',
+            borderRadius: 'var(--page-radius)', display: 'flex', alignItems: 'center',
+            justifyContent: 'center', flexDirection: 'column', gap: '8px',
+          }}>
+            <MapPin size={32} style={{ color: 'var(--page-fg-subtle)' }} aria-hidden="true" />
+            <p style={{ color: 'var(--page-fg-muted)', fontSize: '0.9375rem', margin: 0 }}>Buxoro shahri, O'zbekiston Respublikasi</p>
+            <a
+              href="https://www.openstreetmap.org/search?query=bukhara+uzbekistan"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ color: 'var(--page-primary)', fontSize: '0.875rem' }}
+            >
+              Xaritada ko'rish →
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <div className="page-container page-container--narrow" style={{ paddingBlock: '2rem' }}>
+        <FeedbackWidget pagePath="/contact" />
+      </div>
+    </PageLayout>
+  );
+}

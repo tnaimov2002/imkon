@@ -54,3 +54,5 @@ supabase/.branches/
 
 # PWA
 dev-dist/
+
+.vercel

@@ -1,0 +1,122 @@
+{
+  "toc": {
+    "label": "Table of Contents",
+    "title": "Contents"
+  },
+  "feedback": {
+    "question": "Was this page helpful?",
+    "yes": "Yes",
+    "no": "No",
+    "thanks": "Thank you for your feedback!"
+  },
+  "share": {
+    "label": "Share",
+    "telegram": "Share on Telegram",
+    "whatsapp": "Share on WhatsApp",
+    "copy": "Copy link",
+    "copied": "Copied!"
+  },
+  "contact_cta": {
+    "heading": "Have questions?",
+    "sub": "Our team is ready to help",
+    "btn": "Contact us"
+  },
+  "related": {
+    "heading": "Related links"
+  },
+  "back_to_top": "Back to top",
+  "last_updated": "Last updated",
+  "breadcrumb_home": "Home",
+
+  "privacy": {
+    "title": "Privacy Policy",
+    "subtitle": "In accordance with the Law of the Republic of Uzbekistan \"On Personal Data\""
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "subtitle": "Terms and conditions for using the IMKON platform"
+  },
+  "cookies": {
+    "title": "Cookie Policy",
+    "subtitle": "About cookies and tracking technologies"
+  },
+  "accessibility_statement": {
+    "title": "Accessibility Statement",
+    "subtitle": "IMKON's compliance with WCAG 2.2 AAA standards"
+  },
+  "about": {
+    "title": "About Us",
+    "subtitle": "IMKON — an education, employment and health platform for people with disabilities"
+  },
+  "partnership": {
+    "title": "Partnership",
+    "subtitle": "Together we create more opportunities"
+  },
+  "careers": {
+    "title": "Careers",
+    "subtitle": "Join the IMKON team",
+    "filter_all": "All",
+    "filter_remote": "Remote",
+    "filter_pwd": "PWD priority",
+    "apply": "Apply"
+  },
+  "press": {
+    "title": "Press",
+    "subtitle": "News, press releases and media contacts"
+  },
+  "help": {
+    "title": "Help Center",
+    "subtitle": "Guides on how to use the IMKON platform",
+    "search_placeholder": "Type your question...",
+    "all_categories": "All",
+    "no_results": "Nothing found",
+    "still_need_help": "Didn't find an answer?"
+  },
+  "faq": {
+    "title": "Frequently Asked Questions",
+    "subtitle": "The most common questions and answers about the IMKON platform",
+    "search_placeholder": "Search questions..."
+  },
+  "contact": {
+    "title": "Contact Us",
+    "subtitle": "Get in touch — we'll answer any question",
+    "form_submit": "Submit",
+    "form_sending": "Sending...",
+    "success": "Your message has been sent! We'll respond within 1-3 business days."
+  },
+  "legal_aid": {
+    "title": "Legal Aid",
+    "subtitle": "Free legal assistance for people with disabilities"
+  },
+  "modules": {
+    "education": {
+      "title": "IMKON Education",
+      "subtitle": "AI-adapted courses and professional certificates"
+    },
+    "employment": {
+      "title": "IMKON Employment",
+      "subtitle": "Find suitable jobs and create CVs with AI"
+    },
+    "health": {
+      "title": "IMKON Health",
+      "subtitle": "Disability assessment analysis, telemedicine and medication benefits"
+    },
+    "social": {
+      "title": "Social Support",
+      "subtitle": "Volunteers, fundraising and free legal aid"
+    },
+    "accessibility": {
+      "title": "Accessibility Features",
+      "subtitle": "Adapting the app for every user"
+    }
+  },
+  "common": {
+    "read_more": "Read more",
+    "learn_more": "Learn more",
+    "get_started": "Get started free",
+    "view_all": "View all",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "minutes_read": "{{count}} min read"
+  }
+}
