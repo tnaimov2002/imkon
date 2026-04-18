@@ -1,11 +1,15 @@
 import { useTranslation } from 'react-i18next';
-import { Accessibility, Eye, Ear, Hand, Brain, Save } from 'lucide-react';
+import {
+  Accessibility, Eye, Ear, Hand, Brain, Save,
+  CheckCircle, AlertTriangle, RotateCcw,
+} from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
-import { useState } from 'react';
 import { cn } from '@/lib/utils';
+import { useAccessibility, type AccessibilityPreferences } from '@/hooks/useAccessibility';
 
+/* ── Toggle Component ── */
 interface PreferenceToggleProps {
   label: string;
   description: string;
@@ -51,42 +55,41 @@ function PreferenceToggle({ label, description, checked, onChange, id }: Prefere
   );
 }
 
+/* ── Live Preview Banner ── */
+function LivePreviewBanner() {
+  return (
+    <div className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-xl p-4 flex items-center gap-3">
+      <div className="p-2 rounded-lg bg-purple-100">
+        <Eye className="h-5 w-5 text-purple-600" aria-hidden="true" />
+      </div>
+      <div>
+        <p className="text-sm font-medium text-purple-900">
+          Jonli ko'rinish rejimi
+        </p>
+        <p className="text-xs text-purple-600">
+          Barcha o'zgarishlar darhol ekranda ko'rinadi. "Saqlash" tugmasini bosib DB ga yozing.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function AccessibilityPage() {
   const { t } = useTranslation();
-
-  const [prefs, setPrefs] = useState({
-    // Visual
-    highContrast: 'off',
-    fontSize: '1.0',
-    reduceMotion: false,
-    colorBlindMode: 'off',
-    focusIndicator: 'standard',
-    // Auditory
-    audioDescriptions: false,
-    ttsEnabled: false,
-    ttsSpeed: '1.0',
-    // Motor
-    voiceNavigation: false,
-    dwellClicking: false,
-    largeClickTargets: false,
-    // Cognitive
-    simpleLanguage: false,
-    readingGuide: false,
-    hideDistractions: false,
-    // Sign Language
-    signLanguageOverlay: false,
-  });
-
-  const updatePref = <K extends keyof typeof prefs>(key: K, value: (typeof prefs)[K]) => {
-    setPrefs((prev) => ({ ...prev, [key]: value }));
-  };
+  const {
+    prefs,
+    updatePref,
+    resetToDefaults,
+    saveToDatabase,
+    saveStatus,
+  } = useAccessibility();
 
   const categories = [
     {
       icon: Eye,
       title: "Ko'rish imkoniyatlari",
-      description: 'Ekran kontrasti, shrift o\'lchami va ranglar',
-      prefs: (
+      description: "Ekran kontrasti, shrift o'lchami va ranglar",
+      content: (
         <div className="space-y-2">
           <Select
             label="Yuqori kontrast rejimi"
@@ -96,27 +99,27 @@ export function AccessibilityPage() {
               { value: 'white_on_black', label: 'Oq — qora fon' },
               { value: 'yellow_on_black', label: 'Sariq — qora fon' },
             ]}
-            value={prefs.highContrast}
-            onChange={(e) => updatePref('highContrast', e.target.value)}
+            value={prefs.high_contrast_mode}
+            onChange={(e) => updatePref('high_contrast_mode', e.target.value as AccessibilityPreferences['high_contrast_mode'])}
           />
           <Select
             label="Shrift kattaligi"
             options={[
               { value: '0.8', label: 'Kichik (80%)' },
-              { value: '1.0', label: 'Standart (100%)' },
+              { value: '1', label: 'Standart (100%)' },
               { value: '1.25', label: "Katta (125%)" },
               { value: '1.5', label: "Juda katta (150%)" },
-              { value: '2.0', label: "Maksimal (200%)" },
+              { value: '2', label: "Maksimal (200%)" },
             ]}
-            value={prefs.fontSize}
-            onChange={(e) => updatePref('fontSize', e.target.value)}
+            value={String(prefs.font_size_multiplier)}
+            onChange={(e) => updatePref('font_size_multiplier', parseFloat(e.target.value))}
           />
           <PreferenceToggle
             id="reduce-motion"
             label="Animatsiyalarni kamaytirish"
             description="Barcha harakatlanuvchi elementlarni to'xtatadi"
-            checked={prefs.reduceMotion}
-            onChange={(v) => updatePref('reduceMotion', v)}
+            checked={prefs.reduce_motion}
+            onChange={(v) => updatePref('reduce_motion', v)}
           />
           <Select
             label="Ranglarni ko'rish rejimi"
@@ -124,10 +127,30 @@ export function AccessibilityPage() {
               { value: 'off', label: 'Standart' },
               { value: 'protanopia', label: 'Protanopiya (qizil rang)' },
               { value: 'deuteranopia', label: 'Deyteranopiya (yashil rang)' },
-              { value: 'tritanopia', label: 'Tritanopiya (ko\'k rang)' },
+              { value: 'tritanopia', label: "Tritanopiya (ko'k rang)" },
             ]}
-            value={prefs.colorBlindMode}
-            onChange={(e) => updatePref('colorBlindMode', e.target.value)}
+            value={prefs.color_blind_mode}
+            onChange={(e) => updatePref('color_blind_mode', e.target.value as AccessibilityPreferences['color_blind_mode'])}
+          />
+          <Select
+            label="Kursor o'lchami"
+            options={[
+              { value: 'normal', label: 'Standart' },
+              { value: 'large', label: 'Katta' },
+              { value: 'extra_large', label: "Juda katta" },
+            ]}
+            value={prefs.cursor_size}
+            onChange={(e) => updatePref('cursor_size', e.target.value as AccessibilityPreferences['cursor_size'])}
+          />
+          <Select
+            label="Fokus ko'rsatkich uslubi"
+            options={[
+              { value: 'standard', label: 'Standart' },
+              { value: 'bold', label: "Qalin ko'rsatkich" },
+              { value: 'glow', label: "Yonadigan ko'rsatkich" },
+            ]}
+            value={prefs.focus_indicator_style}
+            onChange={(e) => updatePref('focus_indicator_style', e.target.value)}
           />
         </div>
       ),
@@ -136,34 +159,34 @@ export function AccessibilityPage() {
       icon: Ear,
       title: "Eshitish imkoniyatlari",
       description: "Audio tavsiflar va nutqni o'qish",
-      prefs: (
+      content: (
         <div className="space-y-2">
           <PreferenceToggle
             id="audio-desc"
             label="Audio tavsiflar"
             description="Video va tasvirlar uchun audio izoh"
-            checked={prefs.audioDescriptions}
-            onChange={(v) => updatePref('audioDescriptions', v)}
+            checked={prefs.enable_audio_descriptions}
+            onChange={(v) => updatePref('enable_audio_descriptions', v)}
           />
           <PreferenceToggle
             id="tts"
             label="Matnni o'qish (TTS)"
             description="Ekrandagi matnni ovozli o'qib beradi"
-            checked={prefs.ttsEnabled}
-            onChange={(v) => updatePref('ttsEnabled', v)}
+            checked={prefs.tts_enabled}
+            onChange={(v) => updatePref('tts_enabled', v)}
           />
-          {prefs.ttsEnabled && (
+          {prefs.tts_enabled && (
             <Select
               label="O'qish tezligi"
               options={[
                 { value: '0.5', label: 'Sekin (0.5x)' },
                 { value: '0.75', label: "O'rta-sekin (0.75x)" },
-                { value: '1.0', label: 'Normal (1x)' },
+                { value: '1', label: 'Normal (1x)' },
                 { value: '1.25', label: 'Tez (1.25x)' },
                 { value: '1.5', label: 'Juda tez (1.5x)' },
               ]}
-              value={prefs.ttsSpeed}
-              onChange={(e) => updatePref('ttsSpeed', e.target.value)}
+              value={String(prefs.tts_speed)}
+              onChange={(e) => updatePref('tts_speed', parseFloat(e.target.value))}
             />
           )}
         </div>
@@ -173,28 +196,39 @@ export function AccessibilityPage() {
       icon: Hand,
       title: "Harakat imkoniyatlari",
       description: 'Ovozli boshqarish va katta tugmalar',
-      prefs: (
+      content: (
         <div className="space-y-2">
           <PreferenceToggle
             id="voice-nav"
             label="Ovozli navigatsiya"
             description="Ovoz buyruqlari bilan boshqarish"
-            checked={prefs.voiceNavigation}
-            onChange={(v) => updatePref('voiceNavigation', v)}
+            checked={prefs.enable_voice_navigation}
+            onChange={(v) => updatePref('enable_voice_navigation', v)}
           />
           <PreferenceToggle
             id="dwell-click"
             label="Ko'z bilan bosish"
             description="Kursorni ushlab turish orqali bosish"
-            checked={prefs.dwellClicking}
-            onChange={(v) => updatePref('dwellClicking', v)}
+            checked={prefs.enable_dwell_clicking}
+            onChange={(v) => updatePref('enable_dwell_clicking', v)}
           />
           <PreferenceToggle
             id="large-targets"
             label="Katta bosish maydonlari"
             description="Barcha tugmalar va havolalarni kattalashtiradi"
-            checked={prefs.largeClickTargets}
-            onChange={(v) => updatePref('largeClickTargets', v)}
+            checked={prefs.large_click_targets}
+            onChange={(v) => updatePref('large_click_targets', v)}
+          />
+          <Select
+            label="Asosiy boshqarish usuli"
+            options={[
+              { value: 'keyboard', label: 'Klaviatura' },
+              { value: 'voice', label: 'Ovoz' },
+              { value: 'switch', label: 'Switch qurilma' },
+              { value: 'eye_tracking', label: "Ko'z bilan boshqarish" },
+            ]}
+            value={prefs.preferred_input_method}
+            onChange={(e) => updatePref('preferred_input_method', e.target.value as AccessibilityPreferences['preferred_input_method'])}
           />
         </div>
       ),
@@ -203,28 +237,38 @@ export function AccessibilityPage() {
       icon: Brain,
       title: "Kognitiv imkoniyatlar",
       description: "Sodda til va o'qishni osonlashtirish",
-      prefs: (
+      content: (
         <div className="space-y-2">
           <PreferenceToggle
             id="simple-lang"
             label="Sodda til rejimi"
             description="Barcha matnlarni sodda tilda ko'rsatadi"
-            checked={prefs.simpleLanguage}
-            onChange={(v) => updatePref('simpleLanguage', v)}
+            checked={prefs.simple_language_mode}
+            onChange={(v) => updatePref('simple_language_mode', v)}
           />
           <PreferenceToggle
             id="reading-guide"
             label="O'qish yo'riqnomasi"
             description="Satrlarni ajratib ko'rsatuvchi chiziq"
-            checked={prefs.readingGuide}
-            onChange={(v) => updatePref('readingGuide', v)}
+            checked={prefs.reading_guide}
+            onChange={(v) => updatePref('reading_guide', v)}
           />
           <PreferenceToggle
             id="hide-distractions"
             label="Chalg'ituvchi elementlarni yashirish"
-            description="Reklama va ortiqcha elementlarni olib tashlaydi"
-            checked={prefs.hideDistractions}
-            onChange={(v) => updatePref('hideDistractions', v)}
+            description="Ortiqcha animatsiyalarni olib tashlaydi"
+            checked={prefs.hide_distracting_elements}
+            onChange={(v) => updatePref('hide_distracting_elements', v)}
+          />
+          <Select
+            label="O'qish darajasi"
+            options={[
+              { value: 'simple', label: 'Sodda' },
+              { value: 'standard', label: 'Standart' },
+              { value: 'advanced', label: "Ilg'or" },
+            ]}
+            value={prefs.reading_level}
+            onChange={(e) => updatePref('reading_level', e.target.value as AccessibilityPreferences['reading_level'])}
           />
         </div>
       ),
@@ -234,18 +278,42 @@ export function AccessibilityPage() {
   return (
     <div className="space-y-6 max-w-3xl">
       {/* Page header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-          <Accessibility className="h-7 w-7 text-[#0050b3]" aria-hidden="true" />
-          {t('modules.accessibility')}
-        </h1>
-        <p className="text-gray-500 mt-1">
-          Platformani o'zingizga moslang — barcha sozlamalar saqlanadi
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+            <Accessibility className="h-7 w-7 text-[#0050b3]" aria-hidden="true" />
+            {t('modules.accessibility')}
+          </h1>
+          <p className="text-gray-500 mt-1">
+            Platformani o'zingizga moslang — barcha sozlamalar saqlanadi
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={resetToDefaults}>
+            <RotateCcw className="h-4 w-4" aria-hidden="true" />
+            Qaytarish
+          </Button>
+          <Button
+            onClick={saveToDatabase}
+            isLoading={saveStatus === 'saving'}
+            disabled={saveStatus === 'saving'}
+          >
+            {saveStatus === 'saved' ? (
+              <><CheckCircle className="h-4 w-4" aria-hidden="true" /> Saqlandi</>
+            ) : saveStatus === 'error' ? (
+              <><AlertTriangle className="h-4 w-4" aria-hidden="true" /> Xatolik</>
+            ) : (
+              <><Save className="h-5 w-5" aria-hidden="true" /> {t('save')}</>
+            )}
+          </Button>
+        </div>
       </div>
 
+      {/* Live preview notice */}
+      <LivePreviewBanner />
+
       {/* Preference sections */}
-      {categories.map(({ icon: Icon, title, description, prefs: prefContent }) => (
+      {categories.map(({ icon: Icon, title, description, content }) => (
         <Card key={title}>
           <CardHeader>
             <div className="flex items-center gap-3">
@@ -258,17 +326,9 @@ export function AccessibilityPage() {
               </div>
             </div>
           </CardHeader>
-          <CardContent>{prefContent}</CardContent>
+          <CardContent>{content}</CardContent>
         </Card>
       ))}
-
-      {/* Save button */}
-      <div className="sticky bottom-4 flex justify-end">
-        <Button size="lg" className="shadow-lg">
-          <Save className="h-5 w-5" aria-hidden="true" />
-          {t('save')}
-        </Button>
-      </div>
     </div>
   );
 }

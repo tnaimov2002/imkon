@@ -166,3 +166,131 @@ body {
   color: var(--color-bg);
   background-color: var(--color-primary);
 }
+
+/* ============================================
+   Accessibility: High Contrast (data-high-contrast)
+   Applied by useAccessibility hook
+   ============================================ */
+
+[data-high-contrast='black_on_white'] {
+  --color-bg: #ffffff;
+  --color-fg: #000000;
+  --color-primary: #000000;
+  --color-primary-light: #e0e0e0;
+  --color-focus: #ff6b00;
+}
+
+[data-high-contrast='white_on_black'] {
+  --color-bg: #000000;
+  --color-fg: #ffffff;
+  --color-primary: #80b8ff;
+  --color-primary-light: #1a1a2e;
+  --color-focus: #ff9e4d;
+}
+[data-high-contrast='white_on_black'] body {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+[data-high-contrast='yellow_on_black'] {
+  --color-bg: #000000;
+  --color-fg: #ffff00;
+  --color-primary: #ffff00;
+  --color-primary-light: #1a1a00;
+  --color-focus: #00ffff;
+}
+[data-high-contrast='yellow_on_black'] body {
+  background-color: #000000;
+  color: #ffff00;
+}
+
+/* ============================================
+   Accessibility: Color Blind Filters
+   ============================================ */
+
+[data-color-blind-mode='protanopia'] {
+  filter: url('#protanopia-filter');
+}
+[data-color-blind-mode='deuteranopia'] {
+  filter: url('#deuteranopia-filter');
+}
+[data-color-blind-mode='tritanopia'] {
+  filter: url('#tritanopia-filter');
+}
+
+/* ============================================
+   Accessibility: Reduce Motion (data-reduce-motion)
+   ============================================ */
+
+[data-reduce-motion='true'] *,
+[data-reduce-motion='true'] *::before,
+[data-reduce-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ============================================
+   Accessibility: Cursor Size
+   ============================================ */
+
+[data-cursor-size='large'] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='14' stroke='%23000' stroke-width='3' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23000'/%3E%3C/svg%3E") 16 16, auto;
+}
+
+[data-cursor-size='extra_large'] {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48'%3E%3Ccircle cx='24' cy='24' r='22' stroke='%23000' stroke-width='3' fill='%23fff'/%3E%3Ccircle cx='24' cy='24' r='5' fill='%23000'/%3E%3C/svg%3E") 24 24, auto;
+}
+
+/* ============================================
+   Accessibility: Large Click Targets
+   ============================================ */
+
+[data-large-targets='true'] a,
+[data-large-targets='true'] button,
+[data-large-targets='true'] [role='button'],
+[data-large-targets='true'] input,
+[data-large-targets='true'] select,
+[data-large-targets='true'] textarea {
+  min-height: 56px !important;
+  min-width: 56px !important;
+  padding: 12px 16px !important;
+}
+
+/* ============================================
+   Accessibility: Reading Guide
+   A horizontal line follows the cursor
+   ============================================ */
+
+[data-reading-guide='true'] {
+  position: relative;
+}
+
+/* Reading guide is implemented via JS mousemove overlay —
+   See AccessibilityPage for the ReadingGuideOverlay component */
+
+/* ============================================
+   Accessibility: Hide Distractions
+   ============================================ */
+
+[data-hide-distractions='true'] [data-decoration],
+[data-hide-distractions='true'] .animate-pulse,
+[data-hide-distractions='true'] .animate-bounce {
+  display: none !important;
+}
+
+/* ============================================
+   Accessibility: Enhanced Focus Styles
+   ============================================ */
+
+[data-focus-style='bold'] *:focus-visible {
+  outline-width: 4px !important;
+  outline-offset: 4px !important;
+}
+
+[data-focus-style='glow'] *:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(255, 107, 0, 0.3) !important;
+}

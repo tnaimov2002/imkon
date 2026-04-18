@@ -6,8 +6,12 @@ import { SignInForm } from '@/features/auth/SignInForm';
 import { SignUpFlow } from '@/features/auth/SignUpFlow';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { DashboardOverview } from '@/features/dashboard/DashboardOverview';
+import { ProfilePage } from '@/features/dashboard/profile/ProfilePage';
+import { SettingsPage } from '@/features/dashboard/settings/SettingsPage';
 import { EducationPage } from '@/features/education/EducationPage';
+import { CourseDetailPage } from '@/features/education/CourseDetailPage';
 import { EmploymentPage } from '@/features/employment/EmploymentPage';
+import { VacancyDetailPage } from '@/features/employment/VacancyDetailPage';
 import { HealthPage } from '@/features/health/HealthPage';
 import { SocialSupportPage } from '@/features/social/SocialSupportPage';
 import { AccessibilityPage } from '@/features/accessibility/AccessibilityPage';
@@ -121,8 +125,12 @@ export default function App() {
           {/* Protected dashboard routes */}
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<DashboardOverview />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="settings" element={<SettingsPage />} />
             <Route path="education" element={<EducationPage />} />
+            <Route path="education/:slug" element={<CourseDetailPage />} />
             <Route path="employment" element={<EmploymentPage />} />
+            <Route path="employment/:id" element={<VacancyDetailPage />} />
             <Route path="health" element={<HealthPage />} />
             <Route path="social" element={<SocialSupportPage />} />
             <Route path="accessibility" element={<AccessibilityPage />} />
