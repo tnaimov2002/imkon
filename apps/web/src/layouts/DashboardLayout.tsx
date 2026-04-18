@@ -6,6 +6,7 @@ import {
   HeartPulse,
   Users,
   Accessibility,
+  Compass,
   User,
   Settings,
   LogOut,
@@ -21,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { AIChatWidget } from '@/components/AIChatWidget';
 
 const NAV_ITEMS = [
+  { path: '/dashboard/recovery', icon: Compass, labelKey: 'modules.recovery', isRecovery: true },
   { path: '/dashboard/education', icon: GraduationCap, labelKey: 'modules.education' },
   { path: '/dashboard/employment', icon: Building2, labelKey: 'modules.employment' },
   { path: '/dashboard/health', icon: HeartPulse, labelKey: 'modules.health' },
@@ -88,8 +90,9 @@ export function DashboardLayout() {
 
           {/* Nav links */}
           <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
-            {NAV_ITEMS.map(({ path, icon: Icon, labelKey }) => {
+            {NAV_ITEMS.map(({ path, icon: Icon, labelKey, ...rest }) => {
               const isActive = location.pathname.startsWith(path);
+              const isRecovery = 'isRecovery' in rest && rest.isRecovery;
               return (
                 <Link
                   key={path}
@@ -98,9 +101,14 @@ export function DashboardLayout() {
                   className={cn(
                     'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors min-h-[44px]',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b00]',
+                    isRecovery && 'sidebar-recovery-accent',
                     isActive
-                      ? 'bg-[#0050b3]/10 text-[#0050b3]'
-                      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
+                      ? isRecovery
+                        ? 'bg-emerald-50 text-emerald-700 border-l-[3px] border-emerald-600'
+                        : 'bg-[#0050b3]/10 text-[#0050b3]'
+                      : isRecovery
+                        ? 'text-emerald-700 hover:bg-emerald-50'
+                        : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900',
                   )}
                   aria-current={isActive ? 'page' : undefined}
                 >

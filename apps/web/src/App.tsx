@@ -15,6 +15,7 @@ import { VacancyDetailPage } from '@/features/employment/VacancyDetailPage';
 import { HealthPage } from '@/features/health/HealthPage';
 import { SocialSupportPage } from '@/features/social/SocialSupportPage';
 import { AccessibilityPage } from '@/features/accessibility/AccessibilityPage';
+import { RecoveryPage } from '@/features/recovery/RecoveryPage';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -131,6 +132,7 @@ export default function App() {
             <Route path="education/:slug" element={<CourseDetailPage />} />
             <Route path="employment" element={<EmploymentPage />} />
             <Route path="employment/:id" element={<VacancyDetailPage />} />
+            <Route path="recovery" element={<RecoveryPage />} />
             <Route path="health" element={<HealthPage />} />
             <Route path="social" element={<SocialSupportPage />} />
             <Route path="accessibility" element={<AccessibilityPage />} />

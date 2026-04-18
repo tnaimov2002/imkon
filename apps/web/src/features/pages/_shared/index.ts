@@ -9,3 +9,4 @@ export { TableOfContents } from './TableOfContents';
 export { LastUpdatedBadge } from './LastUpdatedBadge';
 export { BackToTop } from './BackToTop';
 export { AccordionGroup, type AccordionItem } from './AccordionGroup';
+export { DeveloperContactCard } from './DeveloperContactCard';

@@ -4,12 +4,13 @@ import { Link } from 'react-router-dom';
 import {
   GraduationCap, Building2, HeartPulse, Users, Accessibility,
   ArrowRight, TrendingUp, Calendar, Bell, BookOpen, Briefcase,
-  Heart, MessageSquare, Loader2, Sparkles, Target, Shield,
+  Heart, MessageSquare, Loader2, Sparkles, Target, Shield, Compass,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { supabase } from '@/lib/supabase';
+import '@/features/recovery/recovery.css';
 
 interface DashboardStats {
   courses_total: number;
@@ -168,6 +169,31 @@ export function DashboardOverview() {
           ))}
         </div>
       )}
+
+      {/* ── Recovery Module Hero Card ── */}
+      <Link to="/dashboard/recovery" className="block" style={{ textDecoration: 'none' }}>
+        <div className="recovery-dashboard-hero">
+          <div className="recovery-dashboard-hero__content">
+            <div className="recovery-dashboard-hero__text">
+              <div className="recovery-dashboard-hero__badge">
+                <Sparkles size={12} aria-hidden="true" />
+                {t('recovery:dashboard_card.badge', 'Yangi')}
+              </div>
+              <h2 className="recovery-dashboard-hero__title">
+                {t('recovery:dashboard_card.title', "Sog'ayish yo'li")}
+              </h2>
+              <p className="recovery-dashboard-hero__desc">
+                {t('recovery:dashboard_card.desc', 'Tibbiy hujjatlaringiz asosida AI yordamida shaxsiy reabilitatsiya rejasi oling')}
+              </p>
+            </div>
+            <div className="recovery-dashboard-hero__cta" role="button">
+              <Compass size={18} aria-hidden="true" />
+              {t('recovery:dashboard_card.cta', 'Boshlash')}
+              <ArrowRight size={16} aria-hidden="true" />
+            </div>
+          </div>
+        </div>
+      </Link>
 
       {/* ── Module Navigation Cards ── */}
       <div>

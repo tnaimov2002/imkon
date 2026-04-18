@@ -1,7 +1,6 @@
 {
   "nav": {
     "modules": "Modullar",
-    "stories": "Hikoyalar",
     "partners": "Hamkorlar",
     "help": "Yordam",
     "sign_in": "Kirish",
@@ -11,8 +10,7 @@
     "headline": "Har bir inson uchun teng imkoniyatlar",
     "sub": "IMKON — O'zbekistondagi nogironligi bo'lgan shaxslar uchun ta'lim, ish, salomatlik va ijtimoiy qo'llab-quvvatlashni birlashtirgan zamonaviy AI platformasi.",
     "cta_primary": "Bepul boshlash",
-    "cta_secondary": "Platformani o'rganish",
-    "trust": "Bepul · Davlat tomonidan qo'llab-quvvatlanadi · 100% maxfiy"
+    "cta_secondary": "Platformani o'rganish"
   },
   "stats": {
     "people": "O'zbekistondagi nogironligi bo'lgan shaxslar",
@@ -98,21 +96,6 @@
     "f5_title": "Til adaptatsiyasi",
     "f5_desc": "Kontentni sodda tilga yoki boshqa tillarga tarjima qiladi"
   },
-  "testimonials": {
-    "heading": "Muvaffaqiyat hikoyalari",
-    "t1_name": "Aziza, 24 yosh",
-    "t1_city": "Toshkent",
-    "t1_quote": "IMKON Ta'lim orqali Frontend Developer kasbini o'rgandim. Endi xalqaro kompaniyada uydan ishlayman.",
-    "t1_module": "Ta'lim",
-    "t2_name": "Bobur, 31 yosh",
-    "t2_city": "Samarqand",
-    "t2_quote": "VITEK hujjatimni AI tahlil qilib, menga tegishli barcha imtiyozlarni ko'rsatdi. Oldin bilmagan ekanman.",
-    "t2_module": "Salomatlik",
-    "t3_name": "Dilnoza, 28 yosh",
-    "t3_city": "Buxoro",
-    "t3_quote": "Ko'ngilli dastur orqali haftada 3 marta yordam olaman. IMKON hayotimni o'zgartirdi.",
-    "t3_module": "Ijtimoiy yordam"
-  },
   "partners": {
     "heading": "Hamkorlar va qo'llab-quvvatlovchilar",
     "p1": "Mehnat va aholini ijtimoiy himoya qilish vazirligi",
@@ -128,12 +111,24 @@
     "cta_primary": "Hoziroq boshlash",
     "cta_secondary": "Demo ko'rish"
   },
+  "developer_contact": {
+    "heading": "Tizim dasturchisi",
+    "subtitle": "Loyiha muallifi va texnik lider bilan bog'laning",
+    "role": "Loyiha muallifi va Full-Stack dasturchi",
+    "bio": "To'lqinjon Naimov — IMKON platformasining asoschisi va asosiy dasturchisi. Nogironligi bo'lgan shaxslar uchun zamonaviy AI texnologiyalar yordamida teng imkoniyatlar yaratish uning asosiy maqsadi hisoblanadi.",
+    "telegram_button": "Telegramda yozish",
+    "telegram_aria_label": "To'lqinjon Naimov bilan Telegram orqali bog'lanish",
+    "phone_aria_label": "To'lqinjon Naimovga qo'ng'iroq qilish",
+    "email_aria_label": "To'lqinjon Naimovga email yuborish",
+    "photo_alt": "To'lqinjon Naimov — IMKON tizim dasturchisi"
+  },
   "footer": {
     "tagline": "Har bir inson uchun teng imkoniyatlar",
     "col_modules": "Modullar",
     "col_users": "Foydalanuvchilar uchun",
     "col_org": "Tashkilot",
     "col_legal": "Huquqiy",
+    "col_developer": "Tizim dasturchisi",
     "help": "Yordam",
     "faq": "FAQ",
     "contact": "Bog'lanish",

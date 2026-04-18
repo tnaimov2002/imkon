@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { PageLayout, PageHeader, Breadcrumbs, FeedbackWidget } from '../_shared';
-import { Mail, Phone, MapPin, MessageCircle, Clock, Send, CheckCircle } from 'lucide-react';
+import { PageLayout, PageHeader, Breadcrumbs, FeedbackWidget, DeveloperContactCard } from '../_shared';
+import { Mail, Phone, MapPin, Clock, Send, CheckCircle } from 'lucide-react';
 import { Input, Textarea, Select, Button } from '@/components/ui';
 
 const CONTACT_CHANNELS = [
-  { icon: Mail, title: "Email", value: "salom@imkon.uz", sub: "Javob: 1 ish kuni", href: "mailto:salom@imkon.uz" },
-  { icon: Phone, title: "Telefon", value: "+998 (XX) XXX-XX-XX", sub: "Dush-Jum: 9:00–18:00", href: "tel:+998XXXXXXXXX" },
-  { icon: MessageCircle, title: "Telegram", value: "@imkon_support", sub: "Javob: 2 soat", href: "https://t.me/imkon_support" },
-  { icon: MapPin, title: "Manzil", value: "Buxoro shahri, O'zbekiston", sub: "Qabul: oldindan kelishilgan holda", href: undefined },
+  { icon: Mail, title: "Email", value: "tnaimov2002@gmail.com", sub: "Javob: 1 ish kuni", href: "mailto:tnaimov2002@gmail.com", ariaLabel: "Email yuborish: tnaimov2002@gmail.com", external: false },
+  { icon: Phone, title: "Telefon", value: "+998 90 412 50 00", sub: "Dush-Jum: 9:00–18:00", href: "tel:+998904125000", ariaLabel: "Qo'ng'iroq qilish: +998 90 412 50 00", external: false },
+  { icon: Send, title: "Telegram", value: "@Tolqinjon_naimov", sub: "Javob: 2 soat", href: "https://t.me/Tolqinjon_naimov", ariaLabel: "Telegramda yozish: @Tolqinjon_naimov", external: true },
+  { icon: MapPin, title: "Manzil", value: "Buxoro shahri, O'zbekiston", sub: "Qabul: oldindan kelishilgan holda", href: undefined, ariaLabel: undefined, external: false },
 ];
 
 const TOPIC_OPTIONS = [
@@ -63,15 +63,20 @@ export function ContactPage() {
       <section className="page-section" aria-label="Aloqa kanallari">
         <div className="page-container">
           <div className="page-feature-grid page-feature-grid--4col">
-            {CONTACT_CHANNELS.map(({ icon: Icon, title, value, sub, href }) => (
+            {CONTACT_CHANNELS.map(({ icon: Icon, title, value, sub, href, ariaLabel, external }) => (
               <div key={title} className="page-feature-card" style={{ textAlign: 'center' }}>
                 <div className="page-feature-card__icon" style={{ background: 'var(--page-bg-accent)', margin: '0 auto 12px' }}>
                   <Icon size={22} style={{ color: 'var(--page-primary)' }} aria-hidden="true" />
                 </div>
                 <h3 className="page-feature-card__title">{title}</h3>
                 {href ? (
-                  <a href={href} style={{ color: 'var(--page-primary)', fontWeight: 500, textDecoration: 'none', fontSize: '0.9375rem' }}>
-                    {value}
+                  <a
+                    href={href}
+                    aria-label={ariaLabel}
+                    {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    style={{ color: 'var(--page-primary)', fontWeight: 500, textDecoration: 'none', fontSize: '0.9375rem' }}
+                  >
+                    {value}{external ? <span className="sr-only"> (yangi oynada ochiladi)</span> : null}
                   </a>
                 ) : (
                   <p style={{ color: 'var(--page-fg)', fontWeight: 500, margin: 0, fontSize: '0.9375rem' }}>{value}</p>
@@ -185,6 +190,13 @@ export function ContactPage() {
               </Button>
             </form>
           )}
+        </div>
+      </section>
+
+      {/* Developer contact */}
+      <section className="page-section" aria-label="Tizim dasturchisi">
+        <div className="page-container page-container--narrow">
+          <DeveloperContactCard variant="full" />
         </div>
       </section>
 

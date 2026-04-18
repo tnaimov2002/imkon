@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { MODULES, type ModuleConfig } from './data/modules';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { DeveloperContactCard } from '@/features/pages/_shared/DeveloperContactCard';
 import { useState, useEffect, useRef } from 'react';
 
 /* ============================================================
@@ -45,7 +46,6 @@ function LandingHeader() {
 
   const navLinks = [
     { href: '#modules', label: t('nav.modules') },
-    { href: '#stories', label: t('nav.stories') },
     { href: '#partners', label: t('nav.partners') },
     { href: '#help', label: t('nav.help') },
   ];
@@ -140,8 +140,6 @@ function HeroSection() {
             {t('hero.cta_secondary')}
           </a>
         </div>
-
-        <p className="landing-hero__trust">{t('hero.trust')}</p>
       </div>
 
       {/* Scroll indicator */}
@@ -376,43 +374,7 @@ function AIFeatures() {
   );
 }
 
-/* ============================================================
-   SECTION 8: TESTIMONIALS
-   ============================================================ */
 
-function Testimonials() {
-  const { t } = useTranslation('landing');
-
-  const items = [
-    { nameKey: 't1_name', cityKey: 't1_city', quoteKey: 't1_quote', moduleKey: 't1_module', color: '#1e40af' },
-    { nameKey: 't2_name', cityKey: 't2_city', quoteKey: 't2_quote', moduleKey: 't2_module', color: '#be123c' },
-    { nameKey: 't3_name', cityKey: 't3_city', quoteKey: 't3_quote', moduleKey: 't3_module', color: '#b45309' },
-  ];
-
-  return (
-    <section id="stories" className="landing-section" aria-labelledby="testimonials-heading">
-      <div className="landing-container">
-        <h2 id="testimonials-heading" className="landing-section__heading">{t('testimonials.heading')}</h2>
-
-        <div className="landing-testimonials-grid">
-          {items.map(({ nameKey, cityKey, quoteKey, moduleKey, color }) => (
-            <blockquote key={nameKey} className="landing-testimonial">
-              <div className="landing-testimonial__avatar" style={{ backgroundColor: color }} aria-hidden="true">
-                {t(`testimonials.${nameKey}`).charAt(0)}
-              </div>
-              <p className="landing-testimonial__quote">"{t(`testimonials.${quoteKey}`)}"</p>
-              <footer className="landing-testimonial__footer">
-                <cite className="landing-testimonial__name">{t(`testimonials.${nameKey}`)}</cite>
-                <span className="landing-testimonial__city">{t(`testimonials.${cityKey}`)}</span>
-                <span className="landing-testimonial__module" style={{ color }}>{t(`testimonials.${moduleKey}`)}</span>
-              </footer>
-            </blockquote>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
 
 /* ============================================================
    SECTION 9: PARTNERS
@@ -543,6 +505,12 @@ function LandingFooter() {
               <Link key={key} to={to} className="landing-footer__link">{t(`footer.${key}`)}</Link>
             ))}
           </div>
+
+          {/* Developer */}
+          <div className="landing-footer__col">
+            <h3 className="landing-footer__col-title">{t('footer.col_developer')}</h3>
+            <DeveloperContactCard variant="compact" />
+          </div>
         </div>
 
         <div className="landing-footer__bottom">
@@ -571,7 +539,6 @@ export function LandingPage() {
         <HowItWorks />
         <AccessibilityCommitment />
         <AIFeatures />
-        <Testimonials />
         <Partners />
         <FinalCTA />
       </main>

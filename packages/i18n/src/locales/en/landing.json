@@ -1,7 +1,6 @@
 {
   "nav": {
     "modules": "Modules",
-    "stories": "Stories",
     "partners": "Partners",
     "help": "Help",
     "sign_in": "Sign In",
@@ -11,8 +10,7 @@
     "headline": "Equal opportunities for every person",
     "sub": "IMKON — a modern AI platform uniting education, employment, health, and social support for persons with disabilities in Uzbekistan.",
     "cta_primary": "Start for free",
-    "cta_secondary": "Explore the platform",
-    "trust": "Free · Government-supported · 100% confidential"
+    "cta_secondary": "Explore the platform"
   },
   "stats": {
     "people": "Persons with disabilities in Uzbekistan",
@@ -98,21 +96,6 @@
     "f5_title": "Language adaptation",
     "f5_desc": "Translates content to simple language or other languages"
   },
-  "testimonials": {
-    "heading": "Success stories",
-    "t1_name": "Aziza, age 24",
-    "t1_city": "Tashkent",
-    "t1_quote": "Through IMKON Education I learned the Frontend Developer profession. Now I work from home at an international company.",
-    "t1_module": "Education",
-    "t2_name": "Bobur, age 31",
-    "t2_city": "Samarkand",
-    "t2_quote": "AI analyzed my VTEK document and showed me all the benefits I was entitled to. I didn't know about them before.",
-    "t2_module": "Health",
-    "t3_name": "Dilnoza, age 28",
-    "t3_city": "Bukhara",
-    "t3_quote": "Through the volunteer program I receive help 3 times a week. IMKON changed my life.",
-    "t3_module": "Social Support"
-  },
   "partners": {
     "heading": "Partners and supporters",
     "p1": "Ministry of Employment and Poverty Reduction",
@@ -128,12 +111,24 @@
     "cta_primary": "Start now",
     "cta_secondary": "Watch demo"
   },
+  "developer_contact": {
+    "heading": "System Developer",
+    "subtitle": "Connect with the project author and technical lead",
+    "role": "Project Founder & Full-Stack Developer",
+    "bio": "To'lqinjon Naimov is the founder and lead developer of the IMKON platform. His primary goal is to create equal opportunities for persons with disabilities using modern AI technologies.",
+    "telegram_button": "Message on Telegram",
+    "telegram_aria_label": "Contact To'lqinjon Naimov via Telegram",
+    "phone_aria_label": "Call To'lqinjon Naimov",
+    "email_aria_label": "Email To'lqinjon Naimov",
+    "photo_alt": "To'lqinjon Naimov — IMKON system developer"
+  },
   "footer": {
     "tagline": "Equal opportunities for every person",
     "col_modules": "Modules",
     "col_users": "For Users",
     "col_org": "Organization",
     "col_legal": "Legal",
+    "col_developer": "System Developer",
     "help": "Help",
     "faq": "FAQ",
     "contact": "Contact",
