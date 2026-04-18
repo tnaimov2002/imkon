@@ -7,21 +7,25 @@ import uzAuth from './locales/uz/auth.json';
 import uzLanding from './locales/uz/landing.json';
 import uzPages from './locales/uz/pages.json';
 import uzRecovery from './locales/uz/recovery.json';
+import uzEducation from './locales/uz/education.json';
 import uzCyrlCommon from './locales/uz-cyrl/common.json';
 import uzCyrlAuth from './locales/uz-cyrl/auth.json';
 import uzCyrlLanding from './locales/uz-cyrl/landing.json';
 import uzCyrlPages from './locales/uz-cyrl/pages.json';
 import uzCyrlRecovery from './locales/uz-cyrl/recovery.json';
+import uzCyrlEducation from './locales/uz-cyrl/education.json';
 import ruCommon from './locales/ru/common.json';
 import ruAuth from './locales/ru/auth.json';
 import ruLanding from './locales/ru/landing.json';
 import ruPages from './locales/ru/pages.json';
 import ruRecovery from './locales/ru/recovery.json';
+import ruEducation from './locales/ru/education.json';
 import enCommon from './locales/en/common.json';
 import enAuth from './locales/en/auth.json';
 import enLanding from './locales/en/landing.json';
 import enPages from './locales/en/pages.json';
 import enRecovery from './locales/en/recovery.json';
+import enEducation from './locales/en/education.json';
 
 export const SUPPORTED_LANGUAGES = ['uz', 'uz-cyrl', 'ru', 'en'] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
@@ -35,10 +39,10 @@ export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
 };
 
 const resources = {
-  uz: { common: uzCommon, auth: uzAuth, landing: uzLanding, pages: uzPages, recovery: uzRecovery },
-  'uz-cyrl': { common: uzCyrlCommon, auth: uzCyrlAuth, landing: uzCyrlLanding, pages: uzCyrlPages, recovery: uzCyrlRecovery },
-  ru: { common: ruCommon, auth: ruAuth, landing: ruLanding, pages: ruPages, recovery: ruRecovery },
-  en: { common: enCommon, auth: enAuth, landing: enLanding, pages: enPages, recovery: enRecovery },
+  uz: { common: uzCommon, auth: uzAuth, landing: uzLanding, pages: uzPages, recovery: uzRecovery, education: uzEducation },
+  'uz-cyrl': { common: uzCyrlCommon, auth: uzCyrlAuth, landing: uzCyrlLanding, pages: uzCyrlPages, recovery: uzCyrlRecovery, education: uzCyrlEducation },
+  ru: { common: ruCommon, auth: ruAuth, landing: ruLanding, pages: ruPages, recovery: ruRecovery, education: ruEducation },
+  en: { common: enCommon, auth: enAuth, landing: enLanding, pages: enPages, recovery: enRecovery, education: enEducation },
 };
 
 i18n.use(initReactI18next).init({
@@ -46,7 +50,7 @@ i18n.use(initReactI18next).init({
   lng: DEFAULT_LANGUAGE,
   fallbackLng: ['uz', 'uz-cyrl', 'ru', 'en'],
   defaultNS: 'common',
-  ns: ['common', 'auth', 'landing', 'pages', 'recovery'],
+  ns: ['common', 'auth', 'landing', 'pages', 'recovery', 'education'],
   interpolation: {
     escapeValue: false, // React already escapes
   },
