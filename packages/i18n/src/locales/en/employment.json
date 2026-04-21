@@ -1,0 +1,56 @@
+{
+  "welcome": {
+    "title": "Find the right job with AI assistance",
+    "sub": "Tell us about your specialization and skills — AI will find the best matching vacancies for you",
+    "ai_option_title": "Find a job with AI",
+    "ai_option_sub": "Chat with AI about my specialization (5-10 minutes)",
+    "skip_option_title": "Browse myself",
+    "skip_option_sub": "Go directly to browsing available vacancies",
+    "choose_path": "Choose your path",
+    "how_it_works": "How does AI work?",
+    "step1": "AI chats with you (specialization, skills, preferences)",
+    "step2": "AI analyzes (selects positions matching your abilities)",
+    "step3": "List of vacancies and companies (with detailed information)",
+    "helper_text": "Whichever path you choose, you can change it at any time",
+    "returning_title": "Jobs",
+    "returning_sub": "Browse open positions",
+    "returning_sub_with_spec": "Your specialization: {{spec}}",
+    "active_apps": "Active applications",
+    "cv_count": "Resumes",
+    "total_apps": "Total applications",
+    "browse_vacancies": "Browse vacancies",
+    "reassess": "Retake assessment",
+    "update_cv": "Update resume"
+  },
+  "chat": {
+    "aria_label": "AI chat",
+    "greeting": "Hello! I'll help you find the right job. First question — what kind of work can you do? What areas do you have experience in?",
+    "question_count": "Question {{count}}/8",
+    "exit_btn": "Skip to jobs",
+    "placeholder": "Type your answer...",
+    "input_label": "Type a message",
+    "send": "Send",
+    "typing": "AI is typing...",
+    "complete": "Thank you! Now I'll find matching vacancies for you...",
+    "error": "Sorry, an error occurred. Please try again."
+  },
+  "exit_modal": {
+    "title": "Want to stop the conversation?",
+    "body": "Your current answers will be saved. You can continue later or start over.",
+    "continue": "Continue conversation",
+    "save_resume": "Save and continue later",
+    "skip_to_catalog": "Skip to jobs"
+  },
+  "catalog": {
+    "title_recommended": "Recommended vacancies for you",
+    "title_all": "Open positions",
+    "hint_text": "Find the best matching vacancies with AI. Just 5-10 minutes for personalized recommendations.",
+    "hint_action": "Start with AI",
+    "search_placeholder": "Search vacancies, companies, or skills...",
+    "search_label": "Search",
+    "filters": "Filters",
+    "pwd_only": "PWD-friendly",
+    "clear_filters": "Clear",
+    "no_results": "No vacancies found. Try changing your filters."
+  }
+}

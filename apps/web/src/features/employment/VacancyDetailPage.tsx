@@ -12,6 +12,7 @@ import { Dialog, useDialog } from '@/components/ui/Dialog';
 import { Textarea } from '@/components/ui/Textarea';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { supabase } from '@/lib/supabase';
+import type { Vacancy as VacancyProp } from './employmentApi';
 
 interface VacancyDetail {
   id: string;
@@ -54,7 +55,7 @@ function formatSalary(min: number | null, max: number | null): string {
   return `${fmt(max!)} gacha so'm`;
 }
 
-export function VacancyDetailPage() {
+export function VacancyDetailPage({ vacancy: propVacancy, onBack }: { vacancy?: VacancyProp; onBack?: () => void } = {}) {
   const { id } = useParams<{ id: string }>();
   const { session } = useAuth();
   const applyDialog = useDialog();
@@ -66,6 +67,40 @@ export function VacancyDetailPage() {
   const [coverLetter, setCoverLetter] = useState('');
 
   useEffect(() => {
+    // If vacancy passed as prop, use it directly
+    if (propVacancy) {
+      setVacancy({
+        id: propVacancy.id,
+        title: propVacancy.title,
+        description_md: propVacancy.description_md ?? null,
+        responsibilities: propVacancy.responsibilities ?? null,
+        requirements: propVacancy.requirements ?? null,
+        benefits: (propVacancy.benefits_details as string[] | undefined) ?? null,
+        employment_type: propVacancy.employment_type,
+        work_arrangement: propVacancy.work_arrangement,
+        salary_min_uzs: propVacancy.salary_min_uzs,
+        salary_max_uzs: propVacancy.salary_max_uzs,
+        suitable_for_disabilities: propVacancy.suitable_for_disabilities ?? null,
+        workplace_adaptations: propVacancy.workplace_adaptations ?? null,
+        required_skills: propVacancy.required_skills ?? null,
+        experience_years_min: propVacancy.experience_years_min ?? null,
+        status: propVacancy.status,
+        created_at: propVacancy.created_at,
+        org_name: propVacancy.org_name ?? null,
+        org_region: propVacancy.org_region ?? null,
+        org_logo: propVacancy.org_logo ?? null,
+        org_website: null,
+        org_industry: propVacancy.industry ?? null,
+        org_description: null,
+        pwd_friendly_score: propVacancy.org_pwd_score ?? null,
+        org_verified: propVacancy.org_verified ?? false,
+        total_pwd_employees: null,
+        application_count: 0,
+      });
+      setLoading(false);
+      return;
+    }
+
     if (!id) return;
     let cancelled = false;
     (async () => {
@@ -78,7 +113,7 @@ export function VacancyDetailPage() {
       finally { if (!cancelled) setLoading(false); }
     })();
     return () => { cancelled = true; };
-  }, [id]);
+  }, [id, propVacancy]);
 
   const handleApply = useCallback(async () => {
     if (!vacancy || !session) return;
@@ -113,9 +148,15 @@ export function VacancyDetailPage() {
   return (
     <div className="space-y-6 max-w-4xl">
       <nav aria-label="Breadcrumb">
-        <Link to="/dashboard/employment" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#0050b3] transition-colors">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />Vakansiyalar
-        </Link>
+        {onBack ? (
+          <button onClick={onBack} className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#0050b3] transition-colors bg-transparent border-none cursor-pointer">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />Vakansiyalar
+          </button>
+        ) : (
+          <Link to="/dashboard/employment" className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#0050b3] transition-colors">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />Vakansiyalar
+          </Link>
+        )}
       </nav>
 
       {/* Hero */}
