@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "quick_actions": "Quick Actions"
+  },
+  "nav": {
+    "discover": "Find Activities",
+    "trainers": "Trainers",
+    "programs": "Programs",
+    "routine": "My Routine",
+    "teams": "Teams",
+    "paralympic": "Paralympic",
+    "nutrition": "Nutrition"
+  },
+  "today_workout": "Today's Workouts",
+  "upcoming_events": "Upcoming Events",
+  "view_all": "View All"
+}

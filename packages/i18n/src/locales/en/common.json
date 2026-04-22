@@ -33,7 +33,12 @@
     "recovery": "Recovery Pathway",
     "oila": "Family",
     "bolalar": "Children",
-    "mentor": "Mentor"
+    "mentor": "Mentor",
+    "sports": "Sports & Fitness",
+    "culture": "Culture & Arts",
+    "marketplace": "Marketplace",
+    "tourism": "Tourism",
+    "housing": "Housing"
   },
   "nav": {
     "home": "Home",

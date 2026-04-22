@@ -1,0 +1,624 @@
+/* ═══════════════════════════════════════════
+   IMKON Madaniyat va San'at — Design System
+   Theme: Indigo → Violet → Fuchsia gradients
+   ═══════════════════════════════════════════ */
+
+:root {
+  --cu-50: #eef2ff;
+  --cu-100: #e0e7ff;
+  --cu-200: #c7d2fe;
+  --cu-300: #a5b4fc;
+  --cu-400: #818cf8;
+  --cu-500: #6366f1;
+  --cu-600: #4f46e5;
+  --cu-700: #4338ca;
+  --cu-800: #3730a3;
+  --cu-900: #312e81;
+  --cu-violet: #8b5cf6;
+  --cu-fuchsia: #d946ef;
+  --cu-gradient: linear-gradient(135deg, #4f46e5, #6366f1, #8b5cf6);
+  --cu-gradient-warm: linear-gradient(135deg, #4f46e5, #7c3aed, #d946ef);
+  --cu-gradient-hero: linear-gradient(135deg, #312e81 0%, #4f46e5 40%, #8b5cf6 70%, #d946ef 100%);
+  --cu-shadow: 0 4px 20px rgba(79, 70, 229, 0.15);
+  --cu-shadow-lg: 0 8px 32px rgba(79, 70, 229, 0.2);
+}
+
+/* ── Hero ─────────────────────────────── */
+.cu-hero {
+  background: var(--cu-gradient-hero);
+  border-radius: 20px;
+  padding: 2.5rem;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.cu-hero::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -15%;
+  width: 380px;
+  height: 380px;
+  background: radial-gradient(circle, rgba(255,255,255,0.07) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.cu-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 999px;
+  padding: 0.35rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.cu-hero-title {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+.cu-hero-sub {
+  font-size: 1rem;
+  opacity: 0.9;
+  max-width: 520px;
+  line-height: 1.5;
+}
+
+.cu-hero-stats {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.cu-hero-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(6px);
+  border-radius: 12px;
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+}
+
+.cu-hero-stat strong { font-size: 1.1rem; }
+
+/* ── Tabs ─────────────────────────────── */
+.cu-tabs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
+  scrollbar-width: none;
+}
+.cu-tabs::-webkit-scrollbar { display: none; }
+
+.cu-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 10px;
+  background: white;
+  border: 1.5px solid #e5e7eb;
+  color: #6b7280;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  min-height: 44px;
+}
+
+.cu-tab:hover {
+  border-color: var(--cu-400);
+  color: var(--cu-700);
+  background: var(--cu-50);
+}
+
+.cu-tab.active {
+  background: var(--cu-gradient);
+  color: white;
+  border-color: transparent;
+  box-shadow: var(--cu-shadow);
+}
+
+/* ── Card Grid ────────────────────────── */
+.cu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.cu-grid-sm {
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+
+.cu-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid #f3f4f6;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  cursor: pointer;
+}
+
+.cu-card:hover {
+  border-color: var(--cu-300);
+  box-shadow: var(--cu-shadow);
+  transform: translateY(-3px);
+}
+
+.cu-card:focus-visible {
+  outline: 2px solid var(--cu-500);
+  outline-offset: 2px;
+}
+
+.cu-card-banner {
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.8rem;
+  position: relative;
+}
+
+.cu-card-body {
+  padding: 1.25rem;
+}
+
+.cu-card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.35rem;
+}
+
+.cu-card-desc {
+  font-size: 0.8rem;
+  color: #6b7280;
+  line-height: 1.4;
+  margin-bottom: 0.75rem;
+}
+
+.cu-card-meta {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* ── Event Cards ──────────────────────── */
+.cu-event-card {
+  background: white;
+  border-radius: 14px;
+  padding: 1.25rem;
+  border: 1.5px solid #f3f4f6;
+  display: flex;
+  gap: 1rem;
+  transition: all 0.2s;
+  margin-bottom: 0.75rem;
+}
+
+.cu-event-card:hover {
+  border-color: var(--cu-300);
+  box-shadow: var(--cu-shadow);
+}
+
+.cu-event-date {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--cu-50);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cu-event-date .day {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--cu-700);
+  line-height: 1;
+}
+
+.cu-event-date .month {
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: var(--cu-600);
+  text-transform: uppercase;
+}
+
+.cu-event-title {
+  font-weight: 700;
+  color: #111827;
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+
+.cu-event-loc {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+/* ── Badges ───────────────────────────── */
+.cu-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.cu-badge-indigo { background: var(--cu-50); color: var(--cu-700); border: 1px solid var(--cu-200); }
+.cu-badge-violet { background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; }
+.cu-badge-fuchsia { background: #fdf4ff; color: #a21caf; border: 1px solid #f5d0fe; }
+.cu-badge-amber { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.cu-badge-emerald { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+
+/* ── Accessibility Badges (small icons) */
+.cu-a11y-badges {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.cu-a11y-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  background: var(--cu-50);
+  border: 1px solid var(--cu-200);
+}
+
+/* ── Museum / Tour Cards ──────────────── */
+.cu-tour-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid #f3f4f6;
+  transition: all 0.25s;
+}
+
+.cu-tour-card:hover {
+  border-color: var(--cu-300);
+  box-shadow: var(--cu-shadow);
+  transform: translateY(-2px);
+}
+
+.cu-tour-banner {
+  height: 120px;
+  background: var(--cu-gradient-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  position: relative;
+}
+
+.cu-tour-dur {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background: rgba(0,0,0,0.25);
+  backdrop-filter: blur(6px);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: 8px;
+}
+
+.cu-tour-body {
+  padding: 1.25rem;
+}
+
+.cu-tour-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.25rem;
+}
+
+.cu-tour-loc {
+  font-size: 0.8rem;
+  color: #6b7280;
+  margin-bottom: 0.5rem;
+}
+
+.cu-tour-features {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+/* ── Gallery Grid ─────────────────────── */
+.cu-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.cu-gallery-item {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid #f3f4f6;
+  transition: all 0.25s;
+}
+
+.cu-gallery-item:hover {
+  border-color: var(--cu-300);
+  box-shadow: var(--cu-shadow);
+  transform: translateY(-2px);
+}
+
+.cu-gallery-img {
+  height: 160px;
+  background: linear-gradient(135deg, #c7d2fe, #ddd6fe, #f5d0fe);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+}
+
+.cu-gallery-info {
+  padding: 1rem;
+}
+
+.cu-gallery-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #111827;
+  margin-bottom: 0.2rem;
+}
+
+.cu-gallery-artist {
+  font-size: 0.75rem;
+  color: var(--cu-600);
+  font-weight: 600;
+}
+
+.cu-gallery-medium {
+  font-size: 0.7rem;
+  color: #9ca3af;
+  margin-top: 0.25rem;
+}
+
+/* ── Film Cards ───────────────────────── */
+.cu-film-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.25rem;
+  border: 1.5px solid #f3f4f6;
+  display: flex;
+  gap: 1rem;
+  transition: all 0.2s;
+}
+
+.cu-film-card:hover {
+  border-color: var(--cu-300);
+  box-shadow: var(--cu-shadow);
+}
+
+.cu-film-poster {
+  width: 80px;
+  height: 110px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #312e81, #6366f1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.cu-film-title {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: #111827;
+  margin-bottom: 0.2rem;
+}
+
+.cu-film-meta {
+  font-size: 0.75rem;
+  color: #6b7280;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Section Headers ──────────────────── */
+.cu-section { margin-bottom: 2rem; }
+
+.cu-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.cu-section-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.cu-section-link {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cu-600);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.cu-section-link:hover { color: var(--cu-800); }
+
+/* ── Buttons ──────────────────────────── */
+.cu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.5rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  min-height: 44px;
+}
+
+.cu-btn-primary {
+  background: var(--cu-gradient);
+  color: white;
+  box-shadow: var(--cu-shadow);
+}
+
+.cu-btn-primary:hover {
+  box-shadow: var(--cu-shadow-lg);
+  transform: translateY(-1px);
+}
+
+.cu-btn-outline {
+  background: white;
+  color: var(--cu-700);
+  border: 1.5px solid var(--cu-300);
+}
+
+.cu-btn-outline:hover {
+  background: var(--cu-50);
+  border-color: var(--cu-500);
+}
+
+/* ── Back ──────────────────────────────── */
+.cu-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--cu-600);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0.5rem 0;
+  margin-bottom: 1rem;
+  transition: color 0.2s;
+  min-height: 44px;
+}
+
+.cu-back:hover { color: var(--cu-800); }
+
+/* ── Filters ──────────────────────────── */
+.cu-filters {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none;
+}
+.cu-filters::-webkit-scrollbar { display: none; }
+
+.cu-filter-chip {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1.5px solid #e5e7eb;
+  background: white;
+  color: #6b7280;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  min-height: 36px;
+}
+
+.cu-filter-chip:hover { border-color: var(--cu-400); color: var(--cu-700); }
+.cu-filter-chip.active {
+  background: var(--cu-600);
+  color: white;
+  border-color: var(--cu-600);
+}
+
+/* ── Artist Cards ─────────────────────── */
+.cu-artist-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  border: 1.5px solid #f3f4f6;
+  text-align: center;
+  transition: all 0.25s;
+}
+
+.cu-artist-card:hover {
+  border-color: var(--cu-300);
+  box-shadow: var(--cu-shadow);
+  transform: translateY(-2px);
+}
+
+.cu-artist-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--cu-gradient-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0 auto 0.75rem;
+}
+
+.cu-artist-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.2rem;
+}
+
+.cu-artist-form {
+  font-size: 0.8rem;
+  color: var(--cu-600);
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Responsive ───────────────────────── */
+@media (max-width: 768px) {
+  .cu-hero-title { font-size: 1.5rem; }
+  .cu-grid { grid-template-columns: 1fr; }
+  .cu-gallery-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
+
+/* ── Empty ─────────────────────────────── */
+.cu-empty {
+  text-align: center;
+  padding: 3rem 2rem;
+  color: #6b7280;
+}
+
+.cu-empty-emoji { font-size: 3rem; margin-bottom: 1rem; }
+.cu-empty-title { font-size: 1rem; font-weight: 700; color: #111827; margin-bottom: 0.5rem; }

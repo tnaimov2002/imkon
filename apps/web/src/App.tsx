@@ -19,6 +19,11 @@ import { RecoveryPage } from '@/features/recovery/RecoveryPage';
 import { OilaPage } from '@/features/oila/OilaPage';
 import { BolalarPage } from '@/features/bolalar/BolalarPage';
 import { MentorPage } from '@/features/mentor/MentorPage';
+import { SportsPage } from '@/features/sports/SportsPage';
+import { CulturePage } from '@/features/culture/CulturePage';
+import { MarketplacePage } from '@/features/marketplace/MarketplacePage';
+import { TourismPage } from '@/features/tourism/TourismPage';
+import { HousingPage } from '@/features/housing/HousingPage';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -139,6 +144,11 @@ export default function App() {
             <Route path="oila" element={<OilaPage />} />
             <Route path="bolalar" element={<BolalarPage />} />
             <Route path="mentor" element={<MentorPage />} />
+            <Route path="sports" element={<SportsPage />} />
+            <Route path="culture" element={<CulturePage />} />
+            <Route path="marketplace" element={<MarketplacePage />} />
+            <Route path="tourism" element={<TourismPage />} />
+            <Route path="housing" element={<HousingPage />} />
             <Route path="health" element={<HealthPage />} />
             <Route path="social" element={<SocialSupportPage />} />
             <Route path="accessibility" element={<AccessibilityPage />} />

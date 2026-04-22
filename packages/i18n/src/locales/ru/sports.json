@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "quick_actions": "Быстрые действия"
+  },
+  "nav": {
+    "discover": "Виды спорта",
+    "trainers": "Тренеры",
+    "programs": "Программы",
+    "routine": "Моя программа",
+    "teams": "Команды",
+    "paralympic": "Паралимпийский",
+    "nutrition": "Питание"
+  },
+  "today_workout": "Тренировки сегодня",
+  "upcoming_events": "Ближайшие события",
+  "view_all": "Показать все"
+}

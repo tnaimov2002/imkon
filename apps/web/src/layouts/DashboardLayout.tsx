@@ -16,6 +16,11 @@ import {
   Home,
   Baby,
   Sparkles,
+  Dumbbell,
+  Palette,
+  ShoppingBag,
+  PlaneTakeoff,
+  Landmark,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -34,6 +39,11 @@ const NAV_ITEMS = [
   { path: '/dashboard/oila', icon: Home, labelKey: 'modules.oila' },
   { path: '/dashboard/bolalar', icon: Baby, labelKey: 'modules.bolalar' },
   { path: '/dashboard/mentor', icon: Sparkles, labelKey: 'modules.mentor' },
+  { path: '/dashboard/sports', icon: Dumbbell, labelKey: 'modules.sports' },
+  { path: '/dashboard/culture', icon: Palette, labelKey: 'modules.culture' },
+  { path: '/dashboard/marketplace', icon: ShoppingBag, labelKey: 'modules.marketplace' },
+  { path: '/dashboard/tourism', icon: PlaneTakeoff, labelKey: 'modules.tourism' },
+  { path: '/dashboard/housing', icon: Landmark, labelKey: 'modules.housing' },
   { path: '/dashboard/social', icon: Users, labelKey: 'modules.social' },
   { path: '/dashboard/accessibility', icon: Accessibility, labelKey: 'modules.accessibility' },
 ] as const;

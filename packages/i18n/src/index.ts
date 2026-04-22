@@ -10,6 +10,11 @@ import uzRecovery from './locales/uz/recovery.json';
 import uzEducation from './locales/uz/education.json';
 import uzEmployment from './locales/uz/employment.json';
 import uzVoice from './locales/uz/voice.json';
+import uzSports from './locales/uz/sports.json';
+import uzCulture from './locales/uz/culture.json';
+import uzMarketplace from './locales/uz/marketplace.json';
+import uzTourism from './locales/uz/tourism.json';
+import uzHousing from './locales/uz/housing.json';
 import uzCyrlCommon from './locales/uz-cyrl/common.json';
 import uzCyrlAuth from './locales/uz-cyrl/auth.json';
 import uzCyrlLanding from './locales/uz-cyrl/landing.json';
@@ -18,6 +23,11 @@ import uzCyrlRecovery from './locales/uz-cyrl/recovery.json';
 import uzCyrlEducation from './locales/uz-cyrl/education.json';
 import uzCyrlEmployment from './locales/uz-cyrl/employment.json';
 import uzCyrlVoice from './locales/uz-cyrl/voice.json';
+import uzCyrlSports from './locales/uz-cyrl/sports.json';
+import uzCyrlCulture from './locales/uz-cyrl/culture.json';
+import uzCyrlMarketplace from './locales/uz-cyrl/marketplace.json';
+import uzCyrlTourism from './locales/uz-cyrl/tourism.json';
+import uzCyrlHousing from './locales/uz-cyrl/housing.json';
 import ruCommon from './locales/ru/common.json';
 import ruAuth from './locales/ru/auth.json';
 import ruLanding from './locales/ru/landing.json';
@@ -26,6 +36,11 @@ import ruRecovery from './locales/ru/recovery.json';
 import ruEducation from './locales/ru/education.json';
 import ruEmployment from './locales/ru/employment.json';
 import ruVoice from './locales/ru/voice.json';
+import ruSports from './locales/ru/sports.json';
+import ruCulture from './locales/ru/culture.json';
+import ruMarketplace from './locales/ru/marketplace.json';
+import ruTourism from './locales/ru/tourism.json';
+import ruHousing from './locales/ru/housing.json';
 import enCommon from './locales/en/common.json';
 import enAuth from './locales/en/auth.json';
 import enLanding from './locales/en/landing.json';
@@ -34,6 +49,11 @@ import enRecovery from './locales/en/recovery.json';
 import enEducation from './locales/en/education.json';
 import enEmployment from './locales/en/employment.json';
 import enVoice from './locales/en/voice.json';
+import enSports from './locales/en/sports.json';
+import enCulture from './locales/en/culture.json';
+import enMarketplace from './locales/en/marketplace.json';
+import enTourism from './locales/en/tourism.json';
+import enHousing from './locales/en/housing.json';
 
 export const SUPPORTED_LANGUAGES = ['uz', 'uz-cyrl', 'ru', 'en'] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
@@ -47,10 +67,10 @@ export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
 };
 
 const resources = {
-  uz: { common: uzCommon, auth: uzAuth, landing: uzLanding, pages: uzPages, recovery: uzRecovery, education: uzEducation, employment: uzEmployment, voice: uzVoice },
-  'uz-cyrl': { common: uzCyrlCommon, auth: uzCyrlAuth, landing: uzCyrlLanding, pages: uzCyrlPages, recovery: uzCyrlRecovery, education: uzCyrlEducation, employment: uzCyrlEmployment, voice: uzCyrlVoice },
-  ru: { common: ruCommon, auth: ruAuth, landing: ruLanding, pages: ruPages, recovery: ruRecovery, education: ruEducation, employment: ruEmployment, voice: ruVoice },
-  en: { common: enCommon, auth: enAuth, landing: enLanding, pages: enPages, recovery: enRecovery, education: enEducation, employment: enEmployment, voice: enVoice },
+  uz: { common: uzCommon, auth: uzAuth, landing: uzLanding, pages: uzPages, recovery: uzRecovery, education: uzEducation, employment: uzEmployment, voice: uzVoice, sports: uzSports, culture: uzCulture, marketplace: uzMarketplace, tourism: uzTourism, housing: uzHousing },
+  'uz-cyrl': { common: uzCyrlCommon, auth: uzCyrlAuth, landing: uzCyrlLanding, pages: uzCyrlPages, recovery: uzCyrlRecovery, education: uzCyrlEducation, employment: uzCyrlEmployment, voice: uzCyrlVoice, sports: uzCyrlSports, culture: uzCyrlCulture, marketplace: uzCyrlMarketplace, tourism: uzCyrlTourism, housing: uzCyrlHousing },
+  ru: { common: ruCommon, auth: ruAuth, landing: ruLanding, pages: ruPages, recovery: ruRecovery, education: ruEducation, employment: ruEmployment, voice: ruVoice, sports: ruSports, culture: ruCulture, marketplace: ruMarketplace, tourism: ruTourism, housing: ruHousing },
+  en: { common: enCommon, auth: enAuth, landing: enLanding, pages: enPages, recovery: enRecovery, education: enEducation, employment: enEmployment, voice: enVoice, sports: enSports, culture: enCulture, marketplace: enMarketplace, tourism: enTourism, housing: enHousing },
 };
 
 i18n.use(initReactI18next).init({
@@ -58,7 +78,7 @@ i18n.use(initReactI18next).init({
   lng: DEFAULT_LANGUAGE,
   fallbackLng: ['uz', 'uz-cyrl', 'ru', 'en'],
   defaultNS: 'common',
-  ns: ['common', 'auth', 'landing', 'pages', 'recovery', 'education', 'employment', 'voice'],
+  ns: ['common', 'auth', 'landing', 'pages', 'recovery', 'education', 'employment', 'voice', 'sports', 'culture', 'marketplace', 'tourism', 'housing'],
   interpolation: {
     escapeValue: false, // React already escapes
   },

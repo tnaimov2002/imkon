@@ -1,0 +1,941 @@
+/* ═══════════════════════════════════════════
+   IMKON Sport va Fitness — Design System
+   Theme: Emerald → Lime → Teal gradients
+   ═══════════════════════════════════════════ */
+
+/* ── Color Tokens ─────────────────────── */
+:root {
+  --sp-50: #ecfdf5;
+  --sp-100: #d1fae5;
+  --sp-200: #a7f3d0;
+  --sp-300: #6ee7b7;
+  --sp-400: #34d399;
+  --sp-500: #10b981;
+  --sp-600: #059669;
+  --sp-700: #047857;
+  --sp-800: #065f46;
+  --sp-900: #064e3b;
+  --sp-accent: #22c55e;
+  --sp-lime: #84cc16;
+  --sp-teal: #14b8a6;
+  --sp-gradient: linear-gradient(135deg, #059669, #10b981, #22c55e);
+  --sp-gradient-warm: linear-gradient(135deg, #059669, #14b8a6);
+  --sp-gradient-hero: linear-gradient(135deg, #064e3b 0%, #059669 50%, #22c55e 100%);
+  --sp-shadow: 0 4px 20px rgba(5, 150, 105, 0.15);
+  --sp-shadow-lg: 0 8px 32px rgba(5, 150, 105, 0.2);
+  --sp-glow: 0 0 20px rgba(16, 185, 129, 0.3);
+}
+
+/* ── Hero Banner ─────────────────────── */
+.sp-hero {
+  background: var(--sp-gradient-hero);
+  border-radius: 20px;
+  padding: 2.5rem;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+
+.sp-hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.sp-hero::after {
+  content: '';
+  position: absolute;
+  bottom: -30%;
+  left: -10%;
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, rgba(132, 204, 22, 0.15) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.sp-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 999px;
+  padding: 0.35rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  margin-bottom: 1rem;
+}
+
+.sp-hero-title {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+.sp-hero-sub {
+  font-size: 1rem;
+  opacity: 0.9;
+  max-width: 500px;
+  line-height: 1.5;
+}
+
+.sp-hero-stats {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.sp-hero-stat {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(6px);
+  border-radius: 12px;
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+}
+
+.sp-hero-stat strong {
+  font-size: 1.1rem;
+}
+
+/* ── Sub-nav Tabs ─────────────────────── */
+.sp-tabs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1.5rem;
+  scrollbar-width: none;
+}
+
+.sp-tabs::-webkit-scrollbar { display: none; }
+
+.sp-tab {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 10px;
+  background: white;
+  border: 1.5px solid #e5e7eb;
+  color: #6b7280;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  min-height: 44px;
+}
+
+.sp-tab:hover {
+  border-color: var(--sp-400);
+  color: var(--sp-700);
+  background: var(--sp-50);
+}
+
+.sp-tab.active {
+  background: var(--sp-gradient);
+  color: white;
+  border-color: transparent;
+  box-shadow: var(--sp-shadow);
+}
+
+/* ── Activity Cards Grid ─────────────── */
+.sp-activity-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.sp-activity-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  border: 1.5px solid #f3f4f6;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.sp-activity-card:hover {
+  border-color: var(--sp-300);
+  box-shadow: var(--sp-shadow);
+  transform: translateY(-3px);
+}
+
+.sp-activity-card:focus-visible {
+  outline: 2px solid var(--sp-500);
+  outline-offset: 2px;
+}
+
+.sp-activity-emoji {
+  font-size: 2.2rem;
+  height: 56px;
+  width: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sp-50);
+  border-radius: 16px;
+}
+
+.sp-activity-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.sp-activity-desc {
+  font-size: 0.75rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+.sp-activity-badges {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.sp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: var(--sp-50);
+  color: var(--sp-700);
+  border: 1px solid var(--sp-200);
+  white-space: nowrap;
+}
+
+.sp-badge.paralympic {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+/* ── Trainer Cards ────────────────────── */
+.sp-trainer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+}
+
+.sp-trainer-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  border: 1.5px solid #f3f4f6;
+  display: flex;
+  gap: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.sp-trainer-card:hover {
+  border-color: var(--sp-300);
+  box-shadow: var(--sp-shadow);
+}
+
+.sp-trainer-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--sp-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 1.4rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.sp-trainer-name {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.25rem;
+}
+
+.sp-trainer-spec {
+  font-size: 0.8rem;
+  color: #6b7280;
+  margin-bottom: 0.5rem;
+}
+
+.sp-trainer-meta {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.sp-trainer-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.sp-trainer-meta-item strong {
+  color: #111827;
+}
+
+.sp-trainer-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f59e0b;
+}
+
+.sp-trainer-price {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--sp-600);
+  margin-top: 0.5rem;
+}
+
+/* ── Program Cards ────────────────────── */
+.sp-program-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+
+.sp-program-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid #f3f4f6;
+  transition: all 0.25s;
+  cursor: pointer;
+}
+
+.sp-program-card:hover {
+  border-color: var(--sp-300);
+  box-shadow: var(--sp-shadow);
+  transform: translateY(-2px);
+}
+
+.sp-program-banner {
+  height: 100px;
+  background: var(--sp-gradient);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  position: relative;
+}
+
+.sp-program-banner .sp-prog-dur {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  background: rgba(0,0,0,0.25);
+  backdrop-filter: blur(6px);
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.25rem 0.6rem;
+  border-radius: 8px;
+}
+
+.sp-program-body {
+  padding: 1.25rem;
+}
+
+.sp-program-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.35rem;
+}
+
+.sp-program-desc {
+  font-size: 0.8rem;
+  color: #6b7280;
+  line-height: 1.4;
+  margin-bottom: 0.75rem;
+}
+
+.sp-program-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f3f4f6;
+}
+
+.sp-program-level {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+}
+
+.sp-program-level.beginner { background: #d1fae5; color: #065f46; }
+.sp-program-level.intermediate { background: #fef3c7; color: #92400e; }
+.sp-program-level.advanced { background: #fee2e2; color: #991b1b; }
+
+.sp-program-enrollment {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* ── Progress Ring (SVG) ──────────────── */
+.sp-progress-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.sp-progress-ring svg {
+  transform: rotate(-90deg);
+}
+
+.sp-progress-ring .ring-bg {
+  stroke: var(--sp-100);
+  fill: none;
+}
+
+.sp-progress-ring .ring-fill {
+  stroke: var(--sp-500);
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s ease-out;
+}
+
+.sp-progress-label {
+  position: absolute;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--sp-700);
+}
+
+/* ── Routine Dashboard ────────────────── */
+.sp-routine-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .sp-routine-grid { grid-template-columns: 1fr; }
+  .sp-hero-stats { flex-wrap: wrap; }
+  .sp-hero-title { font-size: 1.5rem; }
+}
+
+.sp-routine-stat {
+  background: white;
+  border-radius: 16px;
+  padding: 1.25rem;
+  border: 1.5px solid #f3f4f6;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sp-routine-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.sp-routine-stat-icon.green { background: #d1fae5; }
+.sp-routine-stat-icon.blue  { background: #dbeafe; }
+.sp-routine-stat-icon.amber { background: #fef3c7; }
+.sp-routine-stat-icon.rose  { background: #fce7f3; }
+
+.sp-routine-stat-val {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #111827;
+}
+
+.sp-routine-stat-label {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* ── Workout Timeline ─────────────────── */
+.sp-workout-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sp-workout-item {
+  background: white;
+  border-radius: 14px;
+  padding: 1rem 1.25rem;
+  border: 1.5px solid #f3f4f6;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.2s;
+}
+
+.sp-workout-item:hover {
+  border-color: var(--sp-300);
+}
+
+.sp-workout-item.completed {
+  background: var(--sp-50);
+  border-color: var(--sp-200);
+}
+
+.sp-workout-check {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 2px solid #d1d5db;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.sp-workout-check.done {
+  background: var(--sp-500);
+  border-color: var(--sp-500);
+  color: white;
+}
+
+.sp-workout-name {
+  font-weight: 600;
+  color: #111827;
+  font-size: 0.9rem;
+}
+
+.sp-workout-detail {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.sp-workout-dur {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sp-600);
+}
+
+/* ── Section Headers ──────────────────── */
+.sp-section {
+  margin-bottom: 2rem;
+}
+
+.sp-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.sp-section-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.sp-section-link {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--sp-600);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.sp-section-link:hover { color: var(--sp-800); }
+
+/* ── Teams Section ────────────────────── */
+.sp-team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.sp-team-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.25rem;
+  border: 1.5px solid #f3f4f6;
+  transition: all 0.2s;
+}
+
+.sp-team-card:hover {
+  border-color: var(--sp-300);
+  box-shadow: var(--sp-shadow);
+}
+
+.sp-team-sport {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sp-600);
+  margin-bottom: 0.5rem;
+}
+
+.sp-team-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.25rem;
+}
+
+.sp-team-info {
+  font-size: 0.8rem;
+  color: #6b7280;
+  margin-bottom: 0.75rem;
+}
+
+.sp-team-members {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sp-team-avatar-stack {
+  display: flex;
+}
+
+.sp-team-avatar-stack span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sp-gradient);
+  border: 2px solid white;
+  margin-left: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.6rem;
+  color: white;
+  font-weight: 700;
+}
+
+.sp-team-avatar-stack span:first-child { margin-left: 0; }
+
+.sp-team-count {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+/* ── Paralympic Pathway ───────────────── */
+.sp-pathway-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  position: relative;
+  padding-left: 2rem;
+}
+
+.sp-pathway-steps::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--sp-300), var(--sp-500), #f59e0b);
+  border-radius: 999px;
+}
+
+.sp-pathway-step {
+  position: relative;
+  padding: 1rem 1.25rem;
+  background: white;
+  border-radius: 14px;
+  border: 1.5px solid #f3f4f6;
+  margin-bottom: 1rem;
+  margin-left: 1.5rem;
+}
+
+.sp-pathway-step::before {
+  content: '';
+  position: absolute;
+  left: -2.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sp-500);
+  border: 3px solid white;
+  box-shadow: 0 0 0 2px var(--sp-300);
+}
+
+.sp-pathway-step-num {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--sp-600);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.35rem;
+}
+
+.sp-pathway-step-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.25rem;
+}
+
+.sp-pathway-step-desc {
+  font-size: 0.8rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+/* ── Nutrition Cards ──────────────────── */
+.sp-nutrition-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.sp-nutrition-card {
+  background: white;
+  border-radius: 16px;
+  padding: 1.5rem;
+  border: 1.5px solid #f3f4f6;
+  transition: all 0.2s;
+}
+
+.sp-nutrition-card:hover {
+  border-color: var(--sp-300);
+  box-shadow: var(--sp-shadow);
+}
+
+.sp-nutrition-emoji {
+  font-size: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.sp-nutrition-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.35rem;
+}
+
+.sp-nutrition-desc {
+  font-size: 0.8rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+/* ── Buttons ──────────────────────────── */
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.5rem;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  min-height: 44px;
+}
+
+.sp-btn-primary {
+  background: var(--sp-gradient);
+  color: white;
+  box-shadow: var(--sp-shadow);
+}
+
+.sp-btn-primary:hover {
+  box-shadow: var(--sp-shadow-lg);
+  transform: translateY(-1px);
+}
+
+.sp-btn-outline {
+  background: white;
+  color: var(--sp-700);
+  border: 1.5px solid var(--sp-300);
+}
+
+.sp-btn-outline:hover {
+  background: var(--sp-50);
+  border-color: var(--sp-500);
+}
+
+/* ── Back Button ──────────────────────── */
+.sp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--sp-600);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0.5rem 0;
+  margin-bottom: 1rem;
+  transition: color 0.2s;
+  min-height: 44px;
+}
+
+.sp-back:hover { color: var(--sp-800); }
+
+/* ── Filter Row ───────────────────────── */
+.sp-filters {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.5rem;
+  scrollbar-width: none;
+}
+
+.sp-filters::-webkit-scrollbar { display: none; }
+
+.sp-filter-chip {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1.5px solid #e5e7eb;
+  background: white;
+  color: #6b7280;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+  min-height: 36px;
+}
+
+.sp-filter-chip:hover { border-color: var(--sp-400); color: var(--sp-700); }
+.sp-filter-chip.active {
+  background: var(--sp-600);
+  color: white;
+  border-color: var(--sp-600);
+}
+
+/* ── Events ───────────────────────────── */
+.sp-event-card {
+  background: white;
+  border-radius: 14px;
+  padding: 1.25rem;
+  border: 1.5px solid #f3f4f6;
+  display: flex;
+  gap: 1rem;
+  transition: all 0.2s;
+  margin-bottom: 0.75rem;
+}
+
+.sp-event-card:hover {
+  border-color: var(--sp-300);
+  box-shadow: var(--sp-shadow);
+}
+
+.sp-event-date-box {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--sp-50);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sp-event-date-box .day {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--sp-700);
+  line-height: 1;
+}
+
+.sp-event-date-box .month {
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: var(--sp-600);
+  text-transform: uppercase;
+}
+
+.sp-event-title {
+  font-weight: 700;
+  color: #111827;
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+
+.sp-event-location {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+/* ── Streak / Mood animation ──────────── */
+@keyframes sp-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.sp-streak-icon {
+  animation: sp-pulse 2s ease-in-out infinite;
+}
+
+/* ── Empty state ──────────────────────── */
+.sp-empty {
+  text-align: center;
+  padding: 3rem 2rem;
+  color: #6b7280;
+}
+
+.sp-empty-emoji {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.sp-empty-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.5rem;
+}
+
+.sp-empty-desc {
+  font-size: 0.85rem;
+  max-width: 400px;
+  margin: 0 auto;
+  line-height: 1.5;
+}
