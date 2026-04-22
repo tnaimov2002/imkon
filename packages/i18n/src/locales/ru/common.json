@@ -38,7 +38,12 @@
     "culture": "Культура и Искусство",
     "marketplace": "Маркетплейс",
     "tourism": "Туризм",
-    "housing": "Жильё"
+    "housing": "Жильё",
+    "parenting": "Родительство",
+    "mentalHealth": "Психическое здоровье",
+    "arNavigation": "AR Навигация",
+    "uslTranslator": "Переводчик ЖЯ",
+    "predictiveHealth": "AI Здоровье"
   },
   "nav": {
     "home": "Главная",

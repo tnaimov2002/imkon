@@ -15,6 +15,11 @@ import uzCulture from './locales/uz/culture.json';
 import uzMarketplace from './locales/uz/marketplace.json';
 import uzTourism from './locales/uz/tourism.json';
 import uzHousing from './locales/uz/housing.json';
+import uzParenting from './locales/uz/parenting.json';
+import uzMentalHealth from './locales/uz/mental-health.json';
+import uzARNav from './locales/uz/ar-navigation.json';
+import uzUSL from './locales/uz/usl-translator.json';
+import uzPH from './locales/uz/predictive-health.json';
 import uzCyrlCommon from './locales/uz-cyrl/common.json';
 import uzCyrlAuth from './locales/uz-cyrl/auth.json';
 import uzCyrlLanding from './locales/uz-cyrl/landing.json';
@@ -28,6 +33,11 @@ import uzCyrlCulture from './locales/uz-cyrl/culture.json';
 import uzCyrlMarketplace from './locales/uz-cyrl/marketplace.json';
 import uzCyrlTourism from './locales/uz-cyrl/tourism.json';
 import uzCyrlHousing from './locales/uz-cyrl/housing.json';
+import uzCyrlParenting from './locales/uz-cyrl/parenting.json';
+import uzCyrlMentalHealth from './locales/uz-cyrl/mental-health.json';
+import uzCyrlARNav from './locales/uz-cyrl/ar-navigation.json';
+import uzCyrlUSL from './locales/uz-cyrl/usl-translator.json';
+import uzCyrlPH from './locales/uz-cyrl/predictive-health.json';
 import ruCommon from './locales/ru/common.json';
 import ruAuth from './locales/ru/auth.json';
 import ruLanding from './locales/ru/landing.json';
@@ -41,6 +51,11 @@ import ruCulture from './locales/ru/culture.json';
 import ruMarketplace from './locales/ru/marketplace.json';
 import ruTourism from './locales/ru/tourism.json';
 import ruHousing from './locales/ru/housing.json';
+import ruParenting from './locales/ru/parenting.json';
+import ruMentalHealth from './locales/ru/mental-health.json';
+import ruARNav from './locales/ru/ar-navigation.json';
+import ruUSL from './locales/ru/usl-translator.json';
+import ruPH from './locales/ru/predictive-health.json';
 import enCommon from './locales/en/common.json';
 import enAuth from './locales/en/auth.json';
 import enLanding from './locales/en/landing.json';
@@ -54,6 +69,11 @@ import enCulture from './locales/en/culture.json';
 import enMarketplace from './locales/en/marketplace.json';
 import enTourism from './locales/en/tourism.json';
 import enHousing from './locales/en/housing.json';
+import enParenting from './locales/en/parenting.json';
+import enMentalHealth from './locales/en/mental-health.json';
+import enARNav from './locales/en/ar-navigation.json';
+import enUSL from './locales/en/usl-translator.json';
+import enPH from './locales/en/predictive-health.json';
 
 export const SUPPORTED_LANGUAGES = ['uz', 'uz-cyrl', 'ru', 'en'] as const;
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
@@ -67,10 +87,10 @@ export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
 };
 
 const resources = {
-  uz: { common: uzCommon, auth: uzAuth, landing: uzLanding, pages: uzPages, recovery: uzRecovery, education: uzEducation, employment: uzEmployment, voice: uzVoice, sports: uzSports, culture: uzCulture, marketplace: uzMarketplace, tourism: uzTourism, housing: uzHousing },
-  'uz-cyrl': { common: uzCyrlCommon, auth: uzCyrlAuth, landing: uzCyrlLanding, pages: uzCyrlPages, recovery: uzCyrlRecovery, education: uzCyrlEducation, employment: uzCyrlEmployment, voice: uzCyrlVoice, sports: uzCyrlSports, culture: uzCyrlCulture, marketplace: uzCyrlMarketplace, tourism: uzCyrlTourism, housing: uzCyrlHousing },
-  ru: { common: ruCommon, auth: ruAuth, landing: ruLanding, pages: ruPages, recovery: ruRecovery, education: ruEducation, employment: ruEmployment, voice: ruVoice, sports: ruSports, culture: ruCulture, marketplace: ruMarketplace, tourism: ruTourism, housing: ruHousing },
-  en: { common: enCommon, auth: enAuth, landing: enLanding, pages: enPages, recovery: enRecovery, education: enEducation, employment: enEmployment, voice: enVoice, sports: enSports, culture: enCulture, marketplace: enMarketplace, tourism: enTourism, housing: enHousing },
+  uz: { common: uzCommon, auth: uzAuth, landing: uzLanding, pages: uzPages, recovery: uzRecovery, education: uzEducation, employment: uzEmployment, voice: uzVoice, sports: uzSports, culture: uzCulture, marketplace: uzMarketplace, tourism: uzTourism, housing: uzHousing, parenting: uzParenting, 'mental-health': uzMentalHealth, 'ar-navigation': uzARNav, 'usl-translator': uzUSL, 'predictive-health': uzPH },
+  'uz-cyrl': { common: uzCyrlCommon, auth: uzCyrlAuth, landing: uzCyrlLanding, pages: uzCyrlPages, recovery: uzCyrlRecovery, education: uzCyrlEducation, employment: uzCyrlEmployment, voice: uzCyrlVoice, sports: uzCyrlSports, culture: uzCyrlCulture, marketplace: uzCyrlMarketplace, tourism: uzCyrlTourism, housing: uzCyrlHousing, parenting: uzCyrlParenting, 'mental-health': uzCyrlMentalHealth, 'ar-navigation': uzCyrlARNav, 'usl-translator': uzCyrlUSL, 'predictive-health': uzCyrlPH },
+  ru: { common: ruCommon, auth: ruAuth, landing: ruLanding, pages: ruPages, recovery: ruRecovery, education: ruEducation, employment: ruEmployment, voice: ruVoice, sports: ruSports, culture: ruCulture, marketplace: ruMarketplace, tourism: ruTourism, housing: ruHousing, parenting: ruParenting, 'mental-health': ruMentalHealth, 'ar-navigation': ruARNav, 'usl-translator': ruUSL, 'predictive-health': ruPH },
+  en: { common: enCommon, auth: enAuth, landing: enLanding, pages: enPages, recovery: enRecovery, education: enEducation, employment: enEmployment, voice: enVoice, sports: enSports, culture: enCulture, marketplace: enMarketplace, tourism: enTourism, housing: enHousing, parenting: enParenting, 'mental-health': enMentalHealth, 'ar-navigation': enARNav, 'usl-translator': enUSL, 'predictive-health': enPH },
 };
 
 i18n.use(initReactI18next).init({
@@ -78,7 +98,7 @@ i18n.use(initReactI18next).init({
   lng: DEFAULT_LANGUAGE,
   fallbackLng: ['uz', 'uz-cyrl', 'ru', 'en'],
   defaultNS: 'common',
-  ns: ['common', 'auth', 'landing', 'pages', 'recovery', 'education', 'employment', 'voice', 'sports', 'culture', 'marketplace', 'tourism', 'housing'],
+  ns: ['common', 'auth', 'landing', 'pages', 'recovery', 'education', 'employment', 'voice', 'sports', 'culture', 'marketplace', 'tourism', 'housing', 'parenting', 'mental-health', 'ar-navigation', 'usl-translator', 'predictive-health'],
   interpolation: {
     escapeValue: false, // React already escapes
   },

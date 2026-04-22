@@ -21,6 +21,11 @@ import {
   ShoppingBag,
   PlaneTakeoff,
   Landmark,
+  HeartHandshake,
+  Brain,
+  Scan,
+  Hand,
+  Activity,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -44,6 +49,11 @@ const NAV_ITEMS = [
   { path: '/dashboard/marketplace', icon: ShoppingBag, labelKey: 'modules.marketplace' },
   { path: '/dashboard/tourism', icon: PlaneTakeoff, labelKey: 'modules.tourism' },
   { path: '/dashboard/housing', icon: Landmark, labelKey: 'modules.housing' },
+  { path: '/dashboard/parenting', icon: HeartHandshake, labelKey: 'modules.parenting' },
+  { path: '/dashboard/mental-health', icon: Brain, labelKey: 'modules.mentalHealth' },
+  { path: '/dashboard/ar-navigation', icon: Scan, labelKey: 'modules.arNavigation' },
+  { path: '/dashboard/usl-translator', icon: Hand, labelKey: 'modules.uslTranslator' },
+  { path: '/dashboard/predictive-health', icon: Activity, labelKey: 'modules.predictiveHealth' },
   { path: '/dashboard/social', icon: Users, labelKey: 'modules.social' },
   { path: '/dashboard/accessibility', icon: Accessibility, labelKey: 'modules.accessibility' },
 ] as const;

@@ -38,7 +38,12 @@
     "culture": "Culture & Arts",
     "marketplace": "Marketplace",
     "tourism": "Tourism",
-    "housing": "Housing"
+    "housing": "Housing",
+    "parenting": "Parenting",
+    "mentalHealth": "Mental Health",
+    "arNavigation": "AR Navigation",
+    "uslTranslator": "USL Translator",
+    "predictiveHealth": "AI Health"
   },
   "nav": {
     "home": "Home",

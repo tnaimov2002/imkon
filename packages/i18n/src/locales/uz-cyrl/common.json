@@ -38,7 +38,12 @@
     "culture": "Маданият ва Санъат",
     "marketplace": "Савдо Бозори",
     "tourism": "Саёҳат",
-    "housing": "Уй-Жой"
+    "housing": "Уй-Жой",
+    "parenting": "Ота-Оналик",
+    "mentalHealth": "Руҳий Саломатлик",
+    "arNavigation": "AR Навигация",
+    "uslTranslator": "Имо-Ишора Таржимони",
+    "predictiveHealth": "AI Саломатлик"
   },
   "nav": {
     "home": "Бош саҳифа",

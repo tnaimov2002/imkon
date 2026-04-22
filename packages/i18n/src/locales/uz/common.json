@@ -38,7 +38,12 @@
     "culture": "Madaniyat va San'at",
     "marketplace": "Savdo Bozori",
     "tourism": "Sayohat",
-    "housing": "Uy-Joy"
+    "housing": "Uy-Joy",
+    "parenting": "Ota-Onalik",
+    "mentalHealth": "Ruhiy Salomatlik",
+    "arNavigation": "AR Navigatsiya",
+    "uslTranslator": "Imo-Ishora Tarjimoni",
+    "predictiveHealth": "AI Salomatlik"
   },
   "nav": {
     "home": "Bosh sahifa",

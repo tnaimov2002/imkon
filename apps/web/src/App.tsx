@@ -24,6 +24,11 @@ import { CulturePage } from '@/features/culture/CulturePage';
 import { MarketplacePage } from '@/features/marketplace/MarketplacePage';
 import { TourismPage } from '@/features/tourism/TourismPage';
 import { HousingPage } from '@/features/housing/HousingPage';
+import { ParentingPage } from '@/features/parenting/ParentingPage';
+import { MentalHealthPage } from '@/features/mental-health/MentalHealthPage';
+import { ARNavigationPage } from '@/features/ar-navigation/ARNavigationPage';
+import { USLTranslatorPage } from '@/features/usl-translator/USLTranslatorPage';
+import { PredictiveHealthPage } from '@/features/predictive-health/PredictiveHealthPage';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -149,6 +154,11 @@ export default function App() {
             <Route path="marketplace" element={<MarketplacePage />} />
             <Route path="tourism" element={<TourismPage />} />
             <Route path="housing" element={<HousingPage />} />
+            <Route path="parenting" element={<ParentingPage />} />
+            <Route path="mental-health" element={<MentalHealthPage />} />
+            <Route path="ar-navigation" element={<ARNavigationPage />} />
+            <Route path="usl-translator" element={<USLTranslatorPage />} />
+            <Route path="predictive-health" element={<PredictiveHealthPage />} />
             <Route path="health" element={<HealthPage />} />
             <Route path="social" element={<SocialSupportPage />} />
             <Route path="accessibility" element={<AccessibilityPage />} />
