@@ -4,6 +4,8 @@ import { SkillsDiscoveryChat } from './SkillsDiscoveryChat';
 import { VacancyCatalog } from './VacancyCatalog';
 import { VacancyDetailPage } from './VacancyDetailPage';
 import type { Vacancy } from './employmentApi';
+import { useVoiceCommands } from '@/features/voice-first/useVoiceCommands';
+import { EMPLOYMENT_COMMANDS } from '@/features/voice-first/moduleCommands';
 
 type Screen =
   | 'welcome'
@@ -15,6 +17,9 @@ export function EmploymentPage() {
   const [screen, setScreen] = useState<Screen>('welcome');
   const [hasAssessment, setHasAssessment] = useState(false);
   const [selectedVacancy, setSelectedVacancy] = useState<Vacancy | null>(null);
+
+  // Register voice commands for employment module
+  useVoiceCommands(EMPLOYMENT_COMMANDS, '/dashboard/employment');
 
   // ─── Navigation handlers ────────────────────────
 

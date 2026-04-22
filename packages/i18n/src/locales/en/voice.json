@@ -1,0 +1,140 @@
+{
+  "voice": {
+    "mode_name": "Voice Mode",
+    "mode_description": "Control the entire platform with your voice",
+    "enable": "Enable voice mode",
+    "disable": "Disable voice mode",
+    "enabled_message": "Voice mode enabled. Say 'Help' for a list of commands.",
+    "disabled_message": "Voice mode disabled.",
+    "shortcut": "Alt+V — toggle on/off",
+    "listening": "Listening...",
+    "not_listening": "Microphone is off. Click to enable.",
+    "processing": "Processing...",
+    "help_hint": "Say \"Help\"",
+
+    "activation": {
+      "title": "Welcome to Voice Mode!",
+      "description": "Voice mode lets you control the entire platform using your voice. Navigate, fill forms, and read content — all hands-free.",
+      "feature_control": "Voice control",
+      "feature_control_desc": "Commands like \"Go to Education\", \"Number buttons\"",
+      "feature_listen": "Listen to content",
+      "feature_listen_desc": "Read any page content aloud",
+      "feature_forms": "Fill forms",
+      "feature_forms_desc": "Enter name, email and other data by voice",
+      "start": "Get started",
+      "later": "Maybe later",
+      "permission_title": "Microphone permission",
+      "permission_desc": "Microphone access is needed to hear voice commands. No recordings are stored — processing happens in real-time only.",
+      "grant_permission": "Grant access",
+      "permission_granted": "Microphone access granted!",
+      "permission_denied": "Microphone access denied. Please enable in browser settings.",
+      "browser_not_supported": "This browser doesn't support speech recognition. Please use Chrome or Edge.",
+      "privacy_title": "Privacy:",
+      "privacy_no_save": "Voice recordings are not stored",
+      "privacy_local": "Processing happens in-browser only",
+      "privacy_disable": "You can disable anytime",
+      "calibration_title": "Voice settings",
+      "voice_personality": "Voice personality",
+      "speech_rate": "Speech rate",
+      "test_phrases": "Test phrases",
+      "test_instruction": "Try saying the following phrase:",
+      "test_button": "Test",
+      "preview_button": "Preview",
+      "complete": "Done!",
+      "back": "Back",
+      "next": "Continue",
+      "slow": "Slow",
+      "fast": "Fast"
+    },
+
+    "overlay": {
+      "hearing": "Hearing:",
+      "last_command": "Last command:",
+      "help": "Help",
+      "close": "Disable voice mode",
+      "minimize": "Minimize"
+    },
+
+    "help": {
+      "title": "Voice commands",
+      "subtitle": "Commands available on this page",
+      "always_available": "Always available",
+      "category_navigation": "Navigation",
+      "category_content": "Content reading",
+      "category_forms": "Forms",
+      "category_system": "System",
+      "category_search": "Search",
+      "category_ai": "AI assistant"
+    },
+
+    "numbering": {
+      "instruction": "Say a number or click",
+      "elements_counted": "{count} elements numbered. Say a number.",
+      "not_found": "Number {num} not found",
+      "clicked": "{label} clicked"
+    },
+
+    "forms": {
+      "fields_found": "{count} fields found. First: {label}",
+      "no_forms": "No form found on this page.",
+      "field_filled": "{label}: \"{value}\" entered",
+      "field_error": "Could not fill {label}",
+      "all_complete": "All fields completed",
+      "mandatory": "(required)",
+      "selected": "{label}: \"{value}\" selected",
+      "not_found": "\"{value}\" not found. Options: {options}",
+      "checked": "{label}: checked",
+      "unchecked": "{label}: unchecked"
+    },
+
+    "reading": {
+      "no_content": "No readable content found on this page.",
+      "reading_started": "Reading started",
+      "paused": "Paused",
+      "resumed": "Resumed",
+      "speed_up": "Speed increased",
+      "speed_down": "Speed decreased"
+    },
+
+    "commands": {
+      "navigate_home": "Go to home page",
+      "navigate_back": "Go back",
+      "number_elements": "Number all elements",
+      "read_aloud": "Read page aloud",
+      "read_pause": "Pause reading",
+      "read_resume": "Resume reading",
+      "read_faster": "Read faster",
+      "read_slower": "Read slower",
+      "help": "Show available commands",
+      "where_am_i": "Announce current page",
+      "stop_voice": "Disable voice mode",
+      "next_field": "Next field",
+      "prev_field": "Previous field"
+    },
+
+    "confirmation": {
+      "ask_yes_no": "Please answer Yes or No",
+      "navigate_confirm": "Do you want to go to {target}?",
+      "not_understood": "I didn't understand. Please repeat.",
+      "not_supported": "This command is not yet supported."
+    },
+
+    "errors": {
+      "mic_denied": "Microphone permission not granted. Please enable in browser settings.",
+      "not_supported": "This browser doesn't support voice control. Please use Chrome or Edge."
+    },
+
+    "personalities": {
+      "malika": "Malika",
+      "malika_desc": "Warm, friendly female voice",
+      "botir": "Botir",
+      "botir_desc": "Friendly male voice",
+      "gulnora": "Gulnora",
+      "gulnora_desc": "Professional female voice",
+      "shavkat": "Shavkat",
+      "shavkat_desc": "Confident male voice",
+      "neutral": "Neutral",
+      "neutral_desc": "Standard robot voice"
+    }
+  }
+}

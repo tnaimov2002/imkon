@@ -30,7 +30,10 @@
     "health": "Sog'liq",
     "social": "Ijtimoiy yordam",
     "accessibility": "Maxsus imkoniyatlar",
-    "recovery": "Sog'ayish yo'li"
+    "recovery": "Sog'ayish yo'li",
+    "oila": "Oila",
+    "bolalar": "Bolalar",
+    "mentor": "Mentor"
   },
   "nav": {
     "home": "Bosh sahifa",

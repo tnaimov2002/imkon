@@ -14,6 +14,8 @@ import { InstitutionCatalog } from './InstitutionCatalog';
 import { InstitutionDetailPage } from './InstitutionDetailPage';
 import { CourseCatalog } from './CourseCatalog';
 import type { AssessmentResults as AssessmentResultsType } from './educationApi';
+import { useVoiceCommands } from '@/features/voice-first/useVoiceCommands';
+import { EDUCATION_COMMANDS } from '@/features/voice-first/moduleCommands';
 
 type Screen =
   | 'welcome'
@@ -36,6 +38,9 @@ interface ScreenState {
 export function EducationPage() {
   const navigate = useNavigate();
   const [state, setState] = useState<ScreenState>({ screen: 'welcome' });
+
+  // Register voice commands for education module
+  useVoiceCommands(EDUCATION_COMMANDS, '/dashboard/education');
 
   // ── Navigation handlers ──────────────────────────
 

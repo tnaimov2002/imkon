@@ -1,13 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import {
   Accessibility, Eye, Ear, Hand, Brain, Save,
-  CheckCircle, AlertTriangle, RotateCcw,
+  CheckCircle, AlertTriangle, RotateCcw, Mic,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { cn } from '@/lib/utils';
 import { useAccessibility, type AccessibilityPreferences } from '@/hooks/useAccessibility';
+import { useVoiceFirst } from '@/features/voice-first/VoiceFirstProvider';
 
 /* ── Toggle Component ── */
 interface PreferenceToggleProps {
@@ -83,6 +84,8 @@ export function AccessibilityPage() {
     saveToDatabase,
     saveStatus,
   } = useAccessibility();
+
+  const voiceFirst = useVoiceFirst();
 
   const categories = [
     {
@@ -270,6 +273,72 @@ export function AccessibilityPage() {
             value={prefs.reading_level}
             onChange={(e) => updatePref('reading_level', e.target.value as AccessibilityPreferences['reading_level'])}
           />
+        </div>
+      ),
+    },
+    {
+      icon: Mic,
+      title: "Ovoz rejimi (Voice-First)",
+      description: "Platformani to'liq ovoz bilan boshqaring",
+      content: (
+        <div className="space-y-2">
+          <PreferenceToggle
+            id="voice-first-mode"
+            label="Ovoz rejimini yoqish"
+            description="Alt+V tugmasini bosib ham yoqishingiz mumkin"
+            checked={voiceFirst.state.isEnabled}
+            onChange={() => voiceFirst.toggleVoiceMode()}
+          />
+          {voiceFirst.state.isEnabled && (
+            <>
+              <PreferenceToggle
+                id="voice-nav"
+                label="Ovozli navigatsiya"
+                description="Ovoz buyruqlari bilan boshqarish"
+                checked={prefs.enable_voice_navigation}
+                onChange={(v) => updatePref('enable_voice_navigation', v)}
+              />
+              <Select
+                label="Ovoz shaxsiyati"
+                options={[
+                  { value: 'malika', label: 'Malika — iliq ayol ovozi' },
+                  { value: 'botir', label: 'Botir — do\'stona erkak ovozi' },
+                  { value: 'gulnora', label: 'Gulnora — professional ayol' },
+                  { value: 'shavkat', label: 'Shavkat — ishonchli erkak' },
+                  { value: 'neutral', label: 'Neytral — standart robot' },
+                ]}
+                value={prefs.tts_voice}
+                onChange={(e) => updatePref('tts_voice', e.target.value)}
+              />
+              <Select
+                label="O'qish tezligi"
+                options={[
+                  { value: '0.5', label: 'Sekin (0.5x)' },
+                  { value: '0.75', label: "O'rta-sekin (0.75x)" },
+                  { value: '1', label: 'Normal (1x)' },
+                  { value: '1.25', label: 'Tez (1.25x)' },
+                  { value: '1.5', label: 'Juda tez (1.5x)' },
+                ]}
+                value={String(prefs.tts_speed)}
+                onChange={(e) => updatePref('tts_speed', parseFloat(e.target.value))}
+              />
+              <div className="mt-3 p-3 bg-blue-50 rounded-lg">
+                <p className="text-xs text-blue-700">
+                  💡 <strong>Maslahat:</strong> "Yordam" deb ayting buyruqlar ro'yxati uchun.
+                  Alt+V — tezkor yoqish/o'chirish.
+                </p>
+              </div>
+            </>
+          )}
+          {!voiceFirst.state.isEnabled && (
+            <button
+              onClick={() => voiceFirst.showActivation()}
+              className="mt-2 w-full py-3 px-4 bg-gradient-to-r from-purple-500 to-indigo-600 text-white rounded-xl font-medium text-sm hover:shadow-lg transition-all flex items-center justify-center gap-2 min-h-[44px]"
+            >
+              <Mic className="h-5 w-5" aria-hidden="true" />
+              Ovoz rejimini sozlash va yoqish
+            </button>
+          )}
         </div>
       ),
     },

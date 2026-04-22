@@ -30,7 +30,10 @@
     "health": "Healthcare",
     "social": "Social Support",
     "accessibility": "Accessibility",
-    "recovery": "Recovery Pathway"
+    "recovery": "Recovery Pathway",
+    "oila": "Family",
+    "bolalar": "Children",
+    "mentor": "Mentor"
   },
   "nav": {
     "home": "Home",

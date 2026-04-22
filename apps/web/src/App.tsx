@@ -16,6 +16,9 @@ import { HealthPage } from '@/features/health/HealthPage';
 import { SocialSupportPage } from '@/features/social/SocialSupportPage';
 import { AccessibilityPage } from '@/features/accessibility/AccessibilityPage';
 import { RecoveryPage } from '@/features/recovery/RecoveryPage';
+import { OilaPage } from '@/features/oila/OilaPage';
+import { BolalarPage } from '@/features/bolalar/BolalarPage';
+import { MentorPage } from '@/features/mentor/MentorPage';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -133,6 +136,9 @@ export default function App() {
             <Route path="employment" element={<EmploymentPage />} />
             <Route path="employment/:id" element={<VacancyDetailPage />} />
             <Route path="recovery" element={<RecoveryPage />} />
+            <Route path="oila" element={<OilaPage />} />
+            <Route path="bolalar" element={<BolalarPage />} />
+            <Route path="mentor" element={<MentorPage />} />
             <Route path="health" element={<HealthPage />} />
             <Route path="social" element={<SocialSupportPage />} />
             <Route path="accessibility" element={<AccessibilityPage />} />

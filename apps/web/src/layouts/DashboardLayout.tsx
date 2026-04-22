@@ -12,6 +12,10 @@ import {
   LogOut,
   Menu,
   X,
+  Mic,
+  Home,
+  Baby,
+  Sparkles,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -20,12 +24,16 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { AIChatWidget } from '@/components/AIChatWidget';
+import { VoiceFirstProvider } from '@/features/voice-first/VoiceFirstProvider';
 
 const NAV_ITEMS = [
   { path: '/dashboard/recovery', icon: Compass, labelKey: 'modules.recovery', isRecovery: true },
   { path: '/dashboard/education', icon: GraduationCap, labelKey: 'modules.education' },
   { path: '/dashboard/employment', icon: Building2, labelKey: 'modules.employment' },
   { path: '/dashboard/health', icon: HeartPulse, labelKey: 'modules.health' },
+  { path: '/dashboard/oila', icon: Home, labelKey: 'modules.oila' },
+  { path: '/dashboard/bolalar', icon: Baby, labelKey: 'modules.bolalar' },
+  { path: '/dashboard/mentor', icon: Sparkles, labelKey: 'modules.mentor' },
   { path: '/dashboard/social', icon: Users, labelKey: 'modules.social' },
   { path: '/dashboard/accessibility', icon: Accessibility, labelKey: 'modules.accessibility' },
 ] as const;
@@ -167,10 +175,12 @@ export function DashboardLayout() {
           </div>
         </header>
 
-        {/* Page content */}
-        <main id="main-content" className="flex-1 overflow-y-auto p-4 lg:p-8" role="main">
-          <Outlet />
-        </main>
+        {/* Page content — wrapped in VoiceFirstProvider for voice commands */}
+        <VoiceFirstProvider>
+          <main id="main-content" className="flex-1 overflow-y-auto p-4 lg:p-8" role="main">
+            <Outlet />
+          </main>
+        </VoiceFirstProvider>
       </div>
 
       {/* AI Chat Widget */}
