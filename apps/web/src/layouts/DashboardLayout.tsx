@@ -49,7 +49,7 @@ import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { AIChatWidget } from '@/components/AIChatWidget';
 import { VoiceFirstProvider } from '@/features/voice-first/VoiceFirstProvider';
-import { Palette, Search, WifiOff, Code2 } from 'lucide-react';
+import { Palette, Search, WifiOff, Code2, UserCog, Database as DatabaseIcon, Fingerprint, BarChart3, Brush, Flower2, BookMarked, Gamepad2, Headphones, Timer, Microscope, ShieldAlert, PawPrint, ScrollText } from 'lucide-react';
 import { SuperSearch } from '@/features/search/SuperSearch';
 
 const NAV_ITEMS = [
@@ -90,6 +90,21 @@ const NAV_ITEMS = [
   { path: '/dashboard/theme-settings', icon: Palette, labelKey: 'modules.themeSettings' },
   { path: '/dashboard/offline', icon: WifiOff, labelKey: 'modules.offline' },
   { path: '/dashboard/embed-widgets', icon: Code2, labelKey: 'modules.embedWidgets' },
+  { path: '/dashboard/multi-account', icon: UserCog, labelKey: 'modules.multiAccount' },
+  { path: '/dashboard/data-portability', icon: DatabaseIcon, labelKey: 'modules.dataPortability' },
+  { path: '/dashboard/mygov-sso', icon: Globe2, labelKey: 'modules.mygovSso' },
+  { path: '/dashboard/e-imzo', icon: Fingerprint, labelKey: 'modules.eImzo' },
+  { path: '/dashboard/gov-statistics', icon: BarChart3, labelKey: 'modules.govStatistics' },
+  { path: '/dashboard/artisanal', icon: Brush, labelKey: 'modules.artisanal' },
+  { path: '/dashboard/garden', icon: Flower2, labelKey: 'modules.garden' },
+  { path: '/dashboard/oral-history', icon: BookMarked, labelKey: 'modules.oralHistory' },
+  { path: '/dashboard/gaming', icon: Gamepad2, labelKey: 'modules.gaming' },
+  { path: '/dashboard/podcasts', icon: Headphones, labelKey: 'modules.podcasts' },
+  { path: '/dashboard/time-bank', icon: Timer, labelKey: 'modules.timeBank' },
+  { path: '/dashboard/research', icon: Microscope, labelKey: 'modules.research' },
+  { path: '/dashboard/crisis', icon: ShieldAlert, labelKey: 'modules.crisis' },
+  { path: '/dashboard/animals', icon: PawPrint, labelKey: 'modules.animals' },
+  { path: '/dashboard/estate', icon: ScrollText, labelKey: 'modules.estate' },
 ] as const;
 
 export function DashboardLayout() {

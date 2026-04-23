@@ -47,6 +47,21 @@ import { InternationalPage } from '@/features/international/InternationalPage';
 import { ThemeSettingsPage } from '@/features/themes/ThemeSettingsPage';
 import { OfflinePage } from '@/features/offline/OfflinePage';
 import { EmbedWidgetsPage } from '@/features/embed-widgets/EmbedWidgetsPage';
+import { MultiAccountPage } from '@/features/multi-account/MultiAccountPage';
+import { DataPortabilityPage } from '@/features/data-portability/DataPortabilityPage';
+import { MyGovSSOPage } from '@/features/mygov-sso/MyGovSSOPage';
+import { EImzoPage } from '@/features/e-imzo/EImzoPage';
+import { GovStatisticsPage } from '@/features/gov-statistics/GovStatisticsPage';
+import { ArtisanalMarketplacePage } from '@/features/artisanal/ArtisanalMarketplacePage';
+import { GardenPage } from '@/features/garden/GardenPage';
+import { OralHistoryPage } from '@/features/oral-history/OralHistoryPage';
+import { GamingPage } from '@/features/gaming/GamingPage';
+import { PodcastsPage } from '@/features/podcasts/PodcastsPage';
+import { TimeBankPage } from '@/features/time-bank/TimeBankPage';
+import { ResearchLabPage } from '@/features/research/ResearchLabPage';
+import { CrisisResponsePage } from '@/features/crisis/CrisisResponsePage';
+import { PetTherapyPage } from '@/features/animals/PetTherapyPage';
+import { EstatePlanningPage } from '@/features/estate/EstatePlanningPage';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -198,6 +213,21 @@ export default function App() {
             <Route path="theme-settings" element={<ThemeSettingsPage />} />
             <Route path="offline" element={<OfflinePage />} />
             <Route path="embed-widgets" element={<EmbedWidgetsPage />} />
+            <Route path="multi-account" element={<MultiAccountPage />} />
+            <Route path="data-portability" element={<DataPortabilityPage />} />
+            <Route path="mygov-sso" element={<MyGovSSOPage />} />
+            <Route path="e-imzo" element={<EImzoPage />} />
+            <Route path="gov-statistics" element={<GovStatisticsPage />} />
+            <Route path="artisanal" element={<ArtisanalMarketplacePage />} />
+            <Route path="garden" element={<GardenPage />} />
+            <Route path="oral-history" element={<OralHistoryPage />} />
+            <Route path="gaming" element={<GamingPage />} />
+            <Route path="podcasts" element={<PodcastsPage />} />
+            <Route path="time-bank" element={<TimeBankPage />} />
+            <Route path="research" element={<ResearchLabPage />} />
+            <Route path="crisis" element={<CrisisResponsePage />} />
+            <Route path="animals" element={<PetTherapyPage />} />
+            <Route path="estate" element={<EstatePlanningPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

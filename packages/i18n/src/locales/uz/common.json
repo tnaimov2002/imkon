@@ -61,7 +61,22 @@
     "international": "Xalqaro Hamkorlik",
     "themeSettings": "Mavzu Sozlamalari",
     "offline": "Oflayn Rejim",
-    "embedWidgets": "IMKON Widgetlar"
+    "embedWidgets": "IMKON Widgetlar",
+    "multiAccount": "Ko'p hisob",
+    "dataPortability": "Ma'lumot huquqlari",
+    "mygovSso": "MyGov.uz",
+    "eImzo": "E-Imzo",
+    "govStatistics": "Statistika",
+    "artisanal": "Hunarmandchilik",
+    "garden": "IMKON Bog'i",
+    "oralHistory": "Og'zaki Tarix",
+    "gaming": "O'yinlar",
+    "podcasts": "Podkastlar",
+    "timeBank": "Vaqt Banki",
+    "research": "Tadqiqot Labi",
+    "crisis": "Inqiroz Javob",
+    "animals": "Hayvon Terapiya",
+    "estate": "Vasiyat va Meros"
   },
   "themes": {
     "switchTheme": "Mavzu almashtirish",

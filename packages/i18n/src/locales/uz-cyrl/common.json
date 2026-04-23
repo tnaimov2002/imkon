@@ -61,7 +61,22 @@
     "international": "Халқаро Ҳамкорлик",
     "themeSettings": "Мавзу Созламалари",
     "offline": "Офлайн Режим",
-    "embedWidgets": "ИМКОН Виджетлар"
+    "embedWidgets": "ИМКОН Виджетлар",
+    "multiAccount": "Кўп ҳисоб",
+    "dataPortability": "Маълумот ҳуқуқлари",
+    "mygovSso": "MyGov.uz",
+    "eImzo": "Э-Имзо",
+    "govStatistics": "Статистика",
+    "artisanal": "Ҳунармандчилик",
+    "garden": "ИМКОН Боғи",
+    "oralHistory": "Оғзаки Тарих",
+    "gaming": "Ўйинлар",
+    "podcasts": "Подкастлар",
+    "timeBank": "Вақт Банки",
+    "research": "Тадқиқот Лаби",
+    "crisis": "Инқироз Жавоб",
+    "animals": "Ҳайвон Терапия",
+    "estate": "Васият ва Мерос"
   },
   "themes": {
     "switchTheme": "Мавзу алмаштириш",

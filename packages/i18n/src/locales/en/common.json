@@ -61,7 +61,22 @@
     "international": "International",
     "themeSettings": "Theme Settings",
     "offline": "Offline Mode",
-    "embedWidgets": "IMKON Widgets"
+    "embedWidgets": "IMKON Widgets",
+    "multiAccount": "Multi-Account",
+    "dataPortability": "Data Rights",
+    "mygovSso": "MyGov.uz",
+    "eImzo": "E-Imzo",
+    "govStatistics": "Statistics",
+    "artisanal": "Artisanal Craft",
+    "garden": "IMKON Garden",
+    "oralHistory": "Oral History",
+    "gaming": "Games",
+    "podcasts": "Podcasts",
+    "timeBank": "Time Bank",
+    "research": "Research Lab",
+    "crisis": "Crisis Response",
+    "animals": "Pet Therapy",
+    "estate": "Will & Estate"
   },
   "themes": {
     "switchTheme": "Switch Theme",

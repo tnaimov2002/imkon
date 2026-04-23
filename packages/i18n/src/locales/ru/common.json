@@ -61,7 +61,22 @@
     "international": "Международное партнёрство",
     "themeSettings": "Настройки темы",
     "offline": "Офлайн режим",
-    "embedWidgets": "ИМКОН Виджеты"
+    "embedWidgets": "ИМКОН Виджеты",
+    "multiAccount": "Мультиаккаунт",
+    "dataPortability": "Права на данные",
+    "mygovSso": "MyGov.uz",
+    "eImzo": "Э-Имзо",
+    "govStatistics": "Статистика",
+    "artisanal": "Ремесленный рынок",
+    "garden": "Сад ИМКОН",
+    "oralHistory": "Устная история",
+    "gaming": "Игры",
+    "podcasts": "Подкасты",
+    "timeBank": "Банк Времени",
+    "research": "Лаборатория",
+    "crisis": "Кризис",
+    "animals": "Пет-терапия",
+    "estate": "Наследство"
   },
   "themes": {
     "switchTheme": "Сменить тему",
