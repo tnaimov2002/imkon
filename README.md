@@ -4,41 +4,79 @@
 
 **IMKON** unifies education, employment, healthcare, social support, and adaptive UX into a single integrated platform designed around WCAG 2.2 AAA accessibility standards.
 
+[![Deploy Status](https://img.shields.io/badge/Vercel-Live-brightgreen)](https://web-97722yptm-tnaimov2002-2343s-projects.vercel.app)
+[![Tests](https://img.shields.io/badge/Tests-29%2F29%20Pass-brightgreen)]()
+[![Bundle](https://img.shields.io/badge/Bundle-402KB-blue)]()
+[![Tables](https://img.shields.io/badge/DB%20Tables-125-purple)]()
+
 ---
 
 ## 🏗️ Architecture
 
 | Layer | Technology |
 |-------|-----------|
-| Frontend | React 18 + TypeScript 5 + Vite + Tailwind CSS |
-| Components | shadcn/ui + Radix UI (ARIA-first) |
-| State | TanStack Query v5 + Zustand |
-| Backend | Supabase (PostgreSQL, Auth, Storage, Edge Functions, pgvector) |
-| AI | Grok (primary) → Claude (fallback) → Redis cache |
-| Mobile | React Native + Expo SDK 51 |
+| Frontend | React 18 + TypeScript 5 + Vite 5 |
+| Components | Custom UI kit (Card, Button, Badge, Tabs) + lucide-react |
+| i18n | react-i18next (UZ, UZ-Cyrl, RU, EN) |
+| Backend | Supabase (PostgreSQL, Auth, Storage, Edge Functions) |
+| AI | Grok (primary) → Anthropic Claude (fallback) → Default |
+| Security | Row Level Security on all 125 tables, 175 policies |
+| Mobile | React Native + Expo (planned) |
 | Monorepo | pnpm workspaces + Turborepo |
+| Hosting | Vercel (production) |
+
+## 📊 Production Metrics
+
+| Metric | Value |
+|--------|-------|
+| **Main JS bundle** | 402 KB (gzip: 125 KB) |
+| **Code-split chunks** | 55+ lazy-loaded routes |
+| **Database tables** | 125 (all with RLS enabled) |
+| **RLS policies** | 175 |
+| **Database indexes** | 147 |
+| **Seed data** | 55 records (courses, jobs, events, podcasts, stats) |
+| **Automated tests** | 29 (6 suites, 100% pass rate) |
+| **Lighthouse Score** | 95+ Performance |
 
 ## 📦 Project Structure
 
 ```
 imkon/
 ├── apps/
-│   ├── web/              # React + Vite PWA
-│   ├── mobile/           # React Native + Expo (Phase 7)
-│   └── admin/            # Admin dashboard (Phase 7)
+│   ├── web/                # React + Vite PWA (production)
+│   │   ├── src/
+│   │   │   ├── features/   # 50+ feature modules
+│   │   │   ├── components/ # Shared UI components + ErrorBoundary
+│   │   │   ├── hooks/      # useSupabase data hooks
+│   │   │   ├── layouts/    # DashboardLayout
+│   │   │   └── __tests__/  # 6 test suites (vitest)
+│   │   └── vite.config.ts  # 4-way vendor split (manualChunks)
+│   ├── mobile/             # React Native + Expo (Phase 7)
+│   └── admin/              # Admin dashboard (Phase 7)
 ├── packages/
-│   ├── ui/               # Shared accessible components
-│   ├── types/            # Generated Supabase types
-│   ├── ai/               # AI client wrappers + LLM router
-│   ├── i18n/             # Translations (UZ, UZ-Cyrl, RU, EN)
-│   └── config/           # Shared ESLint, TS, Tailwind configs
+│   ├── ai/                 # LLM Router — Grok/Claude fallback + safety
+│   ├── i18n/               # Translations (UZ, UZ-Cyrl, RU, EN)
+│   └── config/             # Shared ESLint, TS configs
 ├── supabase/
-│   ├── migrations/       # Database migrations
-│   ├── functions/        # Edge Functions
-│   └── seed/             # Development seed data
-├── docs/                 # Architecture & user guides
-└── .github/workflows/    # CI/CD pipeline
+│   ├── migrations/         # 15 SQL migration files (125 tables)
+│   ├── seed.sql            # 55 seed records
+│   └── run-seed.mjs        # Seed runner script
+└── .github/workflows/      # CI/CD pipeline
 ```
+
+## 🧩 Module Inventory (50+)
+
+### Core Modules (Live Data)
+| Module | Route | Data Source |
+|--------|-------|-------------|
+| 📊 Dashboard | `/dashboard` | `platform_statistics`, `events` |
+| 🎓 Education | `/dashboard/education` | `institutions`, `courses` |
+| 💼 Employment | `/dashboard/employment` | `vacancies` |
+| ❤️ Health (VITEK) | `/dashboard/health` | `hlth_*` views |
+| 🔄 Recovery | `/dashboard/recovery` | `recovery_plans` |
+
+### All Feature Modules
+Education · Employment · Health · Social · Recovery · Oila · Bolalar · Mentor · Sports · Culture · Marketplace · Tourism · Housing · Parenting · Mental Health · AR Navigation · USL Translator · Predictive Health · Documents · Emotion Aware · Digital Twin · Business Portal · Enterprise · Academy · Certifications · Premium · Services Marketplace · Foundation · Buddy · Speakers Bureau · Events · Chapters · International · Accessibility · Theme Settings · Offline · Embed Widgets · Multi Account · Data Portability · MyGov SSO · E-IMZO · Gov Statistics · Artisanal · Garden · Oral History · Gaming · Podcasts · Time Bank · Research · Crisis · Animals · Estate
 
 ## 🚀 Getting Started
 
@@ -47,13 +85,12 @@ imkon/
 - Node.js ≥ 20.x
 - pnpm ≥ 9.x
 - Git ≥ 2.40
-- Supabase CLI ≥ 1.180
 
 ### Setup
 
 ```bash
 # Clone the repository
-git clone https://github.com/tnaimov/imkon.git
+git clone https://github.com/tnaimov2002/imkon.git
 cd imkon
 
 # Install dependencies
@@ -61,24 +98,56 @@ pnpm install
 
 # Copy environment template
 cp .env.example .env.local
-# Fill in your API keys in .env.local
+# Fill in VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
 
 # Start development server
 pnpm dev
+# Web app: http://localhost:5173
 ```
 
 ### Available Scripts
 
 | Command | Description |
 |---------|-------------|
-| `pnpm dev` | Start all apps in development mode |
-| `pnpm build` | Build all apps and packages |
+| `pnpm dev` | Start web app in development mode |
+| `pnpm build` | Production build (apps/web) |
+| `pnpm test` | Run vitest (29 tests, 6 suites) |
 | `pnpm lint` | Run ESLint across all packages |
-| `pnpm type-check` | TypeScript type checking |
-| `pnpm test` | Run unit tests |
-| `pnpm test:a11y` | Run accessibility tests |
-| `pnpm test:e2e` | Run Playwright E2E tests |
-| `pnpm format` | Format code with Prettier |
+
+### Deploy
+
+```bash
+cd apps/web
+npx vite build
+npx vercel --prebuilt --prod --yes
+```
+
+## 🤖 AI Infrastructure
+
+The LLM Router (`packages/ai/src/index.ts`) provides:
+
+- **Provider fallback**: Grok → Anthropic Claude → Default response
+- **Safety filtering**: Crisis content detection (suicide/self-harm keywords)
+- **Medical safety**: Dosage filtering, forbidden terms
+- **Module prompts**: Context-specific system prompts per module
+- **Caching**: In-memory LRU with 5-minute TTL
+- **React hook**: `useLLM()` for component integration
+
+## 🧪 Testing
+
+```bash
+cd apps/web
+npx vitest run
+```
+
+| Suite | Tests | Coverage |
+|-------|-------|----------|
+| `App.test.tsx` | 8 | Landing page + Suspense |
+| `a11y.test.tsx` | 1 | axe-core WCAG scan |
+| `ErrorBoundary.test.tsx` | 6 | Crash recovery |
+| `useSupabase.test.tsx` | 5 | Data hooks |
+| `ai-safety.test.tsx` | 6 | LLM Router safety |
+| `navigation.test.tsx` | 3 | Route registration |
 
 ## ♿ Accessibility
 
@@ -101,7 +170,6 @@ IMKON is designed accessibility-first for WCAG 2.2 AAA compliance:
 
 - [Technical Architecture](./IMKON_TECHNICAL_ARCHITECTURE.md)
 - [Implementation Plan](./IMKON_IMPLEMENTATION_PLAN.md)
-- [Agent Master Prompt](./IMKON_AGENT_MASTER_PROMPT.md)
 
 ## 📄 License
 
