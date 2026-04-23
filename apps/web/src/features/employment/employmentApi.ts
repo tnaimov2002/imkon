@@ -306,17 +306,30 @@ export async function saveSkillsAssessment(params: {
 export async function callSkillsDiscoveryChat(
   messages: { role: string; content: string }[]
 ): Promise<{ content: string }> {
+  const lastUser = messages.filter(m => m.role === 'user').pop();
+  const history = messages.slice(0, -1).map(m => ({ role: m.role, content: m.content }));
+
   try {
-    const { data, error } = await supabase.functions.invoke('ai-employment-discovery-chat', {
+    // Try the Edge Function (ai-employment-chat)
+    const { data, error } = await supabase.functions.invoke('ai-employment-chat', {
+      body: {
+        message: lastUser?.content ?? '',
+        history,
+      },
+    });
+    if (!error && data?.reply) return { content: data.reply };
+
+    // Fallback: try legacy function name
+    const { data: legacyData, error: legacyError } = await supabase.functions.invoke('ai-employment-discovery-chat', {
       body: { messages },
     });
-    if (error) throw error;
-    return { content: data?.content ?? data?.message ?? 'AI javob bermadi.' };
-  } catch {
-    // Fallback: generate response client-side
-    const lastUser = messages.filter(m => m.role === 'user').pop();
-    return generateFallbackResponse(lastUser?.content ?? '', messages.length);
-  }
+    if (!legacyError && legacyData) {
+      return { content: legacyData?.content ?? legacyData?.message ?? 'AI javob bermadi.' };
+    }
+  } catch { /* Edge Function not deployed, fall through */ }
+
+  // Final fallback: generate response client-side
+  return generateFallbackResponse(lastUser?.content ?? '', messages.length);
 }
 
 function generateFallbackResponse(userMsg: string, msgCount: number): { content: string } {
