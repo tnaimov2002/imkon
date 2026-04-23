@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   GraduationCap, Building2, HeartPulse, Users, Accessibility,
@@ -92,9 +92,29 @@ function MoodWidget() {
 }
 
 function EventsWidget() {
+  const [events, setEvents] = useState<{t: string; d: string; c: string}[]>([
+    { t: 'IMKON Summit 2026', d: '15-17 okt', c: '🏆' },
+    { t: 'Webinar: Huquqlar', d: '5 may', c: '💻' },
+  ]);
+
+  useEffect(() => {
+    supabase.from('events').select('title, start_time, category').eq('status', 'upcoming')
+      .order('start_time').limit(3)
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          const icons: Record<string, string> = { technology: '💻', legal: '⚖️', cultural: '🎨', employment: '💼' };
+          setEvents(data.map(e => ({
+            t: e.title,
+            d: new Date(e.start_time).toLocaleDateString('uz-UZ', { day: 'numeric', month: 'short' }),
+            c: icons[e.category] ?? '📅',
+          })));
+        }
+      });
+  }, []);
+
   return (
     <div className="space-y-2">
-      {[{ t: 'IMKON Summit 2026', d: '15-17 okt', c: '🏆' }, { t: 'Webinar: Huquqlar', d: '5 may', c: '💻' }].map((e, i) => (
+      {events.map((e, i) => (
         <div key={i} className="flex items-center gap-2">
           <span>{e.c}</span>
           <div className="flex-1">
@@ -108,9 +128,33 @@ function EventsWidget() {
 }
 
 function StatsWidget() {
+  const [stats, setStats] = useState([
+    { l: 'Kurslar', v: '—', c: '📚' },
+    { l: 'Ishga joylashgan', v: '—', c: '💼' },
+    { l: 'Foydalanuvchilar', v: '—', c: '👥' },
+    { l: 'Tadbirlar', v: '—', c: '📅' },
+  ]);
+
+  useEffect(() => {
+    supabase.from('platform_statistics').select('metric_name, metric_value')
+      .in('metric_name', ['courses_completed', 'jobs_placed', 'active_users_monthly', 'events_held'])
+      .is('region', null)
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          const map = Object.fromEntries(data.map(d => [d.metric_name, d.metric_value]));
+          setStats([
+            { l: 'Kurslar', v: String(map.courses_completed ?? '—'), c: '📚' },
+            { l: 'Ishga joylashgan', v: String(map.jobs_placed ?? '—'), c: '💼' },
+            { l: 'Foydalanuvchilar', v: String(map.active_users_monthly ?? '—'), c: '👥' },
+            { l: 'Tadbirlar', v: String(map.events_held ?? '—'), c: '📅' },
+          ]);
+        }
+      });
+  }, []);
+
   return (
     <div className="grid grid-cols-2 gap-3">
-      {[{ l: 'Kurslar', v: '12', c: '📚' }, { l: 'Arizalar', v: '5', c: '💼' }, { l: 'Yutuqlar', v: '8', c: '🏆' }, { l: 'Kunlar', v: '32', c: '🔥' }].map((s, i) => (
+      {stats.map((s, i) => (
         <div key={i} className="text-center p-2 rounded-lg" style={{ background: 'var(--theme-surface-2, #f3f4f6)' }}>
           <div className="text-lg">{s.c}</div>
           <div className="text-base font-bold" style={{ color: 'var(--theme-text)' }}>{s.v}</div>
