@@ -30,8 +30,9 @@ interface WidgetDef {
 
 /* ── Mini Widget Components ── */
 function ProfileWidget() {
+  const { t } = useTranslation('dashboard');
   const { user } = useAuth();
-  const name = user?.user_metadata?.full_name ?? 'Foydalanuvchi';
+  const name = user?.user_metadata?.full_name ?? t('profile.user');
   return (
     <div className="flex items-center gap-3">
       <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold">
@@ -39,16 +40,17 @@ function ProfileWidget() {
       </div>
       <div>
         <div className="font-semibold text-sm" style={{ color: 'var(--theme-text)' }}>{name}</div>
-        <div className="text-xs" style={{ color: 'var(--theme-text-muted)' }}>IMKON foydalanuvchisi</div>
+        <div className="text-xs" style={{ color: 'var(--theme-text-muted)' }}>{t('profile.subtitle')}</div>
       </div>
     </div>
   );
 }
 
 function CoursesWidget() {
+  const { t } = useTranslation('dashboard');
   return (
     <div className="space-y-2">
-      {['Frontend asoslari', 'Python ML', 'UX Design'].map((c, i) => (
+      {[t('coursesWidget.frontend'), t('coursesWidget.python'), t('coursesWidget.ux')].map((c, i) => (
         <div key={i} className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full" style={{ backgroundColor: ['#3b82f6', '#10b981', '#8b5cf6'][i] }} />
           <span className="text-xs flex-1" style={{ color: 'var(--theme-text)' }}>{c}</span>
@@ -60,30 +62,33 @@ function CoursesWidget() {
 }
 
 function JobsWidget() {
+  const { t } = useTranslation('dashboard');
   return (
     <div className="space-y-2">
-      <div className="flex justify-between"><span className="text-xs" style={{ color: 'var(--theme-text-secondary)' }}>Yangi ishlar</span><Badge variant="success" size="sm">12</Badge></div>
-      <div className="flex justify-between"><span className="text-xs" style={{ color: 'var(--theme-text-secondary)' }}>Arizalar</span><Badge variant="info" size="sm">3</Badge></div>
-      <div className="flex justify-between"><span className="text-xs" style={{ color: 'var(--theme-text-secondary)' }}>Suhbatlar</span><Badge variant="warning" size="sm">1</Badge></div>
+      <div className="flex justify-between"><span className="text-xs" style={{ color: 'var(--theme-text-secondary)' }}>{t('jobsWidget.newJobs')}</span><Badge variant="success" size="sm">12</Badge></div>
+      <div className="flex justify-between"><span className="text-xs" style={{ color: 'var(--theme-text-secondary)' }}>{t('jobsWidget.applications')}</span><Badge variant="info" size="sm">3</Badge></div>
+      <div className="flex justify-between"><span className="text-xs" style={{ color: 'var(--theme-text-secondary)' }}>{t('jobsWidget.interviews')}</span><Badge variant="warning" size="sm">1</Badge></div>
     </div>
   );
 }
 
 function HealthWidget() {
+  const { t } = useTranslation('dashboard');
   return (
     <div className="space-y-2">
-      <div className="text-xs" style={{ color: 'var(--theme-text-secondary)' }}>Keyingi uchrashuv</div>
-      <div className="text-sm font-medium" style={{ color: 'var(--theme-text)' }}>📅 Dr. Karimov — 28 apr</div>
-      <div className="text-xs" style={{ color: 'var(--theme-text-muted)' }}>Kardiolog, 10:00</div>
+      <div className="text-xs" style={{ color: 'var(--theme-text-secondary)' }}>{t('healthWidget.nextAppointment')}</div>
+      <div className="text-sm font-medium" style={{ color: 'var(--theme-text)' }}>📅 {t('healthWidget.doctor')}</div>
+      <div className="text-xs" style={{ color: 'var(--theme-text-muted)' }}>{t('healthWidget.specialty')}</div>
     </div>
   );
 }
 
 function MoodWidget() {
+  const { t } = useTranslation('dashboard');
   const moods = ['😊', '😐', '😔', '😊', '😊', '😐', '😊'];
   return (
     <div>
-      <div className="text-xs mb-2" style={{ color: 'var(--theme-text-secondary)' }}>Bu hafta kayfiyat</div>
+      <div className="text-xs mb-2" style={{ color: 'var(--theme-text-secondary)' }}>{t('moodWidget.thisWeek')}</div>
       <div className="flex justify-between">{moods.map((m, i) => (
         <span key={i} className="text-lg">{m}</span>
       ))}</div>
