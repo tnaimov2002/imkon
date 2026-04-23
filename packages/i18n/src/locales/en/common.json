@@ -119,6 +119,9 @@
     "home": "Home",
     "profile": "Profile",
     "settings": "Settings",
-    "sign_out": "Sign Out"
+    "sign_out": "Sign Out",
+    "close_menu": "Close menu",
+    "open_menu": "Open menu",
+    "search": "Search..."
   }
 }

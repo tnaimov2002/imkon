@@ -189,7 +189,7 @@ export function DashboardLayout() {
             <button
               className="ml-auto lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center text-gray-400 hover:text-gray-600"
               onClick={() => setSidebarOpen(false)}
-              aria-label="Close menu"
+              aria-label={t('nav.close_menu')}
             >
               <X className="h-5 w-5" />
             </button>
@@ -260,7 +260,7 @@ export function DashboardLayout() {
           <button
             className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center text-gray-600 hover:text-gray-900 rounded-lg"
             onClick={() => setSidebarOpen(true)}
-            aria-label="Open menu"
+            aria-label={t('nav.open_menu')}
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -273,7 +273,7 @@ export function DashboardLayout() {
             aria-label="Search (Ctrl+K)"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden md:inline">Qidirish...</span>
+            <span className="hidden md:inline">{t('nav.search')}</span>
             <kbd className="hidden lg:inline-flex px-1.5 py-0.5 text-[10px] font-mono bg-gray-100 text-gray-400 rounded border border-gray-200">⌘K</kbd>
           </button>
           <button

@@ -119,6 +119,9 @@
     "home": "Bosh sahifa",
     "profile": "Profil",
     "settings": "Sozlamalar",
-    "sign_out": "Chiqish"
+    "sign_out": "Chiqish",
+    "close_menu": "Menyuni yopish",
+    "open_menu": "Menyuni ochish",
+    "search": "Qidirish..."
   }
 }
