@@ -294,16 +294,16 @@ function saveLayout(widgets: string[]) {
 
 /* ── Main Component ── */
 export function DashboardOverview() {
-  const { t } = useTranslation();
+  const { t } = useTranslation('dashboard');
   const { user } = useAuth();
   const [activeWidgets, setActiveWidgets] = useState<string[]>(loadLayout);
   const [editMode, setEditMode] = useState(false);
   const [showAddPanel, setShowAddPanel] = useState(false);
   const [presetMenuOpen, setPresetMenuOpen] = useState(false);
 
-  const name = user?.user_metadata?.full_name ?? 'Foydalanuvchi';
+  const name = user?.user_metadata?.full_name ?? t('profile.user');
   const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Xayrli tong' : hour < 18 ? 'Xayrli kun' : 'Xayrli kech';
+  const greeting = hour < 12 ? t('greeting.morning') : hour < 18 ? t('greeting.afternoon') : t('greeting.evening');
 
   const addWidget = useCallback((id: string) => {
     setActiveWidgets(prev => {
@@ -353,10 +353,10 @@ export function DashboardOverview() {
         <div className="relative z-10">
           <div className="flex items-center gap-2 mb-2">
             <Sparkles className="h-5 w-5 text-amber-300" aria-hidden="true" />
-            <span className="text-blue-200 text-sm font-medium">IMKON Platformasi</span>
+            <span className="text-blue-200 text-sm font-medium">{t('platform')}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold">{greeting}, {name}! 👋</h1>
-          <p className="text-blue-100 mt-2 text-lg">Bugun nima qilmoqchisiz?</p>
+          <p className="text-blue-100 mt-2 text-lg">{t('greeting.question')}</p>
           <div className="flex items-center gap-4 mt-4">
             <div className="flex items-center gap-2 text-blue-200 text-sm">
               <Calendar className="h-4 w-4" aria-hidden="true" />
@@ -530,15 +530,15 @@ export function DashboardOverview() {
       <div>
         <h2 className="text-lg font-semibold mb-4 flex items-center gap-2" style={{ color: 'var(--theme-text)' }}>
           <Target className="h-5 w-5" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
-          Modullar
+          {t('sections.modules')}
         </h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {[
-            { path: '/dashboard/education', icon: GraduationCap, label: t('modules.education'), color: 'from-blue-500 to-indigo-600' },
-            { path: '/dashboard/employment', icon: Building2, label: t('modules.employment'), color: 'from-emerald-500 to-teal-600' },
-            { path: '/dashboard/health', icon: HeartPulse, label: t('modules.health'), color: 'from-red-500 to-rose-600' },
-            { path: '/dashboard/social', icon: Users, label: t('modules.social'), color: 'from-amber-500 to-orange-600' },
-            { path: '/dashboard/accessibility', icon: Accessibility, label: t('modules.accessibility'), color: 'from-purple-500 to-violet-600' },
+            { path: '/dashboard/education', icon: GraduationCap, label: t('modules.education', { ns: 'common' }), color: 'from-blue-500 to-indigo-600' },
+            { path: '/dashboard/employment', icon: Building2, label: t('modules.employment', { ns: 'common' }), color: 'from-emerald-500 to-teal-600' },
+            { path: '/dashboard/health', icon: HeartPulse, label: t('modules.health', { ns: 'common' }), color: 'from-red-500 to-rose-600' },
+            { path: '/dashboard/social', icon: Users, label: t('modules.social', { ns: 'common' }), color: 'from-amber-500 to-orange-600' },
+            { path: '/dashboard/accessibility', icon: Accessibility, label: t('modules.accessibility', { ns: 'common' }), color: 'from-purple-500 to-violet-600' },
           ].map(({ path, icon: Icon, label, color }) => (
             <Link key={path} to={path} className="group">
               <Card interactive className="h-full">
