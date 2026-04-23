@@ -1,0 +1,79 @@
+{
+  "hub": {
+    "title": "Sog'liq moduli",
+    "subtitle": "Tibbiy hujjatlar tahlili, telemeditsina, shifoxonalar xaritasi va dori-darmonlar"
+  },
+  "modules": {
+    "vitek": {
+      "title": "VTEK tahlili",
+      "desc": "AI yordamida VTEK hujjatlaringizni tahlil qiling va davolanish rejasini oling"
+    },
+    "telemedicine": {
+      "title": "Telemeditsina",
+      "desc": "Shifokor bilan onlayn uchrashuvni rejalashtiring",
+      "badge": "Tez kunda"
+    },
+    "facilities": {
+      "title": "Tibbiy muassasalar",
+      "desc": "Sizga eng yaqin va qulay shifoxonalar xaritasi",
+      "badge": "Tez kunda"
+    },
+    "medications": {
+      "title": "Dori-darmonlar",
+      "desc": "Davlat subsidiyasidagi dorilar ro'yxati va dorixonalar",
+      "badge": "Tez kunda"
+    }
+  },
+  "vitek": {
+    "welcome": {
+      "title": "VITEK AI Tahlili",
+      "desc": "Tibbiy hujjatlaringizni sun'iy intellekt yordamida tahlil qiling. VITEK sertifikati, tibbiy ko'rik natijalari va boshqa hujjatlarni yuklang.",
+      "start": "Boshlash",
+      "back": "Orqaga"
+    },
+    "consent": {
+      "title": "Rozilik",
+      "desc": "Hujjatlaringiz faqat tahlil uchun ishlatiladi va uchinchi tomonlarga berilmaydi.",
+      "accept": "Roziman",
+      "back": "Orqaga"
+    },
+    "upload": {
+      "title": "Hujjat yuklash",
+      "desc": "VITEK sertifikati yoki tibbiy hujjatni yuklang",
+      "dropzone": "Hujjatni bu yerga tashlang yoki bosing",
+      "formats": "PDF, JPG, PNG (maksimum 10MB)",
+      "uploading": "Yuklanmoqda...",
+      "back": "Orqaga"
+    },
+    "processing": {
+      "title": "AI tahlil qilmoqda",
+      "desc": "Hujjatlaringiz tahlil qilinmoqda. Bu 1-2 daqiqa davom etishi mumkin.",
+      "stages": {
+        "extracting": "Ma'lumotlarni o'qish",
+        "analyzing": "Tahlil qilish",
+        "generating": "Natijalarni tayyorlash",
+        "completed": "Tayyor!"
+      }
+    },
+    "results": {
+      "title": "Tahlil natijalari",
+      "classification": "Holat tasnifi",
+      "findings": "Asosiy topilmalar",
+      "treatment": "Davolanish yo'li",
+      "specialists": "Tavsiya etilgan mutaxassislar",
+      "questions": "Shifokorga savollar",
+      "warnings": "Ogohlantirish belgilari",
+      "confidence": "Ishonch darajasi",
+      "disclaimer": "Bu tahlil AI tomonidan yaratilgan va tibbiy tashxis emas. Yakuniy qarorlar uchun litsenziyali shifokorga murojaat qiling.",
+      "share": "Shifokor bilan ulashish",
+      "findDoctor": "Shifokor topish",
+      "findFacility": "Shifoxona topish",
+      "back": "Orqaga"
+    }
+  },
+  "coming_soon": {
+    "title": "Tez kunda",
+    "desc": "Bu bo'lim hozirda ishlab chiqilmoqda. Tez orada foydalanishingiz mumkin bo'ladi.",
+    "back": "Orqaga qaytish"
+  }
+}
