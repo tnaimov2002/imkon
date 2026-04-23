@@ -45,3 +45,21 @@ export type PreferredInputMethod =
   | 'sign_language'
   | 'switch'
   | 'eye_tracking';
+
+// Supplementary types for recent migrations + Edge Functions
+export type {
+  Institution,
+  Course,
+  Vacancy,
+  HealthRecord,
+  RecoveryPlan,
+  SupportRequest,
+  Event,
+  PlatformStatistic,
+  Podcast,
+  ResearchProject,
+  EmploymentChatRequest,
+  EmploymentChatResponse,
+  VitekAnalysisRequest,
+  VitekAnalysisResponse,
+} from './supplementary';
