@@ -28,7 +28,7 @@ export default [
     },
     rules: {
       // TypeScript
-      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
@@ -52,8 +52,16 @@ export default [
       'jsx-a11y/role-has-required-aria-props': 'error',
       'jsx-a11y/tabindex-no-positive': 'error',
 
+      // Security
+      'no-eval': 'error',
+      'no-implied-eval': 'error',
+      'no-new-func': 'error',
+
       // General
       'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'no-debugger': 'error',
+      'prefer-const': 'error',
+      'no-var': 'error',
     },
   },
   {

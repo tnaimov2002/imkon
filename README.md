@@ -4,10 +4,12 @@
 
 **IMKON** unifies education, employment, healthcare, social support, and adaptive UX into a single integrated platform designed around WCAG 2.2 AAA accessibility standards.
 
+[![CI](https://github.com/tnaimov2002/imkon/actions/workflows/ci.yml/badge.svg)](https://github.com/tnaimov2002/imkon/actions/workflows/ci.yml)
 [![Deploy Status](https://img.shields.io/badge/Vercel-Live-brightgreen)](https://web-97722yptm-tnaimov2002-2343s-projects.vercel.app)
 [![Tests](https://img.shields.io/badge/Tests-29%2F29%20Pass-brightgreen)]()
-[![Bundle](https://img.shields.io/badge/Bundle-402KB-blue)]()
+[![Bundle](https://img.shields.io/badge/Bundle-420KB-blue)]()
 [![Tables](https://img.shields.io/badge/DB%20Tables-125-purple)]()
+[![i18n](https://img.shields.io/badge/i18n-26%20namespaces-orange)]()
 
 ---
 
@@ -29,13 +31,16 @@
 
 | Metric | Value |
 |--------|-------|
-| **Main JS bundle** | 402 KB (gzip: 125 KB) |
+| **Main JS bundle** | 420 KB (gzip: 132 KB) |
 | **Code-split chunks** | 55+ lazy-loaded routes |
 | **Database tables** | 125 (all with RLS enabled) |
 | **RLS policies** | 175 |
 | **Database indexes** | 147 |
 | **Seed data** | 55 records (courses, jobs, events, podcasts, stats) |
 | **Automated tests** | 29 (6 suites, 100% pass rate) |
+| **i18n namespaces** | 26 (UZ, EN, RU, UZ-Cyrl) |
+| **Edge Functions** | 3 (voice, employment chat, VITEK) |
+| **Mobile screens** | 8 (Expo React Native) |
 | **Lighthouse Score** | 95+ Performance |
 
 ## 📦 Project Structure
