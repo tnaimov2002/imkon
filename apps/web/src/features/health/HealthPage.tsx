@@ -39,15 +39,19 @@ export function HealthPage() {
   // Resolve internal identity.users.id from auth UID
   useEffect(() => {
     if (!user?.id) return;
-    supabase
-      .schema('identity')
-      .from('users')
-      .select('id')
-      .eq('auth_user_id', user.id)
-      .single()
-      .then(({ data }) => {
-        if (data) setInternalUserId(data.id);
-      });
+    (async () => {
+      try {
+        const { data } = await supabase
+          .schema('identity')
+          .from('users')
+          .select('id')
+          .eq('auth_user_id', user.id)
+          .single();
+        if (data) { setInternalUserId(data.id); return; }
+      } catch { /* identity schema may not exist */ }
+      // Fallback: use auth uid directly
+      setInternalUserId(user.id);
+    })();
   }, [user?.id]);
 
   const userId = internalUserId;
