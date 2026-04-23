@@ -29,6 +29,24 @@ import { MentalHealthPage } from '@/features/mental-health/MentalHealthPage';
 import { ARNavigationPage } from '@/features/ar-navigation/ARNavigationPage';
 import { USLTranslatorPage } from '@/features/usl-translator/USLTranslatorPage';
 import { PredictiveHealthPage } from '@/features/predictive-health/PredictiveHealthPage';
+import { DocumentsPage } from '@/features/documents/DocumentsPage';
+import { EmotionAwarePage } from '@/features/emotion-aware/EmotionAwarePage';
+import { DigitalTwinPage } from '@/features/digital-twin/DigitalTwinPage';
+import { BusinessPortalPage } from '@/features/business-portal/BusinessPortalPage';
+import { EnterprisePage } from '@/features/enterprise/EnterprisePage';
+import { AcademyPage } from '@/features/academy/AcademyPage';
+import { CertificationsPage } from '@/features/certifications/CertificationsPage';
+import { PremiumPage } from '@/features/premium/PremiumPage';
+import { ServicesMarketplacePage } from '@/features/services-marketplace/ServicesMarketplacePage';
+import { FoundationPage } from '@/features/foundation/FoundationPage';
+import { BuddyPage } from '@/features/buddy/BuddyPage';
+import { SpeakersBureauPage } from '@/features/speakers-bureau/SpeakersBureauPage';
+import { EventsPage } from '@/features/events/EventsPage';
+import { ChaptersPage } from '@/features/chapters/ChaptersPage';
+import { InternationalPage } from '@/features/international/InternationalPage';
+import { ThemeSettingsPage } from '@/features/themes/ThemeSettingsPage';
+import { OfflinePage } from '@/features/offline/OfflinePage';
+import { EmbedWidgetsPage } from '@/features/embed-widgets/EmbedWidgetsPage';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -159,9 +177,27 @@ export default function App() {
             <Route path="ar-navigation" element={<ARNavigationPage />} />
             <Route path="usl-translator" element={<USLTranslatorPage />} />
             <Route path="predictive-health" element={<PredictiveHealthPage />} />
+            <Route path="documents" element={<DocumentsPage />} />
+            <Route path="emotion-aware" element={<EmotionAwarePage />} />
+            <Route path="digital-twin" element={<DigitalTwinPage />} />
+            <Route path="business-portal" element={<BusinessPortalPage />} />
+            <Route path="enterprise" element={<EnterprisePage />} />
+            <Route path="academy" element={<AcademyPage />} />
+            <Route path="certifications" element={<CertificationsPage />} />
+            <Route path="premium" element={<PremiumPage />} />
+            <Route path="services-marketplace" element={<ServicesMarketplacePage />} />
+            <Route path="foundation" element={<FoundationPage />} />
+            <Route path="buddy" element={<BuddyPage />} />
+            <Route path="speakers-bureau" element={<SpeakersBureauPage />} />
+            <Route path="events" element={<EventsPage />} />
+            <Route path="chapters" element={<ChaptersPage />} />
+            <Route path="international" element={<InternationalPage />} />
             <Route path="health" element={<HealthPage />} />
             <Route path="social" element={<SocialSupportPage />} />
             <Route path="accessibility" element={<AccessibilityPage />} />
+            <Route path="theme-settings" element={<ThemeSettingsPage />} />
+            <Route path="offline" element={<OfflinePage />} />
+            <Route path="embed-widgets" element={<EmbedWidgetsPage />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

@@ -26,15 +26,31 @@ import {
   Scan,
   Hand,
   Activity,
+  FileText,
+  Heart,
+  Copy,
+  Briefcase,
+  BookOpen,
+  Award,
+  Crown,
+  Store,
+  Gift,
+  UsersRound,
+  Calendar,
+  Globe2,
+  MapPin,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ThemeSwitcher } from '@/components/ThemeSwitcher';
 import { Avatar } from '@/components/ui/Avatar';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { AIChatWidget } from '@/components/AIChatWidget';
 import { VoiceFirstProvider } from '@/features/voice-first/VoiceFirstProvider';
+import { Palette, Search, WifiOff, Code2 } from 'lucide-react';
+import { SuperSearch } from '@/features/search/SuperSearch';
 
 const NAV_ITEMS = [
   { path: '/dashboard/recovery', icon: Compass, labelKey: 'modules.recovery', isRecovery: true },
@@ -54,8 +70,26 @@ const NAV_ITEMS = [
   { path: '/dashboard/ar-navigation', icon: Scan, labelKey: 'modules.arNavigation' },
   { path: '/dashboard/usl-translator', icon: Hand, labelKey: 'modules.uslTranslator' },
   { path: '/dashboard/predictive-health', icon: Activity, labelKey: 'modules.predictiveHealth' },
+  { path: '/dashboard/documents', icon: FileText, labelKey: 'modules.documents' },
+  { path: '/dashboard/emotion-aware', icon: Heart, labelKey: 'modules.emotionAware' },
+  { path: '/dashboard/digital-twin', icon: Copy, labelKey: 'modules.digitalTwin' },
+  { path: '/dashboard/business-portal', icon: Briefcase, labelKey: 'modules.businessPortal' },
+  { path: '/dashboard/enterprise', icon: Building2, labelKey: 'modules.enterprise' },
+  { path: '/dashboard/academy', icon: BookOpen, labelKey: 'modules.academy' },
+  { path: '/dashboard/certifications', icon: Award, labelKey: 'modules.certifications' },
+  { path: '/dashboard/premium', icon: Crown, labelKey: 'modules.premium' },
+  { path: '/dashboard/services-marketplace', icon: Store, labelKey: 'modules.servicesMarketplace' },
+  { path: '/dashboard/foundation', icon: Gift, labelKey: 'modules.foundation' },
+  { path: '/dashboard/buddy', icon: UsersRound, labelKey: 'modules.buddy' },
+  { path: '/dashboard/speakers-bureau', icon: Mic, labelKey: 'modules.speakersBureau' },
+  { path: '/dashboard/events', icon: Calendar, labelKey: 'modules.events' },
+  { path: '/dashboard/chapters', icon: MapPin, labelKey: 'modules.chapters' },
+  { path: '/dashboard/international', icon: Globe2, labelKey: 'modules.international' },
   { path: '/dashboard/social', icon: Users, labelKey: 'modules.social' },
   { path: '/dashboard/accessibility', icon: Accessibility, labelKey: 'modules.accessibility' },
+  { path: '/dashboard/theme-settings', icon: Palette, labelKey: 'modules.themeSettings' },
+  { path: '/dashboard/offline', icon: WifiOff, labelKey: 'modules.offline' },
+  { path: '/dashboard/embed-widgets', icon: Code2, labelKey: 'modules.embedWidgets' },
 ] as const;
 
 export function DashboardLayout() {
@@ -63,6 +97,19 @@ export function DashboardLayout() {
   const { t } = useTranslation();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  // Ctrl+K / Cmd+K shortcut for Super Search
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        setSearchOpen(prev => !prev);
+      }
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, []);
 
   if (isLoading) {
     return (
@@ -186,6 +233,25 @@ export function DashboardLayout() {
             <Menu className="h-5 w-5" />
           </button>
           <div className="flex-1" />
+          {/* Search bar */}
+          <button
+            onClick={() => setSearchOpen(true)}
+            className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg border text-sm text-gray-400 hover:text-gray-600 hover:border-gray-300 transition-colors"
+            style={{ borderColor: 'var(--theme-border)', color: 'var(--theme-text-muted)' }}
+            aria-label="Search (Ctrl+K)"
+          >
+            <Search className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden md:inline">Qidirish...</span>
+            <kbd className="hidden lg:inline-flex px-1.5 py-0.5 text-[10px] font-mono bg-gray-100 text-gray-400 rounded border border-gray-200">⌘K</kbd>
+          </button>
+          <button
+            onClick={() => setSearchOpen(true)}
+            className="sm:hidden min-h-[44px] min-w-[44px] flex items-center justify-center text-gray-500 hover:text-gray-700"
+            aria-label="Search"
+          >
+            <Search className="h-5 w-5" />
+          </button>
+          <ThemeSwitcher />
           <LanguageSwitcher />
           <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
             <Avatar alt={userName} size="sm" />
@@ -205,6 +271,9 @@ export function DashboardLayout() {
 
       {/* AI Chat Widget */}
       <AIChatWidget />
+
+      {/* Super Search Overlay */}
+      {searchOpen && <SuperSearch onClose={() => setSearchOpen(false)} />}
     </div>
   );
 }

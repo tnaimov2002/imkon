@@ -1,0 +1,51 @@
+/* ═══════════════════════════════════════════
+   IMKON Emotion-Aware Interface — Design System
+   Theme: Violet → Lavender → Soft Purple
+   Empathetic, calming, intelligent
+   ═══════════════════════════════════════════ */
+:root {
+  --emo-50: #f5f3ff; --emo-100: #ede9fe; --emo-200: #ddd6fe; --emo-300: #c4b5fd;
+  --emo-400: #a78bfa; --emo-500: #8b5cf6; --emo-600: #7c3aed; --emo-700: #6d28d9;
+  --emo-800: #5b21b6; --emo-900: #4c1d95;
+  --emo-gradient: linear-gradient(135deg, #6d28d9, #8b5cf6, #a78bfa);
+  --emo-gradient-hero: linear-gradient(135deg, #4c1d95 0%, #6d28d9 30%, #8b5cf6 60%, #a78bfa 100%);
+  --emo-shadow: 0 4px 20px rgba(139, 92, 246, 0.15);
+  --emo-shadow-lg: 0 8px 32px rgba(139, 92, 246, 0.25);
+}
+
+.emo-hero { background: var(--emo-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
+.emo-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(167,139,250,0.15) 0%, transparent 70%); border-radius: 50%; }
+.emo-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(167,139,250,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(167,139,250,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+.emo-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+.emo-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+
+.emo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+.emo-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s cubic-bezier(0.4,0,0.2,1); cursor: pointer; }
+.emo-card:hover { border-color: var(--emo-300); box-shadow: var(--emo-shadow); transform: translateY(-3px); }
+.emo-card-banner { height: 80px; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.emo-card-body { padding: 1.25rem; }
+.emo-card-title { font-size: 0.95rem; font-weight: 700; color: #111827; margin-bottom: 0.25rem; }
+.emo-card-desc { font-size: 0.78rem; color: #6b7280; line-height: 1.4; }
+
+.emo-badge { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.65rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 6px; white-space: nowrap; }
+.emo-badge-violet { background: var(--emo-50); color: var(--emo-800); border: 1px solid var(--emo-200); }
+.emo-badge-green { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+
+.emo-section { margin-bottom: 2rem; }
+.emo-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; }
+.emo-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+.emo-btn-primary { background: var(--emo-gradient); color: white; box-shadow: var(--emo-shadow); }
+.emo-btn-primary:hover { box-shadow: var(--emo-shadow-lg); transform: translateY(-1px); }
+.emo-btn-outline { background: white; color: var(--emo-700); border: 1.5px solid var(--emo-300); }
+.emo-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--emo-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+
+/* State indicator */
+.emo-state { display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem 1rem; border-radius: 14px; background: white; border: 1.5px solid #f3f4f6; }
+.emo-state-dot { width: 10px; height: 10px; border-radius: 50%; animation: emo-pulse 2s infinite; }
+@keyframes emo-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+/* Timeline */
+.emo-timeline { display: flex; gap: 0.15rem; align-items: flex-end; height: 60px; }
+.emo-timeline-bar { flex: 1; border-radius: 3px 3px 0 0; min-width: 8px; transition: height 0.3s; }
+
+@media (max-width: 768px) { .emo-hero-title { font-size: 1.4rem; } .emo-grid { grid-template-columns: 1fr; } }

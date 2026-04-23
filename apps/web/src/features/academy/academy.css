@@ -1,0 +1,46 @@
+/* ═══════════════════════════════════════════
+   IMKON Academy — Design System
+   Theme: Emerald → Green → Sage
+   Educational, inspiring, growth-oriented
+   ═══════════════════════════════════════════ */
+:root {
+  --acad-50: #ecfdf5; --acad-100: #d1fae5; --acad-200: #a7f3d0; --acad-300: #6ee7b7;
+  --acad-400: #34d399; --acad-500: #10b981; --acad-600: #059669; --acad-700: #047857;
+  --acad-800: #065f46; --acad-900: #064e3b;
+  --acad-gradient: linear-gradient(135deg, #047857, #059669, #10b981);
+  --acad-gradient-hero: linear-gradient(135deg, #064e3b 0%, #047857 30%, #059669 60%, #10b981 100%);
+  --acad-shadow: 0 4px 20px rgba(16, 185, 129, 0.15);
+  --acad-shadow-lg: 0 8px 32px rgba(16, 185, 129, 0.25);
+}
+.acad-hero { background: var(--acad-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
+.acad-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(52,211,153,0.15) 0%, transparent 70%); border-radius: 50%; }
+.acad-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(52,211,153,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(52,211,153,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+.acad-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+.acad-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+.acad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+.acad-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s; cursor: pointer; }
+.acad-card:hover { border-color: var(--acad-300); box-shadow: var(--acad-shadow); transform: translateY(-3px); }
+.acad-card-banner { height: 100px; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; }
+.acad-card-body { padding: 1rem; }
+.acad-card-title { font-size: 0.9rem; font-weight: 700; color: #111827; margin-bottom: 0.2rem; }
+.acad-card-desc { font-size: 0.75rem; color: #6b7280; line-height: 1.4; }
+.acad-card-meta { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.5rem; }
+.acad-badge { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.62rem; font-weight: 600; padding: 0.15rem 0.4rem; border-radius: 6px; }
+.acad-badge-green { background: var(--acad-50); color: var(--acad-800); border: 1px solid var(--acad-200); }
+.acad-badge-blue { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+.acad-badge-amber { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+.acad-badge-free { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+.acad-badge-premium { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.acad-section { margin-bottom: 2rem; }
+.acad-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; }
+.acad-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+.acad-btn-primary { background: var(--acad-gradient); color: white; box-shadow: var(--acad-shadow); }
+.acad-btn-outline { background: white; color: var(--acad-700); border: 1.5px solid var(--acad-300); }
+.acad-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--acad-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+.acad-progress { height: 6px; background: #e5e7eb; border-radius: 3px; overflow: hidden; }
+.acad-progress-bar { height: 100%; border-radius: 3px; background: var(--acad-gradient); transition: width 0.3s; }
+.acad-star { color: #f59e0b; }
+.acad-tabs { display: flex; gap: 0.25rem; border-bottom: 2px solid #f3f4f6; margin-bottom: 1rem; overflow-x: auto; }
+.acad-tab { padding: 0.5rem 1rem; font-size: 0.82rem; font-weight: 600; color: #6b7280; cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; margin-bottom: -2px; white-space: nowrap; min-height: 44px; }
+.acad-tab-active { color: var(--acad-700); border-bottom-color: var(--acad-500); }
+@media (max-width: 768px) { .acad-hero-title { font-size: 1.4rem; } .acad-grid { grid-template-columns: 1fr; } }

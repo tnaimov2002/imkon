@@ -1,0 +1,20 @@
+:root {
+  --prem-50: #fffbeb; --prem-100: #fef3c7; --prem-200: #fde68a; --prem-300: #fcd34d;
+  --prem-400: #fbbf24; --prem-500: #f59e0b; --prem-600: #d97706; --prem-700: #b45309;
+  --prem-800: #92400e; --prem-900: #78350f;
+  --prem-gradient: linear-gradient(135deg, #b45309, #d97706, #f59e0b);
+  --prem-gradient-hero: linear-gradient(135deg, #78350f 0%, #92400e 25%, #b45309 50%, #d97706 75%, #f59e0b 100%);
+  --prem-shadow: 0 4px 20px rgba(245, 158, 11, 0.15);
+}
+.prem-hero { background: var(--prem-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
+.prem-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(251,191,36,0.15) 0%, transparent 70%); border-radius: 50%; }
+.prem-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(251,191,36,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(251,191,36,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+.prem-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+.prem-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+.prem-section { margin-bottom: 2rem; }
+.prem-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem; }
+.prem-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+.prem-btn-primary { background: var(--prem-gradient); color: white; box-shadow: var(--prem-shadow); }
+.prem-btn-outline { background: white; color: var(--prem-700); border: 1.5px solid var(--prem-300); }
+.prem-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--prem-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+@media (max-width: 768px) { .prem-hero-title { font-size: 1.4rem; } }

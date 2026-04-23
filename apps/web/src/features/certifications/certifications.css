@@ -1,0 +1,26 @@
+:root {
+  --cert-50: #faf5ff; --cert-100: #f3e8ff; --cert-200: #e9d5ff; --cert-300: #d8b4fe;
+  --cert-400: #c084fc; --cert-500: #a855f7; --cert-600: #9333ea; --cert-700: #7e22ce;
+  --cert-800: #6b21a8; --cert-900: #581c87;
+  --cert-gradient: linear-gradient(135deg, #7e22ce, #9333ea, #a855f7);
+  --cert-gradient-hero: linear-gradient(135deg, #581c87 0%, #7e22ce 30%, #9333ea 60%, #a855f7 100%);
+  --cert-shadow: 0 4px 20px rgba(168, 85, 247, 0.15);
+}
+.cert-hero { background: var(--cert-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
+.cert-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(192,132,252,0.15) 0%, transparent 70%); border-radius: 50%; }
+.cert-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(192,132,252,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(192,132,252,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+.cert-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+.cert-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+.cert-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s; cursor: pointer; }
+.cert-card:hover { border-color: var(--cert-300); box-shadow: var(--cert-shadow); transform: translateY(-3px); }
+.cert-section { margin-bottom: 2rem; }
+.cert-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem; }
+.cert-badge { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.62rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 6px; }
+.cert-badge-gold { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+.cert-badge-silver { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+.cert-badge-purple { background: var(--cert-50); color: var(--cert-800); border: 1px solid var(--cert-200); }
+.cert-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+.cert-btn-primary { background: var(--cert-gradient); color: white; box-shadow: var(--cert-shadow); }
+.cert-btn-outline { background: white; color: var(--cert-700); border: 1.5px solid var(--cert-300); }
+.cert-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--cert-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+@media (max-width: 768px) { .cert-hero-title { font-size: 1.4rem; } }

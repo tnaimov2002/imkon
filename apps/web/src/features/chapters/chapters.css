@@ -1,0 +1,22 @@
+:root {
+  --chp-50: #faf5ff; --chp-100: #f3e8ff; --chp-200: #e9d5ff; --chp-300: #d8b4fe;
+  --chp-400: #c084fc; --chp-500: #a855f7; --chp-600: #9333ea; --chp-700: #7e22ce;
+  --chp-800: #6b21a8; --chp-900: #581c87;
+  --chp-gradient: linear-gradient(135deg, #7e22ce, #9333ea, #a855f7);
+  --chp-gradient-hero: linear-gradient(135deg, #581c87 0%, #6b21a8 30%, #7e22ce 60%, #a855f7 100%);
+  --chp-shadow: 0 4px 20px rgba(168, 85, 247, 0.15);
+}
+.chp-hero { background: var(--chp-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
+.chp-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(216,180,254,0.12) 0%, transparent 70%); border-radius: 50%; }
+.chp-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(216,180,254,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(216,180,254,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+.chp-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+.chp-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+.chp-section { margin-bottom: 2rem; }
+.chp-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem; }
+.chp-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s; cursor: pointer; }
+.chp-card:hover { border-color: var(--chp-300); box-shadow: var(--chp-shadow); transform: translateY(-3px); }
+.chp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+.chp-btn-primary { background: var(--chp-gradient); color: white; box-shadow: var(--chp-shadow); }
+.chp-btn-outline { background: white; color: var(--chp-700); border: 1.5px solid var(--chp-300); }
+.chp-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--chp-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+@media (max-width: 768px) { .chp-hero-title { font-size: 1.4rem; } }
