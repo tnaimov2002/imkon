@@ -1,0 +1,107 @@
+{
+  "greeting": {
+    "morning": "Доброе утро",
+    "afternoon": "Добрый день",
+    "evening": "Добрый вечер",
+    "question": "Чем займёмся сегодня?"
+  },
+  "platform": "Платформа IMKON",
+  "widgets": {
+    "customize": "Настроить",
+    "addWidget": "Добавить виджет",
+    "presets": "Шаблоны",
+    "reset": "Сбросить",
+    "availableWidgets": "Доступные виджеты",
+    "allAdded": "Все виджеты добавлены ✓",
+    "profile": "Профиль",
+    "courses": "Курсы",
+    "jobs": "Вакансии",
+    "health": "Здоровье",
+    "mood": "Настроение",
+    "events": "Мероприятия",
+    "stats": "Статистика",
+    "quickActions": "Быстрые действия",
+    "mentor": "Наставник",
+    "sports": "Спорт",
+    "notifications": "Уведомления",
+    "weather": "Погода",
+    "buddy": "Бадди"
+  },
+  "presets": {
+    "default": "Стандарт",
+    "health": "Здоровье",
+    "career": "Карьера",
+    "community": "Сообщество",
+    "minimal": "Минимум",
+    "everything": "Все"
+  },
+  "profile": {
+    "user": "Пользователь",
+    "subtitle": "Пользователь IMKON"
+  },
+  "coursesWidget": {
+    "frontend": "Основы Frontend",
+    "python": "Python ML",
+    "ux": "UX Дизайн"
+  },
+  "jobsWidget": {
+    "newJobs": "Новые вакансии",
+    "applications": "Заявки",
+    "interviews": "Собеседования"
+  },
+  "healthWidget": {
+    "nextAppointment": "Следующий приём",
+    "doctor": "Др. Каримов — 28 апр",
+    "specialty": "Кардиолог, 10:00"
+  },
+  "moodWidget": {
+    "thisWeek": "Настроение за неделю"
+  },
+  "statsWidget": {
+    "courses": "Курсы",
+    "employed": "Трудоустроены",
+    "users": "Пользователи",
+    "events": "Мероприятия"
+  },
+  "quickActions": {
+    "aiHelp": "AI Помощь",
+    "course": "Курс",
+    "forum": "Форум",
+    "events": "Мероприятия"
+  },
+  "mentorWidget": {
+    "dailyThought": "Мысль дня",
+    "quote": "\"Путь в тысячу миль начинается с одного шага.\"",
+    "author": "— Лао-цзы"
+  },
+  "sportsWidget": {
+    "thisWeek": "Эта неделя"
+  },
+  "notificationsWidget": {
+    "newCourse": "Добавлен новый курс",
+    "appAccepted": "Заявка принята",
+    "hoursAgo": "2 часа назад",
+    "yesterday": "вчера"
+  },
+  "weatherWidget": {
+    "city": "Ташкент, ясно"
+  },
+  "buddyWidget": {
+    "yourBuddy": "Ваш бадди",
+    "online": "Онлайн"
+  },
+  "sections": {
+    "modules": "Модули"
+  },
+  "categories": {
+    "personal": "Личное",
+    "education": "Образование",
+    "career": "Карьера",
+    "health": "Здоровье",
+    "mental": "Психика",
+    "community": "Сообщество",
+    "general": "Общее",
+    "mentor": "Наставник",
+    "sport": "Спорт"
+  }
+}
