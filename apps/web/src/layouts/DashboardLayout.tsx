@@ -39,6 +39,23 @@ import {
   Calendar,
   Globe2,
   MapPin,
+  Search,
+  WifiOff,
+  Code2,
+  UserCog,
+  Database as DatabaseIcon,
+  Fingerprint,
+  BarChart3,
+  Brush,
+  Flower2,
+  BookMarked,
+  Gamepad2,
+  Headphones,
+  Timer,
+  Microscope,
+  ShieldAlert,
+  PawPrint,
+  ScrollText,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -49,8 +66,8 @@ import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { AIChatWidget } from '@/components/AIChatWidget';
 import { VoiceFirstProvider } from '@/features/voice-first/VoiceFirstProvider';
-import { Palette, Search, WifiOff, Code2, UserCog, Database as DatabaseIcon, Fingerprint, BarChart3, Brush, Flower2, BookMarked, Gamepad2, Headphones, Timer, Microscope, ShieldAlert, PawPrint, ScrollText } from 'lucide-react';
 import { SuperSearch } from '@/features/search/SuperSearch';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 const NAV_ITEMS = [
   { path: '/dashboard/recovery', icon: Compass, labelKey: 'modules.recovery', isRecovery: true },
@@ -279,7 +296,9 @@ export function DashboardLayout() {
         {/* Page content — wrapped in VoiceFirstProvider for voice commands */}
         <VoiceFirstProvider>
           <main id="main-content" className="flex-1 overflow-y-auto p-4 lg:p-8" role="main">
-            <Outlet />
+            <ErrorBoundary>
+              <Outlet />
+            </ErrorBoundary>
           </main>
         </VoiceFirstProvider>
       </div>

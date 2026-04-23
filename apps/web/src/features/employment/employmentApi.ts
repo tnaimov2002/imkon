@@ -187,6 +187,7 @@ export interface VacancyFilters {
 }
 
 export async function listVacancies(filters: VacancyFilters = {}): Promise<Vacancy[]> {
+  // Try the emp_vacancies_full view first (rich schema with org joins)
   let query = db
     .from('emp_vacancies_full')
     .select('*')
@@ -205,9 +206,51 @@ export async function listVacancies(filters: VacancyFilters = {}): Promise<Vacan
   if (filters.pwd_friendly) query = query.not('suitable_for_disabilities', 'is', null);
 
   const { data, error } = await query;
-  if (error) { console.error('listVacancies error:', error); return []; }
 
-  return (data ?? []) as Vacancy[];
+  if (!error && data && data.length > 0) {
+    return data as Vacancy[];
+  }
+
+  // Fallback: query the public.vacancies table (simpler schema)
+  console.info('[Employment] Falling back to public.vacancies table');
+  let fallbackQuery = supabase
+    .from('vacancies')
+    .select('*')
+    .eq('status', 'active')
+    .order('created_at', { ascending: false })
+    .limit(filters.limit ?? 30);
+
+  if (filters.search) fallbackQuery = fallbackQuery.ilike('title', `%${filters.search}%`);
+  if (filters.employment_type) fallbackQuery = fallbackQuery.eq('employment_type', filters.employment_type);
+  if (filters.experience_level) fallbackQuery = fallbackQuery.eq('experience_level', filters.experience_level);
+  if (filters.salary_min) fallbackQuery = fallbackQuery.gte('salary_min', filters.salary_min);
+  if (filters.pwd_friendly) fallbackQuery = fallbackQuery.eq('disability_friendly', true);
+
+  const { data: fallbackData, error: fallbackError } = await fallbackQuery;
+  if (fallbackError) { console.error('listVacancies fallback error:', fallbackError); return []; }
+
+  // Map the simpler vacancies schema to the Vacancy interface
+  return (fallbackData ?? []).map((v: Record<string, unknown>) => ({
+    id: v.id as string,
+    organization_id: '',
+    title: v.title as string,
+    slug: (v.id as string).slice(0, 8),
+    description_md: v.description as string,
+    requirements: v.requirements ? (v.requirements as string).split(', ') : [],
+    employment_type: v.employment_type as string,
+    work_arrangement: (v.is_remote as boolean) ? 'remote' : 'onsite',
+    salary_min_uzs: v.salary_min as number | null,
+    salary_max_uzs: v.salary_max as number | null,
+    required_skills: v.requirements ? (v.requirements as string).split(', ') : [],
+    experience_level: v.experience_level as string,
+    status: v.status as string === 'active' ? 'open' : v.status as string,
+    created_at: v.created_at as string,
+    org_name: v.company_name as string,
+    org_region: v.city as string,
+    org_logo: v.company_logo_url as string | undefined,
+    org_pwd_friendly: v.disability_friendly as boolean,
+    suitable_for_disabilities: (v.disability_friendly as boolean) ? ['motor', 'visual', 'hearing'] : undefined,
+  })) as Vacancy[];
 }
 
 export async function getVacancy(slug: string): Promise<Vacancy | null> {

@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(__dirname, './src'),
+      '@imkon/ai': resolve(__dirname, '../../packages/ai/src/index.ts'),
     },
   },
   test: {
