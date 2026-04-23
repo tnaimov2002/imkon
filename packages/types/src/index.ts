@@ -63,3 +63,32 @@ export type {
   VitekAnalysisRequest,
   VitekAnalysisResponse,
 } from './supplementary';
+
+// Payment gateway types (Click, Payme)
+export type {
+  Payment,
+  PaymentStatus,
+  PaymentProvider,
+  ClickPrepareRequest,
+  ClickCompleteRequest,
+  ClickResponse,
+  PaymeRequest,
+  PaymeTransaction,
+  PaymeResponse,
+  SubscriptionPlan,
+  UserSubscription,
+  PlanTier,
+} from './payments';
+
+// Government API types (MyGov.uz, E-Imzo)
+export type {
+  MyGovOAuthConfig,
+  MyGovToken,
+  MyGovUser,
+  EImzoConfig,
+  EImzoCertificate,
+  EImzoSignRequest,
+  EImzoSignature,
+  EImzoVerifyResult,
+  GovStatisticsReport,
+} from './government';
