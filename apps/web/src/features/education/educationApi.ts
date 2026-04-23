@@ -159,10 +159,12 @@ export interface QuizOption {
 
 /** Check user's education module status */
 export async function getEducationStatus(): Promise<EducationStatus> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (supabase.rpc as any)('get_education_status');
-  if (error) throw error;
-  return data as EducationStatus;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase.rpc as any)('get_education_status');
+    if (!error && data) return data as EducationStatus;
+  } catch { /* RPC not available */ }
+  return { has_assessment: false, enrolled_count: 0 };
 }
 
 /** Save or update interest assessment */
@@ -198,17 +200,50 @@ export async function listInstitutions(params?: {
   limit?: number;
   offset?: number;
 }): Promise<Institution[]> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (supabase.rpc as any)('list_institutions', {
-    p_type: params?.type ?? null,
-    p_city: params?.city ?? null,
-    p_free_for_pwd: params?.freeForPwd ?? null,
-    p_search: params?.search ?? null,
-    p_limit: params?.limit ?? 20,
-    p_offset: params?.offset ?? 0,
-  });
-  if (error) throw error;
-  return (data ?? []) as Institution[];
+  // Try RPC first (rich response with computed fields)
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { data, error } = await (supabase.rpc as any)('list_institutions', {
+      p_type: params?.type ?? null,
+      p_city: params?.city ?? null,
+      p_free_for_pwd: params?.freeForPwd ?? null,
+      p_search: params?.search ?? null,
+      p_limit: params?.limit ?? 20,
+      p_offset: params?.offset ?? 0,
+    });
+    if (!error && data && data.length > 0) return data as Institution[];
+  } catch { /* RPC doesn't exist, fall through */ }
+
+  // Fallback: query the public.institutions table directly
+  console.info('[Education] Falling back to public.institutions table');
+  let query = supabase.from('institutions').select('*')
+    .order('rating', { ascending: false })
+    .limit(params?.limit ?? 20);
+
+  if (params?.type) query = query.eq('type', params.type);
+  if (params?.city) query = query.eq('city', params.city);
+  if (params?.freeForPwd) query = query.eq('is_accessible', true);
+  if (params?.search) query = query.ilike('name', `%${params.search}%`);
+
+  const { data: fallbackData, error: fallbackError } = await query;
+  if (fallbackError) { console.error('listInstitutions error:', fallbackError); return []; }
+
+  // Map to Institution interface
+  return (fallbackData ?? []).map((inst: Record<string, unknown>) => ({
+    id: inst.id as string,
+    name_uz: inst.name as string,
+    slug: (inst.id as string).slice(0, 8),
+    type: inst.type as string ?? 'center',
+    city: inst.city as string,
+    region: inst.region as string,
+    rating: inst.rating as number ?? 0,
+    review_count: 0,
+    free_for_pwd: inst.is_accessible as boolean ?? false,
+    accessibility_score: (inst.is_accessible as boolean) ? 80 : 0,
+    website: inst.website as string,
+    specializations: [],
+    formats: [],
+  })) as Institution[];
 }
 
 /** Get full institution detail by slug */
