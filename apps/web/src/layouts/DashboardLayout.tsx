@@ -68,6 +68,7 @@ import { AIChatWidget } from '@/components/AIChatWidget';
 import { VoiceFirstProvider } from '@/features/voice-first/VoiceFirstProvider';
 import { SuperSearch } from '@/features/search/SuperSearch';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { NotificationBell } from '@/components/NotificationBell';
 
 const NAV_ITEMS = [
   { path: '/dashboard/recovery', icon: Compass, labelKey: 'modules.recovery', isRecovery: true },
@@ -284,6 +285,7 @@ export function DashboardLayout() {
             <Search className="h-5 w-5" />
           </button>
           <ThemeSwitcher />
+          <NotificationBell />
           <LanguageSwitcher />
           <div className="flex items-center gap-3 pl-4 border-l border-gray-200">
             <Avatar alt={userName} size="sm" />
