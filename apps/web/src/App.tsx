@@ -71,6 +71,7 @@ const CrisisResponsePage = lazy(() => import('@/features/crisis/CrisisResponsePa
 const PetTherapyPage = lazy(() => import('@/features/animals/PetTherapyPage').then(m => ({ default: m.PetTherapyPage })));
 const EstatePlanningPage = lazy(() => import('@/features/estate/EstatePlanningPage').then(m => ({ default: m.EstatePlanningPage })));
 const LandingPage = lazy(() => import('@/features/landing/LandingPage').then(m => ({ default: m.LandingPage })));
+const VitekShareViewer = lazy(() => import('@/features/health/vitek/VitekShareViewer').then(m => ({ default: m.VitekShareViewer })));
 
 /* ── Footer pages (also lazy) ─────────────────────────── */
 const PrivacyPolicyPage = lazy(() => import('@/features/pages/legal/PrivacyPolicyPage').then(m => ({ default: m.PrivacyPolicyPage })));
@@ -242,6 +243,9 @@ export default function App() {
             <Route path="animals" element={<PetTherapyPage />} />
             <Route path="estate" element={<EstatePlanningPage />} />
           </Route>
+
+          {/* Public doctor-share viewer (token-scoped, no auth required) */}
+          <Route path="/share/vitek/:token" element={<VitekShareViewer />} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

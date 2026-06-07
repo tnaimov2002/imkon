@@ -41,6 +41,29 @@ Verified through client-reachable views: mh_therapists=5, mh_support_groups=4, h
 | `bridge_views_documents_and_gov_data_rights_tables` | `documents.*` unreachable from client; no MyGov binding store; no data-rights request store | 5 `doc_*` security_invoker views + grants; `public.federated_identities` (provider binding + consent scopes, unique per user/provider); `public.export_requests` + `public.deletion_requests` (GDPR-style, user-scoped RLS, 7-day confirm window on deletion) |
 | `seed_document_templates` | `documents.templates` 0 rows → document assistant had no catalog | 6 verified-official Uzbek form templates (pension, VTEK renewal, assistive device, housing, inclusive education, workplace accommodation) with localized names/purposes/tips + structured form fields |
 
+## Batch 1 — Page remediation (P0 health/safety) (2026-06-07)
+5 agents completed, all 5 features wired to real data (details: `audit/raw/remlog-{crisis,mental-health,health,predictive-health,recovery}.md`):
+- **crisis**: HelpBeacon → real `submit_social_request` RPC + geolocation + emergency contacts; real alerts/shelters/volunteers; persisted plan + kit; aria-live assertive; 4-locale `crisis` namespace. *Was: fake "help sent" with zero dispatch.*
+- **mental-health**: PHQ-9 item 9 → `mh_crisis_events` insert + non-skippable crisis panel; assessments/mood/safety-plan persisted to `mh_*`; real therapists (5) + groups (4). *Was: zero persistence, suicidal-ideation no-op.*
+- **health/VITEK**: fabricated analyses deleted; consent SHA-256 + hard-stop; real uploads (own-folder, signed URLs); edge fn persists `vitek_analyses`; share-link RPCs wired; facilities/medications real.
+- **predictive-health**: invented diagnosis-% and risk bars removed; symptom sessions persisted with honest "AI triage pending"; vitals/meds/devices/appointments real CRUD on `ph_*`; URL-state views.
+- **recovery**: DEMO_ANALYSIS (fake CP/Botox plan) deleted; 10 deployed RPCs wired; real upload+hash before continue; real status polling; consent decline explicit.
+Verification gate: typecheck 0 ✓ · build ✓ · lint 538→489 errors (improved) ✓ · no deletions ✓. Commit `d5c7bd3` (95 files, +12,742/−2,436).
+
+### Batch 1 shared requests — applied centrally
+| Request | Action |
+|---|---|
+| `/share/vitek/:token` public route | Added to App.tsx (lazy, outside auth guard) ✓ |
+| `get_vitek_shared_analysis(p_token)` anon RPC | Migration `batch1_shared_requests_rpc_views_tables` ✓ |
+| `consent_language` column | Added (nullable, additive) ✓ |
+| `hlth_teleconsultations` bridge view | Created with column aliases (patient_id→user_id, scheduled_at→preferred_at) + additive `facility_id`/`reason`/`created_at` columns ✓ |
+| `mh_group_memberships` table + view | Created (requested/approved/declined/left, user-scoped RLS) ✓ |
+| Content library bridges | `content_help_articles`, `content_faq_items`, `content_press_releases`, `content_page_feedback` views + grants ✓ |
+| `analyze-recovery` deploy | **Deployed-v1 was a hardcoded fake-CP simulator with no ownership check** — replaced with the real implementation (ownership-verified, honest failure modes, sanitization). Agent in flight |
+| `ai-analyze-vitek` redeploy | Deployed v2 has real substance local lacks (doc ingestion, Claude fallback, structured JSON) while local adds persistence+auth → merging into a true superset, then deploying. Agent in flight |
+| `ai-chat` | Discovered deployed-but-not-in-repo (v2); vendoring source into supabase/functions/ai-chat/. Agent in flight |
+| Model secrets (GROK/ANTHROPIC_API_KEY) | **Owner action** — functions honestly report `model_unavailable` until set |
+
 ### Assumptions / decisions logged
 - `useSupabaseQuery`'s ignored `schema` option is **left as-is at runtime** for now: honoring it would turn silently-wrong-but-rendering queries into hard PGRST106 errors (a visible regression). The 3 known `.schema('identity')` call sites will be repointed to `public.user_profiles`/RPCs in their feature batches.
 - `useRealtimeChat` / `useRealtimeForum` are exported but unconsumed — left intact (additive-only); their backing tables (`chat_messages`, forum comments) will be created when a feature batch wires them.
