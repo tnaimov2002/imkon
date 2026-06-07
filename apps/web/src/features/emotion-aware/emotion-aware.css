@@ -49,3 +49,23 @@
 .emo-timeline-bar { flex: 1; border-radius: 3px 3px 0 0; min-width: 8px; transition: height 0.3s; }
 
 @media (max-width: 768px) { .emo-hero-title { font-size: 1.4rem; } .emo-grid { grid-template-columns: 1fr; } }
+
+/* ── Accessibility ── */
+.emo-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+/* Visible keyboard focus on all interactive emotion elements (WCAG 2.4.7). */
+.emo-card:focus-visible,
+.emo-btn:focus-visible,
+.emo-back:focus-visible,
+.emo-switch:focus-visible {
+  outline: 3px solid var(--emo-700);
+  outline-offset: 2px;
+}
+.emo-switch { display: inline-flex; align-items: center; }
+@media (prefers-reduced-motion: reduce) {
+  .emo-card, .emo-btn, .emo-switch, .emo-switch span, .emo-timeline-bar { transition: none !important; }
+  .emo-card:hover, .emo-btn-primary:hover { transform: none !important; }
+  .emo-state-dot { animation: none !important; }
+}

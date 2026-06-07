@@ -1,0 +1,99 @@
+-- ============================================================================
+-- db-requests-certifications.sql  (DRAFT — DO NOT EXECUTE from this agent)
+-- Feature: certifications
+-- Author: certifications/gaming remediation agent
+-- ----------------------------------------------------------------------------
+-- These are ADDITIVE, optional schema enhancements that would let the
+-- certifications feature persist applications properly and seed real
+-- verification data. The feature works TODAY without any of these (verification
+-- reads real doc_certificates rows; applications are recorded as the user's own
+-- notifications row). Nothing here is required for the shipped code to run.
+--
+-- Context discovered during remediation (production project dlvcdapagepotuzwhzzr):
+--   * public.doc_certificates EXISTS. Columns: id, user_id, name, issuer,
+--     cert_type, issued_at (date), verified (bool), file_url, qr_code_url,
+--     metadata (jsonb), created_at. RLS is DISABLED; anon+authenticated have
+--     SELECT (verification is intentionally public). The table is currently
+--     EMPTY (0 rows) — the registry/verify screens render honest empty/not-found
+--     states until rows exist.
+--   * public.biz_applications EXISTS but is a JOB-application table
+--     (vacancy_id, applicant_id, cover_letter, resume_url, status,
+--     reviewer_notes, created_at). It has NO certification-program columns and
+--     no holder/name field, so it is the WRONG home for certification
+--     applications. The shipped code therefore records an application as the
+--     user's own public.notifications row (type='info', RLS user_id=auth.uid()).
+--   * public.notifications has a CHECK constraint:
+--       type IN ('info','success','warning','error','system')
+--     and NO metadata column (body is NOT NULL). The shipped submitApplication
+--     respects both (type='info', structured detail folded into body).
+-- ============================================================================
+
+
+-- 1) OPTIONAL: a dedicated certification_applications table -------------------
+-- Gives applications a first-class, queryable home with the right columns,
+-- instead of overloading notifications. Mirrors the existing RLS pattern
+-- (own rows via auth.uid()).
+--
+-- create table if not exists public.certification_applications (
+--   id              uuid primary key default gen_random_uuid(),
+--   user_id         uuid not null references auth.users(id) on delete cascade,
+--   program_id      text not null,            -- matches programCatalog.ts ids
+--   program_title   text not null,
+--   full_name       text not null,
+--   phone           text,
+--   email           text,
+--   occupation      text,
+--   experience_years int,
+--   documents       jsonb default '[]'::jsonb,-- [{name, file_url}]
+--   notes           text,
+--   status          text not null default 'submitted'
+--                     check (status in ('submitted','in_review','approved','rejected')),
+--   reviewer_notes  text,
+--   created_at      timestamptz not null default now()
+-- );
+--
+-- alter table public.certification_applications enable row level security;
+--
+-- create policy cert_apps_insert_own on public.certification_applications
+--   for insert to authenticated with check (user_id = (select auth.uid()));
+-- create policy cert_apps_select_own on public.certification_applications
+--   for select to authenticated using (user_id = (select auth.uid()));
+--
+-- grant select, insert on public.certification_applications to authenticated;
+
+
+-- 2) OPTIONAL: a storage bucket for application documents ---------------------
+-- The shipped wizard records intended document NAMES only (it does not fake an
+-- upload pipeline). A real bucket + the documents jsonb column above would let
+-- applicants attach files that staff can review.
+--
+-- insert into storage.buckets (id, name, public)
+--   values ('certification-docs', 'certification-docs', false)
+--   on conflict (id) do nothing;
+-- -- Plus per-user-folder RLS policies on storage.objects, following the same
+-- -- pattern already used by other IMKON document buckets.
+
+
+-- 3) OPTIONAL: standardize the public verification code ----------------------
+-- verifyCertificate() resolves a code via metadata->>'code' (case-insensitive)
+-- and falls back to id (UUID). To make codes first-class and indexable:
+--
+-- alter table public.doc_certificates
+--   add column if not exists verification_code text unique;
+-- create index if not exists doc_certificates_verification_code_idx
+--   on public.doc_certificates (verification_code);
+-- -- If adopted, extend verifyCertificate() to also match verification_code.
+
+
+-- 4) OPTIONAL: example seed of a REAL, verifiable certificate -----------------
+-- Provided ONLY so QA can exercise the verify/registry screens. These are
+-- clearly example rows, not fabricated "people" presented as production data.
+-- Insert against a real test user_id before running.
+--
+-- insert into public.doc_certificates
+--   (id, user_id, name, issuer, cert_type, issued_at, verified, metadata)
+-- values
+--   (gen_random_uuid(), '<TEST_USER_UUID>', 'Test Holder',
+--    'IMKON Certification Board', 'Self-Advocacy Certified', current_date, true,
+--    jsonb_build_object('code','IMKON-CERT-2026-0001','holder_name','Test Holder',
+--                       'program','self-advocacy','expires_at','2029-01-01'));

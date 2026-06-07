@@ -1,94 +1,190 @@
-import { ArrowLeft } from 'lucide-react';
-interface Props { onBack: () => void; }
+import { useState, useEffect, useCallback } from 'react';
+import { ArrowLeft, Check, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { EmoNotice } from './EmotionStates';
+import {
+  fetchInferences,
+  fetchAdaptations,
+  type StateInferenceRow,
+  type AdaptationRow,
+} from './emotionApi';
 
-const STATES = [
-  { emoji: '😌', name: 'Tinch', probability: 45, color: '#10b981' },
-  { emoji: '🎯', name: 'Diqqatli', probability: 30, color: '#0ea5e9' },
-  { emoji: '😊', name: 'Ijobiy', probability: 15, color: '#f59e0b' },
-  { emoji: '😴', name: 'Charchagan', probability: 7, color: '#8b5cf6' },
-  { emoji: '😰', name: 'Xavotirli', probability: 3, color: '#f43f5e' },
-];
+interface Props {
+  onBack: () => void;
+}
 
-const TIMELINE = [
-  { time: '09:00', state: '🎯', label: 'Diqqatli', h: 70, color: '#0ea5e9' },
-  { time: '10:00', state: '😌', label: 'Tinch', h: 50, color: '#10b981' },
-  { time: '11:00', state: '🎯', label: 'Diqqatli', h: 75, color: '#0ea5e9' },
-  { time: '12:00', state: '😊', label: 'Ijobiy', h: 60, color: '#f59e0b' },
-  { time: '13:00', state: '😌', label: 'Tinch', h: 45, color: '#10b981' },
-  { time: '14:00', state: '😴', label: 'Charchagan', h: 30, color: '#8b5cf6' },
-  { time: '15:00', state: '😌', label: 'Tinch', h: 55, color: '#10b981' },
-  { time: '16:00', state: '🎯', label: 'Diqqatli', h: 65, color: '#0ea5e9' },
-];
+/** Localize a state slug; fall back to "unknown" for anything we don't recognise. */
+function useStateLabel() {
+  const { t } = useTranslation('emotion-aware');
+  return (slug: string | null): string => {
+    if (!slug) return t('states.unknown');
+    const known = ['calm', 'focused', 'positive', 'tired', 'anxious'];
+    return known.includes(slug) ? t(`states.${slug}`) : slug;
+  };
+}
 
-const ADAPTATIONS_TODAY = [
-  { time: '14:15', type: "Matn kattalashtirildi", reason: 'Charchagan holat aniqlandi', accepted: true },
-  { time: '14:20', type: 'Ranglar yumshatildi', reason: "Ko'z charchoq signali", accepted: true },
-  { time: '14:30', type: "Dam olish taklifi ko'rsatildi", reason: '4+ soat uzluksiz ish', accepted: false },
-];
+/** Parse a jsonb probabilities map into [label, pct] pairs, defensively. */
+function toProbabilityPairs(raw: unknown): Array<{ key: string; pct: number }> {
+  if (!raw || typeof raw !== 'object') return [];
+  const entries = Object.entries(raw as Record<string, unknown>);
+  return entries
+    .map(([key, value]) => ({ key, pct: typeof value === 'number' ? Math.round(value * 100) : 0 }))
+    .filter((p) => p.pct > 0)
+    .sort((a, b) => b.pct - a.pct);
+}
 
 export function EmotionDashboard({ onBack }: Props) {
+  const { t } = useTranslation('emotion-aware');
+  const { user } = useAuth();
+  const stateLabel = useStateLabel();
+
+  const [loading, setLoading] = useState(true);
+  const [backendMissing, setBackendMissing] = useState(false);
+  const [inferences, setInferences] = useState<StateInferenceRow[]>([]);
+  const [adaptations, setAdaptations] = useState<AdaptationRow[]>([]);
+
+  const load = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+    const [inf, adp] = await Promise.all([
+      fetchInferences(user.id),
+      fetchAdaptations(user.id),
+    ]);
+    if (inf.backendMissing || adp.backendMissing) {
+      setBackendMissing(true);
+      setLoading(false);
+      return;
+    }
+    if (inf.error || adp.error) {
+      toast.error(t('dashboardScreen.loadError'));
+    }
+    setInferences(inf.data);
+    setAdaptations(adp.data);
+    setLoading(false);
+  }, [user, t]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const latest = inferences[0] ?? null;
+  const probabilities = latest ? toProbabilityPairs(latest.state_probabilities) : [];
+
   return (
     <div>
-      <button className="emo-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-      <h1 className="emo-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>📊 Hissiy holat paneli</h1>
-      <p style={{ color: '#6b7280', fontSize: '0.82rem', marginBottom: '1.5rem' }}>Hozirgi holat va bugungi tarix</p>
+      <button className="emo-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('back')}
+      </button>
+      <h1 className="emo-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>
+        {t('dashboardScreen.title')}
+      </h1>
+      <p style={{ color: '#4b5563', fontSize: '0.85rem', marginBottom: '1.5rem' }}>
+        {t('dashboardScreen.subtitle')}
+      </p>
 
-      {/* Current state */}
-      <div style={{ background: 'white', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid #ddd6fe', marginBottom: '1.5rem' }}>
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1rem' }}>
-          <div style={{ fontSize: '2.5rem' }}>😌</div>
-          <div>
-            <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#111827' }}>Hozirgi holat: Tinch</div>
-            <div style={{ fontSize: '0.78rem', color: '#10b981', fontWeight: 600 }}>✅ Barqaror holat</div>
-            <div style={{ fontSize: '0.72rem', color: '#9ca3af' }}>Oxirgi yangilash: 30 soniya oldin</div>
-          </div>
-          <div className="emo-state-dot" style={{ background: '#10b981', marginLeft: 'auto' }} />
+      {loading ? (
+        <div style={{ display: 'grid', gap: '0.75rem' }}>
+          <Skeleton className="h-40 w-full rounded-2xl" />
+          <Skeleton className="h-28 w-full rounded-2xl" />
         </div>
-
-        <h3 style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.5rem' }}>Holat ehtimolliklari</h3>
-        {STATES.map(s => (
-          <div key={s.name} style={{ marginBottom: '0.4rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', marginBottom: '0.1rem' }}>
-              <span>{s.emoji} {s.name}</span>
-              <span style={{ fontWeight: 700, color: s.color }}>{s.probability}%</span>
-            </div>
-            <div style={{ height: 4, background: '#e5e7eb', borderRadius: 2, overflow: 'hidden' }}>
-              <div style={{ height: '100%', width: `${s.probability}%`, background: s.color, borderRadius: 2 }} />
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Timeline */}
-      <div className="emo-section">
-        <h2 className="emo-section-title" style={{ fontSize: '0.95rem' }}>📈 Bugungi holat oqimi</h2>
-        <div style={{ background: 'white', borderRadius: '14px', padding: '1rem', border: '1.5px solid #f3f4f6' }}>
-          <div className="emo-timeline">
-            {TIMELINE.map((t, i) => (
-              <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flex: 1, gap: '0.15rem' }}>
-                <div style={{ fontSize: '0.8rem' }}>{t.state}</div>
-                <div className="emo-timeline-bar" style={{ height: `${t.h}%`, background: t.color, width: '100%' }} />
-                <div style={{ fontSize: '0.5rem', color: '#9ca3af' }}>{t.time}</div>
+      ) : backendMissing ? (
+        <EmoNotice icon="🔌" tone="info" title={t('backendMissing.title')} body={t('backendMissing.body')} />
+      ) : (
+        <>
+          {/* Current state — honest empty when no real inference exists */}
+          <div className="emo-section">
+            {latest ? (
+              <div style={{ background: 'white', borderRadius: 16, padding: '1.25rem', border: '1.5px solid #ddd6fe' }}>
+                <div style={{ fontWeight: 800, fontSize: '1.05rem', color: '#111827', marginBottom: '0.25rem' }}>
+                  {t('dashboardScreen.currentTitle')}: {stateLabel(latest.inferred_state)}
+                </div>
+                {latest.confidence != null && (
+                  <div style={{ fontSize: '0.78rem', color: '#4b5563' }}>
+                    {t('dashboardScreen.confidence')}: {Math.round(latest.confidence * 100)}%
+                  </div>
+                )}
+                {latest.inferred_at && (
+                  <div style={{ fontSize: '0.72rem', color: '#6b7280', marginBottom: '0.75rem' }}>
+                    {t('dashboardScreen.inferredAt')}: {new Date(latest.inferred_at).toLocaleString()}
+                  </div>
+                )}
+                {probabilities.length > 0 && (
+                  <>
+                    <h3 style={{ fontWeight: 700, fontSize: '0.85rem', margin: '0.5rem 0' }}>
+                      {t('dashboardScreen.probabilities')}
+                    </h3>
+                    {probabilities.map((p) => (
+                      <div key={p.key} style={{ marginBottom: '0.4rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.78rem', marginBottom: '0.1rem' }}>
+                          <span>{stateLabel(p.key)}</span>
+                          <span style={{ fontWeight: 700, color: '#6d28d9' }}>{p.pct}%</span>
+                        </div>
+                        <div style={{ height: 5, background: '#e5e7eb', borderRadius: 3, overflow: 'hidden' }}>
+                          <div style={{ height: '100%', width: `${p.pct}%`, background: 'var(--emo-gradient)', borderRadius: 3 }} />
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                )}
               </div>
-            ))}
+            ) : (
+              <EmoNotice
+                icon="🌙"
+                tone="neutral"
+                title={t('dashboardScreen.noInferencesTitle')}
+                body={t('dashboardScreen.noInferencesBody')}
+              />
+            )}
           </div>
-        </div>
-      </div>
 
-      {/* Today's adaptations */}
-      <div className="emo-section">
-        <h2 className="emo-section-title" style={{ fontSize: '0.95rem' }}>🔄 Bugungi moslashuvlar</h2>
-        {ADAPTATIONS_TODAY.map((a, i) => (
-          <div key={i} style={{ background: a.accepted ? '#f0fdf4' : '#fef3c7', borderRadius: '12px', padding: '0.6rem 0.85rem', marginBottom: '0.3rem', display: 'flex', gap: '0.5rem', alignItems: 'center', fontSize: '0.82rem' }}>
-            <span>{a.accepted ? '✅' : '❌'}</span>
-            <div style={{ flex: 1 }}>
-              <span style={{ fontWeight: 600 }}>{a.type}</span>
-              <span style={{ color: '#9ca3af', marginLeft: '0.3rem' }}>· {a.reason}</span>
-            </div>
-            <span style={{ fontSize: '0.7rem', color: '#9ca3af' }}>{a.time}</span>
+          {/* Applied adaptations — real rows only */}
+          <div className="emo-section">
+            <h2 className="emo-section-title" style={{ fontSize: '0.95rem' }}>
+              {t('dashboardScreen.adaptationsTitle')}
+            </h2>
+            {adaptations.length === 0 ? (
+              <p style={{ fontSize: '0.85rem', color: '#4b5563' }}>{t('dashboardScreen.noAdaptationsBody')}</p>
+            ) : (
+              adaptations.map((a) => {
+                const accepted = a.user_accepted === true;
+                return (
+                  <div
+                    key={a.id}
+                    style={{
+                      background: accepted ? '#ecfdf5' : '#fffbeb',
+                      borderRadius: 12,
+                      padding: '0.6rem 0.85rem',
+                      marginBottom: '0.3rem',
+                      display: 'flex',
+                      gap: '0.5rem',
+                      alignItems: 'center',
+                      fontSize: '0.82rem',
+                    }}
+                  >
+                    {accepted ? (
+                      <Check size={16} color="#047857" aria-label={t('dashboardScreen.accepted')} />
+                    ) : (
+                      <X size={16} color="#b45309" aria-label={t('dashboardScreen.declined')} />
+                    )}
+                    <div style={{ flex: 1 }}>
+                      <span style={{ fontWeight: 600, color: '#111827' }}>{a.adaptation_type ?? '—'}</span>
+                      {a.reason && <span style={{ color: '#6b7280', marginLeft: '0.3rem' }}>· {a.reason}</span>}
+                    </div>
+                    {a.applied_at && (
+                      <span style={{ fontSize: '0.7rem', color: '#6b7280' }}>
+                        {new Date(a.applied_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    )}
+                  </div>
+                );
+              })
+            )}
           </div>
-        ))}
-      </div>
+        </>
+      )}
     </div>
   );
 }

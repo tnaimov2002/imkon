@@ -1,1 +1,163 @@
-﻿{}
+{
+  "common": {
+    "back": "Back"
+  },
+  "landing": {
+    "heroBadge": "🏅 IMKON Certification",
+    "heroTitle": "Certify your professional competence 🎖️",
+    "heroSubtitle": "IMKON certificates are the standard for disability competence in Uzbekistan — for individuals, professionals and organizations.",
+    "ctaPrograms": "📋 Programs",
+    "ctaRegistry": "🔍 Registry",
+    "verifyCta": "Verify a certificate (QR code)",
+    "facts": {
+      "programs": "Programs",
+      "categories": "Categories"
+    },
+    "types": {
+      "title": "🎯 Certification types",
+      "count": "{{count}} programs",
+      "count_one": "{{count}} program",
+      "count_other": "{{count}} programs"
+    },
+    "process": {
+      "title": "🛡️ Certification process",
+      "steps": [
+        "📝 Submit an application and provide documents",
+        "📚 Complete IMKON Academy courses",
+        "📋 Submit a portfolio and evidence",
+        "✍️ Pass the exam successfully",
+        "🎤 Panel interview (for some programs)",
+        "🏅 Certificate issuance and registry entry",
+        "🔄 Annual renewal and continuing education"
+      ]
+    },
+    "standards": {
+      "title": "🌍 International alignment",
+      "items": ["UN CRPD", "ADA (USA)", "EAA (Europe)", "ISO 21542", "WCAG 2.2", "Uzbekistan legislation"]
+    }
+  },
+  "categories": {
+    "pwd": {
+      "label": "For persons with disabilities",
+      "desc": "Self-advocacy, digital skills, and entrepreneurship certificates"
+    },
+    "professional": {
+      "label": "For professionals",
+      "desc": "Competence certificates for physicians, teachers, lawyers and interpreters"
+    },
+    "organization": {
+      "label": "For organizations",
+      "desc": "Inclusive employer, accessible venue, and healthcare facility certificates"
+    }
+  },
+  "programs": {
+    "title": "📋 Certification programs",
+    "free": "Free",
+    "apply": "Apply",
+    "items": {
+      "self-advocacy": { "title": "Self-Advocacy Certified", "desc": "Completed training in rights and self-advocacy", "reqs": "Academy course + exam" },
+      "digital-skills": { "title": "Digital Skills Certified", "desc": "Digital competence confirmed", "reqs": "Academy course + portfolio" },
+      "entrepreneurship": { "title": "Entrepreneurship Certified", "desc": "Business skills confirmed", "reqs": "Academy course + business plan" },
+      "mental-resilience": { "title": "Mental Resilience Certified", "desc": "Mental resilience skills", "reqs": "Academy course + practice" },
+      "community-ambassador": { "title": "Community Ambassador", "desc": "IMKON community leader", "reqs": "6 months of activity + recommendations" },
+      "rights-specialist": { "title": "Disability Rights Specialist", "desc": "Lawyer — disability rights specialist", "reqs": "License + course + 100 hours + exam" },
+      "competent-physician": { "title": "Disability-Competent Physician", "desc": "Physician — PWD competence", "reqs": "Medical license + course + exam" },
+      "inclusive-educator": { "title": "Inclusive Educator", "desc": "Teacher — inclusive education", "reqs": "Teaching diploma + course + portfolio" },
+      "sign-interpreter": { "title": "Sign Language Interpreter", "desc": "Sign language interpreter", "reqs": "Course + practical exam + 200 hours" },
+      "career-counselor": { "title": "PWD Career Counselor", "desc": "Career counselor — PWD track", "reqs": "Course + 50 consultations + exam" },
+      "tour-guide": { "title": "Accessible Tour Guide", "desc": "Accessible tourism guide", "reqs": "Course + practice + exam" },
+      "inclusive-employer": { "title": "Inclusive Employer", "desc": "Inclusive employer (Bronze→Gold→Platinum)", "reqs": "Audit + training + quota + interview" },
+      "accessible-venue": { "title": "Accessible Venue", "desc": "Accessible venue (Basic→Exemplary)", "reqs": "Physical audit + digital audit" },
+      "accessible-healthcare": { "title": "Accessible Healthcare", "desc": "Accessible healthcare facility", "reqs": "Staff training + audit + interview" },
+      "inclusive-institution": { "title": "Inclusive Educational Institution", "desc": "Inclusive educational institution", "reqs": "IEP system + staff + audit" },
+      "friendly-business": { "title": "Disability-Friendly Business", "desc": "Restaurant/hotel/shop", "reqs": "Physical + service + digital audit" }
+    }
+  },
+  "apply": {
+    "title": "📝 Certification application",
+    "selectedProgram": "Selected program: {{name}}",
+    "progressLabel": "Application steps",
+    "signInRequired": "Sign in to submit an application",
+    "signInNote": "You need to sign in to save your application.",
+    "noProgram": "Please select a program first",
+    "next": "Next →",
+    "backStep": "Back",
+    "submit": "Submit application",
+    "submitSuccess": "Your application was received and queued for review",
+    "submitError": "Could not submit the application. Please try again.",
+    "steps": {
+      "details": "Details",
+      "documents": "Documents",
+      "done": "Submitted"
+    },
+    "fields": {
+      "fullName": "Full name",
+      "phone": "Phone number",
+      "email": "Email",
+      "occupation": "Occupation/position",
+      "experience": "Experience (years)"
+    },
+    "validation": {
+      "fullName": "Name must be at least 2 characters",
+      "phone": "Enter a valid phone number",
+      "email": "Enter a valid email address"
+    },
+    "documents": {
+      "title": "Documents",
+      "note": "List the document names. The actual files will be requested during review — files are not stored yet.",
+      "pick": "Choose a document",
+      "formats": "PDF, JPG or PNG",
+      "intendLabel": "Documents to provide",
+      "listLabel": "Selected documents",
+      "remove": "Remove {{name}}"
+    },
+    "done": {
+      "title": "Application queued for review",
+      "body": "Your application was received and is under review. This is not an automatic approval — the result will be announced in your notifications.",
+      "back": "Go back"
+    }
+  },
+  "registry": {
+    "title": "🔍 Certification registry",
+    "subtitle": "Search for a certified person or organization",
+    "searchLabel": "Search the registry",
+    "searchPlaceholder": "Name or certificate title...",
+    "count": "{{count}} results",
+    "count_one": "{{count}} result",
+    "count_other": "{{count}} results",
+    "noMatch": "No certificates match your search",
+    "issued": "Issued: {{date}}",
+    "verified": "Verified",
+    "unnamed": "Unnamed certificate",
+    "emptyTitle": "The registry is empty",
+    "empty": "No certificates have been issued yet. Once they are, they will appear here with real data."
+  },
+  "verify": {
+    "title": "📱 Verify a certificate",
+    "prompt": "Enter the certificate number or code",
+    "codeLabel": "Certificate code",
+    "placeholder": "IMKON-CERT-2026-XXXX",
+    "check": "Verify",
+    "scanQr": "Scan QR code",
+    "qrPending": "Camera QR scanning is not available yet — enter the code manually.",
+    "errorTitle": "Verification error",
+    "status": {
+      "valid": { "title": "Certificate is valid", "desc": "This certificate is verified and active." },
+      "expired": { "title": "Certificate has expired", "desc": "This certificate is verified, but its validity period has ended." },
+      "unverified": { "title": "Certificate is not verified", "desc": "This certificate was found but has not been verified yet." },
+      "not_found": { "title": "Certificate not found", "desc": "No certificate with this code was found. Please check the code." }
+    },
+    "fields": {
+      "holder": "Holder",
+      "type": "Type",
+      "issuer": "Issuing organization",
+      "issuedAt": "Issued on",
+      "expiresAt": "Valid until"
+    }
+  },
+  "states": {
+    "loading": "Loading…",
+    "errorTitle": "Could not load data",
+    "retry": "Try again"
+  }
+}

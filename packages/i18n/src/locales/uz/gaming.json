@@ -1,1 +1,77 @@
-﻿{}
+{
+  "badge": "Oʻyinlar",
+  "play": "Oʻynash",
+  "launchingSoon": "Tez orada ishga tushadi",
+  "a11yFeaturesLabel": "Maxsus imkoniyatlar",
+  "hero": {
+    "title": "Moslashuvchan Oʻyin Platformasi",
+    "subtitle": "Hamma uchun qulay oʻyinlar — quvonch, aloqa, intellektual rivojlanish. Ovoz, tugma, koʻz yoki klaviatura bilan — siz ham oʻynaysiz!"
+  },
+  "stats": {
+    "title": "Mening oʻyin statistikam",
+    "subtitle": "Quyidagi raqamlar sizning haqiqiy oʻyin seanslaringizdan olingan",
+    "signedOut": "Statistikani koʻrish uchun tizimga kiring",
+    "gamesPlayed": "Oʻynalgan seanslar",
+    "minutesPlayed": "Daqiqa",
+    "distinctGames": "Turli oʻyinlar",
+    "bestScore": "Eng yaxshi natija"
+  },
+  "input": {
+    "title": "Boshqaruv usuli",
+    "subtitle": "Afzal koʻradigan boshqaruv usulingizni tanlang — u barcha platformada saqlanadi",
+    "save": "Saqlash",
+    "saved": "Saqlandi",
+    "saveError": "Saqlab boʻlmadi",
+    "signedOutNote": "Saqlash uchun tizimga kiring",
+    "methods": {
+      "keyboard": "Klaviatura",
+      "voice": "Ovoz",
+      "switch": "Tugma (Switch)",
+      "eye_tracking": "Koʻz kuzatuv",
+      "sign_language": "Imo-ishora tili"
+    }
+  },
+  "catalog": {
+    "title": "Oʻyinlar katalogi",
+    "all": "Barchasi",
+    "filterLabel": "Oʻyinlarni kategoriya boʻyicha saralash"
+  },
+  "categories": {
+    "strategy": "Strategiya",
+    "word": "Soʻz oʻyinlari",
+    "memory": "Xotira",
+    "esports": "Kibersport",
+    "casual": "Yengil"
+  },
+  "features": {
+    "keyboard_nav": "Klaviatura bilan boshqarish",
+    "screen_reader": "Ekran oʻquvchi",
+    "high_contrast": "Yuqori kontrast",
+    "adjustable_speed": "Moslashuvchan tezlik",
+    "large_targets": "Katta tugmalar",
+    "audio_only": "Faqat tovush"
+  },
+  "tournaments": {
+    "title": "Turnirlar",
+    "subtitle": "Raqobatbardosh oʻyinlar",
+    "emptyTitle": "Hozircha turnirlar yoʻq",
+    "empty": "Hozirda rejalashtirilgan turnirlar mavjud emas. Turnirlar eʼlon qilingach, ular shu yerda koʻrinadi."
+  },
+  "notice": {
+    "title": "Hamma uchun oʻyin",
+    "body": "Har bir oʻyin maxsus imkoniyatlar bilan tanlangan. Yuqoridagi belgilar oʻyin qoʻllab-quvvatlaydigan haqiqiy imkoniyatlarni koʻrsatadi (ekran oʻquvchi, klaviatura boshqaruvi, yuqori kontrast va boshqalar)."
+  },
+  "states": {
+    "loading": "Yuklanmoqda…",
+    "errorTitle": "Oʻyinlarni yuklab boʻlmadi",
+    "retry": "Qayta urinish",
+    "emptyTitle": "Oʻyinlar topilmadi",
+    "empty": "Hozircha faol oʻyinlar mavjud emas.",
+    "emptyFilter": "Ushbu kategoriyada oʻyinlar yoʻq."
+  },
+  "toast": {
+    "signInRequired": "Oʻynash uchun tizimga kiring",
+    "launched": "{{name}} ishga tushdi",
+    "launchFailed": "Oʻyinni ishga tushirib boʻlmadi"
+  }
+}

@@ -16,7 +16,7 @@ export function DigitalTwinPage() {
   switch (screen) {
     case 'landing': return <TwinLanding onGoCreate={go('create')} onGoDashboard={go('dashboard')} onGoPractice={go('practice')} onGoAdvocacy={go('advocacy')} onGoFamily={go('family')} />;
     case 'create': return <TwinCreation onBack={go('landing')} onComplete={go('dashboard')} />;
-    case 'dashboard': return <TwinDashboard onBack={go('landing')} />;
+    case 'dashboard': return <TwinDashboard onBack={go('landing')} onGoCreate={go('create')} />;
     case 'practice': return <ScenarioPractice onBack={go('landing')} />;
     case 'advocacy': return <AdvocacyPreparation onBack={go('landing')} />;
     case 'family': return <FamilyTwin onBack={go('landing')} />;

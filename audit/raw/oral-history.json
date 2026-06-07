@@ -2,18 +2,24 @@
   "feature": "oral-history",
   "routes": ["/dashboard/oral-history"],
   "files": [
-    "apps/web/src/features/oral-history/OralHistoryPage.tsx"
+    "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+    "apps/web/src/features/oral-history/oralHistoryApi.ts",
+    "apps/web/src/features/oral-history/useOralHistoryData.ts",
+    "apps/web/src/features/oral-history/useMediaRecorder.ts",
+    "apps/web/src/features/oral-history/RecordingPlayer.tsx",
+    "apps/web/src/features/oral-history/RecordStoryDialog.tsx",
+    "apps/web/src/features/oral-history/VolunteerSignupDialog.tsx",
+    "apps/web/src/features/oral-history/oralHistoryLabels.ts"
   ],
-  "dataLayer": "mock",
-  "tablesReferenced": [],
-  "tablesIntended": [
-    "culture.virtual_tours",
-    "culture.events",
-    "social_support.volunteers",
-    "social_support.volunteer_matches",
-    "public.podcast_episodes",
-    "accessibility.user_preferences"
+  "dataLayer": "real",
+  "remediationStatus": "resolved",
+  "tablesReferenced": [
+    "public.oral_history_recordings",
+    "public.soc_volunteers",
+    "social_support.volunteers"
   ],
+  "tablesIntended": ["public.oral_history_recordings", "social_support.volunteers"],
+  "remediationSummary": "All findings below were the pre-remediation audit state. The feature is now real and honest. Record flow: a MediaRecorder-backed RecordStoryDialog captures real audio (honest 'not supported' and permission-denied states — no fake recorder), uploads the captured bytes to cv-files ${user.id}/oral-history/, and inserts a public.oral_history_recordings row with status='submitted' and consent_public taken from an EXPLICIT consent checkbox (never defaulted true). My-recordings reads the user's own rows (RLS: user_id=auth.uid()) with real signed-URL playback (RecordingPlayer mints URLs lazily on play). The public gallery reads only published+consented rows with an honest empty state. Volunteer signup inserts a real social_support.volunteers row (status='pending_review', is_active=false) via get_my_user_id, with honest returning-applicant states. Stats are real counts. Dead browseFilter and unused imports (Search/Filter/Play/Pause/etc.) removed; every icon button now has an aria-label; loading/error/empty states added; all copy moved to the 'oral-history' i18n namespace (uz, uz-cyrl, ru, en). Fabricated storytellers/recordings/question-categories/impact-stats removed entirely (no invented histories of named disabled elders).",
   "findings": [
     {
       "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",

@@ -1,1 +1,145 @@
-﻿{}
+{
+  "common": {
+    "som": "so'm",
+    "retry": "Try again",
+    "back": "Back",
+    "done": "Done"
+  },
+  "hero": {
+    "badge": "Handicrafts",
+    "title": "IMKON Handicraft Marketplace",
+    "subtitle": "Traditional Uzbek handicrafts and contemporary works made by artisans with disabilities. Every purchase supports a livelihood and helps keep a tradition alive.",
+    "cta_shop": "Browse works",
+    "cta_become": "Become an artisan"
+  },
+  "impact": {
+    "sellers": "Verified artisans",
+    "items": "Works available",
+    "regions": "Regions represented"
+  },
+  "catalog": {
+    "heading": "Featured works",
+    "filter_label": "Filter by craft",
+    "all": "All",
+    "buy": "Buy",
+    "handmade": "Handmade",
+    "add_favorite": "Add to favorites",
+    "remove_favorite": "Remove from favorites",
+    "loading": "Loading works…",
+    "error_title": "Could not load the catalog",
+    "error_message": "Please check your connection and try again.",
+    "empty_title": "No works available yet",
+    "empty_message": "Artisan works will appear here as soon as they are added.",
+    "empty_filter_title": "No works in this craft yet",
+    "empty_filter_message": "Try a different craft category."
+  },
+  "craft": {
+    "textiles": "Textiles",
+    "ceramics": "Ceramics",
+    "handicraft": "Handicraft",
+    "metalwork": "Metalwork",
+    "woodwork": "Woodwork",
+    "paintings": "Paintings",
+    "jewelry": "Jewelry",
+    "other": "Other"
+  },
+  "sellers": {
+    "heading": "Artisans & cooperatives",
+    "verified": "Verified",
+    "product_count": "{{count}} work",
+    "product_count_plural": "{{count}} works"
+  },
+  "buy": {
+    "title": "Place an order",
+    "quantity": "Quantity",
+    "notes": "Note for the artisan (optional)",
+    "notes_placeholder": "Delivery details, customization requests…",
+    "total": "Total",
+    "payment_pending_note": "Your order will be recorded with a pending status. Payment is arranged separately with the artisan after the order is confirmed — no payment is taken here.",
+    "confirm": "Place order",
+    "submitting": "Placing order…",
+    "order_recorded": "Order recorded",
+    "success_title": "Order placed",
+    "success_body": "Your order has been recorded with a pending status. The artisan will be in touch to arrange payment and delivery.",
+    "order_ref": "Order reference: {{id}}"
+  },
+  "commission": {
+    "title_heading": "Custom commission",
+    "subtitle": "Request a one-of-a-kind piece from an artisan",
+    "steps_label": "Commission steps",
+    "step": {
+      "request": "Request",
+      "review": "Review",
+      "agreement": "Agreement",
+      "crafting": "Crafting",
+      "delivery": "Delivery"
+    },
+    "craft": {
+      "textiles": {
+        "label": "Textile commission",
+        "desc": "Rugs, suzani, atlas — by size and colors"
+      },
+      "ceramics": {
+        "label": "Ceramics commission",
+        "desc": "Pottery with custom patterns and sizes"
+      },
+      "jewelry": {
+        "label": "Jewelry commission",
+        "desc": "Silver and gold pieces in your own design"
+      },
+      "art": {
+        "label": "Art commission",
+        "desc": "Portraits, landscapes, themed artwork"
+      }
+    },
+    "start": "Start",
+    "selected": "Selected craft: {{craft}}",
+    "field_title": "Title of your request",
+    "field_description": "Describe what you need",
+    "description_placeholder": "Size, colors, materials, deadline…",
+    "title_invalid": "Please enter a title of at least 3 characters.",
+    "submit": "Submit request",
+    "submitting": "Submitting…",
+    "submitted": "Commission request submitted",
+    "success_title": "Request submitted",
+    "success_body": "Your commission request has been recorded and is pending artisan review. You will be contacted to agree on details.",
+    "request_ref": "Request reference: {{id}}",
+    "new_request": "New request"
+  },
+  "patron": {
+    "heading": "Patronage program",
+    "subtitle": "Support an artisan's work",
+    "body": "Express your interest in supporting an artisan. We'll record your interest and a team member will follow up with the ways you can help.",
+    "cta": "Register interest as a patron"
+  },
+  "apprenticeship": {
+    "heading": "Apprenticeship program",
+    "subtitle": "Learn from a master — carry the tradition forward",
+    "body": "Interested in learning a craft from a master artisan? Register your interest and we'll follow up with available openings.",
+    "cta": "Apply for apprenticeship"
+  },
+  "become": {
+    "heading": "You can become an artisan too",
+    "body": "If you are an artisan with a disability, register your interest to sell your work on IMKON.",
+    "cta": "Register as an artisan"
+  },
+  "interest": {
+    "recorded": "Your interest has been recorded — we'll follow up.",
+    "received": "Interest received",
+    "failed": "Could not record your interest. Please try again.",
+    "patron_detail": "Interested in becoming a patron of an artisan.",
+    "apprenticeship_detail": "Interested in joining the apprenticeship program.",
+    "become_detail": "Interested in registering as an artisan seller."
+  },
+  "errors": {
+    "sign_in_required": "Please sign in to continue.",
+    "not_favoritable": "This item can't be added to favorites yet.",
+    "favorite": "Could not update favorites. Please try again.",
+    "order": "Could not place the order. Please try again.",
+    "commission": "Could not submit the request. Please try again."
+  },
+  "toasts": {
+    "added_favorite": "Added to favorites",
+    "removed_favorite": "Removed from favorites"
+  }
+}

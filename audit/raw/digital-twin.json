@@ -216,5 +216,43 @@
       "suggestedFix": "When persistence is added, gate the success screen on the mutation result and surface errors via sonner toast and inline messaging."
     }
   ],
-  "summary": "The digital-twin feature (mounted at /dashboard/digital-twin) is a fully static, front-end-only prototype with zero backend integration: no Supabase hooks, no useAuth, no mutations, and no persistence anywhere in the folder. Every screen renders hardcoded inline mock records (twin AI summary, key facts, behavioral 'patterns', scenarios, scripted practice/family conversations, advocacy meetings, and family access grants) while the dedicated live tables (twin.profiles, twin.scenarios, twin.practice_sessions, twin.advocacy_prep, twin.family_interactions) are never queried — and currently cannot be, since supabase-js only reaches the public schema. Core actionable controls are dead (creation wizard saves nothing, consent toggles/calibration/avatar pickers are non-functional decorative divs, and reply/restart/practice/prepare/add-family-member buttons have no handlers), and several controls double as keyboard-inaccessible a11y violations. The feature also ships entirely in hardcoded Uzbek with no i18n. Priority work: wire creation + family-access (privacy-sensitive) to real persistence and replace mocked data; this is P1 across the board for a feature that presents fabricated health/behavioral claims as the user's own."
+  "summary": "The digital-twin feature (mounted at /dashboard/digital-twin) is a fully static, front-end-only prototype with zero backend integration: no Supabase hooks, no useAuth, no mutations, and no persistence anywhere in the folder. Every screen renders hardcoded inline mock records (twin AI summary, key facts, behavioral 'patterns', scenarios, scripted practice/family conversations, advocacy meetings, and family access grants) while the dedicated live tables (twin.profiles, twin.scenarios, twin.practice_sessions, twin.advocacy_prep, twin.family_interactions) are never queried — and currently cannot be, since supabase-js only reaches the public schema. Core actionable controls are dead (creation wizard saves nothing, consent toggles/calibration/avatar pickers are non-functional decorative divs, and reply/restart/practice/prepare/add-family-member buttons have no handlers), and several controls double as keyboard-inaccessible a11y violations. The feature also ships entirely in hardcoded Uzbek with no i18n. Priority work: wire creation + family-access (privacy-sensitive) to real persistence and replace mocked data; this is P1 across the board for a feature that presents fabricated health/behavioral claims as the user's own.",
+  "remediation": {
+    "date": "2026-06-07",
+    "status": "complete (code) / db-request drafted (not executed)",
+    "newFiles": [
+      "apps/web/src/features/digital-twin/twinApi.ts",
+      "apps/web/src/features/digital-twin/TwinStates.tsx"
+    ],
+    "rewrittenFiles": [
+      "apps/web/src/features/digital-twin/TwinCreation.tsx",
+      "apps/web/src/features/digital-twin/TwinDashboard.tsx",
+      "apps/web/src/features/digital-twin/ScenarioPractice.tsx",
+      "apps/web/src/features/digital-twin/AdvocacyPreparation.tsx",
+      "apps/web/src/features/digital-twin/FamilyTwin.tsx",
+      "apps/web/src/features/digital-twin/TwinLanding.tsx",
+      "apps/web/src/features/digital-twin/DigitalTwinPage.tsx",
+      "apps/web/src/features/digital-twin/digital-twin.css"
+    ],
+    "resolved": [
+      "P1 missing-backend: full service layer (twinApi.ts) over public.twin_* bridge views + ai-chat invoke + account_delegations.",
+      "P1 TwinCreation (save nothing): wizard upserts twin_profiles and completes ONLY on a real write.",
+      "P1 TwinCreation fake consent toggles / calibration: real role=switch toggles + radiogroup style/avatar.",
+      "P1 TwinDashboard fabricated persona / key facts / behavior patterns: removed; shows only real stored consent/sources/style/avatar + honest capability note.",
+      "P1 ScenarioPractice scripted fake dialogue: real ai-chat dialogue + real twin_practice_sessions insert; honest 'AI unavailable' state.",
+      "P1 ScenarioPractice dead reply/restart buttons: real reply input + send + restart.",
+      "P1 FamilyTwin fake grants + dead add button: real account_delegations grants (invite/list/revoke) with confirm Dialog.",
+      "P2 ScenarioPractice overstated '50+' count: real count from twin_scenarios (honest empty state when seed not applied).",
+      "P2 AdvocacyPreparation fake meetings + dead buttons: real twin_advocacy_prep CRUD with chip editor + delete confirm.",
+      "P2 FamilyTwin fabricated medical sample chat: removed; replaced with honest delegation explanation.",
+      "P2 a11y (scenario divs / consent switch / avatar tiles): real buttons + role=switch/radio + keyboard.",
+      "P3 i18n: 155 keys in uz/uz-cyrl/ru/en (full parity).",
+      "P3 a11y (role=banner): replaced with labelled <section>.",
+      "P3 a11y (color-only patterns): fabricated patterns removed; statuses carry text labels.",
+      "P3 state-feedback: creation success gated on real mutation result; sonner toasts on all writes."
+    ],
+    "dbRequests": ["audit/raw/db-requests-digital-twin.sql (public.twin_* security_invoker bridge views + grants + twin.scenarios seed; NOT executed)"],
+    "sharedRequests": ["audit/raw/shared-requests-digital-twin.md (account_delegations reuse + ai-chat usage + public bridge views)"],
+    "verification": { "typeCheckOwnFilesClean": true, "lintNoNewErrors": true, "localesParse": true, "keyParity": "155 x 4" }
+  }
 }

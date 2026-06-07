@@ -1,1 +1,58 @@
-﻿{}
+{
+  "title": "Theme settings",
+  "subtitle": "Make the platform look the way you want",
+  "livePreview": "The result appears instantly when you pick a theme",
+  "autoSwitching": "Automatic switching",
+  "autoSwitchingDesc": "Change the theme automatically based on the system or time of day",
+  "generalThemes": "General themes",
+  "generalDesc": "Optimized for everyday use",
+  "a11yThemes": "Accessibility themes",
+  "a11yDesc": "Optimized for dyslexia, autism, ADHD and low vision",
+  "dayTheme": "Daytime theme",
+  "nightTheme": "Nighttime theme",
+  "nightStart": "Night starts",
+  "nightEnd": "Night ends",
+  "lightFallback": "For light mode",
+  "darkFallback": "For dark mode",
+  "reset": "Reset to default",
+  "previewAria": "{{name}} theme",
+  "names": {
+    "light": "Light",
+    "dark": "Dark",
+    "high-contrast": "High contrast",
+    "sepia": "Sepia",
+    "low-blue": "Low blue light",
+    "dyslexia": "Dyslexia-friendly",
+    "calm": "Calm",
+    "focus": "Focus"
+  },
+  "mode": {
+    "off": { "label": "Manual", "desc": "Choose it yourself" },
+    "system": { "label": "System", "desc": "Match OS settings" },
+    "time": { "label": "By time", "desc": "Day/night automatically" }
+  },
+  "toast": {
+    "applied": "Theme applied: {{name}}",
+    "modeChanged": "Switching mode: {{mode}}",
+    "reset": "Theme settings reset to default"
+  },
+  "aria": {
+    "applied": "{{name}} theme applied",
+    "modeChanged": "Switching mode changed to {{mode}}",
+    "reset": "Theme settings reset to default"
+  },
+  "resetConfirm": {
+    "title": "Reset theme settings?",
+    "body": "This restores the default light theme and turns off automatic switching, including any day/night schedule you set up.",
+    "cancel": "Cancel",
+    "confirm": "Reset"
+  },
+  "sync": {
+    "checking": "Checking sync…",
+    "syncing": "Saving…",
+    "synced": "Synced across devices",
+    "localOnly": "Saved on this device",
+    "localOnlyHint": "Your theme is saved in this browser. Cross-device sync will turn on automatically once it is available for your account.",
+    "error": "Sync unavailable — saved on this device"
+  }
+}

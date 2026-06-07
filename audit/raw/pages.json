@@ -287,5 +287,55 @@
       "suggestedFix": "Re-scan headings when content/locale changes; refine active-heading selection logic."
     }
   ],
-  "summary": "The pages tier (17 public root-mounted pages: legal, organization, support, module-landing) is overwhelmingly mock/static with no real data layer — dataLayer=mock. The only DB touchpoint, FeedbackWidget, is broken: it POSTs with `?schema=content` (PostgREST ignores this; the table is in a non-public schema the anon client can't reach) and swallows the error while always showing success, so feedback on every page silently fails (P1). Three primary flows are fake controls: the Contact form (setTimeout + uncontrolled inputs, fabricated reference id), the Partnership application form (setTimeout, uncontrolled inputs), and the Press-kit download buttons (no handlers) — all with live target tables (support.contact_submissions, support.partnership_inquiries) that are never written; the entire Help Center links to a non-existent /help/:slug route so every article click redirects home (P1). Secondary content (team, lawyers, jobs, press releases, FAQ, help articles, stat counters) is hardcoded inline where Supabase tables exist. Concrete a11y violations include an anchor nested inside a button on CareersPage and incomplete WAI-ARIA tab patterns (role=tab without tabpanels/keyboard handling) on FAQ and Careers. The largest systemic issue is i18n: a complete en/ru/uz/uz-cyrl `pages` namespace ships in packages/i18n but the components hardcode Uzbek-Latin throughout and ignore t(), so the whole tier is effectively single-language."
+  "summary": "The pages tier (17 public root-mounted pages: legal, organization, support, module-landing) is overwhelmingly mock/static with no real data layer — dataLayer=mock. The only DB touchpoint, FeedbackWidget, is broken: it POSTs with `?schema=content` (PostgREST ignores this; the table is in a non-public schema the anon client can't reach) and swallows the error while always showing success, so feedback on every page silently fails (P1). Three primary flows are fake controls: the Contact form (setTimeout + uncontrolled inputs, fabricated reference id), the Partnership application form (setTimeout, uncontrolled inputs), and the Press-kit download buttons (no handlers) — all with live target tables (support.contact_submissions, support.partnership_inquiries) that are never written; the entire Help Center links to a non-existent /help/:slug route so every article click redirects home (P1). Secondary content (team, lawyers, jobs, press releases, FAQ, help articles, stat counters) is hardcoded inline where Supabase tables exist. Concrete a11y violations include an anchor nested inside a button on CareersPage and incomplete WAI-ARIA tab patterns (role=tab without tabpanels/keyboard handling) on FAQ and Careers. The largest systemic issue is i18n: a complete en/ru/uz/uz-cyrl `pages` namespace ships in packages/i18n but the components hardcode Uzbek-Latin throughout and ignore t(), so the whole tier is effectively single-language.",
+  "remediation": {
+    "status": "remediated",
+    "date": "2026-06-07",
+    "filesChanged": [
+      "apps/web/src/features/pages/pagesApi.ts (new)",
+      "apps/web/src/features/pages/_shared/FeedbackWidget.tsx",
+      "apps/web/src/features/pages/support/ContactPage.tsx",
+      "apps/web/src/features/pages/support/HelpCenterPage.tsx",
+      "apps/web/src/features/pages/support/FAQPage.tsx",
+      "apps/web/src/features/pages/organization/PartnershipPage.tsx",
+      "apps/web/src/features/pages/organization/CareersPage.tsx",
+      "apps/web/src/features/pages/organization/PressPage.tsx",
+      "apps/web/src/features/pages/legal/AccessibilityStatementPage.tsx",
+      "apps/web/src/features/pages/pages.css",
+      "packages/i18n/src/locales/{uz,uz-cyrl,ru,en}/pages.json"
+    ],
+    "edgeFunctionsWired": [
+      "page-feedback-submit",
+      "contact-submit",
+      "partnership-inquiry-submit",
+      "contact-submit(careers spontaneous)"
+    ],
+    "viewsRead": [
+      "public.content_help_articles",
+      "public.content_faq_items",
+      "public.content_press_releases"
+    ],
+    "itemsResolved": [
+      "FeedbackWidget -> real page-feedback-submit (no silent fail / no fake success / honest error)",
+      "Contact + Partnership forms -> RHF+zod controlled fields -> real edge fns; honest errors; removed fake reference number",
+      "HelpCenter + FAQ -> real content views; honest loading/error/empty; search + category filter",
+      "Help article detail rendered in-page via ?article= (route is outside ownership -> shared-request)",
+      "Careers -> honest no-open-positions (job_postings empty) + spontaneous application Dialog (via contact-submit)",
+      "Press -> real press releases (honest empty); kit being-prepared (no dead downloads); fabricated href=# coverage removed",
+      "ARIA tablist/tabpanel on FAQ; removed anchor-in-button on Careers (real Button + Dialog focus trap)",
+      "Accessibility statement softened to factual claims (no fully-compliant/AT-tested/audit-date overstatements) in 4 locales",
+      "pages namespace used everywhere (was bypassed); keys added in 4 locales"
+    ],
+    "honestyConstraints": "No fabricated success/data/metrics; empty views show honest states; submit success only on real edge-fn ok.",
+    "deliverables": [
+      "audit/raw/db-requests-pages.sql",
+      "audit/raw/shared-requests-pages.md",
+      "audit/raw/remlog-pages.md"
+    ],
+    "verification": {
+      "tscOwnFiles": "clean",
+      "eslintOwnFiles": "clean",
+      "localeJson": "valid"
+    }
+  }
 }

@@ -114,5 +114,50 @@
       "suggestedFix": "Remove unused imports and the unused t binding (or actually use them once the page is wired up)."
     }
   ],
-  "summary": "GamingPage (/dashboard/gaming, single file) is a fully static UI mockup with zero backend: no Supabase imports, no hooks, and no live gaming tables exist in the schema. All primary data (10-game catalog, 3 tournaments, per-user gamer stats) is hardcoded mock data, and every core control is dead — the Play buttons (hero + all cards), the tournament Join buttons, and the input-method tiles have no handlers and mutate nothing, ignoring useAuth entirely. The page also ships no loading/error/empty states, has concrete WCAG issues (title-only a11y indicators, color-only filter selection, hardcoded light gradients that bypass high-contrast mode), and is single-language despite importing but never calling useTranslation across an en/ru/uz/uz-cyrl platform. As a P2/P3 tier page nothing is safety-critical (no P0), but the feature is non-functional end to end."
+  "summary": "GamingPage (/dashboard/gaming, single file) is a fully static UI mockup with zero backend: no Supabase imports, no hooks, and no live gaming tables exist in the schema. All primary data (10-game catalog, 3 tournaments, per-user gamer stats) is hardcoded mock data, and every core control is dead — the Play buttons (hero + all cards), the tournament Join buttons, and the input-method tiles have no handlers and mutate nothing, ignoring useAuth entirely. The page also ships no loading/error/empty states, has concrete WCAG issues (title-only a11y indicators, color-only filter selection, hardcoded light gradients that bypass high-contrast mode), and is single-language despite importing but never calling useTranslation across an en/ru/uz/uz-cyrl platform. As a P2/P3 tier page nothing is safety-critical (no P0), but the feature is non-functional end to end.",
+  "remediation": {
+    "status": "completed",
+    "date": "2026-06-07",
+    "note": "Live tables public.games + public.game_sessions now exist (RLS: games public-read where is_active; game_sessions own CRUD). The whole page was rewritten against them.",
+    "dataLayer": "apps/web/src/features/gaming/gamingApi.ts (supabaseAny)",
+    "tablesReferenced": ["public.games", "public.game_sessions"],
+    "resolved": [
+      {
+        "findingRefs": ["GamingPage.tsx:17 (P1 mock catalog)"],
+        "fix": "10-game mock removed. listGames() reads real public.games (4 seeded active games). Localized name/description via jsonb {uz,ru,en} (uz-cyrl falls back to uz). Category + accessibility_features mapped to i18n labels."
+      },
+      {
+        "findingRefs": ["GamingPage.tsx:85 (P1 dead Play)", "GamingPage.tsx:215 (P1 dead hero CTA)"],
+        "fix": "Play records a REAL public.game_sessions row via recordSession() (auth-gated; RLS user_id=auth.uid()), then opens the external game url in a new tab. Every seeded url is NULL → cards show an honest 'launching soon' state instead of a dead button. Dead hero CTAs removed."
+      },
+      {
+        "findingRefs": ["GamingPage.tsx:38 (P1 fake gamer stats)"],
+        "fix": "Fabricated GAMER_STATS (156 games / 89h / 67% winRate / OyinBoz_2026) removed. computeStats() derives honest per-user stats (sessions, minutes, distinct games, best score) from the user's own game_sessions; honest zeros for new/signed-out users."
+      },
+      {
+        "findingRefs": ["GamingPage.tsx:31 (P1 fake tournaments)", "GamingPage.tsx:119 (P1 dead Join)"],
+        "fix": "Fabricated tournaments (prize pools, participants) removed. No tournaments table exists → honest 'no tournaments scheduled' empty state. game_tournaments table drafted in db-requests-gaming.sql."
+      },
+      {
+        "findingRefs": ["GamingPage.tsx:230 (P2 non-interactive input tiles)"],
+        "fix": "Input-method tiles are now selectable buttons with aria-pressed, persisting preferred_input_method through the shared useAccessibility hook (save_my_accessibility_prefs RPC). Save button + aria-live status."
+      },
+      {
+        "findingRefs": ["GamingPage.tsx:196 (P2 no states)", "GamingPage.tsx:245 (P2 filter a11y)", "GamingPage.tsx:61/58 (P2 a11y badges + gradients)"],
+        "fix": "Added skeleton/error/empty states (incl. zero-filter case). Genre filters are role=group buttons with aria-pressed (not color-only). Accessibility features are VISIBLE text badges in a labelled list (not title-only emoji). Card surfaces use --theme-* tokens (high-contrast aware); decorative icons aria-hidden."
+      },
+      {
+        "findingRefs": ["GamingPage.tsx:196 (P3 i18n + unused imports)"],
+        "fix": "All copy routed through the gaming namespace in 4 real locales (uz, uz-cyrl, ru, en). Unused lucide imports and the unused t binding removed."
+      }
+    ],
+    "newFiles": [
+      "apps/web/src/features/gaming/gamingApi.ts",
+      "apps/web/src/features/gaming/localized.ts",
+      "apps/web/src/features/gaming/labels.ts"
+    ],
+    "i18nLocales": ["uz", "uz-cyrl", "ru", "en"],
+    "dbDrafts": "audit/raw/db-requests-gaming.sql",
+    "verification": { "typeCheckOwnFiles": "clean", "lintOwnFiles": "clean" }
+  }
 }

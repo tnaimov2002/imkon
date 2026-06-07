@@ -158,5 +158,44 @@
       "suggestedFix": "Migrate repeated inline styles into certifications.css classes / CSS custom properties to reduce duplication and keep visual tokens centralized."
     }
   ],
-  "summary": "The certifications feature (route /dashboard/certifications, 6 tsx files + 1 css) is a fully static, non-functional prototype with dataLayer 'none' — no Supabase hooks, no mutations, no forms library, and no i18n anywhere. The most serious issue is certificate verification (CertificationVerify.tsx), a trust-critical flow that fakes authenticity by returning 'valid' for any code starting with 'IMKON' and then displaying a fixed hardcoded holder identity, which actively misleads users about credential genuineness. The public registry, program catalog, landing stats, and the entire multi-step application wizard (including non-binding inputs and non-functional document upload, ending in a fake success screen with no submission) are all mocked/dead. Secondary issues include unlabeled inputs, missing aria-live on async-style results, color-only status signaling, missing loading/error/empty states, and complete absence of t()-based translation."
+  "summary": "The certifications feature (route /dashboard/certifications, 6 tsx files + 1 css) is a fully static, non-functional prototype with dataLayer 'none' — no Supabase hooks, no mutations, no forms library, and no i18n anywhere. The most serious issue is certificate verification (CertificationVerify.tsx), a trust-critical flow that fakes authenticity by returning 'valid' for any code starting with 'IMKON' and then displaying a fixed hardcoded holder identity, which actively misleads users about credential genuineness. The public registry, program catalog, landing stats, and the entire multi-step application wizard (including non-binding inputs and non-functional document upload, ending in a fake success screen with no submission) are all mocked/dead. Secondary issues include unlabeled inputs, missing aria-live on async-style results, color-only status signaling, missing loading/error/empty states, and complete absence of t()-based translation.",
+  "remediation": {
+    "status": "completed",
+    "date": "2026-06-07",
+    "dataLayer": "apps/web/src/features/certifications/certificationsApi.ts (supabaseAny)",
+    "tablesReferenced": ["public.doc_certificates", "public.notifications"],
+    "resolved": [
+      {
+        "findingRefs": ["CertificationVerify.tsx:7 (P0)", "CertificationVerify.tsx:19 (P1)"],
+        "fix": "verifyCertificate() now does a REAL lookup against public.doc_certificates by metadata->>'code' (case-insensitive) with a UUID id fallback. Status is derived honestly from the row's verified flag + metadata.expires_at (valid | expired | unverified | not_found). Only real fields present on the matched row are rendered (holder, type, issuer, issued_at, expires_at). Unknown codes yield an honest not-found state. The hardcoded 'Xurshidov Aziz' identity is gone."
+      },
+      {
+        "findingRefs": ["CertificationVerify.tsx:15 (P1)", "CertificationVerify.tsx:16 (P2 a11y)"],
+        "fix": "QR button: no QR-decode lib is in package.json and no deps may be added, so it toggles an honest 'camera scan not available yet — enter code manually' note (functional disclosure, not a dead control). Result region wrapped with aria-live='polite' and per-status icon+text (not color-only)."
+      },
+      {
+        "findingRefs": ["CertificationApply.tsx:31/21/26/14/20 (P1/P2)"],
+        "fix": "Rewritten as a real RHF + zod wizard: validated controlled inputs with associated labels (Input component), auth-gated, real durable persistence via submitApplication() (user's own public.notifications row — biz_applications is a job-application table and is intentionally NOT used; see API header + db-requests). Honest 'queued for review' outcome (NOT auto-approval). Documents step records intended file names honestly; no fake upload pipeline (no backing column). Program is preselected from the catalogue (no drift)."
+      },
+      {
+        "findingRefs": ["CertificationRegistry.tsx:7/40/33 (P1/P2)"],
+        "fix": "listRegistry() reads real public.doc_certificates rows (anon SELECT public path). 8 fake people removed. Honest loading/error/empty states; verified badge driven by the real verified flag (icon+text, not color-only). Registry is currently empty (0 real rows) → explicit empty state."
+      },
+      {
+        "findingRefs": ["CertificationsLanding.tsx:14 (P2)", "CertificationPrograms.tsx:4 (P2)", "CertificationApply.tsx:14 (P2)"],
+        "fix": "Single source of truth programCatalog.ts (16 programs, 3 categories, honest fees incl. free=0). Landing shows only real catalogue-derived counts; fabricated 500+/15+/100% metrics removed. Programs + Apply both read the catalogue (no drift)."
+      },
+      {
+        "findingRefs": ["CertificationsLanding.tsx:6/4/8 (P3)", "all files (i18n)"],
+        "fix": "'tasdiqlaing' typo fixed to 'tasdiqlang' via i18n. All copy routed through the certifications namespace in 4 real locales (uz, uz-cyrl, ru, en). role='banner' replaced with <header>. CSS surfaces migrated to --theme-* tokens (high-contrast aware) + visible focus ring."
+      }
+    ],
+    "newFiles": [
+      "apps/web/src/features/certifications/certificationsApi.ts",
+      "apps/web/src/features/certifications/programCatalog.ts"
+    ],
+    "i18nLocales": ["uz", "uz-cyrl", "ru", "en"],
+    "dbDrafts": "audit/raw/db-requests-certifications.sql",
+    "verification": { "typeCheckOwnFiles": "clean", "lintOwnFiles": "clean" }
+  }
 }

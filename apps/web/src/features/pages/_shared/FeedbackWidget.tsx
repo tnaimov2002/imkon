@@ -1,77 +1,83 @@
 import { useState } from 'react';
-import { ThumbsUp, ThumbsDown } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { submitPageFeedback } from '../pagesApi';
 
 interface FeedbackWidgetProps {
   pagePath: string;
 }
 
+type Status = 'idle' | 'submitting' | 'submitted' | 'error';
+
+/**
+ * Page feedback — wired to the deployed `page-feedback-submit` edge function.
+ *
+ * Honesty: the "thank you" state only appears when the function returns success.
+ * On failure the user sees a real, retryable error — no silent fail and no fake
+ * success. Buttons are disabled while a request is in flight.
+ */
 export function FeedbackWidget({ pagePath }: FeedbackWidgetProps) {
   const { t } = useTranslation('pages');
-  const [submitted, setSubmitted] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [status, setStatus] = useState<Status>('idle');
 
   async function handleFeedback(isHelpful: boolean) {
-    setIsLoading(true);
-    try {
-      // Use fetch to insert into content.page_feedback
-      // The supabase-js client doesn't have types for custom schemas
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-      if (supabaseUrl && supabaseKey) {
-        await fetch(`${supabaseUrl}/rest/v1/page_feedback?schema=content`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': supabaseKey,
-            'Authorization': `Bearer ${supabaseKey}`,
-          },
-          body: JSON.stringify({ page_path: pagePath, is_helpful: isHelpful }),
-        });
-      }
-    } catch {
-      // Silent fail — feedback is non-critical
-    } finally {
-      setSubmitted(true);
-      setIsLoading(false);
+    setStatus('submitting');
+    const res = await submitPageFeedback(pagePath, isHelpful);
+    if (res.error) {
+      setStatus('error');
+      return;
     }
+    setStatus('submitted');
   }
 
-  if (submitted) {
+  if (status === 'submitted') {
     return (
-      <div className="page-feedback" role="status">
-        <p className="page-feedback__thanks">
-          ✓ {t('feedback.thanks', { defaultValue: "Fikr-mulohazangiz uchun rahmat!" })}
-        </p>
+      <div className="page-feedback" role="status" aria-live="polite">
+        <p className="page-feedback__thanks">✓ {t('feedback.thanks')}</p>
       </div>
     );
   }
 
   return (
     <div className="page-feedback">
-      <p className="page-feedback__question">
-        {t('feedback.question', { defaultValue: "Bu sahifa foydali bo'ldimi?" })}
+      <p className="page-feedback__question" id={`feedback-q-${pagePath}`}>
+        {t('feedback.question')}
       </p>
-      <div className="page-feedback__buttons">
+      <div className="page-feedback__buttons" aria-describedby={`feedback-q-${pagePath}`}>
         <button
+          type="button"
           className="page-feedback__btn"
-          onClick={() => handleFeedback(true)}
-          disabled={isLoading}
-          aria-label={t('feedback.yes', { defaultValue: "Ha, foydali" })}
+          onClick={() => void handleFeedback(true)}
+          disabled={status === 'submitting'}
+          aria-label={t('feedback.yes_aria')}
         >
-          <ThumbsUp size={16} aria-hidden="true" />
-          {t('feedback.yes_short', { defaultValue: "Ha" })}
+          {status === 'submitting' ? (
+            <Loader2 size={16} aria-hidden="true" className="motion-safe:animate-spin" />
+          ) : (
+            <ThumbsUp size={16} aria-hidden="true" />
+          )}
+          {t('feedback.yes')}
         </button>
         <button
+          type="button"
           className="page-feedback__btn"
-          onClick={() => handleFeedback(false)}
-          disabled={isLoading}
-          aria-label={t('feedback.no', { defaultValue: "Yoq, foydali emas" })}
+          onClick={() => void handleFeedback(false)}
+          disabled={status === 'submitting'}
+          aria-label={t('feedback.no_aria')}
         >
-          <ThumbsDown size={16} aria-hidden="true" />
-          {t('feedback.no_short', { defaultValue: "Yo'q" })}
+          {status === 'submitting' ? (
+            <Loader2 size={16} aria-hidden="true" className="motion-safe:animate-spin" />
+          ) : (
+            <ThumbsDown size={16} aria-hidden="true" />
+          )}
+          {t('feedback.no')}
         </button>
       </div>
+      {status === 'error' && (
+        <p className="page-feedback__error" role="alert">
+          {t('feedback.error')}
+        </p>
+      )}
     </div>
   );
 }

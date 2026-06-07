@@ -1,1 +1,78 @@
-﻿{}
+{
+  "common": {
+    "back": "Orqaga"
+  },
+  "landing": {
+    "badge": "🌍 Xalqaro hamkorlik",
+    "title": "Chegarasiz imkoniyatlar 🤝",
+    "subtitle": "Dunyo bo'ylab accessibility platformalari bilan hamkorlik — tajriba almashish, sayohat yordami va birgalikda tadqiqot.",
+    "cta_partners": "Hamkorlar",
+    "cta_travel": "Sayohat yordami",
+    "map_title": "Hamkorlik xaritasi",
+    "types_title": "Hamkorlik turlari",
+    "illustrative_note": "Namunaviy misollar — bu hamkor platformalar ko'rsatish uchun keltirilgan va jonli hamkorlik ma'lumotlari emas.",
+    "view_partner": "{{name}} platformasini ko'rish",
+    "type": {
+      "knowledge": { "title": "Bilim almashish", "desc": "Tajriba, tadqiqot va kontentni almashish" },
+      "users": { "title": "Foydalanuvchi almashish", "desc": "Sayohatda mahalliy resurslardan foydalanish" },
+      "technology": { "title": "Texnologiya", "desc": "Open source va API'larni almashish" },
+      "business": { "title": "Biznes", "desc": "O'zaro xizmatlar va sertifikatsiya" },
+      "advocacy": { "title": "Advocacy", "desc": "BMT va xalqaro tashkilotlarga birgalikda murojaat" }
+    }
+  },
+  "directory": {
+    "title": "Hamkor platformalar"
+  },
+  "partner": {
+    "kz": { "country": "Qozog'iston", "platform": "AccessKZ", "type": "Texnologiya + Foydalanuvchi", "description": "Qozog'iston accessibility platformasi — assistiv texnologiya va foydalanuvchi resurslarini almashishga yo'naltirilgan." },
+    "tr": { "country": "Turkiya", "platform": "ErisimTR", "type": "Bilim almashish", "description": "Turkiyaning yirik accessibility platformasi — kontent va best practices almashish uchun." },
+    "kr": { "country": "Janubiy Koreya", "platform": "AccessKorea", "type": "Texnologiya", "description": "Ilg'or assistiv texnologiya va AI loyihalari bo'yicha hamkorlik, jumladan open source dasturlar." },
+    "ae": { "country": "BAA", "platform": "AccessUAE", "type": "Biznes", "description": "BAAdagi biznesga yo'naltirilgan accessibility platformasi." },
+    "de": { "country": "Germaniya", "platform": "InklusionDE", "type": "Siyosat + Tadqiqot", "description": "Yevropa accessibility standartlari va tadqiqot hamkorligi, jumladan BMT CRPD ishi." },
+    "gb": { "country": "Buyuk Britaniya", "platform": "DisabilityRightsUK", "type": "Advocacy", "description": "Xalqaro nogironlik huquqlari bo'yicha strategik hamkor." },
+    "jp": { "country": "Yaponiya", "platform": "AccessJP", "type": "Texnologiya", "description": "Yaponiyada assistiv texnologiya bo'yicha hamkorlik." },
+    "in": { "country": "Hindiston", "platform": "EqualIndia", "type": "Bilim + Foydalanuvchi", "description": "Katta nogironlar jamoasi bilan tajriba almashish, jumladan qishloq accessibility loyihalari." }
+  },
+  "travel": {
+    "title": "✈️ Sayohat yordami",
+    "intro": "Chet elga sayohat qilayotganingizda mahalliy resurslar va yordamni tashkil qilishni so'rang.",
+    "sign_in_required": "So'rov yuborish uchun tizimga kiring.",
+    "sign_in_notice": "Sayohat yordami so'rovini yuborish uchun tizimga kiring — u hisobingizga xavfsiz saqlanadi.",
+    "field": {
+      "destination": "Manzil mamlakat",
+      "dates": "Sayohat sanalari",
+      "services": "Kerakli xizmatlar",
+      "notes": "Qo'shimcha izoh"
+    },
+    "date_from": "Boshlanish sanasi",
+    "date_to": "Tugash sanasi",
+    "notes_placeholder": "Maxsus ehtiyojlaringiz…",
+    "country": {
+      "kz": "🇰🇿 Qozog'iston",
+      "tr": "🇹🇷 Turkiya",
+      "kr": "🇰🇷 Janubiy Koreya",
+      "de": "🇩🇪 Germaniya",
+      "gb": "🇬🇧 Buyuk Britaniya",
+      "in": "🇮🇳 Hindiston"
+    },
+    "service": {
+      "local_resources": "Mahalliy resurslar",
+      "local_buddy": "Mahalliy buddy",
+      "transport": "Transport yordami",
+      "medical_info": "Tibbiy ma'lumotlar",
+      "cultural_guide": "Madaniy yo'riqnoma",
+      "emergency_contacts": "Favqulodda kontaktlar",
+      "translation": "Tarjima xizmati"
+    },
+    "rls_notice": "So'rovingiz IMKON hisobingizga saqlanadi va satr darajasidagi xavfsizlik (RLS) bilan himoyalanadi: faqat siz va tayinlangan yordamchi ko'nikuvchi unga kira oladi. Istalgan vaqtda o'chirishingiz mumkin.",
+    "submit": "So'rov yuborish",
+    "submitting": "Yuborilmoqda…",
+    "submitted": "So'rov yuborildi",
+    "invalid": "Iltimos, majburiy maydonlarni to'ldiring.",
+    "error": "So'rovni yuborib bo'lmadi. Qayta urinib ko'ring.",
+    "success_title": "So'rov yuborildi!",
+    "success_body": "So'rovingiz hisobingizga saqlandi. Koordinator uni ko'rib chiqadi va mahalliy resurslar hamda yordam bo'yicha bog'lanadi.",
+    "request_ref": "So'rov raqami: {{id}}",
+    "back_home": "🏠 Orqaga"
+  }
+}

@@ -1,1 +1,119 @@
-﻿{}
+{
+  "common": {
+    "cancel": "Bekor qilish",
+    "close": "Yopish",
+    "loading": "Yuklanmoqda...",
+    "signInRequired": "Davom etish uchun tizimga kiring",
+    "signInToContribute": "Hissa qo'shish uchun tizimga kiring"
+  },
+  "errors": {
+    "loadFailed": "Ma'lumotlarni yuklab bo'lmadi. Iltimos, qayta urinib ko'ring."
+  },
+  "lang": {
+    "uz": "O'zbekcha",
+    "ru": "Ruscha",
+    "en": "Inglizcha",
+    "kaa": "Qoraqalpoqcha"
+  },
+  "status": {
+    "draft": "Qoralama",
+    "submitted": "Yuborilgan",
+    "published": "Chop etilgan",
+    "archived": "Arxivlangan"
+  },
+  "hero": {
+    "badge": "Og'zaki Tarix",
+    "title": "Og'zaki Tarix Loyihasi",
+    "subtitle": "Nogiron keksalarning hayot hikoyalarini saqlab qolish — avlodlar o'tsa ham, donishmandlik qoladi. Har bir ovoz qadrli.",
+    "recordCta": "Hikoya yozish",
+    "volunteerCta": "Ko'ngilli bo'lish"
+  },
+  "stats": {
+    "published": "Chop etilgan hikoyalar",
+    "mine": "Mening yozuvlarim"
+  },
+  "mine": {
+    "title": "Mening yozuvlarim",
+    "subtitle": "Siz yuborgan hikoyalar va ularning holati",
+    "new": "Yangi yozuv",
+    "empty": "Hali yozuvlaringiz yo'q",
+    "emptyHint": "Birinchi hikoyangizni yozib qoldiring — u ko'rib chiqilgach chop etiladi."
+  },
+  "gallery": {
+    "title": "Ommaviy hikoyalar",
+    "subtitle": "Chop etilgan va rozilik berilgan hikoyalar",
+    "empty": "Hali chop etilgan hikoyalar yo'q",
+    "emptyHint": "Chop etilgan hikoyalar paydo bo'lgach, bu yerda eshitishingiz mumkin."
+  },
+  "player": {
+    "play": "Tinglash",
+    "loading": "Yuklanmoqda...",
+    "retry": "Qayta urinish",
+    "error": "Audioni yuklab bo'lmadi",
+    "noAudio": "Audio mavjud emas",
+    "unsupported": "Brauzeringiz audio ijroni qo'llab-quvvatlamaydi.",
+    "ariaLabel": "{{title}} audio yozuvi",
+    "playAria": "{{title}} ni tinglash"
+  },
+  "record": {
+    "dialogTitle": "Hikoyangizni yozib qoldiring",
+    "dialogDesc": "Mikrofon orqali yozib oling, so'ng ma'lumotlarni to'ldiring va rozilik bering.",
+    "recorder": "Yozib olish",
+    "elapsed": "O'tgan vaqt: {{time}}",
+    "start": "Yozishni boshlash",
+    "stop": "To'xtatish",
+    "pause": "Pauza",
+    "resume": "Davom ettirish",
+    "discard": "O'chirish",
+    "preview": "Yozuvni tekshirish:",
+    "previewAria": "Yozilgan hikoyani oldindan tinglash",
+    "unsupportedTitle": "Yozib olish qo'llab-quvvatlanmaydi",
+    "unsupportedBody": "Brauzeringiz mikrofon yozuvini qo'llab-quvvatlamaydi. Iltimos, zamonaviy brauzerdan foydalaning yoki ruxsatlarni tekshiring.",
+    "permissionDenied": "Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida ruxsat bering.",
+    "micError": "Mikrofonga ulanib bo'lmadi. Qurilmangizni tekshiring.",
+    "storyteller": "Hikoyachi ismi",
+    "titleField": "Sarlavha",
+    "language": "Til",
+    "region": "Hudud (ixtiyoriy)",
+    "description": "Tavsif (ixtiyoriy)",
+    "consent": "Ushbu hikoyani ommaga ochiq qilishga roziman. Ko'rib chiqilgach, u ommaviy galereyada chop etilishi mumkin.",
+    "consentHint": "Agar rozilik bermasangiz, yozuv faqat sizga ko'rinadi va ommaviy galereyaga chiqmaydi.",
+    "submit": "Yuborish",
+    "submitting": "Yuborilmoqda...",
+    "submitted": "Hikoya yuborildi — ko'rib chiqish uchun navbatda",
+    "needRecording": "Yuborishdan oldin hikoyani yozib oling.",
+    "uploadError": "Audioni yuklab bo'lmadi. Iltimos, qayta urinib ko'ring.",
+    "saveError": "Yozuvni saqlab bo'lmadi. Iltimos, qayta urinib ko'ring.",
+    "tooLarge": "Fayl juda katta (maksimal 100MB)."
+  },
+  "volunteer": {
+    "sectionTitle": "Ko'ngilliylar dasturi",
+    "sectionSubtitle": "Keksa avlod hikoyalarini saqlab qolishga yordam bering",
+    "dialogTitle": "Ko'ngilli bo'lish",
+    "dialogDesc": "Arizangiz ko'rib chiqiladi. Tasdiqlangach, siz bilan bog'lanamiz.",
+    "fullName": "To'liq ism",
+    "region": "Hudud (ixtiyoriy)",
+    "roles": "Qaysi rolda yordam bera olasiz?",
+    "role": {
+      "interviewer": "Suhbatdosh",
+      "tech": "Texnik yordam",
+      "translator": "Tarjimon",
+      "transcriber": "Matn yozuvchi"
+    },
+    "motivation": "Nima uchun ko'ngilli bo'lmoqchisiz?",
+    "submit": "Ariza yuborish",
+    "submitting": "Yuborilmoqda...",
+    "submitted": "Ariza yuborildi",
+    "error": "Arizani yuborib bo'lmadi. Iltimos, qayta urinib ko'ring.",
+    "reviewTitle": "Ariza ko'rib chiqilmoqda",
+    "reviewBody": "Arizangiz ko'rib chiqilmoqda. Tasdiqlangach, siz bilan bog'lanamiz.",
+    "pendingTitle": "Arizangiz ko'rib chiqilmoqda",
+    "pendingBody": "Siz allaqachon ko'ngillilik uchun ariza topshirgansiz. U ko'rib chiqilmoqda.",
+    "activeTitle": "Siz faol ko'ngillisiz",
+    "activeBody": "Ko'ngillilik arizangiz tasdiqlangan. Rahmat!"
+  },
+  "ethics": {
+    "title": "Axloqiy tamoyillar",
+    "body": "Har bir hikoya — hikoyachining mulkidir. Yozuv faqat aniq rozilik berilgandagina ommaga ochiladi. Rozilik istalgan vaqtda qaytarib olinishi mumkin. Hikoyalar hech qachon siyosiy maqsadlarda ishlatilmaydi."
+  }
+}

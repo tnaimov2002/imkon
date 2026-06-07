@@ -1,1 +1,166 @@
-﻿{}
+{
+  "common": {
+    "back": "Orqaga",
+    "next": "Keyingisi",
+    "home": "Bosh sahifa",
+    "signInRequired": "Davom etish uchun tizimga kiring"
+  },
+  "errors": {
+    "loadFailed": "Ma'lumotlarni yuklab bo'lmadi. Iltimos, qayta urinib ko'ring."
+  },
+  "fee": {
+    "free": "Bepul",
+    "honorarium": "Honorar (kelishuv asosida)",
+    "paid": "To'lovli"
+  },
+  "format": {
+    "online": "Onlayn",
+    "in_person": "Shaxsan",
+    "hybrid": "Gibrid"
+  },
+  "lang": {
+    "uz": "O'zbekcha",
+    "ru": "Ruscha",
+    "en": "Inglizcha",
+    "kaa": "Qoraqalpoqcha"
+  },
+  "bookingStatus": {
+    "pending": "Kutilmoqda",
+    "accepted": "Qabul qilingan",
+    "declined": "Rad etilgan",
+    "completed": "Yakunlangan",
+    "cancelled": "Bekor qilingan"
+  },
+  "quote": {
+    "free": "Bu ma'ruzachi bepul chiqishlar qiladi. Logistika xarajatlari alohida kelishilishi mumkin.",
+    "honorarium": "Bu ma'ruzachi honorar asosida ishlaydi. Aniq miqdor ma'ruzachi bilan to'g'ridan-to'g'ri kelishiladi.",
+    "paid": "Bu ma'ruzachi to'lovli xizmat ko'rsatadi. Aniq narx tadbir tafsilotlariga qarab ma'ruzachi bilan kelishiladi."
+  },
+  "hero": {
+    "badge": "IMKON Ma'ruzachilar byurosi",
+    "title": "Ilhomlantiruvchi ovozlar",
+    "subtitle": "Nogironligi bor mutaxassislar va motivatsion ma'ruzachilarni tadbirlaringizga taklif qiling. Adolatli to'lov, professional xizmat.",
+    "browseCta": "Ma'ruzachilar",
+    "applyCta": "Ma'ruzachi bo'lish"
+  },
+  "featured": {
+    "title": "Yangi ma'ruzachilar",
+    "empty": "Hozircha faol ma'ruzachilar yo'q",
+    "emptyHint": "Birinchi bo'lib ariza topshiring — ariza ko'rib chiqilgach katalogda paydo bo'lasiz."
+  },
+  "landing": {
+    "actionsTitle": "Tezkor amallar",
+    "allSpeakers": "Barcha ma'ruzachilar",
+    "apply": "Ariza berish",
+    "bookingHint": "Band qilish uchun avval ma'ruzachi profilini oching."
+  },
+  "directory": {
+    "title": "Ma'ruzachilar katalogi",
+    "searchRegion": "Ma'ruzachilarni qidirish va filtrlash",
+    "searchLabel": "Ma'ruzachi qidirish",
+    "searchPlaceholder": "Ism yoki mavzu bo'yicha qidirish...",
+    "topicLabel": "Mavzu bo'yicha filtrlash",
+    "allTopics": "Barcha mavzular",
+    "formatLabel": "Format bo'yicha filtrlash",
+    "allFormats": "Barcha formatlar",
+    "feeLabel": "To'lov turi bo'yicha filtrlash",
+    "allFees": "Barcha to'lov turlari",
+    "resultsLabel": "{{count}} ta ma'ruzachi topildi",
+    "empty": "Hozircha ma'ruzachilar yo'q",
+    "emptyHint": "Faol ma'ruzachilar qo'shilgach, bu yerda paydo bo'ladi.",
+    "noMatches": "Mos ma'ruzachi topilmadi",
+    "noMatchesHint": "Qidiruv yoki filtrlarni o'zgartirib ko'ring.",
+    "langHint": "Mavjud tillar: {{langs}}"
+  },
+  "profile": {
+    "notFound": "Ma'ruzachi topilmadi",
+    "notFoundHint": "Bu profil mavjud emas yoki faol emas.",
+    "bookCta": "Band qilish",
+    "tabsLabel": "Ma'ruzachi ma'lumotlari",
+    "tabBio": "Bio",
+    "tabTopics": "Mavzular",
+    "tabDetails": "Tafsilotlar",
+    "noBio": "Biografiya hali kiritilmagan.",
+    "noTopics": "Mavzular hali kiritilmagan.",
+    "languages": "Tillar",
+    "formats": "Formatlar",
+    "region": "Hudud",
+    "fee": "To'lov turi"
+  },
+  "apply": {
+    "title": "Ma'ruzachi sifatida ariza",
+    "progressLabel": "Ariza bosqichlari",
+    "step": {
+      "eligibility": "Muvofiqlik",
+      "profile": "Ma'lumot",
+      "preferences": "Sozlamalar",
+      "review": "Tasdiqlash"
+    },
+    "eligibilityTitle": "Muvofiqlik shartlari",
+    "eligibility": {
+      "e1": "Nogironligim bor va ilhomlantiruvchi tajribaga egaman",
+      "e2": "Professional va ravon muloqot qila olaman",
+      "e3": "Ommaviy nutq tajribam bor",
+      "e4": "IMKON qadriyatlari va xulq-atvor kodeksiga roziman"
+    },
+    "eligibilityHint": "Davom etish uchun barcha shartlarni tasdiqlang.",
+    "profileTitle": "Ma'lumotlaringiz",
+    "fullName": "To'liq ism",
+    "bio": "Biografiya",
+    "topics": "Mavzular",
+    "topicsPlaceholder": "Masalan: Motivatsiya, Accessibility, Karyera",
+    "topicsHint": "Mavzularni vergul bilan ajrating.",
+    "region": "Hudud (ixtiyoriy)",
+    "preferencesTitle": "Til, format va to'lov",
+    "languages": "Tillar",
+    "formats": "Formatlar",
+    "feePolicy": "To'lov turi",
+    "feeHint": "Aniq narx miqdori keyinroq har bir band qilish so'rovida kelishiladi.",
+    "video": "Tanishtiruv videosi (ixtiyoriy)",
+    "videoHint": "Qisqa nutq namunasini yuklang (max 200MB). Bu baholashda yordam beradi.",
+    "reviewStepTitle": "Arizani tasdiqlang",
+    "reviewDisclaimer": "Ariza IMKON jamoasi tomonidan ko'rib chiqiladi. Tasdiqlangunga qadar profil katalogda ko'rinmaydi.",
+    "submit": "Arizani yuborish",
+    "submitting": "Yuborilmoqda...",
+    "submitted": "Ariza yuborildi",
+    "submitError": "Arizani yuborib bo'lmadi. Iltimos, qayta urinib ko'ring.",
+    "videoUploading": "Video yuklanmoqda...",
+    "videoUploaded": "Video yuklandi",
+    "videoError": "Videoni yuklab bo'lmadi. Profil yaratildi — videoni keyinroq qo'shishingiz mumkin.",
+    "reviewTitle": "Ariza ko'rib chiqilmoqda",
+    "reviewBody": "Arizangiz IMKON jamoasi tomonidan ko'rib chiqilmoqda. Tasdiqlangach, ma'ruzachilar katalogida paydo bo'lasiz.",
+    "liveTitle": "Profilingiz faol",
+    "liveBody": "Profilingiz katalogda ko'rinadi va band qilish so'rovlarini qabul qilishingiz mumkin."
+  },
+  "booking": {
+    "title": "Ma'ruzachi band qilish",
+    "titleFor": "{{name}} ni band qilish",
+    "progressLabel": "Band qilish bosqichlari",
+    "step": {
+      "event": "Tadbir",
+      "topic": "Mavzu",
+      "review": "Tasdiqlash"
+    },
+    "eventTitle": "Tadbir ma'lumotlari",
+    "organization": "Tashkilot",
+    "eventDate": "Sana",
+    "topicTitle": "Mavzu va xabar",
+    "topic": "Mavzu",
+    "selectTopic": "Mavzuni tanlang",
+    "customTopic": "Boshqa mavzu",
+    "customTopicLabel": "Mavzuni yozing",
+    "format": "Format",
+    "message": "Xabar (ixtiyoriy)",
+    "messagePlaceholder": "Tadbir va kutilmalar haqida qisqacha yozing...",
+    "speaker": "Ma'ruzachi",
+    "reviewTitle": "So'rovni tasdiqlang",
+    "reviewDisclaimer": "So'rov ma'ruzachiga yuboriladi. Ma'ruzachi javob bergach, tafsilotlar kelishiladi. Narx avtomatik to'lanmaydi.",
+    "submit": "So'rov yuborish",
+    "submitting": "Yuborilmoqda...",
+    "submitted": "So'rov yuborildi",
+    "submitError": "So'rovni yuborib bo'lmadi. Iltimos, qayta urinib ko'ring.",
+    "invalidDate": "Sana noto'g'ri kiritilgan.",
+    "sentTitle": "So'rov yuborildi",
+    "sentBody": "{{name}} so'rovingizni ko'rib chiqadi va siz bilan bog'lanadi. Javob kafolatlanmaydi — ma'ruzachi qaror qabul qiladi."
+  }
+}

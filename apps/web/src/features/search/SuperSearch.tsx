@@ -1,102 +1,123 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
-import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
+/**
+ * SuperSearch — global command-palette style search overlay.
+ *
+ * REAL federated search across IMKON content tables (see searchApi.ts), merged
+ * with a synchronous in-app page-route index. No mock data. Sources are queried
+ * in parallel and tolerate per-source failure silently (dev warn only).
+ *
+ * Accessibility: implemented as an ARIA combobox + listbox. The input owns
+ * aria-controls/aria-expanded/aria-activedescendant; arrow keys move a roving
+ * active option, Enter navigates, Escape closes. A polite aria-live region
+ * announces the result count. Focus is trapped within the modal and restored on
+ * close. Navigation uses react-router (no full page reload).
+ */
 import {
-  Search, X, Mic, Clock, ArrowRight, Star, TrendingUp,
+  useState, useEffect, useRef, useCallback, useMemo,
+  type ElementType, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent,
+} from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import {
+  Search, X, Mic, MicOff, Clock, ArrowRight, TrendingUp,
   GraduationCap, Building2, HeartPulse, Calendar, Users,
   ShoppingBag, BookOpen, MapPin, FileText, Sparkles,
-  Filter, Loader2,
+  Headphones, School, Loader2, AlertCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/Badge';
+import {
+  federatedSearch, searchPageRoutes, type SearchResult, type SearchSourceKey,
+} from './searchApi';
+import { useDebounce, useVoiceSearch } from './useSearchHooks';
 import './search.css';
 
-/* ── Content Index ── */
-interface SearchItem {
-  id: string;
-  type: string;
-  title: string;
-  description: string;
-  path: string;
-  tags: string[];
-  icon: string;
-}
+const SEARCH_HISTORY_KEY = 'imkon_search_history';
+const DEBOUNCE_MS = 250;
+const LISTBOX_ID = 'super-search-listbox';
+const OPTION_ID_PREFIX = 'super-search-option-';
 
-const CONTENT_INDEX: SearchItem[] = [
-  // Courses
-  { id: 'c1', type: 'course', title: 'Frontend Development Basics', description: 'HTML, CSS, JavaScript asoslari', path: '/dashboard/education', tags: ['frontend', 'web', 'dasturlash'], icon: '📚' },
-  { id: 'c2', type: 'course', title: 'Python Machine Learning', description: "Sun'iy intellekt va ML", path: '/dashboard/education', tags: ['python', 'ml', 'ai'], icon: '📚' },
-  { id: 'c3', type: 'course', title: 'UX Design for Accessibility', description: "Barcha uchun dizayn", path: '/dashboard/education', tags: ['design', 'ux', 'accessibility'], icon: '📚' },
-  { id: 'c4', type: 'course', title: 'Data Science Fundamentals', description: "Ma'lumotlar tahlili", path: '/dashboard/education', tags: ['data', 'science', 'analytics'], icon: '📚' },
-  { id: 'c5', type: 'course', title: 'Mobile App Development', description: 'React Native dasturlash', path: '/dashboard/education', tags: ['mobile', 'react', 'app'], icon: '📚' },
-  // Jobs
-  { id: 'j1', type: 'job', title: 'Junior Frontend Developer — Toshkent', description: 'TechCorp, 5M-8M UZS', path: '/dashboard/employment', tags: ['frontend', 'developer', 'toshkent'], icon: '💼' },
-  { id: 'j2', type: 'job', title: 'Remote React Developer', description: 'InnoSoft, 8M-12M UZS', path: '/dashboard/employment', tags: ['react', 'remote', 'developer'], icon: '💼' },
-  { id: 'j3', type: 'job', title: 'Graphic Designer — Samarqand', description: 'CreativeHub, 4M-6M UZS', path: '/dashboard/employment', tags: ['design', 'graphic', 'samarqand'], icon: '💼' },
-  { id: 'j4', type: 'job', title: 'Data Analyst — Remote', description: 'DataFlow Inc, 10M-15M UZS', path: '/dashboard/employment', tags: ['data', 'analyst', 'remote'], icon: '💼' },
-  // Health
-  { id: 'h1', type: 'health', title: 'VITEK tahlili', description: 'Tibbiy hujjatlarni AI bilan tahlil qiling', path: '/dashboard/health', tags: ['vitek', 'tahlil', 'tibbiy'], icon: '🏥' },
-  { id: 'h2', type: 'health', title: "Sog'ayish yo'li", description: 'Shaxsiy reabilitatsiya rejasi', path: '/dashboard/recovery', tags: ["sog'ayish", 'reabilitatsiya', 'recovery'], icon: '🏥' },
-  { id: 'h3', type: 'health', title: 'Ruhiy salomatlik', description: 'PHQ-9 testi va terapevt topish', path: '/dashboard/mental-health', tags: ['ruhiy', 'mental', 'terapevt'], icon: '🧠' },
-  // Events
-  { id: 'e1', type: 'event', title: 'IMKON Summit 2026', description: '15-17 oktabr, Toshkent', path: '/dashboard/events', tags: ['summit', 'konferensiya', 'toshkent'], icon: '📅' },
-  { id: 'e2', type: 'event', title: 'Webinar: Huquqiy yordam', description: '5 may, onlayn', path: '/dashboard/events', tags: ['webinar', 'huquq', 'onlayn'], icon: '📅' },
-  // Community
-  { id: 'co1', type: 'community', title: 'Buddy System', description: "Tengdoshlar bilan bog'lanish", path: '/dashboard/buddy', tags: ['buddy', 'peer', 'hamkor'], icon: '🤝' },
-  { id: 'co2', type: 'community', title: 'Speakers Bureau', description: "Ma'ruzachilar platformasi", path: '/dashboard/speakers-bureau', tags: ['speaker', 'maruza', 'nutq'], icon: '🎤' },
-  { id: 'co3', type: 'community', title: 'Mintaqaviy bo\'limlar', description: '12 ta mintaqa bo\'ylab', path: '/dashboard/chapters', tags: ['mintaqa', 'region', 'chapter'], icon: '📍' },
-  // Modules
-  { id: 'm1', type: 'module', title: 'IMKON Academy', description: "Platformaning o'z kurslari", path: '/dashboard/academy', tags: ['academy', 'kurs', "ta'lim"], icon: '🎓' },
-  { id: 'm2', type: 'module', title: 'Marketplace', description: "Maxsus jihozlar va mahsulotlar", path: '/dashboard/marketplace', tags: ['market', 'jihoz', 'mahsulot'], icon: '🛍️' },
-  { id: 'm3', type: 'module', title: 'Xalqaro hamkorlik', description: '8 ta hamkor davlat', path: '/dashboard/international', tags: ['xalqaro', 'international', 'hamkorlik'], icon: '🌍' },
-  { id: 'm4', type: 'module', title: 'Sport va jismoniy faoliyat', description: 'Paralimpiya yo\'llari', path: '/dashboard/sports', tags: ['sport', 'jismoniy', 'paralimpiya'], icon: '🏋️' },
-  { id: 'm5', type: 'module', title: 'Mavzu sozlamalari', description: 'Qorong\'u rejim va boshqa mavzular', path: '/dashboard/theme-settings', tags: ['mavzu', 'tema', 'dark', 'qorong\'u'], icon: '🎨' },
-  { id: 'm6', type: 'module', title: "Oila", description: "Oilaviy boshqaruv markazi", path: '/dashboard/oila', tags: ['oila', 'family', 'boshqaruv'], icon: '👨‍👩‍👧‍👦' },
-  { id: 'm7', type: 'module', title: "Maxsus imkoniyatlar", description: "Platformani o'zingizga moslang", path: '/dashboard/accessibility', tags: ['accessibility', 'imkoniyat', 'sozlama'], icon: '♿' },
-  // Settings/Features
-  { id: 's1', type: 'feature', title: "Dark Mode", description: "Qorong'u mavzuni yoqish", path: '/dashboard/theme-settings', tags: ['dark', 'mode', 'qorong\'u', 'mavzu'], icon: '🌙' },
-  { id: 's2', type: 'feature', title: 'Sertifikatsiyalar', description: 'IMKON sertifikatlari', path: '/dashboard/certifications', tags: ['sertifikat', 'certification', 'guvohnoma'], icon: '🏅' },
-  { id: 's3', type: 'feature', title: 'Premium obuna', description: 'Premium imkoniyatlar', path: '/dashboard/premium', tags: ['premium', 'obuna', 'subscription'], icon: '👑' },
-];
+/* ── Source display config ── */
 
-const TYPE_CONFIG: Record<string, { label: string; color: string; icon: React.ElementType }> = {
-  course: { label: 'Kurslar', color: 'bg-blue-100 text-blue-700', icon: GraduationCap },
-  job: { label: 'Ish joylari', color: 'bg-emerald-100 text-emerald-700', icon: Building2 },
-  health: { label: "Sog'liq", color: 'bg-red-100 text-red-700', icon: HeartPulse },
-  event: { label: 'Tadbirlar', color: 'bg-amber-100 text-amber-700', icon: Calendar },
-  community: { label: 'Jamiyat', color: 'bg-teal-100 text-teal-700', icon: Users },
-  module: { label: 'Modullar', color: 'bg-purple-100 text-purple-700', icon: Sparkles },
-  feature: { label: 'Imkoniyatlar', color: 'bg-gray-100 text-gray-700', icon: Star },
+const SOURCE_CONFIG: Record<SearchSourceKey, { labelKey: string; icon: ElementType }> = {
+  page: { labelKey: 'search.sources.page', icon: Sparkles },
+  course: { labelKey: 'search.sources.course', icon: GraduationCap },
+  job: { labelKey: 'search.sources.job', icon: Building2 },
+  event: { labelKey: 'search.sources.event', icon: Calendar },
+  product: { labelKey: 'search.sources.product', icon: ShoppingBag },
+  facility: { labelKey: 'search.sources.facility', icon: HeartPulse },
+  document: { labelKey: 'search.sources.document', icon: FileText },
+  campaign: { labelKey: 'search.sources.campaign', icon: Users },
+  podcast: { labelKey: 'search.sources.podcast', icon: Headphones },
+  destination: { labelKey: 'search.sources.destination', icon: MapPin },
+  institution: { labelKey: 'search.sources.institution', icon: School },
 };
 
-const SEARCH_HISTORY_KEY = 'imkon_search_history';
+const SOURCE_ORDER: SearchSourceKey[] = [
+  'page', 'course', 'job', 'event', 'product', 'facility',
+  'document', 'campaign', 'podcast', 'destination', 'institution',
+];
+
+/* ── Search history (localStorage) ── */
 
 function loadHistory(): string[] {
-  try { const r = localStorage.getItem(SEARCH_HISTORY_KEY); return r ? JSON.parse(r) : []; } catch { return []; }
+  try {
+    const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+    const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
 }
 
-function saveHistory(q: string) {
+function saveHistory(query: string): void {
+  const q = query.trim();
+  if (!q) return;
   try {
-    const h = loadHistory().filter(x => x !== q);
-    h.unshift(q);
-    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(h.slice(0, 10)));
-  } catch { /**/ }
+    const next = [q, ...loadHistory().filter((x) => x !== q)].slice(0, 10);
+    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore */
+  }
 }
+
+/* ── Component ── */
 
 export function SuperSearch({ onClose }: { onClose: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState<SearchItem[]>([]);
-  const [activeFilter, setActiveFilter] = useState<string | null>(null);
+  const [results, setResults] = useState<SearchResult[]>([]);
+  const [activeFilter, setActiveFilter] = useState<SearchSourceKey | null>(null);
+  const [isSearching, setIsSearching] = useState(false);
   const [history] = useState<string[]>(loadHistory);
-  const [selectedIdx, setSelectedIdx] = useState(-1);
+  const [activeIndex, setActiveIndex] = useState(-1);
+
   const inputRef = useRef<HTMLInputElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const requestSeq = useRef(0);
 
-  // Auto-focus
-  useEffect(() => { inputRef.current?.focus(); }, []);
+  const debouncedQuery = useDebounce(query, DEBOUNCE_MS);
 
-  // Close on Escape
+  const labelFor = useCallback(
+    (key: string) => t(`modules.${key}`, { defaultValue: t(`nav.${key}`, { defaultValue: key }) }),
+    [t],
+  );
+
+  /* Voice search — REAL SpeechRecognition with honest unsupported state. */
+  const voice = useVoiceSearch(i18n.language, (text) => {
+    setQuery(text);
+    inputRef.current?.focus();
+  });
+
+  /* Auto-focus the input on mount. */
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+
+  /* Global Escape closes the overlay. */
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -105,208 +126,383 @@ export function SuperSearch({ onClose }: { onClose: () => void }) {
     return () => document.removeEventListener('keydown', handler);
   }, [onClose]);
 
-  // Close on backdrop click
-  const handleBackdropClick = useCallback((e: React.MouseEvent) => {
-    if (e.target === overlayRef.current) onClose();
-  }, [onClose]);
-
-  // Search logic
-  useEffect(() => {
-    if (!query.trim()) { setResults([]); setSelectedIdx(-1); return; }
-
-    const q = query.toLowerCase();
-    let filtered = CONTENT_INDEX.filter(item =>
-      item.title.toLowerCase().includes(q) ||
-      item.description.toLowerCase().includes(q) ||
-      item.tags.some(tag => tag.toLowerCase().includes(q))
+  /* Focus trap within the modal. */
+  const handleModalKeyDown = useCallback((e: ReactKeyboardEvent) => {
+    if (e.key !== 'Tab' || !modalRef.current) return;
+    const focusable = modalRef.current.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), textarea, input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
     );
+    if (focusable.length === 0) return;
+    const first = focusable[0]!;
+    const last = focusable[focusable.length - 1]!;
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  }, []);
 
-    if (activeFilter) {
-      filtered = filtered.filter(item => item.type === activeFilter);
+  /* Run the federated search whenever the debounced query changes. */
+  useEffect(() => {
+    const term = debouncedQuery.trim();
+    setActiveIndex(-1);
+
+    if (!term) {
+      setResults([]);
+      setIsSearching(false);
+      return;
     }
 
-    setResults(filtered);
-    setSelectedIdx(-1);
-  }, [query, activeFilter]);
+    const seq = ++requestSeq.current;
+    setIsSearching(true);
 
-  // Keyboard navigation
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setSelectedIdx(prev => Math.min(prev + 1, results.length - 1));
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setSelectedIdx(prev => Math.max(prev - 1, -1));
-    } else if (e.key === 'Enter' && selectedIdx >= 0 && results[selectedIdx]) {
+    const pageResults = searchPageRoutes(term, labelFor);
+
+    federatedSearch(term, i18n.language, pageResults)
+      .then(({ results: merged }) => {
+        if (seq !== requestSeq.current) return; // stale response — ignore
+        setResults(merged);
+        setIsSearching(false);
+      })
+      .catch(() => {
+        if (seq !== requestSeq.current) return;
+        // federatedSearch never rejects, but stay defensive: keep page results.
+        setResults(pageResults);
+        setIsSearching(false);
+      });
+  }, [debouncedQuery, i18n.language, labelFor]);
+
+  /* Apply the active source filter. */
+  const filteredResults = useMemo(
+    () => (activeFilter ? results.filter((r) => r.source === activeFilter) : results),
+    [results, activeFilter],
+  );
+
+  /* Group filtered results by source, in display order. */
+  const grouped = useMemo(() => {
+    const map = new Map<SearchSourceKey, SearchResult[]>();
+    for (const r of filteredResults) {
+      const list = map.get(r.source) ?? [];
+      list.push(r);
+      map.set(r.source, list);
+    }
+    return SOURCE_ORDER.filter((s) => map.has(s)).map((s) => ({
+      source: s,
+      items: map.get(s)!,
+    }));
+  }, [filteredResults]);
+
+  /* Source filter chips with counts (from unfiltered results). */
+  const sourceCounts = useMemo(() => {
+    const counts = new Map<SearchSourceKey, number>();
+    for (const r of results) counts.set(r.source, (counts.get(r.source) ?? 0) + 1);
+    return SOURCE_ORDER.filter((s) => counts.has(s)).map((s) => ({
+      source: s,
+      count: counts.get(s)!,
+    }));
+  }, [results]);
+
+  /* Flat ordered list mirrors the rendered grouping (for roving activeIndex). */
+  const flatResults = useMemo(() => grouped.flatMap((g) => g.items), [grouped]);
+
+  const commitResult = useCallback(
+    (result: SearchResult) => {
       saveHistory(query);
       onClose();
-      window.location.href = results[selectedIdx].path;
+      navigate(result.path);
+    },
+    [query, onClose, navigate],
+  );
+
+  /* Keyboard interaction on the combobox input. */
+  const handleInputKeyDown = (e: ReactKeyboardEvent) => {
+    if (flatResults.length === 0) return;
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % flatResults.length);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev <= 0 ? flatResults.length - 1 : prev - 1));
+    } else if (e.key === 'Enter' && activeIndex >= 0 && flatResults[activeIndex]) {
+      e.preventDefault();
+      commitResult(flatResults[activeIndex]);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      setActiveIndex(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      setActiveIndex(flatResults.length - 1);
     }
   };
 
-  const typeGroups = results.reduce<Record<string, SearchItem[]>>((acc, item) => {
-    (acc[item.type] ||= []).push(item);
-    return acc;
-  }, {});
+  /* Scroll the active option into view. */
+  useEffect(() => {
+    if (activeIndex < 0 || !listRef.current) return;
+    const el = listRef.current.querySelector(`#${OPTION_ID_PREFIX}${activeIndex}`);
+    el?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex]);
 
-  const trending = ['VITEK tahlili', 'Frontend kurslar', 'Remote ish', 'IMKON Summit'];
+  const handleBackdropClick = useCallback(
+    (e: ReactMouseEvent) => {
+      if (e.target === overlayRef.current) onClose();
+    },
+    [onClose],
+  );
+
+  const trending = useMemo(
+    () => (t('search.trendingTerms', { returnObjects: true, defaultValue: [] }) as unknown),
+    [t],
+  );
+  const trendingList = Array.isArray(trending) ? (trending as string[]) : [];
+
+  const activeDescendant =
+    activeIndex >= 0 && flatResults[activeIndex]
+      ? `${OPTION_ID_PREFIX}${activeIndex}`
+      : undefined;
+
+  const hasQuery = query.trim().length > 0;
+  const resultCount = filteredResults.length;
 
   return (
     <div
       ref={overlayRef}
       className="super-search-overlay"
       onClick={handleBackdropClick}
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('search.title', 'Qidiruv')}
+      role="presentation"
     >
-      <div className="super-search-modal">
-        {/* Search Input */}
+      <div
+        ref={modalRef}
+        className="super-search-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('search.title', { defaultValue: 'Search' })}
+        onKeyDown={handleModalKeyDown}
+      >
+        {/* Input row — ARIA combobox */}
         <div className="super-search-input-wrapper">
-          <Search className="h-5 w-5 text-gray-400" aria-hidden="true" />
+          <Search className="h-5 w-5 shrink-0" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
           <input
             ref={inputRef}
-            type="search"
+            type="text"
+            inputMode="search"
             value={query}
-            onChange={e => setQuery(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={t('search.placeholder', 'Nimani qidirmoqchisiz? (Ctrl+K)')}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={handleInputKeyDown}
+            placeholder={t('search.placeholder', { defaultValue: 'What are you looking for?' })}
             className="super-search-input"
-            aria-label={t('search.label', 'Qidiruv')}
+            aria-label={t('search.label', { defaultValue: 'Search the platform' })}
+            role="combobox"
+            aria-expanded={hasQuery && flatResults.length > 0}
+            aria-controls={LISTBOX_ID}
+            aria-autocomplete="list"
+            aria-activedescendant={activeDescendant}
+            autoComplete="off"
+            spellCheck={false}
           />
+          {isSearching && (
+            <Loader2 className="h-4 w-4 animate-spin shrink-0" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
+          )}
           {query && (
-            <button onClick={() => setQuery('')} className="p-1 hover:bg-gray-100 rounded" aria-label="Clear">
-              <X className="h-4 w-4 text-gray-400" />
+            <button
+              type="button"
+              onClick={() => { setQuery(''); inputRef.current?.focus(); }}
+              className="super-search-icon-btn"
+              aria-label={t('search.clear', { defaultValue: 'Clear search' })}
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
-          <button className="p-2 hover:bg-gray-100 rounded-lg" aria-label="Voice search">
-            <Mic className="h-4 w-4 text-gray-400" />
+          {/* Voice search — honest: disabled + titled when unsupported */}
+          <button
+            type="button"
+            onClick={voice.isListening ? voice.stop : voice.start}
+            className={cn('super-search-icon-btn', voice.isListening && 'super-search-icon-btn--active')}
+            disabled={!voice.isSupported}
+            aria-pressed={voice.isListening}
+            aria-label={
+              !voice.isSupported
+                ? t('search.voiceUnsupported', { defaultValue: 'Voice search is not supported in this browser' })
+                : voice.isListening
+                  ? t('search.voiceStop', { defaultValue: 'Stop voice search' })
+                  : t('search.voiceStart', { defaultValue: 'Start voice search' })
+            }
+            title={
+              !voice.isSupported
+                ? t('search.voiceUnsupported', { defaultValue: 'Voice search is not supported in this browser' })
+                : undefined
+            }
+          >
+            {voice.isSupported ? (
+              <Mic className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <MicOff className="h-4 w-4" aria-hidden="true" />
+            )}
           </button>
-          <kbd className="hidden sm:inline-flex px-2 py-0.5 text-[10px] font-mono bg-gray-100 text-gray-400 rounded border border-gray-200">ESC</kbd>
+          <kbd className="super-search-kbd">ESC</kbd>
         </div>
 
-        {/* Filter Chips */}
-        {query && (
-          <div className="super-search-filters">
-            <button
-              onClick={() => setActiveFilter(null)}
-              className={cn('super-search-chip', !activeFilter && 'super-search-chip--active')}
-            >
-              Hammasi
-            </button>
-            {Object.entries(TYPE_CONFIG).map(([key, cfg]) => {
-              const count = CONTENT_INDEX.filter(i => i.type === key && (
-                i.title.toLowerCase().includes(query.toLowerCase()) ||
-                i.description.toLowerCase().includes(query.toLowerCase()) ||
-                i.tags.some(t => t.toLowerCase().includes(query.toLowerCase()))
-              )).length;
-              if (count === 0) return null;
-              return (
-                <button
-                  key={key}
-                  onClick={() => setActiveFilter(activeFilter === key ? null : key)}
-                  className={cn('super-search-chip', activeFilter === key && 'super-search-chip--active')}
-                >
-                  {cfg.label} ({count})
-                </button>
-              );
-            })}
+        {/* Voice error (honest surfaced state) */}
+        {voice.error && (
+          <div className="super-search-voice-error" role="status">
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{t('search.voiceError', { defaultValue: 'Voice input failed. Please type instead.' })}</span>
+          </div>
+        )}
+        {voice.isListening && (
+          <div className="super-search-voice-listening" role="status">
+            <span className="super-search-listening-dot" aria-hidden="true" />
+            <span>{t('search.voiceListening', { defaultValue: 'Listening…' })}</span>
           </div>
         )}
 
-        {/* Results */}
-        <div className="super-search-results">
-          {!query ? (
-            /* Empty state — history + trending */
-            <div className="space-y-4 p-4">
+        {/* Filter chips */}
+        {hasQuery && sourceCounts.length > 0 && (
+          <div className="super-search-filters" role="group" aria-label={t('search.filterLabel', { defaultValue: 'Filter by category' })}>
+            <button
+              type="button"
+              onClick={() => setActiveFilter(null)}
+              className={cn('super-search-chip', !activeFilter && 'super-search-chip--active')}
+              aria-pressed={!activeFilter}
+            >
+              {t('search.all', { defaultValue: 'All' })} ({results.length})
+            </button>
+            {sourceCounts.map(({ source, count }) => (
+              <button
+                key={source}
+                type="button"
+                onClick={() => setActiveFilter(activeFilter === source ? null : source)}
+                className={cn('super-search-chip', activeFilter === source && 'super-search-chip--active')}
+                aria-pressed={activeFilter === source}
+              >
+                {t(SOURCE_CONFIG[source].labelKey, { defaultValue: source })} ({count})
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* aria-live result count (polite) */}
+        <div className="sr-only" aria-live="polite" aria-atomic="true">
+          {hasQuery && !isSearching
+            ? t('search.resultCount', { count: resultCount, defaultValue: `${resultCount} results` })
+            : ''}
+        </div>
+
+        {/* Results / empty states */}
+        <div className="super-search-results" ref={listRef}>
+          {!hasQuery ? (
+            <div className="super-search-suggestions">
               {history.length > 0 && (
-                <div>
-                  <div className="text-xs font-semibold text-gray-400 uppercase mb-2 flex items-center gap-1">
-                    <Clock className="h-3 w-3" /> {t('search.recent', 'So\'ngi qidiruvlar')}
+                <div className="super-search-section">
+                  <div className="super-search-section-title">
+                    <Clock className="h-3 w-3" aria-hidden="true" />
+                    {t('search.recent', { defaultValue: 'Recent searches' })}
                   </div>
                   {history.slice(0, 5).map((h, i) => (
                     <button
-                      key={i}
+                      key={`h-${i}`}
+                      type="button"
                       onClick={() => setQuery(h)}
-                      className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-gray-50 flex items-center gap-2"
-                      style={{ color: 'var(--theme-text)' }}
+                      className="super-search-suggestion"
                     >
-                      <Clock className="h-3 w-3 text-gray-300" /> {h}
+                      <Clock className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
+                      <span className="truncate">{h}</span>
                     </button>
                   ))}
                 </div>
               )}
-              <div>
-                <div className="text-xs font-semibold text-gray-400 uppercase mb-2 flex items-center gap-1">
-                  <TrendingUp className="h-3 w-3" /> {t('search.trending', 'Trendlar')}
+              {trendingList.length > 0 && (
+                <div className="super-search-section">
+                  <div className="super-search-section-title">
+                    <TrendingUp className="h-3 w-3" aria-hidden="true" />
+                    {t('search.trending', { defaultValue: 'Trending' })}
+                  </div>
+                  {trendingList.map((term, i) => (
+                    <button
+                      key={`tr-${i}`}
+                      type="button"
+                      onClick={() => setQuery(term)}
+                      className="super-search-suggestion"
+                    >
+                      <TrendingUp className="h-3.5 w-3.5 shrink-0 text-blue-500" aria-hidden="true" />
+                      <span className="truncate">{term}</span>
+                    </button>
+                  ))}
                 </div>
-                {trending.map((tr, i) => (
-                  <button
-                    key={i}
-                    onClick={() => setQuery(tr)}
-                    className="w-full text-left px-3 py-2 text-sm rounded-lg hover:bg-gray-50 flex items-center gap-2"
-                    style={{ color: 'var(--theme-text)' }}
-                  >
-                    <TrendingUp className="h-3 w-3 text-blue-400" /> {tr}
-                  </button>
-                ))}
-              </div>
+              )}
+              {history.length === 0 && trendingList.length === 0 && (
+                <div className="super-search-hint">
+                  <BookOpen className="h-8 w-8" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
+                  <p>{t('search.startTyping', { defaultValue: 'Start typing to search across the platform' })}</p>
+                </div>
+              )}
             </div>
-          ) : results.length === 0 ? (
-            <div className="text-center py-12 px-4">
-              <Search className="h-10 w-10 text-gray-200 mx-auto mb-3" />
-              <div className="text-sm font-medium" style={{ color: 'var(--theme-text-secondary)' }}>
-                "{query}" bo'yicha natija topilmadi
+          ) : isSearching && results.length === 0 ? (
+            <div className="super-search-loading" role="status">
+              <Loader2 className="h-6 w-6 animate-spin" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
+              <span>{t('search.searching', { defaultValue: 'Searching…' })}</span>
+            </div>
+          ) : filteredResults.length === 0 ? (
+            <div className="super-search-empty">
+              <Search className="h-10 w-10" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
+              <div className="super-search-empty-title">
+                {t('search.noResults', { query, defaultValue: `No results for "${query}"` })}
               </div>
-              <div className="text-xs mt-1" style={{ color: 'var(--theme-text-muted)' }}>
-                Boshqa so'z bilan urinib ko'ring
+              <div className="super-search-empty-hint">
+                {t('search.noResultsHint', { defaultValue: 'Try a different word or check spelling' })}
               </div>
             </div>
           ) : (
-            <div className="py-2">
-              {Object.entries(typeGroups).map(([type, items]) => {
-                const cfg = TYPE_CONFIG[type] ?? { label: type, color: 'bg-gray-100 text-gray-700', icon: FileText };
+            <ul id={LISTBOX_ID} role="listbox" aria-label={t('search.resultsLabel', { defaultValue: 'Search results' })} className="super-search-listbox">
+              {grouped.map((group) => {
+                const cfg = SOURCE_CONFIG[group.source];
+                const GroupIcon = cfg.icon;
                 return (
-                  <div key={type} className="mb-3">
-                    <div className="px-4 py-1 flex items-center gap-2">
-                      <Badge size="sm" className={cfg.color}>{cfg.label}</Badge>
-                      <span className="text-[10px] text-gray-400">{items.length} natija</span>
+                  <li key={group.source} role="presentation" className="super-search-group">
+                    <div className="super-search-group-header" role="presentation">
+                      <GroupIcon className="h-3.5 w-3.5" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
+                      <Badge size="sm" variant="info">{t(cfg.labelKey, { defaultValue: group.source })}</Badge>
+                      <span className="super-search-group-count">{group.items.length}</span>
                     </div>
-                    {items.map((item, i) => {
-                      const globalIdx = results.indexOf(item);
-                      return (
-                        <Link
-                          key={item.id}
-                          to={item.path}
-                          onClick={() => { saveHistory(query); onClose(); }}
-                          className={cn(
-                            'flex items-center gap-3 px-4 py-2.5 hover:bg-gray-50 transition-colors',
-                            globalIdx === selectedIdx && 'bg-blue-50'
-                          )}
-                        >
-                          <span className="text-lg">{item.icon}</span>
-                          <div className="flex-1 min-w-0">
-                            <div className="text-sm font-medium truncate" style={{ color: 'var(--theme-text)' }}>{item.title}</div>
-                            <div className="text-xs truncate" style={{ color: 'var(--theme-text-muted)' }}>{item.description}</div>
-                          </div>
-                          <ArrowRight className="h-4 w-4 text-gray-300 shrink-0" />
-                        </Link>
-                      );
-                    })}
-                  </div>
+                    <ul role="presentation" className="super-search-group-list">
+                      {group.items.map((item) => {
+                        const flatIdx = flatResults.indexOf(item);
+                        const isActive = flatIdx === activeIndex;
+                        return (
+                          <li
+                            key={item.id}
+                            id={`${OPTION_ID_PREFIX}${flatIdx}`}
+                            role="option"
+                            aria-selected={isActive}
+                            className={cn('super-search-option', isActive && 'super-search-option--active')}
+                            onClick={() => commitResult(item)}
+                            onMouseEnter={() => setActiveIndex(flatIdx)}
+                          >
+                            <GroupIcon className="h-4 w-4 shrink-0" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
+                            <div className="super-search-option-text">
+                              <div className="super-search-option-title">{item.title}</div>
+                              {item.subtitle && (
+                                <div className="super-search-option-subtitle">{item.subtitle}</div>
+                              )}
+                            </div>
+                            <ArrowRight className="h-4 w-4 shrink-0" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </div>
 
-        {/* Footer */}
+        {/* Footer hints */}
         <div className="super-search-footer">
-          <div className="flex items-center gap-4 text-[10px] text-gray-400">
-            <span>↑↓ navigatsiya</span>
-            <span>↵ tanlash</span>
-            <span>esc yopish</span>
-          </div>
+          <span><kbd className="super-search-kbd-inline">↑↓</kbd> {t('search.hintNavigate', { defaultValue: 'navigate' })}</span>
+          <span><kbd className="super-search-kbd-inline">↵</kbd> {t('search.hintSelect', { defaultValue: 'select' })}</span>
+          <span><kbd className="super-search-kbd-inline">esc</kbd> {t('search.hintClose', { defaultValue: 'close' })}</span>
         </div>
       </div>
     </div>

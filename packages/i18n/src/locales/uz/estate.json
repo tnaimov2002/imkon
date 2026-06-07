@@ -1,1 +1,171 @@
-﻿{}
+{
+  "hero": {
+    "badge": "Meros rejasi",
+    "title": "Vasiyat va Meros Rejalashtirish",
+    "subtitle": "Oilangizning kelajagini tayyorlash — tinchlik va qadr-qimmat bilan. O'z vaqtingizda, o'z sur'atingizda. Saqlang, qaytib keling.",
+    "will_cta": "Vasiyatnoma",
+    "directives_cta": "Tibbiy ko'rsatmalar"
+  },
+  "intro": {
+    "body": "Bu sahifa hayotning eng nozik mavzulariga bag'ishlangan. Hech qanday shoshilish yo'q. Saqlang, istalgan vaqtda qaytib keling. Siz tayyorligingizcha boshlang.",
+    "quote": "\"Tayyorgarlik ko'rish — sevganlaringizga eng katta muhabbat alomati.\" 💜"
+  },
+  "sections": {
+    "title": "Reja bo'limlari",
+    "items": {
+      "0": { "title": "Vasiyatnoma", "desc": "Mol-mulk va xohishlaringizni rasmiylashtirish" },
+      "1": { "title": "Oldindan ko'rsatmalar", "desc": "Tibbiy qaror qabul qilish — gapira olmasangiz" },
+      "2": { "title": "Maxsus ehtiyoj trasti", "desc": "Nogiron oila a'zolari uchun moliyaviy himoya" },
+      "3": { "title": "Raqamli meros", "desc": "Onlayn hisoblar va raqamli aktivlar" },
+      "4": { "title": "Vasiylik davomiyati", "desc": "Qaramog'ingizdagilar uchun reja" },
+      "5": { "title": "Dafn marosimi", "desc": "Xohishlaringiz — ixtiyoriy" }
+    }
+  },
+  "will": {
+    "title": "Vasiyatnoma yaratish",
+    "subtitle": "Bosqichma-bosqich, yumshoq yo'l. Har bir qadamni belgilab boring.",
+    "progress_label": "Vasiyatnoma bosqichlari",
+    "sign_in": "Bosqichlarni saqlash uchun tizimga kiring",
+    "error": "Bosqichlarni yuklab bo'lmadi",
+    "steps": {
+      "1": { "title": "Kirish", "desc": "Vasiyatnoma nima va nima uchun kerak" },
+      "2": { "title": "Siz haqingizda", "desc": "Shaxsiy ma'lumotlar" },
+      "3": { "title": "Oilangiz", "desc": "Oila a'zolari va munosabatlar" },
+      "4": { "title": "Mol-mulkingiz", "desc": "Ko'chmas mulk, bank, transport" },
+      "5": { "title": "Xohishlaringiz", "desc": "Kim nimani meros oladi" },
+      "6": { "title": "Maxsus holatlar", "desc": "Nogiron oila a'zolari uchun qo'shimcha" },
+      "7": { "title": "Ijrochi", "desc": "Vasiyatni kim amalga oshiradi" },
+      "8": { "title": "Vasiylik", "desc": "Voyaga yetmaganlar va qaramog'dagilar" },
+      "9": { "title": "Dafn xohishlari", "desc": "Ixtiyoriy — agar xohlasangiz" },
+      "10": { "title": "Ko'rib chiqish", "desc": "Barcha qarorlarni tekshirish" },
+      "11": { "title": "Rasmiylashtirish", "desc": "Guvoh, notarius, saqlash" }
+    }
+  },
+  "directives": {
+    "title": "Oldindan tibbiy ko'rsatmalar",
+    "subtitle": "Gapira olmasangiz — xohishlaringiz ma'lum bo'lsin",
+    "sign_in": "Tanlovlarni saqlash uchun tizimga kiring",
+    "error": "Yuklab bo'lmadi",
+    "items": {
+      "0": { "title": "Tirik vasiyat", "desc": "Hayot oxiridagi tibbiy qarorlar — reanimatsiya, sun'iy hayot, palliativ parvarish" },
+      "1": { "title": "Tibbiy vakolat", "desc": "Siz uchun kim qaror qabul qiladi — ishonchli shaxs" },
+      "2": { "title": "Parvarish joyi", "desc": "Uy yoki shifoxona — qaerda parvarish olishni xohlaysiz" },
+      "3": { "title": "A'zo donorlik", "desc": "Opt-in yoki opt-out — diniy mulohazalar bilan" }
+    }
+  },
+  "digital": {
+    "title": "Raqamli meros",
+    "subtitle": "Onlayn hisoblar uchun rejani belgilab boring",
+    "sign_in": "Rejani saqlash uchun tizimga kiring",
+    "error": "Yuklab bo'lmadi",
+    "planned": "Reja belgilangan",
+    "unplanned": "Belgilanmagan",
+    "items": {
+      "0": { "platform": "IMKON hisob" },
+      "1": { "platform": "Ijtimoiy tarmoqlar" },
+      "2": { "platform": "Elektron pochta" },
+      "3": { "platform": "Bulutli saqlash" },
+      "4": { "platform": "Kriptovalyuta" }
+    }
+  },
+  "documents": {
+    "title": "Hujjatlarim",
+    "subtitle": "Vasiyatnoma, ko'rsatmalar va boshqa hujjatlar",
+    "add": "Qo'shish",
+    "add_title": "Hujjat qo'shish",
+    "sign_in": "Hujjatlaringizni ko'rish uchun tizimga kiring",
+    "error": "Hujjatlarni yuklab bo'lmadi",
+    "empty": "Hali hujjatlar yo'q. Birinchisini qo'shing.",
+    "open": "Ochish",
+    "delete_aria": "Hujjatni o'chirish",
+    "field_title": "Sarlavha",
+    "field_type": "Turi",
+    "field_status": "Holati",
+    "field_notes": "Eslatma",
+    "field_file": "Fayl (ixtiyoriy)",
+    "file_hint": "PDF yoki rasm, maks. 15 MB. Fayllar shaxsiy va himoyalangan saqlanadi.",
+    "confirm_delete_title": "Hujjatni o'chirish",
+    "confirm_delete_desc": "Bu amalni qaytarib bo'lmaydi."
+  },
+  "doc_types": {
+    "will": "Vasiyatnoma",
+    "advance_directive": "Tibbiy ko'rsatma",
+    "trust": "Trast",
+    "power_of_attorney": "Ishonchnoma",
+    "guardianship": "Vasiylik",
+    "digital_legacy": "Raqamli meros",
+    "funeral_wishes": "Dafn xohishlari",
+    "other": "Boshqa"
+  },
+  "doc_statuses": {
+    "draft": "Qoralama",
+    "in_review": "Ko'rib chiqilmoqda",
+    "final": "Yakuniy"
+  },
+  "legal": {
+    "title": "Huquqiy ko'rib chiqish",
+    "subtitle": "Afzal ko'rgan darajangizni belgilang",
+    "sign_in": "Tanlovni saqlash uchun tizimga kiring",
+    "error": "Yuklab bo'lmadi",
+    "selected": "Tanlandi",
+    "pending": "Eslatma: hamkor advokatlar tarmog'i hali ishga tushmagan. Tanlovingiz saqlanadi va tarmoq faollashganda siz bilan bog'lanamiz. Hozircha hech qanday to'lov olinmaydi.",
+    "tiers": {
+      "free": { "title": "Bepul ko'rib chiqish", "desc": "Kam daromadli foydalanuvchilar uchun — IMKON hamkor advokatlar" },
+      "standard": { "title": "Standart ko'rib chiqish", "desc": "Vasiyatnoma va oldindan ko'rsatmalar tekshiruvi" },
+      "full": { "title": "To'liq reja", "desc": "Barcha hujjatlar, trast, vakolat, vasiylik" }
+    }
+  },
+  "notes": {
+    "title": "Shaxsiy eslatmalar",
+    "subtitle": "Oilangiz uchun xabar yoki ko'rsatmalar",
+    "placeholder": "Bu yerda yozing..."
+  },
+  "grief": {
+    "title": "Qayg'u yordami",
+    "subtitle": "Yaqinlarini yo'qotganlar uchun — siz yolg'iz emassiz",
+    "call_aria": "Inqiroz liniyasiga qo'ng'iroq qilish: {{num}}",
+    "types": {
+      "crisis": "Shoshilinch",
+      "group": "Guruh",
+      "special": "Maxsus",
+      "individual": "Individual"
+    },
+    "items": {
+      "0": { "title": "24/7 ruhiy yordam liniyasi", "desc": "Tun-kunda ishlaydi — professional psixolog" },
+      "1": { "title": "Qayg'u qo'llab-quvvatlash guruhi", "desc": "O'xshash tajriba — bir-biriga yordam", "contact": "Har shanba 16:00" },
+      "2": { "title": "Bolalar uchun qayg'u yordami", "desc": "Yoshiga mos yondashuv va professional yordam", "contact": "Ro'yxatdan o'ting" },
+      "3": { "title": "Onlayn maslahat — psixolog", "desc": "Xususiy seanslar — nogironlarga qulay", "contact": "Bog'laning" }
+    }
+  },
+  "cultural": {
+    "title": "Madaniy va diniy hurmat",
+    "body": "Bu modul islomiy meros huquqlarini hurmat qiladi. Fuqarolik qonunchiligi va shariatga mos variantlar taqdim etiladi. Har bir an'ana va e'tiqod qadrlanadi. Barcha ma'lumotlar maxfiy saqlanadi."
+  },
+  "actions": {
+    "cancel": "Bekor qilish",
+    "save": "Saqlash",
+    "delete": "O'chirish"
+  },
+  "a11y": {
+    "completed": "bajarildi",
+    "not_completed": "bajarilmagan"
+  },
+  "toasts": {
+    "saved": "Saqlandi",
+    "notes_saved": "Eslatma saqlandi",
+    "doc_created": "Hujjat saqlandi",
+    "doc_updated": "Hujjat yangilandi",
+    "doc_deleted": "Hujjat o'chirildi"
+  },
+  "errors": {
+    "sign_in_required": "Davom etish uchun tizimga kiring",
+    "save_failed": "Saqlashda xatolik yuz berdi",
+    "notes_too_long": "Eslatma juda uzun",
+    "doc_title_short": "Sarlavha juda qisqa",
+    "doc_title_long": "Sarlavha juda uzun",
+    "doc_failed": "Amalni bajarib bo'lmadi",
+    "file_too_large": "Fayl juda katta (maks. 15 MB)",
+    "file_type": "Fayl turi qo'llab-quvvatlanmaydi",
+    "file_open": "Faylni ochib bo'lmadi"
+  }
+}

@@ -1,1 +1,58 @@
-﻿{}
+{
+  "title": "Mavzu sozlamalari",
+  "subtitle": "Platformaning koʻrinishini oʻzingizga moslang",
+  "livePreview": "Mavzu tanlanganda natija darhol koʻrinadi",
+  "autoSwitching": "Avtomatik almashtirish",
+  "autoSwitchingDesc": "Tizim yoki kun vaqtiga qarab mavzuni avtomatik oʻzgartiring",
+  "generalThemes": "Umumiy mavzular",
+  "generalDesc": "Har kunlik foydalanish uchun optimallashtirilgan",
+  "a11yThemes": "Maxsus ehtiyoj mavzulari",
+  "a11yDesc": "Disleksiya, autizm, ADHD va past koʻrish uchun optimallashtirilgan",
+  "dayTheme": "Kunduzgi mavzu",
+  "nightTheme": "Tungi mavzu",
+  "nightStart": "Tun boshlanishi",
+  "nightEnd": "Tun tugashi",
+  "lightFallback": "Yorugʻ rejim uchun",
+  "darkFallback": "Qorongʻu rejim uchun",
+  "reset": "Standartga qaytarish",
+  "previewAria": "{{name}} mavzusi",
+  "names": {
+    "light": "Yorugʻ",
+    "dark": "Qorongʻu",
+    "high-contrast": "Yuqori kontrast",
+    "sepia": "Sepiya",
+    "low-blue": "Kam koʻk nur",
+    "dyslexia": "Disleksiyaga mos",
+    "calm": "Tinch",
+    "focus": "Diqqat"
+  },
+  "mode": {
+    "off": { "label": "Qoʻlda", "desc": "Oʻzingiz tanlang" },
+    "system": { "label": "Tizim", "desc": "OS sozlamalariga mos" },
+    "time": { "label": "Vaqtga qarab", "desc": "Kunduz/tun avtomatik" }
+  },
+  "toast": {
+    "applied": "Mavzu qoʻllandi: {{name}}",
+    "modeChanged": "Almashtirish rejimi: {{mode}}",
+    "reset": "Mavzu sozlamalari standartga qaytarildi"
+  },
+  "aria": {
+    "applied": "{{name}} mavzusi qoʻllandi",
+    "modeChanged": "Almashtirish rejimi {{mode}} ga oʻzgartirildi",
+    "reset": "Mavzu sozlamalari standartga qaytarildi"
+  },
+  "resetConfirm": {
+    "title": "Mavzu sozlamalari qaytarilsinmi?",
+    "body": "Bu standart yorugʻ mavzuni tiklaydi va avtomatik almashtirishni, jumladan siz sozlagan kunduz/tun jadvalini oʻchiradi.",
+    "cancel": "Bekor qilish",
+    "confirm": "Qaytarish"
+  },
+  "sync": {
+    "checking": "Sinxronlash tekshirilmoqda…",
+    "syncing": "Saqlanmoqda…",
+    "synced": "Qurilmalar boʻylab sinxron",
+    "localOnly": "Shu qurilmada saqlangan",
+    "localOnlyHint": "Mavzuingiz shu brauzerda saqlanadi. Qurilmalararo sinxronlash hisobingiz uchun mavjud boʻlishi bilan avtomatik yoqiladi.",
+    "error": "Sinxronlash mavjud emas — shu qurilmada saqlangan"
+  }
+}

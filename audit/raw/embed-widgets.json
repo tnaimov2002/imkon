@@ -85,5 +85,56 @@
       "suggestedFix": "Wrap decorative emoji in an aria-hidden span and rely on the visible text label, and use a stable key (e.g. stat.label) instead of the array index."
     }
   ],
-  "summary": "EmbedWidgetsPage is a single-file, fully static marketing/configurator surface with no data layer (dataLayer: none) and no Supabase wiring at all. Its core value proposition is broken: the generated embed snippet points at a non-existent CDN loader (cdn.imkon.uz/widget/v1/loader.js) with no backend to serve or persist widgets, the 'become a partner' button is a dead control with no handler/href, and the analytics panel renders hardcoded '—' placeholders (intended source accessibility.usage_telemetry). Widget previews embed fake counters (245 discussions, 12 jobs, 2.3M people) via dangerouslySetInnerHTML and contain focusable dead buttons. Secondary issues: clipboard copy lacks error handling and aria-live announcement, and the page imports useTranslation but never calls t(), shipping entirely hardcoded Uzbek text with no en/ru/uz-cyrl translations."
+  "summary": "EmbedWidgetsPage is a single-file, fully static marketing/configurator surface with no data layer (dataLayer: none) and no Supabase wiring at all. Its core value proposition is broken: the generated embed snippet points at a non-existent CDN loader (cdn.imkon.uz/widget/v1/loader.js) with no backend to serve or persist widgets, the 'become a partner' button is a dead control with no handler/href, and the analytics panel renders hardcoded '—' placeholders (intended source accessibility.usage_telemetry). Widget previews embed fake counters (245 discussions, 12 jobs, 2.3M people) via dangerouslySetInnerHTML and contain focusable dead buttons. Secondary issues: clipboard copy lacks error handling and aria-live announcement, and the page imports useTranslation but never calls t(), shipping entirely hardcoded Uzbek text with no en/ru/uz-cyrl translations.",
+  "remediation": {
+    "status": "complete",
+    "dataLayer": "real (public.embed_configs CRUD via supabaseAny, RLS user_id=auth.uid(); live preview from real public content via list_* RPCs + base tables)",
+    "newFiles": [
+      "apps/web/src/features/embed-widgets/embedWidgetsApi.ts",
+      "apps/web/src/features/embed-widgets/WidgetLivePreview.tsx",
+      "apps/web/src/features/embed-widgets/EmbedSnippetPanel.tsx",
+      "apps/web/src/features/embed-widgets/PartnerInquiryDialog.tsx",
+      "apps/web/src/features/embed-widgets/embed-widgets.css"
+    ],
+    "rewrittenFiles": [
+      "apps/web/src/features/embed-widgets/EmbedWidgetsPage.tsx"
+    ],
+    "i18nFilled": [
+      "packages/i18n/src/locales/uz/embed-widgets.json",
+      "packages/i18n/src/locales/uz-cyrl/embed-widgets.json",
+      "packages/i18n/src/locales/ru/embed-widgets.json",
+      "packages/i18n/src/locales/en/embed-widgets.json"
+    ],
+    "tablesNowUsed": [
+      "embed_configs",
+      "emp_vacancies",
+      "events",
+      "courses",
+      "soc_campaigns"
+    ],
+    "rpcsNowUsed": [
+      "list_vacancies",
+      "list_courses",
+      "list_campaigns"
+    ],
+    "edgeFunctionsUsed": [
+      "partnership-inquiry-submit (deployed, verify_jwt=false)"
+    ],
+    "resolved": {
+      "missing-backend(loader)": "EMBED_WIDGETS mock removed; real widget configs persisted to public.embed_configs (widget_type + jsonb config); DB mints a real public_key (encode(gen_random_bytes(16),hex)); full CRUD (create/list/configure/toggle is_active/delete). The embed snippet now contains the REAL public_key. The public serving endpoint (embed-serve) does NOT exist yet, so the snippet panel is HONESTLY labelled preview-only and a shared-request asks for the edge function - no fake CDN is implied.",
+      "fake-control(partner)": "Partner CTA opens PartnerInquiryDialog (RHF+zod) that submits to the deployed partnership-inquiry-submit edge function (partnership_type=embed-widgets); honest success/error via sonner; never fakes success",
+      "mock-data(analytics)": "fake dash stat tiles replaced with an honest no-data-until-widgets-are-served empty state - no invented impression/click/CTR numbers",
+      "mock-data(preview counters)": "preview now renders REAL public content (WidgetLivePreview): vacancies via list_vacancies, events from public.events, courses via list_courses, campaigns via list_campaigns; accessibility-checker shows an honest static interactive-tool representation; loading/error/empty states explicit; no dangerouslySetInnerHTML, no fabricated counters",
+      "state-feedback(clipboard)": "EmbedSnippetPanel copy is awaited in try/catch with idle/copied/error states and a manual-select fallback (textarea readOnly + select-on-focus)",
+      "a11y(copy aria-live)": "polite aria-live region announces copy success/failure",
+      "a11y(preview dead buttons)": "no injected HTML; preview is plain React with the accessibility-checker CTA disabled+aria-disabled; no focusable dead controls",
+      "i18n": "full embed-widgets namespace populated in all 4 locales (uz-cyrl = Cyrillic of uz); every string via t(); unused t import removed",
+      "a11y(emoji/keys)": "lucide icons (aria-hidden) replace emoji; lists keyed by stable id"
+    },
+    "newComponents": "auth gate (signed-out honest state), delete confirmation Dialog (destructive), config list with active Badge + enable/disable + delete, per-config live preview + snippet panel, partner dialog",
+    "verification": "tsc --noEmit: 0 errors in embed-widgets files (0 total across the whole app); eslint src/features/embed-widgets: clean; all 4 embed-widgets.json parse",
+    "remlog": "audit/raw/remlog-embed-widgets.md",
+    "sharedRequests": "audit/raw/shared-requests-embed-widgets.md (REQUIRED: public embed-serve edge function to render widgets by public_key; OPTIONAL: anon read policy on embed_configs + per-widget impression telemetry)",
+    "dbNote": "public.embed_configs already exists with the exact required columns (id,user_id,widget_type,config jsonb,public_key,is_active,created_at) and an ALL RLS policy user_id=auth.uid(); no migration needed."
+  }
 }

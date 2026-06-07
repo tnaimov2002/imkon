@@ -1,50 +1,133 @@
-interface Props { onGoPrograms: () => void; onGoDonate: () => void; onGoImpact: () => void; onGoPartners: () => void; }
-export function FoundationLanding({ onGoPrograms, onGoDonate, onGoImpact, onGoPartners }: Props) {
-  return (<div>
-    <div className="fnd-hero" role="banner">
-      <div className="fnd-hero-badge">🏛️ IMKON Fondi</div>
-      <h1 className="fnd-hero-title">Har bir inson imkoniyatga loyiq 💝</h1>
-      <p className="fnd-hero-sub">IMKON Fondi — nogironligi bo'lgan shaxslarning hayotini o'zgartiruvchi grantlar, stipendiyalar va jamoaviy dasturlar.</p>
-      <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem', flexWrap: 'wrap' }}>
-        <button className="fnd-btn" onClick={onGoDonate} style={{ background: 'white', color: '#9d174d' }}>💝 Xayriya qilish</button>
-        <button className="fnd-btn" onClick={onGoPrograms} style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: '1.5px solid rgba(255,255,255,0.2)' }}>📋 Dasturlar</button>
-      </div>
+import { useTranslation } from 'react-i18next';
+import { Heart, FileText, BarChart3, Handshake } from 'lucide-react';
+import { useFoundationCampaigns, useFoundationStats } from './useFoundationData';
+import { FoundationLoading, FoundationError, FoundationEmpty } from './FoundationStates';
+import { formatUzs, type FoundationCampaign } from './foundationApi';
+import { CATEGORY_META } from './foundationMeta';
+
+interface Props {
+  onGoPrograms: () => void;
+  onGoImpact: () => void;
+  onGoPartners: () => void;
+  onDonate: (campaign: FoundationCampaign) => void;
+}
+
+export function FoundationLanding({ onGoPrograms, onGoImpact, onGoPartners, onDonate }: Props) {
+  const { t } = useTranslation('foundation');
+  const { data: campaigns, state, refetch } = useFoundationCampaigns();
+  const { data: stats, state: statsState } = useFoundationStats();
+
+  const featured = campaigns.slice(0, 6);
+
+  return (
+    <div>
+      <section className="fnd-hero" aria-labelledby="fnd-hero-heading">
+        <div className="fnd-hero-badge">🏛️ {t('hero.badge')}</div>
+        <h1 id="fnd-hero-heading" className="fnd-hero-title">{t('hero.title')}</h1>
+        <p className="fnd-hero-sub">{t('hero.subtitle')}</p>
+        <div className="fnd-hero-actions">
+          <button type="button" className="fnd-btn fnd-hero-btn-light" onClick={onGoPrograms}>
+            <Heart size={16} aria-hidden="true" /> {t('hero.cta_programs')}
+          </button>
+        </div>
+      </section>
+
+      {/* Headline stats — all derived from real rows, with honest states */}
+      <section aria-labelledby="fnd-stats-heading" className="fnd-section">
+        <h2 id="fnd-stats-heading" className="fnd-section-title">📊 {t('stats.title')}</h2>
+        {statsState === 'loading' ? (
+          <FoundationLoading label={t('stats.loading')} />
+        ) : statsState === 'error' || !stats ? (
+          <p className="fnd-state__hint">{t('stats.unavailable')}</p>
+        ) : (
+          <div className="fnd-stat-grid">
+            <StatTile
+              value={stats.donationsTotalUzs !== null ? `${formatUzs(stats.donationsTotalUzs)} so'm` : t('stats.no_value')}
+              label={t('stats.donations_total')}
+            />
+            <StatTile value={`${formatUzs(stats.raisedAcrossCampaignsUzs)} so'm`} label={t('stats.raised_campaigns')} />
+            <StatTile value={String(stats.activeCampaigns)} label={t('stats.active_campaigns')} />
+            <StatTile value={String(stats.totalDonors)} label={t('stats.total_donors')} />
+          </div>
+        )}
+      </section>
+
+      {/* Live campaigns/programs */}
+      <section aria-labelledby="fnd-progs-heading" className="fnd-section">
+        <h2 id="fnd-progs-heading" className="fnd-section-title">🎯 {t('landing.programs_title')}</h2>
+        <div aria-live="polite">
+          {state === 'loading' ? (
+            <FoundationLoading label={t('landing.loading')} />
+          ) : state === 'error' ? (
+            <FoundationError title={t('landing.load_error')} retryLabel={t('common.retry')} onRetry={refetch} />
+          ) : featured.length === 0 ? (
+            <FoundationEmpty title={t('landing.empty')} hint={t('landing.empty_hint')} />
+          ) : (
+            <div className="fnd-card-grid">
+              {featured.map((c) => {
+                const meta = CATEGORY_META[c.category];
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    className="fnd-card fnd-card--button"
+                    onClick={() => onDonate(c)}
+                    aria-label={t('landing.card_aria', { title: c.title, pct: Math.round(c.progress_pct) })}
+                  >
+                    <div className="fnd-card__head" aria-hidden="true">{meta?.emoji ?? '💝'}</div>
+                    <div className="fnd-card__body">
+                      <div className="fnd-card__title">{c.title}</div>
+                      <div className="fnd-card__meta">
+                        {formatUzs(c.raised_amount_uzs)} / {formatUzs(c.goal_amount_uzs)} so'm
+                      </div>
+                      <div
+                        className="fnd-progress"
+                        role="progressbar"
+                        aria-valuenow={Math.round(c.progress_pct)}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={t('landing.progress_aria', { pct: Math.round(c.progress_pct) })}
+                      >
+                        <div className="fnd-progress__bar" style={{ width: `${Math.min(c.progress_pct, 100)}%` }} />
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        <div className="fnd-section-foot">
+          <button type="button" className="fnd-btn fnd-btn-outline" onClick={onGoPrograms}>
+            {t('landing.view_all_programs')}
+          </button>
+        </div>
+      </section>
+
+      {/* Secondary navigation */}
+      <section aria-labelledby="fnd-more-heading" className="fnd-section">
+        <h2 id="fnd-more-heading" className="fnd-section-title">🧭 {t('landing.more_title')}</h2>
+        <div className="fnd-nav-grid">
+          <button type="button" className="fnd-btn fnd-btn-outline fnd-nav-btn" onClick={onGoImpact}>
+            <BarChart3 size={18} aria-hidden="true" /> {t('nav.impact')}
+          </button>
+          <button type="button" className="fnd-btn fnd-btn-outline fnd-nav-btn" onClick={onGoPartners}>
+            <Handshake size={18} aria-hidden="true" /> {t('nav.partners')}
+          </button>
+          <button type="button" className="fnd-btn fnd-btn-outline fnd-nav-btn" onClick={onGoPrograms}>
+            <FileText size={18} aria-hidden="true" /> {t('nav.grants')}
+          </button>
+        </div>
+      </section>
     </div>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: '0.75rem', marginBottom: '1.5rem' }}>
-      {[{ num: '₿ 2.3B', label: 'Jamlangan mablag\'' },{ num: '1,200+', label: 'Benefitsiarlar' },{ num: '7', label: 'Dasturlar' },{ num: '15', label: 'Hamkorlar' },{ num: '92%', label: 'Dasturlarga' }].map(s => (
-        <div key={s.label} style={{ background: 'white', borderRadius: '14px', padding: '0.75rem', border: '1.5px solid #f3f4f6', textAlign: 'center' }}>
-          <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#be185d' }}>{s.num}</div>
-          <div style={{ fontSize: '0.62rem', color: '#9ca3af' }}>{s.label}</div></div>))}
+  );
+}
+
+function StatTile({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="fnd-stat-tile">
+      <div className="fnd-stat-tile__value">{value}</div>
+      <div className="fnd-stat-tile__label">{label}</div>
     </div>
-    <div className="fnd-section"><h2 className="fnd-section-title">🎯 Fond dasturlari</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '0.75rem' }}>
-        {[{ emoji: '🎓', title: 'Stipendiyalar', desc: 'Oliy ta\'lim uchun to\'liq/qisman stipendiyalar' },
-          { emoji: '♿', title: 'Accessibility grantlar', desc: 'Kichik bizneslar va maktablar uchun' },
-          { emoji: '🆘', title: 'Favqulodda fond', desc: 'Tibbiy, uy-joy va asbob-uskunalar uchun' },
-          { emoji: '🔬', title: 'Tadqiqot grantlari', desc: 'Nogironlik tadqiqotlarini moliyalashtirish' },
-          { emoji: '🌟', title: 'Yetakchilik dasturi', desc: 'PWD liderlari uchun 6-12 oylik fellowship' },
-          { emoji: '🎨', title: 'Ijodkor grantlari', desc: 'San\'atkor va ijodkorlar uchun moliyalashtirish' },
-          { emoji: '💻', title: 'Texnologiya kirischi', desc: 'Assistiv texnologiya va kompyuterlar uchun' },
-        ].map(p => (
-          <div key={p.title} className="fnd-card" style={{ cursor: 'pointer' }} onClick={onGoPrograms}>
-            <div style={{ height: 55, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--fnd-gradient)', fontSize: '1.4rem' }}>{p.emoji}</div>
-            <div style={{ padding: '0.65rem' }}><div style={{ fontWeight: 700, fontSize: '0.82rem', marginBottom: '0.1rem' }}>{p.title}</div>
-              <div style={{ fontSize: '0.68rem', color: '#6b7280', lineHeight: 1.3 }}>{p.desc}</div></div></div>))}
-      </div>
-    </div>
-    <div className="fnd-section"><h2 className="fnd-section-title">🌍 Xalqaro hamkorlar</h2>
-      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-        {['🇺🇳 UNDP', '🇺🇳 UNICEF', '🇺🇸 USAID', '🇪🇺 EU', '🏦 World Bank', '🇰🇷 KOICA', '🇯🇵 JICA', '🏛️ ADB'].map(p => (
-          <span key={p} style={{ background: '#fdf2f8', padding: '0.3rem 0.6rem', borderRadius: '8px', fontSize: '0.72rem', fontWeight: 600, color: '#9d174d', border: '1px solid #fbcfe8' }}>{p}</span>))}
-      </div>
-    </div>
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: '0.5rem' }}>
-      {[{ emoji: '📊', title: "Ta'sir ko'rsatkichlari", handler: onGoImpact },
-        { emoji: '🤝', title: 'Korporativ hamkorlik', handler: onGoPartners },
-        { emoji: '💝', title: 'Xayriya qilish', handler: onGoDonate },
-        { emoji: '📋', title: "Grant arizasi", handler: onGoPrograms },
-      ].map(n => (
-        <button key={n.title} onClick={n.handler} className="fnd-btn fnd-btn-outline" style={{ fontSize: '0.78rem' }}>{n.emoji} {n.title}</button>))}
-    </div>
-  </div>);
+  );
 }

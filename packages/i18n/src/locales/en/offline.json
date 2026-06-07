@@ -1,1 +1,82 @@
-﻿{}
+{
+  "title": "Offline mode",
+  "subtitle": "Keep using the platform even without internet",
+  "status": {
+    "online": "Internet connection available",
+    "onlineDesc": "You are connected; data loads normally",
+    "offline": "You are offline",
+    "offlineDesc": "Only content already stored in this browser is available",
+    "dismiss": "Got it"
+  },
+  "notReady": {
+    "title": "Offline mode is not enabled yet",
+    "body": "This platform does not yet store pages for offline use. Your browser supports the technology, and the page below shows what is really available right now. The full offline experience is on the way.",
+    "showDetails": "Show browser support details",
+    "hideDetails": "Hide browser support details"
+  },
+  "caps": {
+    "serviceWorker": "Service Worker (background offline engine)",
+    "cacheStorage": "Cache Storage (offline page storage)",
+    "storageEstimate": "Storage estimate (real usage gauge)",
+    "indexedDb": "IndexedDB (offline data store)"
+  },
+  "storage": {
+    "title": "Device storage",
+    "subtitle": "Real space used by this site in your browser",
+    "refresh": "Refresh storage estimate",
+    "unsupported": "Your browser does not report storage usage, so an exact figure is not available here.",
+    "loading": "Measuring storage…",
+    "error": "Could not read storage usage.",
+    "used": "Used by this site",
+    "gaugeLabel": "Storage used by this site",
+    "quotaUnknown": "Your browser did not report a total quota.",
+    "scopeNote": "This figure covers everything this site stores in your browser, not just offline content."
+  },
+  "cache": {
+    "title": "Offline cache",
+    "subtitle": "Real content cached on this device by the browser",
+    "refresh": "Refresh cache inventory",
+    "unsupported": "Your browser does not support the Cache API, so offline caching is not available here.",
+    "loading": "Reading cache…",
+    "error": "Could not read the cache.",
+    "emptyTitle": "Nothing is cached yet",
+    "emptyBody": "No content has been stored for offline use. This will fill up once offline mode is enabled.",
+    "entries_one": "{{count}} item",
+    "entries_other": "{{count}} items",
+    "total_one": "{{count}} item in total",
+    "total_other": "{{count}} items in total"
+  },
+  "download": {
+    "title": "Pre-download",
+    "subtitle": "Pick what you want available offline for travel or low-signal areas",
+    "queueNote": "Offline downloading is not active yet, so this only saves your choice. The selected packages will download automatically once offline mode ships.",
+    "queuedBadge": "Queued",
+    "queue": "Save for offline",
+    "remove": "Remove from offline list"
+  },
+  "packages": {
+    "education": { "name": "Learning materials", "desc": "Courses and quizzes" },
+    "health": { "name": "Health module", "desc": "Medical information" },
+    "maps": { "name": "Maps", "desc": "Accessible places map" },
+    "docs": { "name": "Document templates", "desc": "Form samples" }
+  },
+  "settings": {
+    "title": "Offline settings",
+    "autoCacheRefresh": {
+      "label": "Auto-refresh cache",
+      "desc": "Update saved pages when on Wi-Fi"
+    },
+    "lowDataMode": {
+      "label": "Low-data mode",
+      "desc": "Skip images, load text only"
+    },
+    "offlineNotices": {
+      "label": "Offline notices",
+      "desc": "Show reminders saved for offline use"
+    }
+  },
+  "toast": {
+    "queued": "Saved for offline: {{name}}",
+    "unqueued": "Removed from offline list: {{name}}"
+  }
+}

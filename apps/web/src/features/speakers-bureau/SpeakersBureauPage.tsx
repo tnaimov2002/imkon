@@ -10,14 +10,46 @@ type Screen = 'landing' | 'directory' | 'profile' | 'apply' | 'booking';
 
 export function SpeakersBureauPage() {
   const [screen, setScreen] = useState<Screen>('landing');
+  // Thread the selected speaker id so every card opens the RIGHT speaker
+  // (previously every card opened a single hardcoded profile).
+  const [selectedSpeakerId, setSelectedSpeakerId] = useState<string | null>(null);
+
+  const openSpeaker = useCallback((id: string) => {
+    setSelectedSpeakerId(id);
+    setScreen('profile');
+  }, []);
+
+  const openBooking = useCallback((id: string) => {
+    setSelectedSpeakerId(id);
+    setScreen('booking');
+  }, []);
+
   const go = useCallback((s: Screen) => () => setScreen(s), []);
 
   switch (screen) {
-    case 'landing': return <SpeakersLanding onGoDirectory={go('directory')} onGoApply={go('apply')} onGoBooking={go('booking')} onOpenSpeaker={go('profile')} />;
-    case 'directory': return <SpeakersDirectory onBack={go('landing')} onOpenSpeaker={go('profile')} />;
-    case 'profile': return <SpeakerProfile onBack={go('directory')} onBook={go('booking')} />;
-    case 'apply': return <SpeakerApply onBack={go('landing')} />;
-    case 'booking': return <SpeakerBooking onBack={go('landing')} />;
-    default: return null;
+    case 'landing':
+      return (
+        <SpeakersLanding
+          onGoDirectory={go('directory')}
+          onGoApply={go('apply')}
+          onOpenSpeaker={openSpeaker}
+        />
+      );
+    case 'directory':
+      return <SpeakersDirectory onBack={go('landing')} onOpenSpeaker={openSpeaker} />;
+    case 'profile':
+      return (
+        <SpeakerProfile
+          speakerId={selectedSpeakerId}
+          onBack={go('directory')}
+          onBook={openBooking}
+        />
+      );
+    case 'apply':
+      return <SpeakerApply onBack={go('landing')} />;
+    case 'booking':
+      return <SpeakerBooking speakerId={selectedSpeakerId} onBack={go('directory')} />;
+    default:
+      return null;
   }
 }

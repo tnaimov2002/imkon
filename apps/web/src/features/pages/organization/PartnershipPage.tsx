@@ -1,7 +1,21 @@
-import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
 import { PageLayout, PageHeader, Breadcrumbs, FeedbackWidget, AccordionGroup } from '../_shared';
 import { Building2, GraduationCap, HeartPulse, Landmark, Globe, Wrench, Handshake, Send, CheckCircle } from 'lucide-react';
 import { Input, Textarea, Select, Button } from '@/components/ui';
+import { partnershipSchema, submitPartnership, type PartnershipInput } from '../pagesApi';
+
+const PARTNERSHIP_TYPE_OPTIONS = [
+  { value: '', label: 'Hamkorlik turini tanlang' },
+  { value: 'employer', label: "Ish beruvchi" },
+  { value: 'education', label: "Ta'lim" },
+  { value: 'medical', label: "Tibbiy" },
+  { value: 'government', label: "Davlat organi" },
+  { value: 'international', label: "Xalqaro tashkilot" },
+  { value: 'technology', label: "Texnologiya" },
+  { value: 'ngo', label: "NNT / Fuqarolik jamiyati" },
+];
 
 const PARTNERSHIP_TYPES = [
   { icon: Building2, title: "Ish beruvchi hamkor", desc: "Nogironligi bo'lgan shaxslarni ishga yollash va ish joylarini moslashtirish bo'yicha hamkorlik", benefits: ["Soliq imtiyozlari", "CSR hisoboti", "Malakali kadrlar"] },
@@ -21,16 +35,29 @@ const FAQ_ITEMS = [
 ];
 
 export function PartnershipPage() {
-  const [submitted, setSubmitted] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting, isSubmitSuccessful },
+  } = useForm<PartnershipInput>({
+    resolver: zodResolver(partnershipSchema),
+    defaultValues: {
+      organization_name: '',
+      partnership_type: '',
+      contact_name: '',
+      contact_email: '',
+      contact_phone: '',
+      message: '',
+    },
+  });
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setIsLoading(true);
-    // TODO: Submit to partnership-inquiry-submit Edge Function
-    await new Promise(r => setTimeout(r, 1500));
-    setSubmitted(true);
-    setIsLoading(false);
+  async function onSubmit(values: PartnershipInput) {
+    const res = await submitPartnership(values);
+    if (res.error) {
+      toast.error("Ariza yuborilmadi. Iltimos, qayta urinib ko'ring.");
+      throw new Error(res.error);
+    }
+    toast.success("Hamkorlik arizangiz yuborildi.");
   }
 
   return (
@@ -106,8 +133,8 @@ export function PartnershipPage() {
         <div className="page-container page-container--narrow">
           <h2 id="form-heading" className="page-section__heading">Hamkorlik arizasi</h2>
 
-          {submitted ? (
-            <div style={{ textAlign: 'center', padding: '3rem 1rem' }}>
+          {isSubmitSuccessful ? (
+            <div style={{ textAlign: 'center', padding: '3rem 1rem' }} role="status" aria-live="polite">
               <CheckCircle size={48} style={{ color: 'var(--page-success)', margin: '0 auto 16px' }} aria-hidden="true" />
               <h3 style={{ fontFamily: 'var(--page-font-heading)', fontSize: '1.25rem', fontWeight: 700, margin: '0 0 8px' }}>
                 Ariza qabul qilindi!
@@ -117,53 +144,79 @@ export function PartnershipPage() {
               </p>
             </div>
           ) : (
-            <form className="page-form" onSubmit={handleSubmit}>
+            <form className="page-form" onSubmit={handleSubmit(onSubmit)} noValidate>
               <div className="page-form__row page-form__row--2col">
                 <div className="page-form__field">
-                  <label className="page-form__label" htmlFor="partner-org">Tashkilot nomi *</label>
-                  <Input id="partner-org" label="Tashkilot nomi" hideLabel required placeholder="Tashkilot nomini kiriting" />
+                  <Input
+                    id="partner-org"
+                    label="Tashkilot nomi"
+                    required
+                    placeholder="Tashkilot nomini kiriting"
+                    autoComplete="organization"
+                    error={errors.organization_name ? "Tashkilot nomini kiriting (kamida 2 belgi)" : undefined}
+                    {...register('organization_name')}
+                  />
                 </div>
                 <div className="page-form__field">
-                  <label className="page-form__label" htmlFor="partner-type">Hamkorlik turi *</label>
                   <Select
                     id="partner-type"
                     label="Hamkorlik turi"
-                    hideLabel
                     required
-                    options={[
-                      { value: '', label: 'Hamkorlik turini tanlang' },
-                      { value: 'employer', label: "Ish beruvchi" },
-                      { value: 'education', label: "Ta'lim" },
-                      { value: 'medical', label: "Tibbiy" },
-                      { value: 'government', label: "Davlat organi" },
-                      { value: 'international', label: "Xalqaro tashkilot" },
-                      { value: 'technology', label: "Texnologiya" },
-                      { value: 'ngo', label: "NNT / Fuqarolik jamiyati" },
-                    ]}
+                    options={PARTNERSHIP_TYPE_OPTIONS}
+                    error={errors.partnership_type ? "Hamkorlik turini tanlang" : undefined}
+                    {...register('partnership_type')}
                   />
                 </div>
               </div>
               <div className="page-form__row page-form__row--2col">
                 <div className="page-form__field">
-                  <label className="page-form__label" htmlFor="partner-name">Aloqa shaxsi *</label>
-                  <Input id="partner-name" label="Aloqa shaxsi" hideLabel required placeholder="To'liq ism" />
+                  <Input
+                    id="partner-name"
+                    label="Aloqa shaxsi"
+                    required
+                    placeholder="To'liq ism"
+                    autoComplete="name"
+                    error={errors.contact_name ? "Aloqa shaxsini kiriting (kamida 2 belgi)" : undefined}
+                    {...register('contact_name')}
+                  />
                 </div>
                 <div className="page-form__field">
-                  <label className="page-form__label" htmlFor="partner-email">Email *</label>
-                  <Input id="partner-email" label="Email" hideLabel type="email" required placeholder="email@tashkilot.uz" />
+                  <Input
+                    id="partner-email"
+                    label="Email"
+                    type="email"
+                    required
+                    placeholder="email@tashkilot.uz"
+                    autoComplete="email"
+                    error={errors.contact_email ? "To'g'ri email manzil kiriting" : undefined}
+                    {...register('contact_email')}
+                  />
                 </div>
               </div>
               <div className="page-form__field">
-                <label className="page-form__label page-form__label--optional" htmlFor="partner-phone">Telefon</label>
-                <Input id="partner-phone" label="Telefon" hideLabel type="tel" placeholder="+998 XX XXX XX XX" />
+                <Input
+                  id="partner-phone"
+                  label="Telefon"
+                  type="tel"
+                  placeholder="+998 XX XXX XX XX"
+                  autoComplete="tel"
+                  error={errors.contact_phone ? "Telefon raqami juda uzun" : undefined}
+                  {...register('contact_phone')}
+                />
               </div>
               <div className="page-form__field">
-                <label className="page-form__label page-form__label--optional" htmlFor="partner-message">Qo'shimcha ma'lumot</label>
-                <Textarea id="partner-message" label="Qo'shimcha ma'lumot" hideLabel rows={4} placeholder="Hamkorlik haqidagi taklifingiz haqida qisqacha yozing" />
+                <Textarea
+                  id="partner-message"
+                  label="Qo'shimcha ma'lumot"
+                  rows={4}
+                  placeholder="Hamkorlik haqidagi taklifingiz haqida qisqacha yozing"
+                  error={errors.message ? "Matn juda uzun" : undefined}
+                  {...register('message')}
+                />
               </div>
-              <Button type="submit" isLoading={isLoading} style={{ alignSelf: 'flex-start' }}>
-                <Send size={16} aria-hidden="true" />
-                Ariza yuborish
+              <Button type="submit" isLoading={isSubmitting} style={{ alignSelf: 'flex-start' }}>
+                {!isSubmitting && <Send size={16} aria-hidden="true" />}
+                {isSubmitting ? "Yuborilmoqda..." : "Ariza yuborish"}
               </Button>
             </form>
           )}

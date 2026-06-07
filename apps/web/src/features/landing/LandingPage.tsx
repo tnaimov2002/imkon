@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import {
-  Globe,
   ChevronDown,
   Check,
   ArrowRight,
@@ -21,22 +20,28 @@ import {
   Keyboard,
   Menu,
   X,
+  ArrowDown,
   Send,
-  Play,
 } from 'lucide-react';
 import { MODULES, type ModuleConfig } from './data/modules';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { DeveloperContactCard } from '@/features/pages/_shared/DeveloperContactCard';
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
+import { fetchLandingImpactStats, formatStat, LANDING_IMPACT_METRICS } from './landingApi';
 
 /* ============================================================
    SECTION 1: NAVIGATION HEADER
    ============================================================ */
 
+/** Nav items: in-page anchors use `href`, real routes use `to`. */
+type NavItem = { label: string } & ({ href: string } | { to: string });
+
 function LandingHeader() {
   const { t } = useTranslation('landing');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const mobileNavRef = useRef<HTMLElement>(null);
+  const hamburgerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handler = () => setScrolled(window.scrollY > 16);
@@ -44,11 +49,65 @@ function LandingHeader() {
     return () => window.removeEventListener('scroll', handler);
   }, []);
 
-  const navLinks = [
+  const closeMobile = useCallback(() => {
+    setMobileOpen(false);
+    // Return focus to the toggle for keyboard/SR users.
+    hamburgerRef.current?.focus();
+  }, []);
+
+  // Focus management: move focus into the menu when it opens, trap Tab, close on Esc.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const node = mobileNavRef.current;
+    if (!node) return;
+
+    const focusable = node.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    focusable[0]?.focus();
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeMobile();
+        return;
+      }
+      if (e.key !== 'Tab' || focusable.length === 0) return;
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen, closeMobile]);
+
+  const navItems: NavItem[] = [
     { href: '#modules', label: t('nav.modules') },
     { href: '#partners', label: t('nav.partners') },
-    { href: '#help', label: t('nav.help') },
+    { to: '/help', label: t('nav.help') },
   ];
+
+  function renderNavLink(item: NavItem, className: string, onClick?: () => void) {
+    if ('to' in item) {
+      return (
+        <Link key={item.to} to={item.to} className={className} onClick={onClick}>
+          {item.label}
+        </Link>
+      );
+    }
+    return (
+      <a key={item.href} href={item.href} className={className} onClick={onClick}>
+        {item.label}
+      </a>
+    );
+  }
 
   return (
     <header
@@ -57,16 +116,14 @@ function LandingHeader() {
     >
       <div className="landing-container landing-header__inner">
         {/* Logo */}
-        <a href="/" className="landing-logo" aria-label="IMKON">
+        <Link to="/" className="landing-logo" aria-label="IMKON">
           <div className="landing-logo__mark">I</div>
           <span className="landing-logo__text">IMKON</span>
-        </a>
+        </Link>
 
         {/* Desktop nav */}
-        <nav className="landing-nav" aria-label="Main navigation">
-          {navLinks.map(({ href, label }) => (
-            <a key={href} href={href} className="landing-nav__link">{label}</a>
-          ))}
+        <nav className="landing-nav" aria-label={t('nav.main_aria')}>
+          {navItems.map((item) => renderNavLink(item, 'landing-nav__link'))}
         </nav>
 
         {/* Right side */}
@@ -75,29 +132,33 @@ function LandingHeader() {
           <Link to="/sign-in" className="landing-btn landing-btn--ghost">{t('nav.sign_in')}</Link>
           <Link to="/sign-up" className="landing-btn landing-btn--primary">{t('nav.sign_up')}</Link>
           <button
+            ref={hamburgerRef}
+            type="button"
             className="landing-hamburger"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            onClick={() => setMobileOpen((open) => !open)}
+            aria-label={mobileOpen ? t('nav.close_menu') : t('nav.open_menu')}
             aria-expanded={mobileOpen}
+            aria-controls="landing-mobile-nav"
           >
-            {mobileOpen ? <X className="landing-icon" /> : <Menu className="landing-icon" />}
+            {mobileOpen ? <X className="landing-icon" aria-hidden="true" /> : <Menu className="landing-icon" aria-hidden="true" />}
           </button>
         </div>
       </div>
 
       {/* Mobile nav */}
       {mobileOpen && (
-        <nav className="landing-mobile-nav" aria-label="Mobile navigation">
-          {navLinks.map(({ href, label }) => (
-            <a key={href} href={href} className="landing-mobile-nav__link" onClick={() => setMobileOpen(false)}>
-              {label}
-            </a>
-          ))}
+        <nav
+          id="landing-mobile-nav"
+          ref={mobileNavRef}
+          className="landing-mobile-nav"
+          aria-label={t('nav.mobile_aria')}
+        >
+          {navItems.map((item) => renderNavLink(item, 'landing-mobile-nav__link', closeMobile))}
           <div className="landing-mobile-nav__actions">
-            <Link to="/sign-in" className="landing-btn landing-btn--ghost landing-btn--full" onClick={() => setMobileOpen(false)}>
+            <Link to="/sign-in" className="landing-btn landing-btn--ghost landing-btn--full" onClick={closeMobile}>
               {t('nav.sign_in')}
             </Link>
-            <Link to="/sign-up" className="landing-btn landing-btn--primary landing-btn--full" onClick={() => setMobileOpen(false)}>
+            <Link to="/sign-up" className="landing-btn landing-btn--primary landing-btn--full" onClick={closeMobile}>
               {t('nav.sign_up')}
             </Link>
           </div>
@@ -154,25 +215,73 @@ function HeroSection() {
    SECTION 3: IMPACT STATISTICS
    ============================================================ */
 
+/** Maps a landing metric to its i18n label key. */
+const IMPACT_LABEL_KEYS: Record<string, string> = {
+  total_users: 'stats.total_users',
+  jobs_placed: 'stats.jobs_placed',
+  courses_completed: 'stats.courses_completed',
+  support_requests_resolved: 'stats.support_resolved',
+};
+
 function ImpactStats() {
   const { t } = useTranslation('landing');
+  const [stats, setStats] = useState<Record<string, number>>({});
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
-  const stats = [
-    { value: '2.5M+', label: t('stats.people') },
-    { value: '5', label: t('stats.modules') },
-    { value: '24/7', label: t('stats.ai') },
-    { value: '4', label: t('stats.languages') },
-  ];
+  useEffect(() => {
+    let cancelled = false;
+    fetchLandingImpactStats().then((res) => {
+      if (cancelled) return;
+      if (res.error) setFailed(true);
+      else setStats(res.data);
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Only render metrics that are actually present in live data — never fabricate.
+  const liveMetrics = LANDING_IMPACT_METRICS.filter((m) => typeof stats[m] === 'number');
+
+  // If the read failed or returned nothing, fall back to honest product facts
+  // (intrinsic, not user metrics) so the band is never empty or fake.
+  const showProductFacts = !loading && (failed || liveMetrics.length === 0);
 
   return (
-    <section className="landing-stats" aria-label="Impact statistics">
+    <section className="landing-stats" aria-label={t('stats.section_aria')} aria-busy={loading}>
       <div className="landing-container landing-stats__grid">
-        {stats.map(({ value, label }) => (
-          <div key={label} className="landing-stats__item">
-            <span className="landing-stats__value">{value}</span>
-            <span className="landing-stats__label">{label}</span>
-          </div>
-        ))}
+        {loading ? (
+          [0, 1, 2, 3].map((i) => (
+            <div key={i} className="landing-stats__item" aria-hidden="true">
+              <span className="landing-stats__value landing-stats__value--placeholder">—</span>
+              <span className="landing-stats__label">{t('stats.loading')}</span>
+            </div>
+          ))
+        ) : showProductFacts ? (
+          <>
+            <div className="landing-stats__item">
+              <span className="landing-stats__value">5</span>
+              <span className="landing-stats__label">{t('stats.modules')}</span>
+            </div>
+            <div className="landing-stats__item">
+              <span className="landing-stats__value">24/7</span>
+              <span className="landing-stats__label">{t('stats.ai')}</span>
+            </div>
+            <div className="landing-stats__item">
+              <span className="landing-stats__value">4</span>
+              <span className="landing-stats__label">{t('stats.languages')}</span>
+            </div>
+          </>
+        ) : (
+          liveMetrics.map((metric) => (
+            <div key={metric} className="landing-stats__item">
+              <span className="landing-stats__value">{formatStat(stats[metric]!)}</span>
+              <span className="landing-stats__label">{t(IMPACT_LABEL_KEYS[metric] ?? metric)}</span>
+            </div>
+          ))
+        )}
       </div>
     </section>
   );
@@ -189,7 +298,7 @@ function ModuleCard({ module }: { module: ModuleConfig }) {
   return (
     <article
       className="landing-module-card"
-      style={{ '--module-accent': module.accentColor, '--module-bg': module.accentBgSubtle } as React.CSSProperties}
+      style={{ '--module-accent': module.accentColor, '--module-bg': module.accentBgSubtle } as CSSProperties}
     >
       <div className="landing-module-card__header">
         <span className="landing-module-card__number">{module.number}</span>
@@ -201,7 +310,7 @@ function ModuleCard({ module }: { module: ModuleConfig }) {
       <h3 className="landing-module-card__name">{t(`${module.i18nKey}.name`)}</h3>
       <p className="landing-module-card__tagline">{t(`${module.i18nKey}.tagline`)}</p>
 
-      <ul className="landing-module-card__features" role="list">
+      <ul className="landing-module-card__features">
         {['f1', 'f2', 'f3', 'f4'].map((fKey) => (
           <li key={fKey}>
             <Check className="landing-module-card__check" style={{ color: module.accentColor }} aria-hidden="true" />
@@ -210,14 +319,14 @@ function ModuleCard({ module }: { module: ModuleConfig }) {
         ))}
       </ul>
 
-      <a
-        href={`/modules/${module.slug}`}
+      <Link
+        to={`/modules/${module.slug}`}
         className="landing-module-card__link"
         style={{ color: module.accentColor }}
       >
         {t('modules_section.learn_more')}
         <ArrowRight className="landing-icon--sm" aria-hidden="true" />
-      </a>
+      </Link>
     </article>
   );
 }
@@ -383,21 +492,26 @@ function AIFeatures() {
 function Partners() {
   const { t } = useTranslation('landing');
 
-  const partnerKeys = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+  // Institutions IMKON aims to collaborate with. These are presented honestly as
+  // target/aspirational ecosystem partners — NOT as confirmed sponsors. Confirmed
+  // partnerships, with real logos, can replace this once agreements exist.
+  const targetKeys = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
 
   return (
     <section id="partners" className="landing-section landing-section--muted" aria-labelledby="partners-heading">
       <div className="landing-container">
         <h2 id="partners-heading" className="landing-section__heading">{t('partners.heading')}</h2>
+        <p className="landing-section__sub">{t('partners.sub')}</p>
 
         <div className="landing-partners-grid">
-          {partnerKeys.map((key) => (
+          {targetKeys.map((key) => (
             <div key={key} className="landing-partner">
-              {/* TODO: Replace with real partner logos */}
               <span className="landing-partner__text">{t(`partners.${key}`)}</span>
             </div>
           ))}
         </div>
+
+        <p className="landing-partners__note">{t('partners.note')}</p>
       </div>
     </section>
   );
@@ -420,10 +534,11 @@ function FinalCTA() {
             {t('final_cta.cta_primary')}
             <ArrowRight className="landing-icon" aria-hidden="true" />
           </Link>
-          <button className="landing-btn landing-btn--outline landing-btn--lg landing-btn--on-dark">
-            <Play className="landing-icon" aria-hidden="true" />
+          {/* No demo video exists yet — link honestly to the feature overview. */}
+          <a href="#modules" className="landing-btn landing-btn--outline landing-btn--lg landing-btn--on-dark">
+            <ArrowDown className="landing-icon" aria-hidden="true" />
             {t('final_cta.cta_secondary')}
-          </button>
+          </a>
         </div>
       </div>
     </section>
@@ -450,10 +565,18 @@ function LandingFooter() {
             </div>
             <p className="landing-footer__tagline">{t('footer.tagline')}</p>
             <div className="landing-footer__social">
-              {/* TODO: real social links */}
-              {['Telegram', 'Instagram', 'YouTube'].map((name) => (
-                <a key={name} href="#" className="landing-footer__social-link" aria-label={name}>{name.charAt(0)}</a>
-              ))}
+              {/* Only verified channels — the developer's real Telegram. Unverified
+                  Instagram/YouTube links removed rather than pointing at "#". */}
+              <a
+                href="https://t.me/Tolqinjon_naimov"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="landing-footer__social-link"
+                aria-label={t('footer.social_telegram')}
+              >
+                <Send className="landing-icon--sm" aria-hidden="true" />
+                <span className="sr-only"> ({t('footer.opens_new_window')})</span>
+              </a>
             </div>
           </div>
 
@@ -461,9 +584,9 @@ function LandingFooter() {
           <div className="landing-footer__col">
             <h3 className="landing-footer__col-title">{t('footer.col_modules')}</h3>
             {MODULES.map((m) => (
-              <a key={m.id} href={`/modules/${m.slug}`} className="landing-footer__link">
+              <Link key={m.id} to={`/modules/${m.slug}`} className="landing-footer__link">
                 {tc(`modules.${m.id}`)}
-              </a>
+              </Link>
             ))}
           </div>
 
@@ -515,9 +638,7 @@ function LandingFooter() {
 
         <div className="landing-footer__bottom">
           <p>{t('footer.copyright', { year: new Date().getFullYear() })}</p>
-          <p>
-            Made with <span aria-label="love">❤️</span> in Bukhara, Uzbekistan
-          </p>
+          <p>{t('footer.made_in')}</p>
         </div>
       </div>
     </footer>

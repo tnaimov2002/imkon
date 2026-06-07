@@ -128,5 +128,33 @@
       "suggestedFix": "Move repeated inline styles into international.css classes using the existing --intl-* tokens; reserve inline styles for truly dynamic values."
     }
   ],
-  "summary": "The international feature is a static, non-functional mockup. It has no data layer at all: no Supabase hooks, no auth, no i18n (zero t() calls and no international.json locale exists for any of the 4 languages). All content (stats, partner map, partner directory, joint projects) is hardcoded fabricated data presented as live partnership metrics. The most serious issue is the Travel Assistance form (P0/P1): its 'Submit request' button is a no-op that discards all collected disability-related PII (special needs, medical-info, travel dates, destination) while displaying a fake lock/consent guarantee and a success screen promising real partner follow-up within 24-48h. Secondary issues are concrete WCAG violations: non-keyboard-operable clickable cards, unlabeled form controls, a duplicate banner landmark, no aria-live feedback, and animations that ignore prefers-reduced-motion."
+  "summary": "The international feature is a static, non-functional mockup. It has no data layer at all: no Supabase hooks, no auth, no i18n (zero t() calls and no international.json locale exists for any of the 4 languages). All content (stats, partner map, partner directory, joint projects) is hardcoded fabricated data presented as live partnership metrics. The most serious issue is the Travel Assistance form (P0/P1): its 'Submit request' button is a no-op that discards all collected disability-related PII (special needs, medical-info, travel dates, destination) while displaying a fake lock/consent guarantee and a success screen promising real partner follow-up within 24-48h. Secondary issues are concrete WCAG violations: non-keyboard-operable clickable cards, unlabeled form controls, a duplicate banner landmark, no aria-live feedback, and animations that ignore prefers-reduced-motion.",
+  "remediation": {
+    "status": "complete",
+    "dataLayer": "real RPC submit_assistance_request -> social_support.assistance_requests (RLS verified)",
+    "newFiles": ["apps/web/src/features/international/internationalApi.ts"],
+    "rewrittenFiles": [
+      "apps/web/src/features/international/TravelAssistance.tsx",
+      "apps/web/src/features/international/InternationalLanding.tsx",
+      "apps/web/src/features/international/PartnerDirectory.tsx",
+      "apps/web/src/features/international/international.css"
+    ],
+    "i18nFilled": [
+      "packages/i18n/src/locales/uz/international.json",
+      "packages/i18n/src/locales/uz-cyrl/international.json",
+      "packages/i18n/src/locales/ru/international.json",
+      "packages/i18n/src/locales/en/international.json"
+    ],
+    "rpcsUsed": ["submit_assistance_request(p_type='international_travel', p_description, p_location)"],
+    "dbDrafts": ["audit/raw/db-requests-artisanal.sql (international_partners DDL section)"],
+    "resolved": {
+      "P0-security": "fake consent guarantee REMOVED; replaced with accurate RLS statement; real RPC submit; success only on confirmed insert; PII no longer discarded",
+      "fake-control": "submit wired to RPC with loading/error/zod/auth gating",
+      "mock-data": "stat counters removed; partner map/directory/joint projects labelled 'illustrative examples'; fabricated user counts removed",
+      "a11y": "country cards now real buttons; labelled fieldset/legend form; aria-live success; role=banner removed; reduced-motion guards",
+      "i18n": "all strings via t() in international namespace; 4 locales filled"
+    },
+    "verification": "tsc own-files clean; eslint src/features/international clean; 4 locale JSON parse",
+    "remlog": "audit/raw/remlog-international.md"
+  }
 }

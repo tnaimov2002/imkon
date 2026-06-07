@@ -1,1 +1,119 @@
-﻿{}
+{
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close",
+    "loading": "Loading...",
+    "signInRequired": "Sign in to continue",
+    "signInToContribute": "Sign in to contribute"
+  },
+  "errors": {
+    "loadFailed": "Couldn't load data. Please try again."
+  },
+  "lang": {
+    "uz": "Uzbek",
+    "ru": "Russian",
+    "en": "English",
+    "kaa": "Karakalpak"
+  },
+  "status": {
+    "draft": "Draft",
+    "submitted": "Submitted",
+    "published": "Published",
+    "archived": "Archived"
+  },
+  "hero": {
+    "badge": "Oral History",
+    "title": "Oral History Project",
+    "subtitle": "Preserving the life stories of elders with disabilities — wisdom endures even as generations pass. Every voice matters.",
+    "recordCta": "Record a story",
+    "volunteerCta": "Volunteer"
+  },
+  "stats": {
+    "published": "Published stories",
+    "mine": "My recordings"
+  },
+  "mine": {
+    "title": "My recordings",
+    "subtitle": "Stories you've submitted and their status",
+    "new": "New recording",
+    "empty": "You have no recordings yet",
+    "emptyHint": "Record your first story — once reviewed, it will be published."
+  },
+  "gallery": {
+    "title": "Public stories",
+    "subtitle": "Published stories shared with the storytellers' consent",
+    "empty": "No published stories yet",
+    "emptyHint": "When published stories appear, you'll be able to listen here."
+  },
+  "player": {
+    "play": "Listen",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "error": "Couldn't load audio",
+    "noAudio": "No audio available",
+    "unsupported": "Your browser does not support audio playback.",
+    "ariaLabel": "Audio recording: {{title}}",
+    "playAria": "Listen to: {{title}}"
+  },
+  "record": {
+    "dialogTitle": "Record your story",
+    "dialogDesc": "Record with the microphone, then fill in the details and give consent.",
+    "recorder": "Recording",
+    "elapsed": "Elapsed time: {{time}}",
+    "start": "Start recording",
+    "stop": "Stop",
+    "pause": "Pause",
+    "resume": "Resume",
+    "discard": "Discard",
+    "preview": "Review recording:",
+    "previewAria": "Preview of the recorded story",
+    "unsupportedTitle": "Recording not supported",
+    "unsupportedBody": "Your browser does not support microphone recording. Please use a modern browser or check permissions.",
+    "permissionDenied": "Microphone access denied. Allow access in your browser settings.",
+    "micError": "Couldn't connect to the microphone. Check your device.",
+    "storyteller": "Storyteller name",
+    "titleField": "Title",
+    "language": "Language",
+    "region": "Region (optional)",
+    "description": "Description (optional)",
+    "consent": "I consent to making this story public. After review, it may be published in the public gallery.",
+    "consentHint": "If you don't consent, the recording stays visible only to you and won't appear in the public gallery.",
+    "submit": "Submit",
+    "submitting": "Submitting...",
+    "submitted": "Story submitted — queued for review",
+    "needRecording": "Record a story before submitting.",
+    "uploadError": "Couldn't upload the audio. Please try again.",
+    "saveError": "Couldn't save the recording. Please try again.",
+    "tooLarge": "File too large (max 100MB)."
+  },
+  "volunteer": {
+    "sectionTitle": "Volunteer program",
+    "sectionSubtitle": "Help preserve the stories of the older generation",
+    "dialogTitle": "Volunteer",
+    "dialogDesc": "Your application will be reviewed. Once approved, we'll get in touch.",
+    "fullName": "Full name",
+    "region": "Region (optional)",
+    "roles": "How can you help?",
+    "role": {
+      "interviewer": "Interviewer",
+      "tech": "Technical support",
+      "translator": "Translator",
+      "transcriber": "Transcriber"
+    },
+    "motivation": "Why do you want to volunteer?",
+    "submit": "Submit application",
+    "submitting": "Submitting...",
+    "submitted": "Application submitted",
+    "error": "Couldn't submit your application. Please try again.",
+    "reviewTitle": "Application under review",
+    "reviewBody": "Your application is being reviewed. Once approved, we'll get in touch.",
+    "pendingTitle": "Your application is under review",
+    "pendingBody": "You've already applied to volunteer. It's being reviewed.",
+    "activeTitle": "You're an active volunteer",
+    "activeBody": "Your volunteer application has been approved. Thank you!"
+  },
+  "ethics": {
+    "title": "Ethical principles",
+    "body": "Every story belongs to its storyteller. A recording becomes public only with explicit consent. Consent can be withdrawn at any time. Stories are never used for political purposes."
+  }
+}

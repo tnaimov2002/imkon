@@ -1,29 +1,129 @@
-import { ArrowLeft } from 'lucide-react';
-interface Props { onBack: () => void; }
-export function FoundationPrograms({ onBack }: Props) {
-  return (<div><button className="fnd-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-    <h1 className="fnd-section-title" style={{ fontSize: '1.3rem', marginBottom: '1rem' }}>📋 Grant dasturlari</h1>
-    {[{ emoji: '🎓', name: 'IMKON Stipendiyalar', budget: '500M UZS', beneficiaries: 50, deadline: '2026-06-01', status: 'Qabul qilinmoqda', desc: "Oliy ta'lim uchun to'liq va qisman stipendiyalar. Barcha nogironlik turlari." },
-      { emoji: '♿', name: 'Accessibility Grantlar', budget: '300M UZS', beneficiaries: 30, deadline: '2026-07-15', status: 'Qabul qilinmoqda', desc: "Kichik bizneslar, maktablar va jamoat binolari uchun accessibility yaxshilash grantlari." },
-      { emoji: '🆘', name: 'Favqulodda Fond', budget: '200M UZS', beneficiaries: 100, deadline: 'Doimo ochiq', status: 'Doimo', desc: "Tibbiy favqulodda holat, uy-joy inqirozi, asbob-uskunalar ehtiyoji uchun tezkor yordam." },
-      { emoji: '🔬', name: 'Tadqiqot Grantlari', budget: '400M UZS', beneficiaries: 10, deadline: '2026-08-01', status: 'Tez orada', desc: "O'zbekistonga oid nogironlik tadqiqotlarini moliyalashtirish. Akademik-sanoat hamkorliklari." },
-      { emoji: '🌟', name: 'Yetakchilik Dasturi', budget: '150M UZS', beneficiaries: 15, deadline: '2026-09-01', status: 'Tez orada', desc: "Yetakchi PWD shaxslar uchun 6-12 oylik fellowship dasturi. Mentorlik va ko'nikmalar." },
-      { emoji: '🎨', name: 'Ijodkor Grantlari', budget: '100M UZS', beneficiaries: 20, deadline: '2026-06-15', status: 'Qabul qilinmoqda', desc: "San'atkor, musiqa, yozuvchi va ijodkorlar uchun asbob, studio va ko'rgazma qo'llashi." },
-      { emoji: '💻', name: 'Texnologiya Kirischi', budget: '350M UZS', beneficiaries: 200, deadline: 'Doimo ochiq', status: 'Doimo', desc: "Assistiv texnologiya, kompyuter, screen reader va maxsus dasturlar uchun grantlar." },
-    ].map(p => (
-      <div key={p.name} style={{ background: 'white', borderRadius: '16px', padding: '1rem', border: '1.5px solid #f3f4f6', marginBottom: '0.75rem', display: 'flex', gap: '0.75rem', alignItems: 'flex-start' }}>
-        <div style={{ width: 50, height: 50, borderRadius: 14, background: 'var(--fnd-gradient)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem', flexShrink: 0 }}>{p.emoji}</div>
-        <div style={{ flex: 1 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.1rem' }}>
-            <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>{p.name}</div>
-            <span style={{ fontSize: '0.62rem', fontWeight: 600, padding: '0.1rem 0.4rem', borderRadius: '6px', background: p.status === 'Qabul qilinmoqda' ? '#d1fae5' : p.status === 'Doimo' ? '#dbeafe' : '#fef3c7', color: p.status === 'Qabul qilinmoqda' ? '#065f46' : p.status === 'Doimo' ? '#1e40af' : '#92400e' }}>{p.status}</span>
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ArrowLeft, Heart, FileText, ShieldCheck } from 'lucide-react';
+import { useFoundationCampaigns } from './useFoundationData';
+import { FoundationLoading, FoundationError, FoundationEmpty } from './FoundationStates';
+import { GrantApplyDialog } from './FoundationFormDialogs';
+import { formatUzs, type FoundationCampaign } from './foundationApi';
+import { CATEGORY_META, CATEGORY_KEYS } from './foundationMeta';
+
+interface Props {
+  onBack: () => void;
+  onDonate: (campaign: FoundationCampaign) => void;
+}
+
+function daysLeft(expiresAt: string | null): number | null {
+  if (!expiresAt) return null;
+  return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 86_400_000));
+}
+
+export function FoundationPrograms({ onBack, onDonate }: Props) {
+  const { t } = useTranslation('foundation');
+  const [category, setCategory] = useState<string>('all');
+  const { data: campaigns, state, refetch } = useFoundationCampaigns(category === 'all' ? undefined : category);
+  const [grantFor, setGrantFor] = useState<FoundationCampaign | null>(null);
+
+  return (
+    <div>
+      <button type="button" className="fnd-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('common.back')}
+      </button>
+      <h1 className="fnd-page-title">📋 {t('programs.title')}</h1>
+      <p className="fnd-page-sub">{t('programs.subtitle')}</p>
+
+      {/* Category filter */}
+      <div className="fnd-filter" role="radiogroup" aria-label={t('programs.filter_label')}>
+        {CATEGORY_KEYS.map((key) => (
+          <button
+            key={key}
+            type="button"
+            role="radio"
+            aria-checked={category === key}
+            className={`fnd-chip ${category === key ? 'fnd-chip--selected' : ''}`}
+            onClick={() => setCategory(key)}
+          >
+            {key !== 'all' && <span aria-hidden="true">{CATEGORY_META[key]?.emoji} </span>}
+            {t(`category.${key}`)}
+          </button>
+        ))}
+      </div>
+
+      <div aria-live="polite">
+        {state === 'loading' ? (
+          <FoundationLoading label={t('programs.loading')} />
+        ) : state === 'error' ? (
+          <FoundationError title={t('programs.load_error')} retryLabel={t('common.retry')} onRetry={refetch} />
+        ) : campaigns.length === 0 ? (
+          <FoundationEmpty title={t('programs.empty')} hint={t('programs.empty_hint')} />
+        ) : (
+          <div className="fnd-list">
+            {campaigns.map((c) => {
+              const meta = CATEGORY_META[c.category];
+              const days = daysLeft(c.expires_at);
+              return (
+                <article key={c.id} className="fnd-prog-card">
+                  <div className="fnd-prog-card__icon" aria-hidden="true">{meta?.emoji ?? '💝'}</div>
+                  <div className="fnd-prog-card__body">
+                    <div className="fnd-prog-card__head">
+                      <h2 className="fnd-prog-card__title">{c.title}</h2>
+                      {c.is_verified && (
+                        <span className="fnd-badge fnd-badge--verified">
+                          <ShieldCheck size={12} aria-hidden="true" /> {t('programs.verified')}
+                        </span>
+                      )}
+                    </div>
+                    {c.description_md && <p className="fnd-prog-card__desc">{c.description_md}</p>}
+
+                    <div className="fnd-prog-card__amounts">
+                      <strong>{formatUzs(c.raised_amount_uzs)} so'm</strong>
+                      <span className="fnd-muted">{t('programs.of_goal', { amount: `${formatUzs(c.goal_amount_uzs)} so'm` })}</span>
+                    </div>
+                    <div
+                      className="fnd-progress"
+                      role="progressbar"
+                      aria-valuenow={Math.round(c.progress_pct)}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={t('landing.progress_aria', { pct: Math.round(c.progress_pct) })}
+                    >
+                      <div
+                        className="fnd-progress__bar"
+                        style={{ width: `${Math.min(c.progress_pct, 100)}%`, background: meta?.color }}
+                      />
+                    </div>
+                    <div className="fnd-prog-card__facts">
+                      <span>{t('programs.progress_pct', { pct: Math.round(c.progress_pct) })}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{t('programs.donors', { count: c.donor_count })}</span>
+                      {days !== null && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{t('programs.days_left', { count: days })}</span>
+                        </>
+                      )}
+                    </div>
+
+                    <div className="fnd-prog-card__actions">
+                      <button type="button" className="fnd-btn fnd-btn-primary fnd-btn--sm" onClick={() => onDonate(c)}>
+                        <Heart size={14} aria-hidden="true" /> {t('programs.donate')}
+                      </button>
+                      <button type="button" className="fnd-btn fnd-btn-outline fnd-btn--sm" onClick={() => setGrantFor(c)}>
+                        <FileText size={14} aria-hidden="true" /> {t('programs.apply')}
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
-          <div style={{ fontSize: '0.78rem', color: '#6b7280', lineHeight: 1.4, marginBottom: '0.3rem' }}>{p.desc}</div>
-          <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', fontSize: '0.68rem', color: '#6b7280' }}>
-            <span>💰 {p.budget}</span> · <span>👥 {p.beneficiaries} foydalanuvchi</span> · <span>📅 {p.deadline}</span>
-          </div>
-          <button className="fnd-btn fnd-btn-primary" style={{ fontSize: '0.72rem', padding: '0.25rem 0.5rem', marginTop: '0.3rem' }}>📝 Ariza berish</button>
-        </div>
-      </div>))}
-  </div>);
+        )}
+      </div>
+
+      <GrantApplyDialog
+        programId={grantFor?.id ?? null}
+        programTitle={grantFor?.title ?? ''}
+        onClose={() => setGrantFor(null)}
+      />
+    </div>
+  );
 }

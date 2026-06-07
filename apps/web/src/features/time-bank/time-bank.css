@@ -1,0 +1,86 @@
+/* ═══════════════════════════════════════════════════
+   IMKON Time Bank — shared a11y / state utilities
+   (Layout uses Tailwind + the shared UI kit; this file only
+   adds visually-hidden text, async-state blocks, skeleton
+   shimmer, spinner, and reduced-motion safeguards.)
+   ═══════════════════════════════════════════════════ */
+
+.tb-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Async state blocks (loading / empty / error) ── */
+.tb-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  border-radius: 16px;
+  border: 1px solid var(--theme-border, #e5e7eb);
+  background: var(--theme-surface, #fff);
+  color: var(--theme-text-secondary, #4b5563);
+  font-size: 0.9375rem;
+}
+.tb-state--error {
+  color: #991b1b;
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+.tb-state__icon {
+  color: #059669;
+  opacity: 0.85;
+}
+.tb-state--error .tb-state__icon {
+  color: #dc2626;
+}
+
+/* ── Skeleton shimmer ── */
+.tb-skeleton {
+  background: linear-gradient(90deg, #eef0f3 25%, #e2e6eb 37%, #eef0f3 63%);
+  background-size: 400% 100%;
+  border-radius: 10px;
+  animation: tbShimmer 1.4s ease infinite;
+}
+.tb-skeleton__line {
+  height: 12px;
+  margin: 0.375rem 0;
+}
+@keyframes tbShimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+/* ── Spinner ── */
+.tb-spin {
+  animation: tbSpin 0.9s linear infinite;
+}
+@keyframes tbSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Reduced motion (WCAG 2.2 — respect prefers-reduced-motion) ── */
+@media (prefers-reduced-motion: reduce) {
+  .tb-skeleton {
+    animation: none !important;
+  }
+  .tb-spin {
+    animation: none !important;
+  }
+}

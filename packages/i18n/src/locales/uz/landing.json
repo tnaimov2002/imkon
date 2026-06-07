@@ -4,7 +4,11 @@
     "partners": "Hamkorlar",
     "help": "Yordam",
     "sign_in": "Kirish",
-    "sign_up": "Ro'yxatdan o'tish"
+    "sign_up": "Ro'yxatdan o'tish",
+    "main_aria": "Asosiy navigatsiya",
+    "mobile_aria": "Mobil navigatsiya",
+    "open_menu": "Menyuni ochish",
+    "close_menu": "Menyuni yopish"
   },
   "hero": {
     "headline": "Har bir inson uchun teng imkoniyatlar",
@@ -16,7 +20,13 @@
     "people": "O'zbekistondagi nogironligi bo'lgan shaxslar",
     "modules": "Integrallashgan modullar",
     "ai": "AI yordamchi",
-    "languages": "UZ · UZ-Cyrl · RU · EN"
+    "languages": "UZ · UZ-Cyrl · RU · EN",
+    "section_aria": "Platforma ko'rsatkichlari",
+    "loading": "Yuklanmoqda",
+    "total_users": "Ro'yxatdan o'tgan foydalanuvchilar",
+    "jobs_placed": "Joylashtirilgan ish o'rinlari",
+    "courses_completed": "Tugatilgan kurslar",
+    "support_resolved": "Hal qilingan yordam so'rovlari"
   },
   "modules_section": {
     "heading": "Bir platforma — beshta yo'nalish",
@@ -97,7 +107,9 @@
     "f5_desc": "Kontentni sodda tilga yoki boshqa tillarga tarjima qiladi"
   },
   "partners": {
-    "heading": "Hamkorlar va qo'llab-quvvatlovchilar",
+    "heading": "Hamkorlik qilishni maqsad qilgan tashkilotlar",
+    "sub": "Biz quyidagi muassasalar bilan hamkorlik o'rnatishga intilamiz",
+    "note": "Eslatma: bu ro'yxat mo'ljallangan hamkorlarni ko'rsatadi; rasmiy hamkorlik tasdiqlangach, ularning logotiplari bilan yangilanadi.",
     "p1": "Mehnat va aholini ijtimoiy himoya qilish vazirligi",
     "p2": "Sog'liqni saqlash vazirligi",
     "p3": "Raqamli texnologiyalar vazirligi",
@@ -142,6 +154,8 @@
     "cookies": "Cookie siyosati",
     "accessibility_statement": "Accessibility bayonnomasi",
     "made_in": "Buxoroda yaratilgan",
+    "social_telegram": "Telegram",
+    "opens_new_window": "yangi oynada ochiladi",
     "copyright": "© {{year}} IMKON. Barcha huquqlar himoyalangan."
   }
 }

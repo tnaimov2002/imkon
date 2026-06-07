@@ -1,6 +1,6 @@
 /* LEGAL-REVIEW-REQUIRED */
 import { PageLayout, PageHeader, Breadcrumbs, FeedbackWidget, ShareButtons, LastUpdatedBadge, TableOfContents } from '../_shared';
-import { CheckCircle, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 
 export function AccessibilityStatementPage() {
   return (
@@ -16,7 +16,7 @@ export function AccessibilityStatementPage() {
     >
       <PageHeader
         title="Accessibility bayonnomasi"
-        subtitle="IMKON ning maxsus imkoniyatlar bo'yicha majburiyatlari va WCAG 2.2 standarlariga muvofiqligi"
+        subtitle="IMKON ning maxsus imkoniyatlar bo'yicha majburiyatlari va WCAG 2.2 maqsadlari"
         gradient="purple"
       >
         <Breadcrumbs items={[
@@ -44,113 +44,79 @@ export function AccessibilityStatementPage() {
 
               <h2 id="muvofiqlik">2. Muvofiqlik holati</h2>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '16px', background: 'var(--page-bg-accent)', borderRadius: '12px', marginBottom: '16px' }}>
-                <CheckCircle size={24} style={{ color: 'var(--page-success)', flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
+                <AlertTriangle size={24} style={{ color: 'var(--page-warning, #b45309)', flexShrink: 0, marginTop: '2px' }} aria-hidden="true" />
                 <div>
                   <strong>Maqsad:</strong> WCAG 2.2 AAA darajasi
                   <br />
-                  <strong>Joriy holat:</strong> Qisman muvofiq (WCAG 2.2 AA darajasi to'liq qoniqtiriladi, AAA darajasi bo'yicha ish davom etmoqda)
+                  <strong>Joriy holat:</strong> Qisman muvofiq. Platforma WCAG 2.2 AA va AAA tamoyillarini
+                  ko'zlab loyihalashtirilgan (kamida 44×44px tegish maydoni, ko'rinadigan fokus halqasi,
+                  yuqori kontrast va shrift o'lchami sozlamalari), biroq to'liq rasmiy auditdan o'tkazilmagan.
                 </div>
               </div>
-              <p>Hozirda quyidagi standartlarga to'liq mos kelamiz:</p>
+              <p>Platforma dizayni quyidagi tamoyillarni ko'zlaydi:</p>
               <ul>
-                <li>WCAG 2.2 AA — barcha sahifalar</li>
-                <li>WAI-ARIA 1.2 — barcha interaktiv elementlar</li>
-                <li>Section 508 (AQSh standarti) — qisman</li>
+                <li>WCAG 2.2 (AA/AAA tamoyillari) asosida ishlab chiqilgan komponentlar</li>
+                <li>WAI-ARIA — interaktiv elementlarda rol va holat atributlari</li>
+                <li>Semantik HTML va klaviatura bilan boshqarish</li>
               </ul>
+              <p style={{ fontSize: '0.875rem', color: 'var(--page-fg-muted)' }}>
+                Eslatma: yuqoridagilar dizayn maqsadlari bo'lib, har bir sahifaning to'liq muvofiqligi
+                hali mustaqil audit bilan tasdiqlanmagan.
+              </p>
 
               <h3>Ma'lum istisnolar</h3>
               <ul>
-                <li>Audio/video kontent hali to'liq imo-ishora tarjimasi bilan ta'minlanmagan (2026 Q3 gacha rejalashtirilgan)</li>
-                <li>Uchinchi tomon tarkibiy qismlari (OpenStreetMap) to'liq nazorat qilinmaydi</li>
+                <li>Audio/video kontent hali to'liq imo-ishora tarjimasi bilan ta'minlanmagan</li>
+                <li>Uchinchi tomon tarkibiy qismlari (masalan, tashqi xarita xizmatlari) to'liq nazorat qilinmaydi</li>
                 <li>PDF hujjatlar maxsus imkoniyatlar standartlariga moslashtirish jarayonida</li>
               </ul>
 
               <h2 id="funksiyalar">3. Amalga oshirilgan maxsus imkoniyat funksiyalari</h2>
+              <p>Platformada quyidagi maxsus imkoniyat funksiyalari amalga oshirilgan:</p>
               <ul>
-                <li><strong>Ovoz orqali navigatsiya:</strong> Barcha asosiy funksiyalar ovoz buyrug'i orqali boshqariladi</li>
-                <li><strong>Ekran o'qish moslashtirish:</strong> NVDA, JAWS, VoiceOver, TalkBack bilan to'liq mos</li>
-                <li><strong>Imo-ishora tili:</strong> O'zbek imo-ishora tilida video qo'llanmalar</li>
-                <li><strong>Soddalashtirilgan til:</strong> Barcha asosiy kontent oddiy tilda taqdim etiladi</li>
-                <li><strong>Yuqori kontrast rejimlari:</strong> 4 xil kontrast rejimi (oq-qora, qora-oq, sariq-qora, standart)</li>
-                <li><strong>Shrift o'lchamini o'zgartirish:</strong> 100% dan 300% gacha</li>
-                <li><strong>Klaviatura navigatsiyasi:</strong> Barcha funksiyalar faqat klaviatura orqali ishlatilishi mumkin</li>
-                <li><strong>Harakatni kamaytirish:</strong> Animatsiyalarni o'chirish imkoniyati</li>
-                <li><strong>Fokus ko'rsatkichi:</strong> 3px to'q sariq rangda ko'rinadigan fokus halqasi</li>
-                <li><strong>Tegish maqsadi:</strong> Barcha interaktiv elementlar kamida 44×44px</li>
-                <li><strong>Rang kontrasti:</strong> Matn uchun kamida 7:1 nisbat (AAA darajasi)</li>
-                <li><strong>Skip linklar:</strong> Har bir sahifada asosiy kontentga o'tish havolasi</li>
+                <li><strong>Soddalashtirilgan til rejimi:</strong> Asosiy kontentni oddiy tilda ko'rsatish imkoniyati</li>
+                <li><strong>Yuqori kontrast rejimlari:</strong> Bir nechta kontrast rejimi (oq-qora, qora-oq, sariq-qora va standart)</li>
+                <li><strong>Shrift o'lchamini o'zgartirish:</strong> Matnni kattalashtirish/kichiklashtirish sozlamasi</li>
+                <li><strong>Klaviatura navigatsiyasi:</strong> Sahifalar klaviatura orqali boshqarilishi uchun loyihalashtirilgan</li>
+                <li><strong>Harakatni kamaytirish:</strong> Animatsiyalarni kamaytirish/o'chirish imkoniyati (tizim sozlamasini ham hisobga oladi)</li>
+                <li><strong>Ko'rinadigan fokus ko'rsatkichi:</strong> Interaktiv elementlarda aniq fokus halqasi</li>
+                <li><strong>Tegish maydoni:</strong> Interaktiv elementlar kamida 44×44px o'lchamda</li>
+                <li><strong>Skip-link:</strong> Asosiy kontentga to'g'ridan-to'g'ri o'tish havolasi</li>
+                <li><strong>Semantik HTML va ARIA:</strong> Ekran o'qish dasturlari uchun rol va holat atributlari</li>
               </ul>
+              <p style={{ fontSize: '0.875rem', color: 'var(--page-fg-muted)' }}>
+                Ovoz orqali boshqarish va imo-ishora tili kabi ayrim funksiyalar bosqichma-bosqich
+                joriy etilmoqda; ularning qamrovi hozircha cheklangan.
+              </p>
 
               <h2 id="yordamchi-texnologiya">4. Yordamchi texnologiyalar bilan moslik</h2>
-
-              <table className="page-cookie-table" role="table">
-                <thead>
-                  <tr>
-                    <th scope="col">Texnologiya</th>
-                    <th scope="col">Versiya</th>
-                    <th scope="col">Platforma</th>
-                    <th scope="col">Moslik</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>NVDA</td>
-                    <td>2024.1+</td>
-                    <td>Windows</td>
-                    <td>✅ To'liq</td>
-                  </tr>
-                  <tr>
-                    <td>JAWS</td>
-                    <td>2024+</td>
-                    <td>Windows</td>
-                    <td>✅ To'liq</td>
-                  </tr>
-                  <tr>
-                    <td>VoiceOver</td>
-                    <td>macOS 14+</td>
-                    <td>macOS/iOS</td>
-                    <td>✅ To'liq</td>
-                  </tr>
-                  <tr>
-                    <td>TalkBack</td>
-                    <td>14.1+</td>
-                    <td>Android</td>
-                    <td>✅ To'liq</td>
-                  </tr>
-                  <tr>
-                    <td>Dragon NaturallySpeaking</td>
-                    <td>16+</td>
-                    <td>Windows</td>
-                    <td>✅ To'liq</td>
-                  </tr>
-                  <tr>
-                    <td>Voice Control</td>
-                    <td>macOS 14+</td>
-                    <td>macOS/iOS</td>
-                    <td>✅ To'liq</td>
-                  </tr>
-                  <tr>
-                    <td>Switch Control</td>
-                    <td>—</td>
-                    <td>iOS/macOS</td>
-                    <td>✅ To'liq</td>
-                  </tr>
-                  <tr>
-                    <td>ZoomText</td>
-                    <td>2024+</td>
-                    <td>Windows</td>
-                    <td>✅ To'liq</td>
-                  </tr>
-                </tbody>
-              </table>
+              <p>
+                Platforma standart veb-texnologiyalar (semantik HTML, WAI-ARIA) asosida qurilgan
+                bo'lib, mashhur ekran o'qish dasturlari va brauzer maxsus imkoniyat vositalari bilan
+                ishlashi uchun loyihalashtirilgan. Quyidagi vositalar bilan moslik <em>mo'ljallangan</em>,
+                ammo har bir versiya bo'yicha to'liq mustaqil sinovdan o'tkazilmagan:
+              </p>
+              <ul>
+                <li>NVDA (Windows)</li>
+                <li>VoiceOver (macOS / iOS)</li>
+                <li>TalkBack (Android)</li>
+                <li>Brauzerga o'rnatilgan masshtablash va yuqori kontrast rejimlari</li>
+              </ul>
+              <p style={{ fontSize: '0.875rem', color: 'var(--page-fg-muted)' }}>
+                Agar biron-bir yordamchi texnologiya bilan muammoga duch kelsangiz, iltimos quyidagi
+                qayta aloqa kanali orqali bizga xabar bering — bu bizga muvofiqlikni yaxshilashga yordam beradi.
+              </p>
 
               <h2 id="test-usul">5. Sinov usullari</h2>
+              <p>Maxsus imkoniyat sifati quyidagi usullar bilan tekshiriladi:</p>
               <ul>
-                <li><strong>Avtomatik sinov:</strong> axe-core, Lighthouse Accessibility (har bir deployment da)</li>
-                <li><strong>Qo'lda sinov:</strong> Klaviatura navigatsiyasi, ekran o'qish vositasi (har hafta)</li>
-                <li><strong>Foydalanuvchilar bilan sinov:</strong> Nogironligi bo'lgan shaxslar bilan UX tadqiqotlari (har chorakda)</li>
-                <li><strong>Tekshirish chastotasi:</strong> CI/CD pipeline har bir code push da avtomatik audit bajaradi</li>
+                <li><strong>Komponent dizayni:</strong> UI komponentlari kutubxonasi maxsus imkoniyat tamoyillari (tegish maydoni, fokus, kontrast) asosida qurilgan</li>
+                <li><strong>Qo'lda tekshirish:</strong> Klaviatura navigatsiyasi va asosiy oqimlar ishlab chiqish davomida sinovdan o'tkaziladi</li>
+                <li><strong>Rejalashtirilgan:</strong> Avtomatlashtirilgan audit (masalan, axe-core/Lighthouse) va nogironligi bo'lgan foydalanuvchilar bilan sinovlarni muntazam joriy etish</li>
               </ul>
+              <p style={{ fontSize: '0.875rem', color: 'var(--page-fg-muted)' }}>
+                Eslatma: hozircha tashqi/mustaqil rasmiy audit o'tkazilmagan.
+              </p>
 
               <h2 id="cheklovlar">6. Ma'lum cheklovlar</h2>
               <p>Biz quyidagi cheklovlarni tan olamiz va ularni hal qilish ustida ishlaymiz:</p>
@@ -178,11 +144,11 @@ export function AccessibilityStatementPage() {
                 qilishingiz mumkin.
               </p>
 
-              <h2 id="audit">9. Oxirgi audit va keyingi rejalashtirilgan audit</h2>
+              <h2 id="audit">9. Audit holati</h2>
               <ul>
-                <li><strong>Oxirgi audit sanasi:</strong> 2026-yil 10-aprel</li>
-                <li><strong>Audit turi:</strong> Ichki (axe-core + qo'lda) + tashqi (foydalanuvchilar bilan)</li>
-                <li><strong>Keyingi rejalashtirilgan audit:</strong> 2026-yil 15-iyul</li>
+                <li><strong>Rasmiy mustaqil audit:</strong> Hozircha o'tkazilmagan</li>
+                <li><strong>Joriy tekshiruv:</strong> Ichki — qo'lda klaviatura va komponent darajasidagi tekshiruvlar</li>
+                <li><strong>Reja:</strong> Avtomatlashtirilgan va foydalanuvchilar ishtirokidagi auditlarni joriy etish</li>
               </ul>
 
               <h2 id="texnik">10. Texnik spetsifikatsiyalar</h2>
@@ -201,10 +167,11 @@ export function AccessibilityStatementPage() {
                 <li>Edge 120+</li>
               </ul>
 
-              <h2 id="tasdiqlash">11. Rasmiy tasdiqlash</h2>
+              <h2 id="tasdiqlash">11. Bayonnoma haqida</h2>
               <p>
-                Ushbu bayonnoma IMKON jamoasi tomonidan 2026-yil 15-aprel kuni tasdiqlangandir.
-                {/* <!-- TODO: verify — CEO yoki CTO imzosi qo'shilishi kerak --> */}
+                Ushbu bayonnoma IMKON jamoasi tomonidan tayyorlangan va platformaning maxsus
+                imkoniyatlar bo'yicha joriy holatini iloji boricha aniq aks ettirishga qaratilgan.
+                Platforma rivojlangani sari bayonnoma yangilab boriladi.
               </p>
 
               <div style={{ marginTop: '3rem' }}>

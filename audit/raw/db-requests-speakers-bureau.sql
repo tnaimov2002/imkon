@@ -1,0 +1,119 @@
+-- ============================================================================
+-- db-requests-speakers-bureau.sql  (DRAFT — DO NOT EXECUTE without DB-owner review)
+-- Feature: speakers-bureau  |  Route: /dashboard/speakers-bureau  |  Date: 2026-06-07
+-- Live project: imkon (dlvcdapagepotuzwhzzr)
+--
+-- These are DRAFT, ADDITIVE statements. The feature agent did NOT run any of
+-- them. They are provided for the DB owner to review and apply.
+--
+-- Context: public.speakers and public.speaker_bookings already exist with the
+-- correct columns + RLS (verified via information_schema / pg_policies):
+--   * speakers       — public read where is_active = true; own CRUD (user_id = auth.uid())
+--   * speaker_bookings — requester CRUD (requester_id = auth.uid()); speaker read
+-- Both tables are EMPTY today, so the directory shows an honest empty state.
+--
+-- The UI handles real become-a-speaker inserts (is_active = false, pending
+-- review) and real booking inserts. To give the directory believable initial
+-- content for review/demo, the seed below inserts ~5 ACTIVE speakers with
+-- user_id = NULL (allowed: column is nullable; public read only requires
+-- is_active = true). NULL user_id means these seed rows are not owned/editable
+-- by any account — appropriate for curated demo content. Replace bio text with
+-- real, consented speaker content before any production use.
+-- ============================================================================
+
+
+-- ----------------------------------------------------------------------------
+-- (A) Seed ~5 active speakers  [demo/review content — review copy before applying]
+--
+-- fee_policy ∈ {free, honorarium, paid}; formats ∈ {online, in_person, hybrid};
+-- languages use ISO-ish codes the UI maps to labels (uz, ru, en, kaa).
+-- bio is localized jsonb {uz, ru, en} (uz-cyrl falls back to uz per canon).
+-- ----------------------------------------------------------------------------
+
+-- insert into public.speakers
+--   (full_name, bio, topics, languages, region, formats, fee_policy, is_active)
+-- values
+--   (
+--     'Dilnoza Karimova',
+--     jsonb_build_object(
+--       'uz', 'Inklyuziv ta''lim bo''yicha mutaxassis va motivatsion ma''ruzachi. Ko''rish qobiliyati cheklangan, 10 yildan ortiq tajriba.',
+--       'ru', 'Специалист по инклюзивному образованию и мотивационный спикер. С нарушением зрения, опыт более 10 лет.',
+--       'en', 'Inclusive-education specialist and motivational speaker. Visually impaired, 10+ years of experience.'
+--     ),
+--     array['Inklyuziv ta''lim', 'Motivatsiya', 'Accessibility'],
+--     array['uz', 'ru'],
+--     'Toshkent',
+--     array['online', 'in_person'],
+--     'honorarium',
+--     true
+--   ),
+--   (
+--     'Sardor Yusupov',
+--     jsonb_build_object(
+--       'uz', 'IT mutaxassisi va assistiv texnologiyalar bo''yicha trener. Aravachada harakatlanadi.',
+--       'ru', 'IT-специалист и тренер по ассистивным технологиям. Передвигается на коляске.',
+--       'en', 'IT specialist and assistive-technology trainer. Wheelchair user.'
+--     ),
+--     array['Assistiv texnologiyalar', 'Karyera', 'Texnologiya'],
+--     array['uz', 'ru', 'en'],
+--     'Samarqand',
+--     array['online', 'hybrid'],
+--     'paid',
+--     true
+--   ),
+--   (
+--     'Gulnora Aliyeva',
+--     jsonb_build_object(
+--       'uz', 'Psixolog va PWD huquqlari himoyachisi. Eshitish qobiliyati cheklangan, imo-ishora tilida ma''ruza qiladi.',
+--       'ru', 'Психолог и защитник прав людей с инвалидностью. С нарушением слуха, выступает на жестовом языке.',
+--       'en', 'Psychologist and disability-rights advocate. Hearing impaired, presents in sign language.'
+--     ),
+--     array['PWD huquqlari', 'Ruhiy salomatlik', 'Imo-ishora tili'],
+--     array['uz'],
+--     'Farg''ona',
+--     array['in_person'],
+--     'free',
+--     true
+--   ),
+--   (
+--     'Jasur Toshev',
+--     jsonb_build_object(
+--       'uz', 'Paraolimpiya sportchisi va jamoaviy ma''ruzachi. Yoshlar uchun motivatsion dasturlar.',
+--       'ru', 'Параолимпийский спортсмен и спикер. Мотивационные программы для молодёжи.',
+--       'en', 'Paralympic athlete and speaker. Motivational programs for youth.'
+--     ),
+--     array['Sport', 'Motivatsiya', 'Yoshlar'],
+--     array['uz', 'ru'],
+--     'Andijon',
+--     array['online', 'in_person', 'hybrid'],
+--     'honorarium',
+--     true
+--   ),
+--   (
+--     'Madina Rashidova',
+--     jsonb_build_object(
+--       'uz', 'Tadbirkor va inklyuziv biznes bo''yicha maslahatchi. Surunkali kasallik bilan yashaydi.',
+--       'ru', 'Предприниматель и консультант по инклюзивному бизнесу. Живёт с хроническим заболеванием.',
+--       'en', 'Entrepreneur and inclusive-business consultant. Lives with a chronic condition.'
+--     ),
+--     array['Tadbirkorlik', 'Inklyuziv biznes', 'Karyera'],
+--     array['uz', 'ru', 'en'],
+--     'Buxoro',
+--     array['online', 'hybrid'],
+--     'paid',
+--     true
+--   );
+
+
+-- ----------------------------------------------------------------------------
+-- (B) OPTIONAL: admin-activation helper for real become-a-speaker applications
+--
+-- become-a-speaker inserts rows with is_active = false (honest "under review").
+-- There is currently no UI/role path to flip is_active to true. A reviewer
+-- (service role / admin) can activate an approved application directly:
+--
+--   update public.speakers set is_active = true where id = '<application-id>';
+--
+-- If a self-service admin path is desired later, consider a SECURITY DEFINER
+-- RPC gated on an admin role rather than broadening the speakers RLS.
+-- ----------------------------------------------------------------------------

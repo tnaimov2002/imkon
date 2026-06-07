@@ -159,5 +159,16 @@
       "suggestedFix": "Localize via t() or store localized content in the backing tables; avoid shipping single-language literals in component constants."
     }
   ],
-  "summary": "TimeBankPage is a single-file, fully-mocked page mounted at /dashboard/time-bank with zero data layer: all account balances, offers, help requests, exchange history, and time circles are module-level hardcoded constants, despite the live tables public.time_bank_accounts and public.time_bank_transactions existing to back the account and transaction history. Every primary action is fake — the two hero CTAs (offer time / request help), each offer's 'So'rov' button, each request's 'Yordam berish' button, and each circle's 'Qo'shilish' button have no onClick and mutate nothing — so the feature is non-functional end to end (P1). There are no loading/error/empty states and no confirmation/feedback on commitment actions (P2), plus concrete a11y gaps (filter selected-state is color-only, ratings and decorative emoji lack accessible text). i18n is broken: useTranslation is imported but unused and 100% of UI text ships as hardcoded Uzbek while en/ru/uz/uz-cyrl locales exist (P3)."
+  "summary": "TimeBankPage is a single-file, fully-mocked page mounted at /dashboard/time-bank with zero data layer: all account balances, offers, help requests, exchange history, and time circles are module-level hardcoded constants, despite the live tables public.time_bank_accounts and public.time_bank_transactions existing to back the account and transaction history. Every primary action is fake — the two hero CTAs (offer time / request help), each offer's 'So'rov' button, each request's 'Yordam berish' button, and each circle's 'Qo'shilish' button have no onClick and mutate nothing — so the feature is non-functional end to end (P1). There are no loading/error/empty states and no confirmation/feedback on commitment actions (P2), plus concrete a11y gaps (filter selected-state is color-only, ratings and decorative emoji lack accessible text). i18n is broken: useTranslation is imported but unused and 100% of UI text ships as hardcoded Uzbek while en/ru/uz/uz-cyrl locales exist (P3).",
+  "remediation": {
+    "status": "resolved",
+    "dataLayer": "real",
+    "tablesUsed": ["public.time_bank_accounts", "public.time_bank_transactions", "public.time_bank_offers", "public.time_bank_circles", "public.time_bank_circle_members", "public.notifications", "public.user_profiles"],
+    "filesAdded": ["apps/web/src/features/time-bank/timeBankApi.ts", "apps/web/src/features/time-bank/useTimeBankData.ts", "apps/web/src/features/time-bank/time-bank.css"],
+    "filesRewritten": ["apps/web/src/features/time-bank/TimeBankPage.tsx"],
+    "i18n": ["uz", "uz-cyrl", "ru", "en"],
+    "notes": "All P1/P2/P3 findings addressed: real account+transactions reads, offers/requests CRUD via time_bank_offers, match flow with confirmation Dialog + sonner, circle join/leave, hero CTAs open create dialogs, aria-pressed filters, decorative emoji aria-hidden, full t() i18n. Honest limitation: notifications RLS permits self-insert only (counterparty not notified client-side); match for non-owners is recorded as pending without claiming a DB write; balances are never mutated client-side. No fabricated data remains.",
+    "verification": "tsc own-files-clean; eslint clean; 98 i18n keys in 4-locale parity",
+    "remlog": "audit/raw/remlog-time-bank.md"
+  }
 }

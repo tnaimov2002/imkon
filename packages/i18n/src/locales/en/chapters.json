@@ -1,1 +1,61 @@
-﻿{}
+{
+  "common": {
+    "back": "Back",
+    "retry": "Try again"
+  },
+  "hero": {
+    "badge": "Regional chapters",
+    "title": "The power of local community",
+    "subtitle": "Regional chapters across Uzbekistan — local leaders, meetups and regional resources."
+  },
+  "stats": {
+    "title": "Metrics",
+    "chapters": "Chapters",
+    "members": "Members",
+    "regions": "Regions"
+  },
+  "list": {
+    "title": "Regional chapters",
+    "loading": "Loading chapters...",
+    "load_error": "Could not load chapters.",
+    "empty": "No active chapters yet.",
+    "empty_hint": "Regional chapters will launch soon.",
+    "members_count": "{{count}} members",
+    "card_aria": "{{name}} — {{members}} members, view details"
+  },
+  "detail": {
+    "contact_title": "Contact",
+    "events_title": "Upcoming events",
+    "events_loading": "Loading events...",
+    "events_error": "Could not load events.",
+    "events_empty": "No upcoming events for this chapter.",
+    "events_empty_hint": "New events will appear here as they are announced.",
+    "format_online": "Online",
+    "format_in_person": "In person",
+    "leaders_title": "Leadership team",
+    "leaders_pending": "Leadership team information is not available yet. It will be published soon.",
+    "join_cta": "Join the {{name}} chapter"
+  },
+  "join": {
+    "title": "Join a chapter",
+    "checking": "Checking membership...",
+    "intro": "Join the {{name}} chapter and take part in local community life.",
+    "benefit_events": "Get notified about upcoming meetups and events",
+    "benefit_community": "Connect with the local community",
+    "benefit_resources": "Access regional resources",
+    "sign_in_required": "Sign in to join.",
+    "join_button": "Join chapter",
+    "confirm_title": "Confirm joining",
+    "confirm_text": "Join the {{name}} chapter?",
+    "confirm_button": "Yes, join",
+    "cancel": "Cancel",
+    "joining": "Joining...",
+    "success_toast": "You've joined the chapter successfully.",
+    "success_title": "Welcome!",
+    "success_text": "You've joined the {{name}} chapter. You'll be notified about upcoming events.",
+    "already_member": "You're already a member of this chapter.",
+    "already_title": "You're already a member",
+    "already_text": "You're a member of the {{name}} chapter.",
+    "error": "Could not join. Please try again later."
+  }
+}

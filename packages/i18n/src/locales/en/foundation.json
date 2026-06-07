@@ -1,1 +1,153 @@
-﻿{}
+{
+  "common": {
+    "back": "Back",
+    "retry": "Try again"
+  },
+  "hero": {
+    "badge": "IMKON Foundation",
+    "title": "Everyone deserves opportunity",
+    "subtitle": "The IMKON Foundation runs medical, education and equipment campaigns that change the lives of people with disabilities.",
+    "cta_programs": "View programs"
+  },
+  "nav": {
+    "impact": "Impact metrics",
+    "partners": "Corporate partnership",
+    "grants": "Grant application"
+  },
+  "stats": {
+    "title": "Metrics",
+    "loading": "Loading metrics...",
+    "unavailable": "Metrics are not available right now.",
+    "no_value": "No data",
+    "donations_total": "Total donations",
+    "raised_campaigns": "Raised across campaigns",
+    "active_campaigns": "Active campaigns",
+    "total_donors": "Donors"
+  },
+  "landing": {
+    "programs_title": "Active campaigns",
+    "loading": "Loading campaigns...",
+    "load_error": "Could not load campaigns.",
+    "empty": "No active campaigns yet.",
+    "empty_hint": "New campaigns will be announced soon.",
+    "view_all_programs": "All campaigns",
+    "more_title": "More",
+    "card_aria": "{{title}} — {{pct}}% raised, donate",
+    "progress_aria": "{{pct}}% raised"
+  },
+  "category": {
+    "all": "All",
+    "medical": "Medical",
+    "equipment": "Equipment",
+    "education": "Education",
+    "housing": "Housing"
+  },
+  "programs": {
+    "title": "Grant programs",
+    "subtitle": "The campaigns below are real and verified. Donate, or submit a grant inquiry.",
+    "filter_label": "Filter by category",
+    "loading": "Loading programs...",
+    "load_error": "Could not load programs.",
+    "empty": "No programs found in this category.",
+    "empty_hint": "Try selecting a different category.",
+    "verified": "Verified",
+    "of_goal": "of {{amount}}",
+    "progress_pct": "{{pct}}% raised",
+    "donors": "{{count}} donors",
+    "days_left": "{{count}} days left",
+    "donate": "Donate",
+    "apply": "Apply",
+    "apply_form": {
+      "title": "{{title}} — grant application",
+      "subtitle": "Your application will be sent to the foundation team for review.",
+      "name_label": "Full name",
+      "email_label": "Email",
+      "phone_label": "Phone (optional)",
+      "message_label": "Additional details (optional)",
+      "note": "This is a submitted application, not an approved grant. The foundation team will get in touch.",
+      "submit": "Submit application",
+      "submitting": "Submitting...",
+      "success": "Your application was received. The foundation team will be in touch.",
+      "error": "Could not submit the application. Please try again later."
+    }
+  },
+  "donate": {
+    "title": "Donate to {{title}}",
+    "preset_group": "Preset amounts",
+    "amount_label": "Amount (so'm)",
+    "amount_placeholder": "Enter an amount",
+    "amount_invalid": "Enter a valid amount.",
+    "anonymous_label": "Anonymous donation",
+    "anonymous_desc": "Your name will not appear in the donor list.",
+    "pending_note": "No payment provider is connected yet. This records your pledge — payment will be processed later. No money is charged now.",
+    "sign_in_required": "Sign in to donate.",
+    "pledge_recorded": "Your pledge was recorded. We'll reach out once the payment provider is connected.",
+    "error": "Could not record the pledge. Please try again later.",
+    "cancel": "Cancel",
+    "confirm": "Make pledge",
+    "submitting": "Saving..."
+  },
+  "impact": {
+    "title": "Impact metrics",
+    "subtitle": "The figures below are derived from real data.",
+    "metrics_title": "Key metrics",
+    "allocation_title": "Allocation by category",
+    "loading": "Loading allocation...",
+    "load_error": "Could not load allocation.",
+    "allocation_empty": "No allocation data yet.",
+    "allocation_aria": "{{category}}: {{pct}}%",
+    "report_title": "Annual report",
+    "report_pending": "The annual report is being prepared. Once ready, it will be available to download here."
+  },
+  "partners": {
+    "title": "Corporate partnership",
+    "subtitle": "Partnering with the foundation helps people with disabilities.",
+    "tiers_title": "Partnership tiers",
+    "current_title": "Current partners",
+    "current_pending": "The partner list is not yet published publicly. If you'd like to become a partner, fill in the inquiry form below.",
+    "inquiry_cta": "Partnership inquiry",
+    "tiers": {
+      "bronze": {
+        "name": "Bronze",
+        "range": "$5,000–$15,000/year",
+        "features": ["Logo on the site", "Mention in the annual report", "Invitation to events"]
+      },
+      "silver": {
+        "name": "Silver",
+        "range": "$15,000–$50,000/year",
+        "features": ["Everything in Bronze", "Co-branded content", "Quarterly impact reports"]
+      },
+      "gold": {
+        "name": "Gold",
+        "range": "$50,000–$200,000/year",
+        "features": ["Everything in Silver", "Co-designed programs", "PR opportunities"]
+      },
+      "platinum": {
+        "name": "Platinum",
+        "range": "$200,000+/year",
+        "features": ["Everything in Gold", "Named program sponsorship", "Strategic partnership"]
+      },
+      "other": {
+        "name": "Other / undecided",
+        "range": "To be discussed",
+        "features": []
+      }
+    },
+    "inquiry": {
+      "title": "Partnership inquiry",
+      "subtitle": "Leave your details — the foundation team will get in touch.",
+      "org_label": "Organization name",
+      "type_label": "Partnership tier",
+      "name_label": "Contact person",
+      "email_label": "Email",
+      "phone_label": "Phone (optional)",
+      "message_label": "Message (optional)",
+      "required": "This field is required.",
+      "email_invalid": "Enter a valid email.",
+      "submit": "Send inquiry",
+      "submitting": "Sending...",
+      "success": "Your inquiry was received. The foundation team will reach out soon.",
+      "error": "Could not send the inquiry. Please try again later."
+    }
+  }
+}

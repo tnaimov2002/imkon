@@ -1,1 +1,130 @@
-﻿{}
+{
+  "title": "IMKON Widgetlar",
+  "subtitle": "Joylashtiriladigan widgetlar yarating va IMKON kontentini o'z saytingizga qo'shing.",
+  "auth": {
+    "title": "Tizimga kirish kerak",
+    "description": "Widgetlar yaratish va boshqarish uchun tizimga kiring."
+  },
+  "create": {
+    "title": "Widget yaratish",
+    "typeLabel": "Widget turi",
+    "button": "Yaratish",
+    "successHint": "Har bir widget uchun noyob ochiq kalit yaratiladi."
+  },
+  "types": {
+    "vacancies": {
+      "name": "Ish o'rinlari",
+      "description": "IMKON'dan qulay ish o'rinlarini ko'rsating."
+    },
+    "events": {
+      "name": "Tadbirlar",
+      "description": "Kelgusi qulay tadbirlar va webinarlarni ko'rsating."
+    },
+    "courses": {
+      "name": "Kurslar",
+      "description": "IMKON Academy nashr etilgan kurslarini ko'rsating."
+    },
+    "campaigns": {
+      "name": "Kampaniyalar",
+      "description": "Faol ijtimoiy yordam kampaniyalarini ko'rsating."
+    },
+    "accessibility-checker": {
+      "name": "Imkoniyat tekshirgich",
+      "description": "Tashrif buyuruvchilar saytni qulaylik bo'yicha tekshira oladigan interaktiv vosita."
+    }
+  },
+  "list": {
+    "title": "Sizning widgetlaringiz",
+    "empty": "Hozircha widget yo'q. Yuqorida yarating.",
+    "retry": "Qayta urinish",
+    "active": "Faol",
+    "inactive": "O'chirilgan",
+    "enable": "Widgetni yoqish",
+    "disable": "Widgetni o'chirish",
+    "delete": "Widgetni o'chirish",
+    "select": "{{name}} widgetini sozlash"
+  },
+  "preview": {
+    "title": "Jonli ko'rinish",
+    "loading": "Ko'rinish yuklanmoqda…",
+    "error": "Ko'rinish kontentini yuklab bo'lmadi.",
+    "empty": "Hozircha ko'rsatish uchun kontent yo'q.",
+    "poweredBy": "IMKON tomonidan",
+    "accessibilityChecker": "Tashrif buyuruvchilar saytingiz qanchalik qulayligini bepul tekshira oladi.",
+    "accessibilityCta": "Tekshirish",
+    "interactiveNote": "Bu interaktiv vosita; ko'rinish faqat tashqi qiyofasini ko'rsatadi.",
+    "interactive": "Interaktiv widget"
+  },
+  "configure": {
+    "title": "Sozlash",
+    "titleField": "Widget sarlavhasi",
+    "theme": "Mavzu",
+    "themeLight": "Yorug'",
+    "themeDark": "Qorong'u",
+    "themeAuto": "Avtomatik",
+    "size": "O'lcham",
+    "sizeSmall": "Kichik (280px)",
+    "sizeMedium": "O'rta (320px)",
+    "sizeLarge": "Katta (400px)",
+    "sizeResponsive": "Moslashuvchan (100%)",
+    "limit": "Ko'rsatiladigan elementlar",
+    "lang": "Til"
+  },
+  "snippet": {
+    "previewOnly": "Faqat ko'rinish: ommaviy xizmat manzili hali joylashtirilmagan, shuning uchun yoqilmaguncha bu kod jonli kontent ko'rsatmaydi.",
+    "formatLabel": "Kod formati",
+    "iframe": "iframe",
+    "script": "Skript",
+    "codeLabel": "Embed kodi",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi",
+    "copyError": "Nusxalanmadi",
+    "copiedAnnounce": "Embed kodi vaqtinchalik xotiraga nusxalandi.",
+    "copyErrorAnnounce": "Nusxalab bo'lmadi. Kodni belgilab qo'lda nusxalang.",
+    "keyLabel": "Ochiq kalit"
+  },
+  "analytics": {
+    "title": "Analitika",
+    "emptyTitle": "Hozircha ma'lumot yo'q",
+    "emptyHint": "Widgetlar jonli sahifalarda ishlatila boshlaganda analitika shu yerda paydo bo'ladi."
+  },
+  "partner": {
+    "cardTitle": "Hamkor bo'ling",
+    "cardDescription": "Maxsus brending va alohida widgetlar uchun IMKON bilan hamkorlik qiling.",
+    "cta": "Ariza topshirish",
+    "title": "Hamkorlik so'rovi",
+    "description": "Tashkilotingiz haqida ma'lumot bering, biz siz bilan bog'lanamiz.",
+    "orgName": "Tashkilot nomi",
+    "contactName": "Aloqa shaxsi",
+    "email": "Elektron pochta",
+    "phone": "Telefon (ixtiyoriy)",
+    "message": "Xabar (ixtiyoriy)",
+    "submit": "So'rovni yuborish",
+    "cancel": "Bekor qilish",
+    "success": "So'rovingiz yuborildi. Tez orada bog'lanamiz.",
+    "error": "So'rovni yuborib bo'lmadi. Qayta urinib ko'ring.",
+    "invalidOrg": "To'g'ri tashkilot nomini kiriting.",
+    "invalidName": "To'g'ri aloqa shaxsini kiriting.",
+    "invalidEmail": "To'g'ri elektron pochta manzilini kiriting."
+  },
+  "deleteDialog": {
+    "title": "Widgetni o'chirish",
+    "description": "Bu widget sozlamalarini butunlay o'chiradi.",
+    "confirm": "\"{{name}}\" widgetini o'chirasizmi? Buni qaytarib bo'lmaydi.",
+    "cancel": "Bekor qilish",
+    "delete": "O'chirish"
+  },
+  "toasts": {
+    "created": "Widget yaratildi.",
+    "saved": "Sozlamalar saqlandi.",
+    "enabled": "Widget yoqildi.",
+    "disabled": "Widget o'chirildi.",
+    "deleted": "Widget o'chirildi."
+  },
+  "errors": {
+    "load": "Widgetlaringizni yuklab bo'lmadi.",
+    "create": "Widgetni yaratib bo'lmadi.",
+    "update": "O'zgarishlarni saqlab bo'lmadi.",
+    "delete": "Widgetni o'chirib bo'lmadi."
+  }
+}

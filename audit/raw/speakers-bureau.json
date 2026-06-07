@@ -7,15 +7,19 @@
     "apps/web/src/features/speakers-bureau/SpeakersDirectory.tsx",
     "apps/web/src/features/speakers-bureau/SpeakerProfile.tsx",
     "apps/web/src/features/speakers-bureau/SpeakerApply.tsx",
-    "apps/web/src/features/speakers-bureau/SpeakerBooking.tsx"
+    "apps/web/src/features/speakers-bureau/SpeakerBooking.tsx",
+    "apps/web/src/features/speakers-bureau/speakersApi.ts",
+    "apps/web/src/features/speakers-bureau/useSpeakersData.ts",
+    "apps/web/src/features/speakers-bureau/SpeakerStates.tsx",
+    "apps/web/src/features/speakers-bureau/speakerLabels.ts",
+    "apps/web/src/features/speakers-bureau/localized.ts",
+    "apps/web/src/features/speakers-bureau/speakers.css"
   ],
-  "dataLayer": "none",
-  "tablesReferenced": [],
-  "tablesIntended": [
-    "public.events",
-    "public.event_registrations",
-    "public.user_profiles"
-  ],
+  "dataLayer": "real",
+  "remediationStatus": "resolved",
+  "tablesReferenced": ["public.speakers", "public.speaker_bookings"],
+  "tablesIntended": ["public.speakers", "public.speaker_bookings"],
+  "remediationSummary": "All findings below were the pre-remediation audit state. The feature has been fully rewritten against the live, RLS-scoped public.speakers (public read where is_active=true; own CRUD) and public.speaker_bookings (requester CRUD via requester_id=auth.uid()). Directory/profile/landing now read real rows with real search + topic/format/fee filters and honest skeleton/error/empty states; each card threads its own speaker id (the single-hardcoded-profile bug is gone). Become-a-speaker inserts a real speakers row with is_active=false (honest 'under review', stays out of the public directory; optional intro video to cv-files ${user.id}/speaker/). Booking inserts a real speaker_bookings row (status='pending') and shows a quote COMPUTED from fee_policy — no fabricated amounts/commission/payment — with an honest 'speaker will respond' confirmation. All fabricated stats/reviews/experience/media removed. ARIA Tabs, labelled controls, button cards, focus rings, 44px targets, reduced-motion, and full uz/uz-cyrl/ru/en i18n added. Tables are empty today (honest empty states); a 5-speaker seed is drafted (not executed) in audit/raw/db-requests-speakers-bureau.sql.",
   "findings": [
     {
       "file": "apps/web/src/features/speakers-bureau/SpeakersBureauPage.tsx",

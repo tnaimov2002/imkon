@@ -1,0 +1,167 @@
+/* ============================================
+   Offline page — honest states + a11y controls
+   ============================================ */
+
+/* Connection status banner — theme-token driven, adapts to all themes. */
+.offline-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--theme-border, #e5e7eb);
+  background: var(--theme-surface, #fff);
+}
+
+.offline-status[data-online='false'] {
+  border-color: var(--theme-warning, #d97706);
+  background: var(--theme-warning-light, rgba(217, 119, 6, 0.08));
+}
+
+.offline-status[data-online='true'] {
+  border-color: var(--theme-success, #16a34a);
+  background: var(--theme-success-light, rgba(22, 163, 74, 0.08));
+}
+
+/* Informational notice rows (unsupported / honest queue copy). */
+.offline-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--theme-surface-2, #f3f4f6);
+  border: 1px solid var(--theme-border-light, #e5e7eb);
+}
+
+.offline-notice--warn {
+  background: var(--theme-warning-light, rgba(217, 119, 6, 0.08));
+  border-color: var(--theme-warning, #d97706);
+}
+
+/* Capability badge row. */
+.offline-capability {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Real storage gauge (role=progressbar). */
+.offline-gauge {
+  height: 8px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: var(--theme-border, #e5e7eb);
+}
+
+.offline-gauge__fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--theme-primary, #0050b3);
+  transition: width 300ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offline-gauge__fill {
+    transition: none;
+  }
+}
+
+/* Disclosure button for capability details. */
+.offline-disclosure {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--theme-primary, #0050b3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+  min-height: 44px;
+}
+
+.offline-disclosure:focus-visible {
+  outline: 3px solid var(--theme-primary, #0050b3);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ============================================
+   Toggle switch (settings) — keyboard accessible
+   ============================================ */
+
+.offline-toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.offline-toggle-row:hover {
+  background: var(--theme-surface-2, #f9fafb);
+}
+
+.offline-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  margin-top: 2px;
+  border-radius: 9999px;
+  background: var(--theme-border, #cbd5e1);
+  transition: background-color 200ms ease;
+  cursor: pointer;
+  border: none;
+}
+
+.offline-switch--on {
+  background: var(--theme-primary, #0050b3);
+}
+
+.offline-switch:focus-visible {
+  outline: 3px solid var(--theme-primary, #0050b3);
+  outline-offset: 2px;
+}
+
+.offline-switch__thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin-left: 4px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 200ms ease;
+}
+
+.offline-switch--on .offline-switch__thumb {
+  transform: translateX(20px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offline-switch,
+  .offline-switch__thumb {
+    transition: none;
+  }
+}
+
+/* Loading spinner. */
+.offline-spin {
+  animation: offline-spin 900ms linear infinite;
+}
+
+@keyframes offline-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offline-spin {
+    animation: none;
+  }
+}

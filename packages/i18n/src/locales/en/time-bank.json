@@ -1,1 +1,138 @@
-﻿{}
+{
+  "hero": {
+    "badge": "Time Bank",
+    "title": "IMKON Time Bank",
+    "subtitle": "An alternative economy — TIME is the currency. 1 hour given = 1 hour received. Every person is equal. Money is no barrier.",
+    "offer_cta": "Offer time",
+    "request_cta": "Request help"
+  },
+  "account": {
+    "given": "Hours given",
+    "received": "Hours received",
+    "balance": "Current balance",
+    "lifetime": "Total hours",
+    "sign_in": "Sign in to see your balance",
+    "error": "Could not load balance"
+  },
+  "principles": {
+    "title": "Core principles",
+    "subtitle": "The time-bank philosophy — equality and dignity",
+    "equal_title": "Time = Time",
+    "equal_desc": "1 hour = 1 hour. A doctor's hour = a student's hour. Everyone is equal.",
+    "mutual_title": "Reciprocity",
+    "mutual_desc": "Not charity — mutual aid. Everyone gives AND receives.",
+    "value_title": "Every contribution matters",
+    "value_desc": "Listening, teaching, companionship — all equally important."
+  },
+  "categories": {
+    "title": "Service categories",
+    "all": "All",
+    "count_label": "offers",
+    "errands": "Errands",
+    "companionship": "Companionship",
+    "skills": "Skills",
+    "transport": "Transport",
+    "household": "Household",
+    "digital_help": "Digital help",
+    "other": "Other"
+  },
+  "offers": {
+    "title": "Active offers",
+    "subtitle": "Services offered by community members",
+    "filter_label": "Filter by category",
+    "error": "Could not load the list",
+    "empty": "No offers yet. Be the first to offer!",
+    "empty_filter": "Nothing in this category yet"
+  },
+  "requests": {
+    "title": "Help requests",
+    "subtitle": "Services community members are looking for",
+    "empty": "No requests yet."
+  },
+  "exchanges": {
+    "title": "Recent exchanges",
+    "subtitle": "Your time transactions",
+    "sign_in": "Sign in to see your history",
+    "error": "Could not load history",
+    "empty": "No transactions yet",
+    "untitled": "Time exchange"
+  },
+  "circles": {
+    "title": "Time circles",
+    "subtitle": "Regular exchange groups — deeper connections",
+    "members": "members",
+    "error": "Could not load circles",
+    "empty": "No active circles yet"
+  },
+  "dialog": {
+    "offer_title": "Offer time",
+    "request_title": "Request help",
+    "field_title": "Title",
+    "field_description": "Description",
+    "field_category": "Category",
+    "field_hours": "Estimated hours",
+    "field_region": "Region"
+  },
+  "match": {
+    "help_title": "Confirm offering help",
+    "request_title": "Confirm request",
+    "commitment": "This creates a time commitment with another person.",
+    "honest_note": "Note: until the listing owner confirms, the match stays in a pending state. Your balance updates only after the service is completed."
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "publish": "Publish",
+    "request": "Request",
+    "join": "Join",
+    "leave": "Leave"
+  },
+  "status": {
+    "open": "Open",
+    "matched": "Matched",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "tx_status": {
+    "pending": "Pending",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "units": {
+    "hours": "h",
+    "h": "h"
+  },
+  "common": {
+    "member": "Community member",
+    "yours": "Yours"
+  },
+  "toasts": {
+    "offer_created": "Your offer has been posted",
+    "request_created": "Your request has been posted",
+    "matched": "Match established",
+    "match_pending": "Your request was received. The listing owner will confirm it.",
+    "circle_joined": "You joined the circle",
+    "circle_left": "You left the circle"
+  },
+  "notify": {
+    "offer_created_title": "Offer posted",
+    "request_created_title": "Request posted",
+    "match_requested_title": "Request sent",
+    "matched_title": "Match established"
+  },
+  "errors": {
+    "sign_in_required": "Sign in to continue",
+    "title_required": "Title must be 3–120 characters",
+    "title_too_short": "Title is too short",
+    "title_too_long": "Title is too long",
+    "description_too_long": "Description is too long",
+    "hours_invalid": "Invalid number of hours",
+    "hours_too_large": "Too many hours",
+    "create_failed": "Something went wrong while saving",
+    "circle_failed": "Could not complete the action"
+  },
+  "safety": {
+    "title": "Safety and trust",
+    "body": "Exchanges happen with the consent of both parties. The balance updates after the service is completed. Please report suspicious behavior."
+  }
+}

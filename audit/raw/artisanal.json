@@ -168,5 +168,37 @@
       "suggestedFix": "Use the correct currency unit (so'm or USD) consistent with the rest of the page."
     }
   ],
-  "summary": "ArtisanalMarketplacePage is a single-file, fully-mocked marketplace page: every dataset (categories, artisans, products, traditions, apprenticeships, patron tiers, impact stats) is a hardcoded module/inline constant with no Supabase integration, despite public.artisan_products and marketplace.* tables existing for this purpose. Every actionable control is dead — buy, commission, become-patron, apply-for-apprenticeship, view-profile, and both register-as-artisan CTAs have no handlers and mutate nothing; only the category filter and a local (non-persisted) like toggle work. There are no loading/error/empty states anywhere, and although useTranslation is imported, t() is never called so all UI text is hardcoded single-language Uzbek with no en/ru/uz-cyrl coverage. Notable polish/a11y issues include an unlabeled color-only favorite toggle and an erroneous Bitcoin currency symbol on the income stat."
+  "summary": "ArtisanalMarketplacePage is a single-file, fully-mocked marketplace page: every dataset (categories, artisans, products, traditions, apprenticeships, patron tiers, impact stats) is a hardcoded module/inline constant with no Supabase integration, despite public.artisan_products and marketplace.* tables existing for this purpose. Every actionable control is dead — buy, commission, become-patron, apply-for-apprenticeship, view-profile, and both register-as-artisan CTAs have no handlers and mutate nothing; only the category filter and a local (non-persisted) like toggle work. There are no loading/error/empty states anywhere, and although useTranslation is imported, t() is never called so all UI text is hardcoded single-language Uzbek with no en/ru/uz-cyrl coverage. Notable polish/a11y issues include an unlabeled color-only favorite toggle and an erroneous Bitcoin currency symbol on the income stat.",
+  "remediation": {
+    "status": "complete",
+    "dataLayer": "real (public.artisan_products UNION mk_products handicraft via supabaseAny)",
+    "newFiles": [
+      "apps/web/src/features/artisanal/artisanalApi.ts",
+      "apps/web/src/features/artisanal/artisanalFormat.ts",
+      "apps/web/src/features/artisanal/useArtisanal.ts",
+      "apps/web/src/features/artisanal/ArtisanalStates.tsx",
+      "apps/web/src/features/artisanal/BuyDialog.tsx",
+      "apps/web/src/features/artisanal/CommissionFlow.tsx",
+      "apps/web/src/features/artisanal/InterestButton.tsx",
+      "apps/web/src/features/artisanal/artisanal.css"
+    ],
+    "rewrittenFiles": ["apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx"],
+    "i18nFilled": [
+      "packages/i18n/src/locales/uz/artisanal.json",
+      "packages/i18n/src/locales/uz-cyrl/artisanal.json",
+      "packages/i18n/src/locales/ru/artisanal.json",
+      "packages/i18n/src/locales/en/artisanal.json"
+    ],
+    "tablesNowUsed": ["artisan_products", "mk_products", "mk_categories", "mk_sellers", "mk_orders", "mk_custom_requests", "mk_wishlist_items", "notifications"],
+    "dbDrafts": ["audit/raw/db-requests-artisanal.sql"],
+    "resolved": {
+      "mock-data": "categories+counts derived from live catalog; sellers from mk_sellers; items from real union; traditions removed; impact stats real counts; ₿ fixed to so'm",
+      "fake-control": "Buy -> mk_orders (payment-pending); commission stepper -> mk_custom_requests; patron/apprenticeship/become-artisan -> notifications interest; favorite -> mk_wishlist_items (mk-only, honest gating)",
+      "state-feedback": "ArtisanalStates skeleton/error/empty/filtered-empty wired",
+      "i18n": "all strings via t() in artisanal namespace; 4 locales filled",
+      "a11y": "aria-pressed+aria-label favorite with non-color cue; AAA chip contrast; decorative emoji aria-hidden"
+    },
+    "verification": "tsc own-files clean; eslint src/features/artisanal clean; 4 locale JSON parse",
+    "remlog": "audit/raw/remlog-artisanal.md"
+  }
 }

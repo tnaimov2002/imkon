@@ -1,5 +1,19 @@
 {
   "feature": "foundation",
+  "remediation": {
+    "status": "complete",
+    "dataLayerNow": "real",
+    "liveTables": ["public.soc_campaigns (view, 13 rows)", "public.platform_statistics (donations_total_uzs)", "public.donations (real pledge insert, payment pending)"],
+    "edgeFunctions": ["partnership-inquiry-submit (partnership + grant inquiry)"],
+    "filesAdded": ["foundationApi.ts", "useFoundationData.ts", "foundationMeta.ts", "FoundationStates.tsx", "FoundationDonateDialog.tsx", "FoundationFormDialogs.tsx"],
+    "filesRemoved": ["FoundationDonate.tsx"],
+    "i18n": ["uz", "uz-cyrl", "ru", "en"],
+    "currencyFix": "bitcoin glyph removed; UZS/so'm everywhere",
+    "honesty": "donations recorded as pledges (payment provider pending); grant/partnership are real recorded inquiries; fabricated stats/testimonials/partners/PDF removed in favour of honest states",
+    "verification": "tsc own-files clean; eslint clean; all 4 locale JSON parse",
+    "remlog": "audit/raw/remlog-foundation.md",
+    "dbRequests": "audit/raw/db-requests-foundation.sql"
+  },
   "routes": ["/dashboard/foundation"],
   "files": [
     "apps/web/src/features/foundation/FoundationPage.tsx",

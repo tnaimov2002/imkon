@@ -24,3 +24,114 @@
 .spk-avatar { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: var(--spk-gradient); color: white; flex-shrink: 0; }
 .spk-tag { display: inline-flex; padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.65rem; font-weight: 600; background: var(--spk-50); color: var(--spk-700); border: 1px solid var(--spk-200); }
 @media (max-width: 768px) { .spk-hero-title { font-size: 1.4rem; } }
+
+/* ── Accessibility: visible focus rings on all interactive controls (WCAG 2.2) ── */
+.spk-btn:focus-visible,
+.spk-back:focus-visible,
+.spk-speaker-card:focus-visible,
+.spk-input:focus-visible,
+.spk-select:focus-visible,
+.spk-chip:focus-within {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 2px;
+}
+.spk-speaker-card { cursor: pointer; }
+button.spk-speaker-card { font: inherit; color: inherit; text-align: left; }
+
+/* ── Screen-reader only ── */
+.spk-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ── Inputs / selects ── */
+.spk-input {
+  width: 100%; box-sizing: border-box; padding: 0.55rem 0.75rem; border-radius: 10px;
+  border: 1.5px solid #cbd5e1; font-size: 0.85rem; min-height: 44px; background: white;
+  color: #111827;
+}
+.spk-input::placeholder { color: #64748b; }
+.spk-select { appearance: auto; }
+textarea.spk-input { resize: vertical; min-height: 72px; }
+
+/* ── Filters bar ── */
+.spk-filters { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+.spk-result-count { font-size: 0.75rem; color: #4b5563; margin: 0 0 0.5rem; font-weight: 600; }
+
+/* ── Form fields ── */
+.spk-field { margin-bottom: 0.75rem; }
+.spk-field > label {
+  display: block; font-size: 0.78rem; font-weight: 600; margin-bottom: 0.25rem; color: #1f2937;
+}
+.spk-form-heading { font-size: 1rem; font-weight: 700; margin-bottom: 0.75rem; color: #111827; }
+.spk-fieldset { border: 1.5px solid #e5e7eb; border-radius: 12px; padding: 0.75rem; margin-bottom: 0.75rem; }
+.spk-fieldset > legend { font-size: 0.78rem; font-weight: 700; color: #1f2937; padding: 0 0.4rem; }
+.spk-check-row { display: flex; gap: 0.5rem; align-items: flex-start; margin-bottom: 0.5rem; font-size: 0.82rem; color: #1f2937; }
+.spk-check-row input { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; }
+
+/* ── Chips (multi-select) ── */
+.spk-chip-group { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.spk-chip {
+  display: inline-flex; align-items: center; padding: 0.4rem 0.75rem; border-radius: 999px;
+  border: 1.5px solid #cbd5e1; font-size: 0.78rem; font-weight: 600; color: #334155;
+  cursor: pointer; min-height: 40px; background: white; user-select: none;
+}
+.spk-chip--on { background: #1d4ed8; color: white; border-color: #1d4ed8; }
+
+/* ── Wizard steps / nav ── */
+.spk-steps { display: flex; gap: 0.25rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
+.spk-steps > li { text-align: center; }
+.spk-step-bar { height: 4px; border-radius: 2px; margin-bottom: 0.25rem; }
+.spk-wizard-nav { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.75rem; }
+.spk-wizard-nav .spk-btn { flex: 1; }
+
+/* ── Detail list ── */
+.spk-detail-list { margin: 0; }
+.spk-detail-row {
+  display: flex; justify-content: space-between; gap: 0.75rem; padding: 0.45rem 0;
+  border-bottom: 1px solid #f1f5f9; font-size: 0.85rem;
+}
+.spk-detail-row:last-child { border-bottom: none; }
+.spk-detail-row dt { display: inline-flex; align-items: center; gap: 0.35rem; color: #4b5563; font-weight: 600; margin: 0; }
+.spk-detail-row dd { margin: 0; color: #111827; text-align: right; font-weight: 500; }
+
+/* ── Computed quote box ── */
+.spk-quote { background: #eff6ff; border: 1.5px solid #bfdbfe; border-radius: 12px; padding: 0.85rem; }
+.spk-quote-head { display: flex; align-items: center; gap: 0.4rem; font-weight: 700; font-size: 0.9rem; color: #1d4ed8; }
+.spk-quote-body { font-size: 0.82rem; color: #1e3a8a; margin: 0.3rem 0 0; line-height: 1.5; }
+
+/* ── Fine print / hints ── */
+.spk-fine-print {
+  display: flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; color: #4b5563;
+  margin: 0.4rem 0 0; line-height: 1.45;
+}
+
+/* ── States (skeleton / error / empty) ── */
+.spk-state {
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center;
+  padding: 2rem 1rem; background: white; border: 1.5px dashed #e2e8f0; border-radius: 16px;
+}
+.spk-state-title { font-size: 0.9rem; font-weight: 700; color: #111827; margin: 0; }
+.spk-state-hint { font-size: 0.78rem; color: #4b5563; margin: 0; max-width: 360px; }
+
+.spk-skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%);
+  background-size: 400% 100%; border-radius: 8px; animation: spk-shimmer 1.4s ease infinite;
+}
+@keyframes spk-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+/* ── Line clamp ── */
+.spk-clamp-2 {
+  display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* ── Spinner ── */
+.spk-spin { animation: spk-rotate 0.8s linear infinite; }
+@keyframes spk-rotate { to { transform: rotate(360deg); } }
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .spk-card, .spk-speaker-card { transition: none; }
+  .spk-skeleton { animation: none; }
+  .spk-spin { animation-duration: 2s; }
+}

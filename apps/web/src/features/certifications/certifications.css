@@ -11,10 +11,11 @@
 .cert-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(192,132,252,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(192,132,252,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
 .cert-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
 .cert-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
-.cert-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s; cursor: pointer; }
+.cert-card { background: var(--theme-surface, white); border-radius: 16px; overflow: hidden; border: 1.5px solid var(--theme-border, #f3f4f6); transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s; cursor: pointer; width: 100%; }
 .cert-card:hover { border-color: var(--cert-300); box-shadow: var(--cert-shadow); transform: translateY(-3px); }
+.cert-card:focus-visible { outline: 3px solid var(--cert-600); outline-offset: 2px; }
 .cert-section { margin-bottom: 2rem; }
-.cert-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem; }
+.cert-section-title { font-size: 1.1rem; font-weight: 700; color: var(--theme-text, #111827); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem; }
 .cert-badge { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.62rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 6px; }
 .cert-badge-gold { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
 .cert-badge-silver { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }

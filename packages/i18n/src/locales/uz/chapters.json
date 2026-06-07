@@ -1,1 +1,61 @@
-﻿{}
+{
+  "common": {
+    "back": "Orqaga",
+    "retry": "Qayta urinish"
+  },
+  "hero": {
+    "badge": "Mintaqaviy bo'limlar",
+    "title": "Mahalliy jamoa kuchi",
+    "subtitle": "O'zbekiston bo'ylab mintaqaviy bo'limlar — mahalliy yetakchilar, uchrashuvlar va hududiy resurslar."
+  },
+  "stats": {
+    "title": "Ko'rsatkichlar",
+    "chapters": "Bo'limlar",
+    "members": "A'zolar",
+    "regions": "Hududlar"
+  },
+  "list": {
+    "title": "Mintaqaviy bo'limlar",
+    "loading": "Bo'limlar yuklanmoqda...",
+    "load_error": "Bo'limlarni yuklab bo'lmadi.",
+    "empty": "Hozircha faol bo'lim yo'q.",
+    "empty_hint": "Mintaqaviy bo'limlar tez orada ishga tushiriladi.",
+    "members_count": "{{count}} a'zo",
+    "card_aria": "{{name}} — {{members}} a'zo, batafsil ko'rish"
+  },
+  "detail": {
+    "contact_title": "Bog'lanish",
+    "events_title": "Yaqinlashayotgan tadbirlar",
+    "events_loading": "Tadbirlar yuklanmoqda...",
+    "events_error": "Tadbirlarni yuklab bo'lmadi.",
+    "events_empty": "Bu bo'limda yaqinlashayotgan tadbir yo'q.",
+    "events_empty_hint": "Yangi tadbirlar e'lon qilinishi bilan shu yerda ko'rinadi.",
+    "format_online": "Onlayn",
+    "format_in_person": "Shaxsan",
+    "leaders_title": "Yetakchilik jamoasi",
+    "leaders_pending": "Yetakchilik jamoasi ma'lumotlari hozircha mavjud emas. Tez orada e'lon qilinadi.",
+    "join_cta": "{{name}} bo'limiga qo'shilish"
+  },
+  "join": {
+    "title": "Bo'limga qo'shilish",
+    "checking": "A'zolik tekshirilmoqda...",
+    "intro": "{{name}} bo'limiga qo'shiling va mahalliy jamoa hayotida ishtirok eting.",
+    "benefit_events": "Yaqinlashayotgan uchrashuvlar va tadbirlar haqida xabar oling",
+    "benefit_community": "Mahalliy jamoa bilan bog'laning",
+    "benefit_resources": "Hududiy resurslardan foydalaning",
+    "sign_in_required": "Qo'shilish uchun tizimga kiring.",
+    "join_button": "Bo'limga qo'shilish",
+    "confirm_title": "Qo'shilishni tasdiqlang",
+    "confirm_text": "{{name}} bo'limiga qo'shilmoqchimisiz?",
+    "confirm_button": "Ha, qo'shilaman",
+    "cancel": "Bekor qilish",
+    "joining": "Qo'shilmoqda...",
+    "success_toast": "Bo'limga muvaffaqiyatli qo'shildingiz.",
+    "success_title": "Xush kelibsiz!",
+    "success_text": "Siz {{name}} bo'limiga qo'shildingiz. Yaqinlashayotgan tadbirlar haqida xabar olasiz.",
+    "already_member": "Siz allaqachon bu bo'lim a'zosisiz.",
+    "already_title": "Siz allaqachon a'zosiz",
+    "already_text": "Siz {{name}} bo'limining a'zosisiz.",
+    "error": "Qo'shilib bo'lmadi. Keyinroq qayta urinib ko'ring."
+  }
+}

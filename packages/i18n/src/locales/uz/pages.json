@@ -7,7 +7,10 @@
     "question": "Bu sahifa foydali bo'ldimi?",
     "yes": "Ha",
     "no": "Yo'q",
-    "thanks": "Fikringiz uchun rahmat!"
+    "yes_aria": "Ha, bu sahifa foydali bo'ldi",
+    "no_aria": "Yo'q, bu sahifa foydali bo'lmadi",
+    "thanks": "Fikringiz uchun rahmat!",
+    "error": "Fikr-mulohazangiz yuborilmadi. Iltimos, qayta urinib ko'ring."
   },
   "share": {
     "label": "Ulashish",
@@ -42,7 +45,7 @@
   },
   "accessibility_statement": {
     "title": "Accessibility bayonnomasi",
-    "subtitle": "IMKON ning WCAG 2.2 AAA standartlariga muvofiqligi"
+    "subtitle": "IMKON ning maxsus imkoniyatlar bo'yicha joriy holati va WCAG 2.2 maqsadlari"
   },
   "about": {
     "title": "Biz haqimizda",
@@ -54,28 +57,78 @@
   },
   "careers": {
     "title": "Karyera",
-    "subtitle": "IMKON jamoasiga qo'shiling — biz bilan ishlang",
+    "subtitle": "Texnologiya orqali ijtimoiy ta'sir ko'rsatishni xohlaysizmi? IMKON jamoasiga qo'shiling!",
     "filter_all": "Barchasi",
     "filter_remote": "Remote",
     "filter_pwd": "Nogironlar ustuvor",
-    "apply": "Ariza topshirish"
+    "apply": "Ariza topshirish",
+    "open_positions": "Ochiq pozitsiyalar",
+    "none_title": "Hozircha ochiq pozitsiyalar yo'q",
+    "none_body": "Ayni paytda e'lon qilingan vakansiyalar yo'q. Agar jamoaga qo'shilmoqchi bo'lsangiz, erkin ariza yuboring — mos lavozim ochilganda siz bilan bog'lanamiz.",
+    "apply_spontaneous": "Erkin ariza yuborish",
+    "apply_desc": "O'zingiz va ishlamoqchi bo'lgan yo'nalishingiz haqida yozing.",
+    "apply_success_title": "Ariza qabul qilindi!",
+    "apply_success_body": "Rahmat. Mos lavozim ochilsa, siz bilan bog'lanamiz."
   },
   "press": {
     "title": "Matbuot",
-    "subtitle": "Yangiliklar, press-relizlar va media aloqalar"
+    "subtitle": "Matbuot axborotnomalari, media materiallar va intervyu so'rovlari",
+    "kit_heading": "Press kit",
+    "kit_sub": "IMKON haqida yozmoqchimisiz? Quyidagi materiallardan foydalanishingiz mumkin.",
+    "kit_about_title": "Tashkilot haqida",
+    "kit_media_title": "Logo va media",
+    "kit_interview_title": "Intervyu so'rovi",
+    "kit_interview_desc": "IMKON jamoasi bilan suhbat o'tkazish uchun",
+    "kit_interview_cta": "So'rov yuborish",
+    "kit_preparing": "Bu materiallar tayyorlanmoqda va tez orada mavjud bo'ladi.",
+    "facts_heading": "Asosiy fakt va raqamlar",
+    "releases_heading": "Matbuot axborotnomalari",
+    "empty": "Hozircha matbuot axborotnomalari nashr qilinmagan.",
+    "load_error": "Axborotnomalarni yuklab bo'lmadi. Iltimos, qayta urinib ko'ring.",
+    "contact_heading": "Matbuot uchun aloqa",
+    "contact_sub": "Jurnalist yoki blogger sifatida IMKON haqida yozmoqchimisiz?"
   },
   "help": {
     "title": "Yordam markazi",
-    "subtitle": "IMKON platformasidan qanday foydalanish bo'yicha qo'llanmalar",
-    "search_placeholder": "Savolni yozing...",
+    "subtitle": "IMKON platformasidan qanday foydalanish bo'yicha batafsil qo'llanmalar",
+    "search_placeholder": "Savolni yozing, masalan: parolni tiklash...",
     "all_categories": "Barchasi",
-    "no_results": "Hech narsa topilmadi",
-    "still_need_help": "Javob topa olmadingizmi?"
+    "no_results": "Hech narsa topilmadi. Iltimos, boshqa so'z bilan qidiring yoki",
+    "empty": "Hozircha yordam maqolalari nashr qilinmagan. Savollar uchun",
+    "still_need_help": "Javob topa olmadingizmi?",
+    "still_need_help_sub": "Jamoamiz sizga yordam berishga tayyor — har qanday savol va muammo bilan murojaat qiling.",
+    "back_to_list": "Maqolalarga qaytish",
+    "all_articles": "Barcha maqolalar ({{count}})",
+    "search_results": "\"{{query}}\" bo'yicha natijalar ({{count}})",
+    "load_error": "Maqolalarni yuklab bo'lmadi. Iltimos, qayta urinib ko'ring.",
+    "category": {
+      "getting_started": "Boshlash",
+      "education": "Ta'lim moduli",
+      "employment": "Ish moduli",
+      "health": "Salomatlik moduli",
+      "social": "Ijtimoiy yordam",
+      "account": "Hisob va xavfsizlik",
+      "accessibility": "Maxsus imkoniyatlar"
+    }
   },
   "faq": {
     "title": "Ko'p so'raladigan savollar",
     "subtitle": "IMKON platformasi haqida eng ko'p beriladigan savollar va javoblar",
-    "search_placeholder": "Savolni qidiring..."
+    "search_placeholder": "Savolni qidiring...",
+    "categories_label": "FAQ toifalari",
+    "search_results": "\"{{query}}\" bo'yicha natijalar ({{count}})",
+    "load_error": "Savollarni yuklab bo'lmadi. Iltimos, qayta urinib ko'ring.",
+    "empty": "Hozircha savollar nashr qilinmagan. Yordam uchun",
+    "no_results": "Hech narsa topilmadi. Iltimos, boshqa so'z bilan qidiring yoki",
+    "category": {
+      "general": "Umumiy savollar",
+      "education": "Ta'lim moduli",
+      "employment": "Ish moduli",
+      "health": "Salomatlik moduli",
+      "social": "Ijtimoiy yordam",
+      "account": "Hisob boshqaruvi",
+      "accessibility_settings": "Maxsus imkoniyatlar sozlamalari"
+    }
   },
   "contact": {
     "title": "Bog'lanish",
@@ -117,6 +170,9 @@
     "view_all": "Barchasini ko'rish",
     "loading": "Yuklanmoqda...",
     "error": "Xatolik yuz berdi",
+    "retry": "Qayta urinish",
+    "cancel": "Bekor qilish",
+    "close": "Yopish",
     "minutes_read": "{{count}} daqiqa o'qish"
   }
 }

@@ -1,1 +1,78 @@
-﻿{}
+{
+  "common": {
+    "back": "Back"
+  },
+  "landing": {
+    "badge": "🌍 International cooperation",
+    "title": "Opportunities without borders 🤝",
+    "subtitle": "Cooperation with accessibility platforms worldwide — sharing experience, travel assistance, and joint research.",
+    "cta_partners": "Partners",
+    "cta_travel": "Travel assistance",
+    "map_title": "Cooperation map",
+    "types_title": "Types of cooperation",
+    "illustrative_note": "Illustrative examples — these partner platforms are shown for illustration and are not live partnership data.",
+    "view_partner": "View {{name}}",
+    "type": {
+      "knowledge": { "title": "Knowledge sharing", "desc": "Sharing experience, research and content" },
+      "users": { "title": "User exchange", "desc": "Using local resources while travelling" },
+      "technology": { "title": "Technology", "desc": "Sharing open source and APIs" },
+      "business": { "title": "Business", "desc": "Mutual services and certification" },
+      "advocacy": { "title": "Advocacy", "desc": "Joint appeals to the UN and international bodies" }
+    }
+  },
+  "directory": {
+    "title": "Partner platforms"
+  },
+  "partner": {
+    "kz": { "country": "Kazakhstan", "platform": "AccessKZ", "type": "Technology + Users", "description": "An accessibility platform in Kazakhstan focused on sharing assistive technology and user resources." },
+    "tr": { "country": "Türkiye", "platform": "ErisimTR", "type": "Knowledge sharing", "description": "A large Turkish accessibility platform for exchanging content and best practices." },
+    "kr": { "country": "South Korea", "platform": "AccessKorea", "type": "Technology", "description": "Cooperation on advanced assistive technology and AI projects, including open source tools." },
+    "ae": { "country": "UAE", "platform": "AccessUAE", "type": "Business", "description": "A business-oriented accessibility platform in the UAE." },
+    "de": { "country": "Germany", "platform": "InklusionDE", "type": "Policy + Research", "description": "European accessibility standards and research cooperation, including UN CRPD work." },
+    "gb": { "country": "United Kingdom", "platform": "DisabilityRightsUK", "type": "Advocacy", "description": "A strategic partner on international disability rights." },
+    "jp": { "country": "Japan", "platform": "AccessJP", "type": "Technology", "description": "Cooperation on assistive technology in Japan." },
+    "in": { "country": "India", "platform": "EqualIndia", "type": "Knowledge + Users", "description": "Experience sharing with a large disability community, including rural accessibility projects." }
+  },
+  "travel": {
+    "title": "✈️ Travel assistance",
+    "intro": "When you travel abroad, request help arranging local resources and support.",
+    "sign_in_required": "Please sign in to submit a request.",
+    "sign_in_notice": "Sign in to submit your travel assistance request — it will be saved securely to your account.",
+    "field": {
+      "destination": "Destination country",
+      "dates": "Travel dates",
+      "services": "Services needed",
+      "notes": "Additional notes"
+    },
+    "date_from": "Start date",
+    "date_to": "End date",
+    "notes_placeholder": "Your specific needs…",
+    "country": {
+      "kz": "🇰🇿 Kazakhstan",
+      "tr": "🇹🇷 Türkiye",
+      "kr": "🇰🇷 South Korea",
+      "de": "🇩🇪 Germany",
+      "gb": "🇬🇧 United Kingdom",
+      "in": "🇮🇳 India"
+    },
+    "service": {
+      "local_resources": "Local resources",
+      "local_buddy": "Local buddy",
+      "transport": "Transport help",
+      "medical_info": "Medical information",
+      "cultural_guide": "Cultural guide",
+      "emergency_contacts": "Emergency contacts",
+      "translation": "Translation"
+    },
+    "rls_notice": "Your request is saved to your IMKON account and protected by row-level security: only you and a matched support volunteer can access it. You can delete it at any time.",
+    "submit": "Submit request",
+    "submitting": "Submitting…",
+    "submitted": "Request submitted",
+    "invalid": "Please complete the required fields.",
+    "error": "Could not submit your request. Please try again.",
+    "success_title": "Request submitted!",
+    "success_body": "Your request has been saved to your account. A coordinator will review it and follow up about local resources and support.",
+    "request_ref": "Request reference: {{id}}",
+    "back_home": "🏠 Back"
+  }
+}

@@ -1,0 +1,76 @@
+-- ============================================================================
+-- db-requests-gaming.sql  (DRAFT — DO NOT EXECUTE from this agent)
+-- Feature: gaming
+-- Author: certifications/gaming remediation agent
+-- ----------------------------------------------------------------------------
+-- ADDITIVE, optional enhancements. The gaming feature works TODAY against the
+-- existing schema without any of these. Nothing here is required to run the
+-- shipped code.
+--
+-- Context discovered during remediation (production project dlvcdapagepotuzwhzzr):
+--   * public.games EXISTS. Columns: id, slug, name (jsonb {uz,ru,en}),
+--     description (jsonb), category (text), accessibility_features (text[]),
+--     platform (text[]), url (text, NULLABLE), is_active (bool), created_at.
+--     RLS ENABLED; policy games_read = (is_active = true) for public read.
+--     4 active games are seeded; EVERY seeded url is NULL → the catalogue shows
+--     an honest "launching soon" state instead of dead Play links.
+--   * public.game_sessions EXISTS. Columns: id, user_id, game_id, score (int),
+--     duration_seconds (int), played_at. RLS ENABLED; policy game_sessions_own =
+--     (user_id = auth.uid()) for ALL commands. The shipped recordSession()
+--     inserts under this policy (requires an authenticated user).
+--   * Per-user stats derive from the user's own game_sessions (honest zeros when
+--     none exist). The input-method preference persists through the existing
+--     save_my_accessibility_prefs RPC (preferred_input_method field).
+-- ============================================================================
+
+
+-- 1) NEEDED for real tournaments: a tournaments table ------------------------
+-- There is currently NO tournaments table, so the UI shows an honest
+-- "no tournaments scheduled" empty state. To make tournaments real:
+--
+-- create table if not exists public.game_tournaments (
+--   id            uuid primary key default gen_random_uuid(),
+--   game_id       uuid references public.games(id) on delete set null,
+--   name          jsonb not null,           -- {uz, ru, en}
+--   description   jsonb default '{}'::jsonb,
+--   prize         text,
+--   max_participants int,
+--   starts_at     timestamptz,
+--   ends_at       timestamptz,
+--   status        text not null default 'upcoming'
+--                   check (status in ('upcoming','registration','active','finished')),
+--   created_at    timestamptz not null default now()
+-- );
+-- alter table public.game_tournaments enable row level security;
+-- create policy game_tournaments_read on public.game_tournaments
+--   for select using (true);
+-- grant select on public.game_tournaments to anon, authenticated;
+--
+-- -- And a registrations join table (own rows), if participation is needed:
+-- create table if not exists public.tournament_registrations (
+--   id            uuid primary key default gen_random_uuid(),
+--   tournament_id uuid not null references public.game_tournaments(id) on delete cascade,
+--   user_id       uuid not null references auth.users(id) on delete cascade,
+--   registered_at timestamptz not null default now(),
+--   unique (tournament_id, user_id)
+-- );
+-- alter table public.tournament_registrations enable row level security;
+-- create policy tr_own on public.tournament_registrations
+--   for all to authenticated
+--   using (user_id = (select auth.uid()))
+--   with check (user_id = (select auth.uid()));
+-- grant select, insert, delete on public.tournament_registrations to authenticated;
+
+
+-- 2) OPTIONAL: populate real game urls ---------------------------------------
+-- When the actual playable game URLs are ready, set them so the catalogue
+-- switches each card from "launching soon" to a working Play button. Example:
+--
+-- update public.games set url = 'https://games.imkon.uz/shaxmat-online'
+--   where slug = 'shaxmat-online';
+-- update public.games set url = 'https://games.imkon.uz/soz-topish'
+--   where slug = 'soz-topish';
+-- update public.games set url = 'https://games.imkon.uz/xotira-kartalari'
+--   where slug = 'xotira-kartalari';
+-- update public.games set url = 'https://games.imkon.uz/goalball-sim'
+--   where slug = 'goalball-sim';

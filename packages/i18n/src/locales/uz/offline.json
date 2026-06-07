@@ -1,1 +1,82 @@
-﻿{}
+{
+  "title": "Oflayn rejim",
+  "subtitle": "Internet boʻlmaganda ham platformadan foydalaning",
+  "status": {
+    "online": "Internet ulanishi mavjud",
+    "onlineDesc": "Siz ulangansiz; maʼlumotlar odatdagidek yuklanadi",
+    "offline": "Siz oflaynsiz",
+    "offlineDesc": "Faqat shu brauzerda saqlangan kontent mavjud",
+    "dismiss": "Tushundim"
+  },
+  "notReady": {
+    "title": "Oflayn rejim hali yoqilmagan",
+    "body": "Bu platforma hali sahifalarni oflayn foydalanish uchun saqlamaydi. Brauzeringiz texnologiyani qoʻllab-quvvatlaydi, quyidagi sahifa esa hozir aslida nima mavjudligini koʻrsatadi. Toʻliq oflayn imkoniyat tez orada qoʻshiladi.",
+    "showDetails": "Brauzer qoʻllab-quvvatlash tafsilotlarini koʻrsatish",
+    "hideDetails": "Brauzer qoʻllab-quvvatlash tafsilotlarini yashirish"
+  },
+  "caps": {
+    "serviceWorker": "Service Worker (fonda ishlovchi oflayn mexanizm)",
+    "cacheStorage": "Cache Storage (oflayn sahifa saqlash)",
+    "storageEstimate": "Saqlash hisobi (haqiqiy foydalanish koʻrsatkichi)",
+    "indexedDb": "IndexedDB (oflayn maʼlumotlar ombori)"
+  },
+  "storage": {
+    "title": "Qurilma xotirasi",
+    "subtitle": "Bu sayt brauzeringizda egallagan haqiqiy joy",
+    "refresh": "Saqlash hisobini yangilash",
+    "unsupported": "Brauzeringiz xotira foydalanishini xabar qilmaydi, shuning uchun aniq raqam bu yerda mavjud emas.",
+    "loading": "Xotira oʻlchanmoqda…",
+    "error": "Xotira foydalanishini oʻqib boʻlmadi.",
+    "used": "Bu sayt tomonidan ishlatilgan",
+    "gaugeLabel": "Bu sayt ishlatgan xotira",
+    "quotaUnknown": "Brauzeringiz umumiy hajmni xabar qilmadi.",
+    "scopeNote": "Bu raqam bu sayt brauzeringizda saqlagan hamma narsani qamrab oladi, faqat oflayn kontentni emas."
+  },
+  "cache": {
+    "title": "Oflayn kesh",
+    "subtitle": "Brauzer tomonidan bu qurilmada keshlangan haqiqiy kontent",
+    "refresh": "Kesh roʻyxatini yangilash",
+    "unsupported": "Brauzeringiz Cache API ni qoʻllab-quvvatlamaydi, shuning uchun oflayn keshlash bu yerda mavjud emas.",
+    "loading": "Kesh oʻqilmoqda…",
+    "error": "Keshni oʻqib boʻlmadi.",
+    "emptyTitle": "Hali hech narsa keshlanmagan",
+    "emptyBody": "Oflayn foydalanish uchun hech qanday kontent saqlanmagan. Oflayn rejim yoqilgach, bu toʻladi.",
+    "entries_one": "{{count}} element",
+    "entries_other": "{{count}} ta element",
+    "total_one": "Jami {{count}} element",
+    "total_other": "Jami {{count}} ta element"
+  },
+  "download": {
+    "title": "Oldindan yuklash",
+    "subtitle": "Sayohat yoki signal kuchsiz joylar uchun oflaynda kerakli narsani tanlang",
+    "queueNote": "Oflayn yuklash hali faol emas, shuning uchun bu faqat tanlovingizni saqlaydi. Tanlangan paketlar oflayn rejim ishga tushgach avtomatik yuklanadi.",
+    "queuedBadge": "Navbatda",
+    "queue": "Oflayn uchun saqlash",
+    "remove": "Oflayn roʻyxatdan olib tashlash"
+  },
+  "packages": {
+    "education": { "name": "Taʼlim materiallari", "desc": "Kurslar va testlar" },
+    "health": { "name": "Sogʻliq moduli", "desc": "Tibbiy maʼlumotlar" },
+    "maps": { "name": "Xaritalar", "desc": "Imkoniyatli joylar xaritasi" },
+    "docs": { "name": "Hujjat namunalari", "desc": "Forma namunalari" }
+  },
+  "settings": {
+    "title": "Oflayn sozlamalar",
+    "autoCacheRefresh": {
+      "label": "Keshni avtomatik yangilash",
+      "desc": "Wi-Fi da saqlangan sahifalarni yangilash"
+    },
+    "lowDataMode": {
+      "label": "Kam trafik rejimi",
+      "desc": "Rasmlarsiz, faqat matn yuklash"
+    },
+    "offlineNotices": {
+      "label": "Oflayn eslatmalar",
+      "desc": "Oflayn foydalanish uchun saqlangan eslatmalarni koʻrsatish"
+    }
+  },
+  "toast": {
+    "queued": "Oflayn uchun saqlandi: {{name}}",
+    "unqueued": "Oflayn roʻyxatdan olib tashlandi: {{name}}"
+  }
+}

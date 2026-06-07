@@ -1,66 +1,348 @@
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-interface Props { onBack: () => void; }
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { ArrowLeft, Send, CheckCircle2, Loader2, Wallet } from 'lucide-react';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useSpeaker } from './useSpeakersData';
+import {
+  createBooking,
+  computeQuote,
+  SPEAKER_FORMATS,
+  type CreateBookingPayload,
+} from './speakersApi';
+import { feePolicyLabel, formatLabel } from './speakerLabels';
+import { SpeakerListSkeleton, SpeakerErrorState, SpeakerEmptyState } from './SpeakerStates';
 
-export function SpeakerBooking({ onBack }: Props) {
-  const [step, setStep] = useState(1);
-  return (<div><button className="spk-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-    <h1 className="spk-section-title" style={{ fontSize: '1.3rem' }}>📅 Ma'ruzachi band qilish</h1>
-    <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '1.5rem' }}>
-      {['Tadbir', 'Mavzu', 'Logistika', 'Tasdiqlash'].map((s, i) => (
-        <div key={s} style={{ flex: 1, textAlign: 'center' }}>
-          <div style={{ height: 4, borderRadius: 2, background: i + 1 <= step ? '#3b82f6' : '#e5e7eb', marginBottom: '0.2rem' }} />
-          <span style={{ fontSize: '0.6rem', color: i + 1 <= step ? '#2563eb' : '#9ca3af', fontWeight: 600 }}>{s}</span></div>))}
-    </div>
-    {step === 1 && <div style={{ background: 'white', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid #f3f4f6' }}>
-      <h2 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Tadbir ma'lumotlari</h2>
-      {[['Tadbir nomi', 'text'], ['Tashkilot', 'text'], ['Sana va vaqt', 'datetime-local'], ['Davomiyligi (daqiqa)', 'number'], ['Auditoriya soni', 'number'], ['Auditoriya tavsifi', 'textarea'], ['Byudjet (UZS)', 'number']].map(([label, type]) => (
-        <div key={label as string} style={{ marginBottom: '0.5rem' }}>
-          <label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: '0.15rem' }}>{label as string}</label>
-          {type === 'textarea' ? <textarea rows={2} style={{ width: '100%', padding: '0.5rem', borderRadius: '10px', border: '1.5px solid #e5e7eb', fontSize: '0.82rem', resize: 'vertical', boxSizing: 'border-box' }} /> :
-          <input type={type as string} style={{ width: '100%', padding: '0.5rem', borderRadius: '10px', border: '1.5px solid #e5e7eb', fontSize: '0.82rem', boxSizing: 'border-box' }} />}
-        </div>))}
-      <div style={{ marginBottom: '0.5rem' }}><label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: '0.15rem' }}>Format</label>
-        <div style={{ display: 'flex', gap: '0.4rem' }}>
-          {['Shaxsan', 'Virtual', 'Gibrid'].map(f => (<button key={f} className="spk-tag" style={{ cursor: 'pointer', padding: '0.3rem 0.6rem', fontSize: '0.75rem' }}>{f}</button>))}</div></div>
-      <button className="spk-btn spk-btn-primary" style={{ width: '100%', marginTop: '0.5rem' }} onClick={() => setStep(2)}>Keyingisi →</button>
-    </div>}
-    {step === 2 && <div style={{ background: 'white', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid #f3f4f6' }}>
-      <h2 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Mavzu va maxsuslashtirish</h2>
-      <div style={{ marginBottom: '0.5rem' }}><label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: '0.15rem' }}>Mavzu tanlash</label>
-        <select style={{ width: '100%', padding: '0.5rem', borderRadius: '10px', border: '1.5px solid #e5e7eb', fontSize: '0.82rem' }}>
-          <option>Hayot qiyinchiliklarini yengish</option><option>O'z imkoniyatini kashf etish</option><option>PWD huquqlari</option><option>Maxsus mavzu (quyida yozing)</option>
-        </select></div>
-      <div style={{ marginBottom: '0.5rem' }}><label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: '0.15rem' }}>Maxsuslashtirish</label>
-        <textarea rows={3} placeholder="Auditoriyangiz uchun qanday moslashtirilsin?" style={{ width: '100%', padding: '0.5rem', borderRadius: '10px', border: '1.5px solid #e5e7eb', fontSize: '0.82rem', resize: 'vertical', boxSizing: 'border-box' }} /></div>
-      <div style={{ marginBottom: '0.5rem' }}><label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: '0.15rem' }}>Accessibility talablari</label>
-        <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
-          {['Imo-ishora tarjimoni', 'Subtitrlar', 'Nogironlar aravachasi', 'Tinch xona'].map(a => (<label key={a} style={{ display: 'flex', gap: '0.3rem', fontSize: '0.78rem', alignItems: 'center' }}><input type="checkbox" /> {a}</label>))}</div></div>
-      <button className="spk-btn spk-btn-primary" style={{ width: '100%' }} onClick={() => setStep(3)}>Keyingisi →</button>
-    </div>}
-    {step === 3 && <div style={{ background: 'white', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid #f3f4f6' }}>
-      <h2 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Logistika</h2>
-      <div style={{ background: '#eff6ff', borderRadius: '12px', padding: '1rem', marginBottom: '0.75rem' }}>
-        <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#1d4ed8' }}>💰 Narx hisob-kitobi</div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: '0.2rem', fontSize: '0.82rem', marginTop: '0.3rem' }}>
-          <span>Ma'ruza narxi:</span><span style={{ fontWeight: 600 }}>15,000,000 UZS</span>
-          <span>IMKON komissiya (15%):</span><span style={{ fontWeight: 600 }}>2,250,000 UZS</span>
-          <span>Yo'l xarajatlari:</span><span style={{ fontWeight: 600 }}>1,000,000 UZS</span>
-          <span style={{ fontWeight: 700 }}>Jami:</span><span style={{ fontWeight: 800, color: '#1d4ed8' }}>18,250,000 UZS</span>
-        </div>
-        <div style={{ fontSize: '0.72rem', color: '#6b7280', marginTop: '0.3rem' }}>📌 50% oldindan to'lov (9,125,000 UZS) talab etiladi</div>
+interface Props {
+  speakerId: string | null;
+  onBack: () => void;
+}
+
+const STEP_KEYS = ['event', 'topic', 'review'] as const;
+
+export function SpeakerBooking({ speakerId, onBack }: Props) {
+  const { t } = useTranslation('speakers-bureau');
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const { data: speaker, loading, error, refetch } = useSpeaker(speakerId);
+
+  const [step, setStep] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const [organization, setOrganization] = useState('');
+  const [eventDate, setEventDate] = useState('');
+  const [topicSelect, setTopicSelect] = useState('');
+  const [customTopic, setCustomTopic] = useState('');
+  const [format, setFormat] = useState<string>('online');
+  const [message, setMessage] = useState('');
+
+  // Resolve the effective topic: a picked topic, or the free-text custom value.
+  const isCustomTopic = topicSelect === '__custom__';
+  const effectiveTopic = isCustomTopic ? customTopic : topicSelect;
+
+  const step1Valid = true; // org/date optional
+  const step2Valid =
+    effectiveTopic.trim().length >= 2 && SPEAKER_FORMATS.includes(format as never);
+
+  async function handleSubmit() {
+    if (!userId) {
+      toast.error(t('common.signInRequired'));
+      return;
+    }
+    if (!speaker) return;
+    setSubmitting(true);
+    const payload: CreateBookingPayload = {
+      speaker_id: speaker.id,
+      requester_id: userId,
+      topic: effectiveTopic.trim(),
+      format: format as CreateBookingPayload['format'],
+      organization: organization.trim() || undefined,
+      event_date: eventDate || undefined,
+      message: message.trim() || undefined,
+    };
+    const res = await createBooking(payload);
+    setSubmitting(false);
+    if (res.error || !res.data) {
+      toast.error(
+        res.error === 'invalid_date' ? t('booking.invalidDate') : t('booking.submitError'),
+      );
+      return;
+    }
+    setDone(true);
+    toast.success(t('booking.submitted'));
+  }
+
+  const back = (
+    <button className="spk-back" onClick={onBack}>
+      <ArrowLeft size={16} aria-hidden="true" /> {t('common.back')}
+    </button>
+  );
+
+  if (loading) {
+    return (
+      <div>
+        {back}
+        <SpeakerListSkeleton count={1} />
       </div>
-      <div style={{ marginBottom: '0.5rem' }}><label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: '0.15rem' }}>To'lov usuli</label>
-        <select style={{ width: '100%', padding: '0.5rem', borderRadius: '10px', border: '1.5px solid #e5e7eb', fontSize: '0.82rem' }}>
-          <option>Click</option><option>Payme</option><option>Bank o'tkazmasi</option><option>Stripe</option>
-        </select></div>
-      <button className="spk-btn spk-btn-primary" style={{ width: '100%' }} onClick={() => setStep(4)}>So'rov yuborish →</button>
-    </div>}
-    {step === 4 && <div style={{ textAlign: 'center', padding: '2rem 0' }}>
-      <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>📨</div>
-      <h2 style={{ fontSize: '1.2rem', fontWeight: 800 }}>So'rov yuborildi!</h2>
-      <p style={{ fontSize: '0.85rem', color: '#6b7280', maxWidth: 400, margin: '0 auto 1rem' }}>Ma'ruzachi so'rovingizni ko'rib chiqadi. 48 soat ichida javob kutiladi. Rozi bo'lgach — shartnoma tayyorlanadi.</p>
-      <button className="spk-btn spk-btn-outline" onClick={onBack}>🏠 Bosh sahifaga</button>
-    </div>}
-  </div>);
+    );
+  }
+  if (error) {
+    return (
+      <div>
+        {back}
+        <SpeakerErrorState message={t('errors.loadFailed')} onRetry={refetch} />
+      </div>
+    );
+  }
+  if (!speaker) {
+    return (
+      <div>
+        {back}
+        <SpeakerEmptyState title={t('profile.notFound')} hint={t('profile.notFoundHint')} />
+      </div>
+    );
+  }
+
+  if (!userId) {
+    return (
+      <div>
+        {back}
+        <h1 className="spk-section-title" style={{ fontSize: '1.3rem' }}>
+          {t('booking.title')}
+        </h1>
+        <div className="spk-state" role="status">
+          <p className="spk-state-title">{t('common.signInRequired')}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Honest, computed fee statement — derived from the speaker's fee_policy.
+  const quote = computeQuote(speaker.fee_policy);
+  const quoteKey =
+    quote.feeKey === 'quote_free' ? 'free' : quote.feeKey === 'quote_honorarium' ? 'honorarium' : 'paid';
+
+  if (done) {
+    return (
+      <div>
+        {back}
+        <div className="spk-card" style={{ padding: '2rem 1.25rem', textAlign: 'center' }} role="status">
+          <CheckCircle2 size={40} aria-hidden="true" style={{ color: '#15803d' }} />
+          <h2 style={{ fontSize: '1.2rem', fontWeight: 800, marginTop: '0.5rem' }}>
+            {t('booking.sentTitle')}
+          </h2>
+          <p style={{ fontSize: '0.85rem', color: '#4b5563', maxWidth: 420, margin: '0.5rem auto 0' }}>
+            {t('booking.sentBody', { name: speaker.full_name })}
+          </p>
+          <button className="spk-btn spk-btn-outline" style={{ marginTop: '1rem' }} onClick={onBack}>
+            {t('common.home')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div>
+      {back}
+      <h1 className="spk-section-title" style={{ fontSize: '1.3rem' }}>
+        {t('booking.titleFor', { name: speaker.full_name })}
+      </h1>
+
+      <ol className="spk-steps" aria-label={t('booking.progressLabel')}>
+        {STEP_KEYS.map((s, i) => (
+          <li key={s} aria-current={i === step ? 'step' : undefined} style={{ flex: 1 }}>
+            <div className="spk-step-bar" style={{ background: i <= step ? '#2563eb' : '#e5e7eb' }} />
+            <span style={{ fontSize: '0.62rem', color: i <= step ? '#1d4ed8' : '#6b7280', fontWeight: 600 }}>
+              {t(`booking.step.${s}`)}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      {step === 0 && (
+        <div className="spk-card" style={{ padding: '1.25rem' }}>
+          <h2 className="spk-form-heading">{t('booking.eventTitle')}</h2>
+          <div className="spk-field">
+            <label htmlFor="bk-org">{t('booking.organization')}</label>
+            <input
+              id="bk-org"
+              className="spk-input"
+              value={organization}
+              onChange={(e) => setOrganization(e.target.value)}
+              maxLength={200}
+            />
+          </div>
+          <div className="spk-field">
+            <label htmlFor="bk-date">{t('booking.eventDate')}</label>
+            <input
+              id="bk-date"
+              type="date"
+              className="spk-input"
+              value={eventDate}
+              onChange={(e) => setEventDate(e.target.value)}
+            />
+          </div>
+          <div className="spk-wizard-nav">
+            <button className="spk-btn spk-btn-outline" onClick={onBack}>
+              {t('common.back')}
+            </button>
+            <button className="spk-btn spk-btn-primary" disabled={!step1Valid} onClick={() => setStep(1)}>
+              {t('common.next')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 1 && (
+        <div className="spk-card" style={{ padding: '1.25rem' }}>
+          <h2 className="spk-form-heading">{t('booking.topicTitle')}</h2>
+          <div className="spk-field">
+            <label htmlFor="bk-topic">{t('booking.topic')}</label>
+            {speaker.topics.length > 0 ? (
+              <select
+                id="bk-topic"
+                className="spk-input spk-select"
+                value={topicSelect}
+                onChange={(e) => setTopicSelect(e.target.value)}
+              >
+                <option value="">{t('booking.selectTopic')}</option>
+                {speaker.topics.map((tp) => (
+                  <option key={tp} value={tp}>
+                    {tp}
+                  </option>
+                ))}
+                <option value="__custom__">{t('booking.customTopic')}</option>
+              </select>
+            ) : (
+              <input
+                id="bk-topic"
+                className="spk-input"
+                value={customTopic}
+                onChange={(e) => {
+                  setTopicSelect('__custom__');
+                  setCustomTopic(e.target.value);
+                }}
+                maxLength={200}
+              />
+            )}
+          </div>
+          {isCustomTopic && speaker.topics.length > 0 && (
+            <div className="spk-field">
+              <label htmlFor="bk-topic-custom">{t('booking.customTopicLabel')}</label>
+              <input
+                id="bk-topic-custom"
+                className="spk-input"
+                value={customTopic}
+                onChange={(e) => setCustomTopic(e.target.value)}
+                maxLength={200}
+              />
+            </div>
+          )}
+          <div className="spk-field">
+            <label htmlFor="bk-format">{t('booking.format')}</label>
+            <select
+              id="bk-format"
+              className="spk-input spk-select"
+              value={format}
+              onChange={(e) => setFormat(e.target.value)}
+            >
+              {speaker.formats.length > 0
+                ? speaker.formats.map((f) => (
+                    <option key={f} value={f}>
+                      {formatLabel(t, f)}
+                    </option>
+                  ))
+                : SPEAKER_FORMATS.map((f) => (
+                    <option key={f} value={f}>
+                      {formatLabel(t, f)}
+                    </option>
+                  ))}
+            </select>
+          </div>
+          <div className="spk-field">
+            <label htmlFor="bk-msg">{t('booking.message')}</label>
+            <textarea
+              id="bk-msg"
+              className="spk-input"
+              rows={3}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              maxLength={2000}
+              placeholder={t('booking.messagePlaceholder')}
+            />
+          </div>
+          <div className="spk-wizard-nav">
+            <button className="spk-btn spk-btn-outline" onClick={() => setStep(0)}>
+              {t('common.back')}
+            </button>
+            <button className="spk-btn spk-btn-primary" disabled={!step2Valid} onClick={() => setStep(2)}>
+              {t('common.next')}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="spk-card" style={{ padding: '1.25rem' }}>
+          <h2 className="spk-form-heading">{t('booking.reviewTitle')}</h2>
+
+          {/* Computed quote — honest, derived from fee_policy, never hardcoded. */}
+          <div className="spk-quote" role="note">
+            <div className="spk-quote-head">
+              <Wallet size={16} aria-hidden="true" /> {feePolicyLabel(t, speaker.fee_policy)}
+            </div>
+            <p className="spk-quote-body">{t(`quote.${quoteKey}`)}</p>
+          </div>
+
+          <dl className="spk-detail-list" style={{ marginTop: '0.75rem' }}>
+            <div className="spk-detail-row">
+              <dt>{t('booking.speaker')}</dt>
+              <dd>{speaker.full_name}</dd>
+            </div>
+            <div className="spk-detail-row">
+              <dt>{t('booking.topic')}</dt>
+              <dd>{effectiveTopic}</dd>
+            </div>
+            <div className="spk-detail-row">
+              <dt>{t('booking.format')}</dt>
+              <dd>{formatLabel(t, format)}</dd>
+            </div>
+            {organization && (
+              <div className="spk-detail-row">
+                <dt>{t('booking.organization')}</dt>
+                <dd>{organization}</dd>
+              </div>
+            )}
+            {eventDate && (
+              <div className="spk-detail-row">
+                <dt>{t('booking.eventDate')}</dt>
+                <dd>{eventDate}</dd>
+              </div>
+            )}
+          </dl>
+
+          <p className="spk-fine-print">{t('booking.reviewDisclaimer')}</p>
+
+          <div className="spk-wizard-nav">
+            <button className="spk-btn spk-btn-outline" disabled={submitting} onClick={() => setStep(1)}>
+              {t('common.back')}
+            </button>
+            <button className="spk-btn spk-btn-primary" disabled={submitting} onClick={handleSubmit}>
+              {submitting ? (
+                <>
+                  <Loader2 size={16} className="spk-spin" aria-hidden="true" /> {t('booking.submitting')}
+                </>
+              ) : (
+                <>
+                  <Send size={16} aria-hidden="true" /> {t('booking.submit')}
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }

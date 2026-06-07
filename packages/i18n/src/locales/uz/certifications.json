@@ -1,1 +1,163 @@
-﻿{}
+{
+  "common": {
+    "back": "Orqaga"
+  },
+  "landing": {
+    "heroBadge": "🏅 IMKON Sertifikatsiya",
+    "heroTitle": "Kasbiy kompetensiyani tasdiqlang 🎖️",
+    "heroSubtitle": "IMKON sertifikatlari — Oʻzbekistonda nogironlik kompetensiyasi boʻyicha standart. Shaxslar, mutaxassislar va tashkilotlar uchun.",
+    "ctaPrograms": "📋 Dasturlar",
+    "ctaRegistry": "🔍 Roʻyxat",
+    "verifyCta": "Sertifikatni tekshirish (QR kod)",
+    "facts": {
+      "programs": "Dasturlar",
+      "categories": "Kategoriyalar"
+    },
+    "types": {
+      "title": "🎯 Sertifikatsiya turlari",
+      "count": "{{count}} dastur",
+      "count_one": "{{count}} dastur",
+      "count_other": "{{count}} dastur"
+    },
+    "process": {
+      "title": "🛡️ Sertifikatsiya jarayoni",
+      "steps": [
+        "📝 Ariza berish va hujjatlarni taqdim etish",
+        "📚 IMKON Academy kurslarini tugatish",
+        "📋 Portfolio va dalillarni topshirish",
+        "✍️ Imtihondan muvaffaqiyatli oʻtish",
+        "🎤 Panel intervyu (baʼzi dasturlar)",
+        "🏅 Sertifikat berilishi va roʻyxatga olish",
+        "🔄 Yillik yangilanish va davomiy taʼlim"
+      ]
+    },
+    "standards": {
+      "title": "🌍 Xalqaro muvofiqlik",
+      "items": ["UN CRPD", "ADA (AQSh)", "EAA (Yevropa)", "ISO 21542", "WCAG 2.2", "Oʻzbekiston qonunchiligi"]
+    }
+  },
+  "categories": {
+    "pwd": {
+      "label": "PWD shaxslar uchun",
+      "desc": "Oʻz-oʻzini himoya, raqamli koʻnikmalar, tadbirkorlik sertifikatlari"
+    },
+    "professional": {
+      "label": "Mutaxassislar uchun",
+      "desc": "Shifokor, oʻqituvchi, huquqshunos, tarjimon kompetensiya sertifikati"
+    },
+    "organization": {
+      "label": "Tashkilotlar uchun",
+      "desc": "Inklyuziv ish beruvchi, accessible joy, tibbiy muassasa sertifikati"
+    }
+  },
+  "programs": {
+    "title": "📋 Sertifikatsiya dasturlari",
+    "free": "Bepul",
+    "apply": "Ariza",
+    "items": {
+      "self-advocacy": { "title": "Self-Advocacy Certified", "desc": "Huquqlar va himoya boʻyicha taʼlim tugallangan", "reqs": "Academy kurs + imtihon" },
+      "digital-skills": { "title": "Digital Skills Certified", "desc": "Raqamli kompetensiya tasdiqlangan", "reqs": "Academy kurs + portfolio" },
+      "entrepreneurship": { "title": "Entrepreneurship Certified", "desc": "Biznes koʻnikmalari tasdiqlangan", "reqs": "Academy kurs + biznes reja" },
+      "mental-resilience": { "title": "Mental Resilience Certified", "desc": "Ruhiy chidamlilik koʻnikmalari", "reqs": "Academy kurs + amaliyot" },
+      "community-ambassador": { "title": "Community Ambassador", "desc": "IMKON hamjamiyat yetakchisi", "reqs": "6 oy faollik + tavsiyalar" },
+      "rights-specialist": { "title": "Disability Rights Specialist", "desc": "Huquqshunos — nogironlik huquqi mutaxassisi", "reqs": "Litsenziya + kurs + 100 soat + imtihon" },
+      "competent-physician": { "title": "Disability-Competent Physician", "desc": "Shifokor — PWD kompetensiya", "reqs": "Tibbiy litsenziya + kurs + imtihon" },
+      "inclusive-educator": { "title": "Inclusive Educator", "desc": "Oʻqituvchi — inklyuziv taʼlim", "reqs": "Pedagogik diplom + kurs + portfolio" },
+      "sign-interpreter": { "title": "Sign Language Interpreter", "desc": "Imo-ishora tili tarjimoni", "reqs": "Kurs + amaliy imtihon + 200 soat" },
+      "career-counselor": { "title": "PWD Career Counselor", "desc": "Karyera maslahatchi — PWD yoʻnalishi", "reqs": "Kurs + 50 konsultatsiya + imtihon" },
+      "tour-guide": { "title": "Accessible Tour Guide", "desc": "Accessible sayohat gidi", "reqs": "Kurs + amaliy + imtihon" },
+      "inclusive-employer": { "title": "Inclusive Employer", "desc": "Inklyuziv ish beruvchi (Bronza→Oltin→Platina)", "reqs": "Audit + trening + kvota + intervyu" },
+      "accessible-venue": { "title": "Accessible Venue", "desc": "Accessible joy (Asosiy→Namunali)", "reqs": "Fizik audit + raqamli audit" },
+      "accessible-healthcare": { "title": "Accessible Healthcare", "desc": "Accessible tibbiy muassasa", "reqs": "Xodimlar trengi + audit + intervyu" },
+      "inclusive-institution": { "title": "Inclusive Educational Institution", "desc": "Inklyuziv taʼlim muassasasi", "reqs": "IEP tizimi + xodimlar + audit" },
+      "friendly-business": { "title": "Disability-Friendly Business", "desc": "Restoran/mehmonxona/doʻkon", "reqs": "Fizik + xizmat + raqamli audit" }
+    }
+  },
+  "apply": {
+    "title": "📝 Sertifikatsiyaga ariza",
+    "selectedProgram": "Tanlangan dastur: {{name}}",
+    "progressLabel": "Ariza bosqichlari",
+    "signInRequired": "Ariza yuborish uchun tizimga kiring",
+    "signInNote": "Arizani saqlash uchun tizimga kirishingiz kerak.",
+    "noProgram": "Avval dasturni tanlang",
+    "next": "Keyingi →",
+    "backStep": "Orqaga",
+    "submit": "Arizani yuborish",
+    "submitSuccess": "Arizangiz qabul qilindi va koʻrib chiqishga yuborildi",
+    "submitError": "Arizani yuborib boʻlmadi. Iltimos, qayta urinib koʻring.",
+    "steps": {
+      "details": "Maʼlumotlar",
+      "documents": "Hujjatlar",
+      "done": "Yuborildi"
+    },
+    "fields": {
+      "fullName": "Toʻliq ismingiz",
+      "phone": "Telefon raqam",
+      "email": "Email",
+      "occupation": "Kasb/lavozim",
+      "experience": "Tajriba (yillar)"
+    },
+    "validation": {
+      "fullName": "Ism kamida 2 ta belgidan iborat boʻlsin",
+      "phone": "Toʻgʻri telefon raqam kiriting",
+      "email": "Toʻgʻri email manzil kiriting"
+    },
+    "documents": {
+      "title": "Hujjatlar",
+      "note": "Hujjat nomlarini koʻrsating. Haqiqiy fayllar ariza koʻrib chiqilayotganda soʻraladi — hozircha fayllar saqlanmaydi.",
+      "pick": "Hujjat tanlash",
+      "formats": "PDF, JPG yoki PNG",
+      "intendLabel": "Taqdim etiladigan hujjatlar",
+      "listLabel": "Tanlangan hujjatlar",
+      "remove": "{{name}} ni olib tashlash"
+    },
+    "done": {
+      "title": "Ariza koʻrib chiqishga yuborildi",
+      "body": "Arizangiz qabul qilindi va koʻrib chiqilmoqda. Bu avtomatik tasdiq emas — natija bildirishnomalaringizda eʼlon qilinadi.",
+      "back": "Orqaga qaytish"
+    }
+  },
+  "registry": {
+    "title": "🔍 Sertifikatsiya roʻyxati",
+    "subtitle": "Sertifikatlangan shaxs yoki tashkilotni qidiring",
+    "searchLabel": "Roʻyxatdan qidirish",
+    "searchPlaceholder": "Ism yoki sertifikat nomi...",
+    "count": "{{count}} natija",
+    "count_one": "{{count}} natija",
+    "count_other": "{{count}} natija",
+    "noMatch": "Qidiruvga mos sertifikat topilmadi",
+    "issued": "Berilgan: {{date}}",
+    "verified": "Tasdiqlangan",
+    "unnamed": "Nomsiz sertifikat",
+    "emptyTitle": "Roʻyxat hozircha boʻsh",
+    "empty": "Hali birorta sertifikat berilmagan. Sertifikatlar berilgach, ular shu yerda haqiqiy maʼlumot bilan koʻrinadi."
+  },
+  "verify": {
+    "title": "📱 Sertifikatni tekshirish",
+    "prompt": "Sertifikat raqamini yoki kodini kiriting",
+    "codeLabel": "Sertifikat kodi",
+    "placeholder": "IMKON-CERT-2026-XXXX",
+    "check": "Tekshirish",
+    "scanQr": "QR kodni skanerlash",
+    "qrPending": "Kamera orqali QR skanerlash hozircha mavjud emas — kodni qoʻlda kiriting.",
+    "errorTitle": "Tekshirishda xatolik",
+    "status": {
+      "valid": { "title": "Sertifikat haqiqiy", "desc": "Bu sertifikat tasdiqlangan va amal qiladi." },
+      "expired": { "title": "Sertifikat muddati oʻtgan", "desc": "Bu sertifikat tasdiqlangan, lekin amal qilish muddati tugagan." },
+      "unverified": { "title": "Sertifikat tasdiqlanmagan", "desc": "Bu sertifikat topildi, lekin hali tasdiqlanmagan." },
+      "not_found": { "title": "Sertifikat topilmadi", "desc": "Bunday kodli sertifikat topilmadi. Iltimos, kodni qayta tekshiring." }
+    },
+    "fields": {
+      "holder": "Egasi",
+      "type": "Turi",
+      "issuer": "Bergan tashkilot",
+      "issuedAt": "Berilgan sana",
+      "expiresAt": "Amal qiladi"
+    }
+  },
+  "states": {
+    "loading": "Yuklanmoqda…",
+    "errorTitle": "Maʼlumotni yuklab boʻlmadi",
+    "retry": "Qayta urinish"
+  }
+}

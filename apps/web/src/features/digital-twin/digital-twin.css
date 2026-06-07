@@ -35,3 +35,22 @@
 .twin-btn-outline { background: white; color: var(--twin-700); border: 1.5px solid var(--twin-300); }
 .twin-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--twin-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
 @media (max-width: 768px) { .twin-hero-title { font-size: 1.4rem; } .twin-grid { grid-template-columns: 1fr; } }
+
+/* ── Accessibility ── */
+.twin-sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+/* Visible keyboard focus on all interactive twin elements (WCAG 2.4.7). */
+.twin-card:focus-visible,
+.twin-btn:focus-visible,
+.twin-back:focus-visible,
+.twin-switch:focus-visible {
+  outline: 3px solid var(--twin-700);
+  outline-offset: 2px;
+}
+.twin-switch { display: inline-flex; align-items: center; }
+@media (prefers-reduced-motion: reduce) {
+  .twin-card, .twin-btn, .twin-switch, .twin-switch span { transition: none !important; }
+  .twin-card:hover, .twin-btn-primary:hover { transform: none !important; }
+}

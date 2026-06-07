@@ -1,1 +1,171 @@
-﻿{}
+{
+  "hero": {
+    "badge": "Estate plan",
+    "title": "Will & Estate Planning",
+    "subtitle": "Preparing your family's future — with peace and dignity. At your own pace, in your own time. Save and come back.",
+    "will_cta": "Will",
+    "directives_cta": "Medical directives"
+  },
+  "intro": {
+    "body": "This page is dedicated to life's most sensitive topics. There is no rush. Save and return whenever you like. Begin when you are ready.",
+    "quote": "\"Preparation is the greatest sign of love for those you cherish.\" 💜"
+  },
+  "sections": {
+    "title": "Plan sections",
+    "items": {
+      "0": { "title": "Will", "desc": "Formalize your property and wishes" },
+      "1": { "title": "Advance directives", "desc": "Medical decisions if you cannot speak" },
+      "2": { "title": "Special needs trust", "desc": "Financial protection for family members with disabilities" },
+      "3": { "title": "Digital legacy", "desc": "Online accounts and digital assets" },
+      "4": { "title": "Guardianship continuity", "desc": "A plan for those in your care" },
+      "5": { "title": "Funeral arrangements", "desc": "Your wishes — optional" }
+    }
+  },
+  "will": {
+    "title": "Create a will",
+    "subtitle": "Step by step, a gentle path. Mark each step as you go.",
+    "progress_label": "Will steps",
+    "sign_in": "Sign in to save your steps",
+    "error": "Could not load steps",
+    "steps": {
+      "1": { "title": "Introduction", "desc": "What a will is and why it matters" },
+      "2": { "title": "About you", "desc": "Personal information" },
+      "3": { "title": "Your family", "desc": "Family members and relationships" },
+      "4": { "title": "Your property", "desc": "Real estate, bank, vehicles" },
+      "5": { "title": "Your wishes", "desc": "Who inherits what" },
+      "6": { "title": "Special situations", "desc": "Extra provisions for family members with disabilities" },
+      "7": { "title": "Executor", "desc": "Who will carry out the will" },
+      "8": { "title": "Guardianship", "desc": "Minors and dependents" },
+      "9": { "title": "Funeral wishes", "desc": "Optional — if you wish" },
+      "10": { "title": "Review", "desc": "Check all decisions" },
+      "11": { "title": "Formalization", "desc": "Witness, notary, storage" }
+    }
+  },
+  "directives": {
+    "title": "Advance medical directives",
+    "subtitle": "If you cannot speak — let your wishes be known",
+    "sign_in": "Sign in to save your choices",
+    "error": "Could not load",
+    "items": {
+      "0": { "title": "Living will", "desc": "End-of-life medical decisions — resuscitation, life support, palliative care" },
+      "1": { "title": "Medical power of attorney", "desc": "Who decides for you — a trusted person" },
+      "2": { "title": "Place of care", "desc": "Home or hospital — where you wish to receive care" },
+      "3": { "title": "Organ donation", "desc": "Opt-in or opt-out — with religious considerations" }
+    }
+  },
+  "digital": {
+    "title": "Digital legacy",
+    "subtitle": "Mark a plan for your online accounts",
+    "sign_in": "Sign in to save your plan",
+    "error": "Could not load",
+    "planned": "Plan marked",
+    "unplanned": "Not set",
+    "items": {
+      "0": { "platform": "IMKON account" },
+      "1": { "platform": "Social networks" },
+      "2": { "platform": "Email" },
+      "3": { "platform": "Cloud storage" },
+      "4": { "platform": "Cryptocurrency" }
+    }
+  },
+  "documents": {
+    "title": "My documents",
+    "subtitle": "Will, directives and other documents",
+    "add": "Add",
+    "add_title": "Add document",
+    "sign_in": "Sign in to see your documents",
+    "error": "Could not load documents",
+    "empty": "No documents yet. Add your first one.",
+    "open": "Open",
+    "delete_aria": "Delete document",
+    "field_title": "Title",
+    "field_type": "Type",
+    "field_status": "Status",
+    "field_notes": "Note",
+    "field_file": "File (optional)",
+    "file_hint": "PDF or image, max 15 MB. Files are stored privately and securely.",
+    "confirm_delete_title": "Delete document",
+    "confirm_delete_desc": "This action cannot be undone."
+  },
+  "doc_types": {
+    "will": "Will",
+    "advance_directive": "Advance directive",
+    "trust": "Trust",
+    "power_of_attorney": "Power of attorney",
+    "guardianship": "Guardianship",
+    "digital_legacy": "Digital legacy",
+    "funeral_wishes": "Funeral wishes",
+    "other": "Other"
+  },
+  "doc_statuses": {
+    "draft": "Draft",
+    "in_review": "In review",
+    "final": "Final"
+  },
+  "legal": {
+    "title": "Legal review",
+    "subtitle": "Mark your preferred level",
+    "sign_in": "Sign in to save your choice",
+    "error": "Could not load",
+    "selected": "Selected",
+    "pending": "Note: the partner-lawyer network is not live yet. Your choice is saved, and we will contact you when the network is active. No payment is taken at this time.",
+    "tiers": {
+      "free": { "title": "Free review", "desc": "For low-income users — IMKON partner lawyers" },
+      "standard": { "title": "Standard review", "desc": "Review of will and advance directives" },
+      "full": { "title": "Full plan", "desc": "All documents, trust, power of attorney, guardianship" }
+    }
+  },
+  "notes": {
+    "title": "Personal notes",
+    "subtitle": "A message or instructions for your family",
+    "placeholder": "Write here..."
+  },
+  "grief": {
+    "title": "Grief support",
+    "subtitle": "For those who have lost loved ones — you are not alone",
+    "call_aria": "Call the crisis line: {{num}}",
+    "types": {
+      "crisis": "Urgent",
+      "group": "Group",
+      "special": "Special",
+      "individual": "Individual"
+    },
+    "items": {
+      "0": { "title": "24/7 psychological support line", "desc": "Available around the clock — professional psychologist" },
+      "1": { "title": "Grief support group", "desc": "Shared experience — mutual support", "contact": "Every Saturday 16:00" },
+      "2": { "title": "Grief support for children", "desc": "Age-appropriate approach and professional help", "contact": "Register" },
+      "3": { "title": "Online counseling — psychologist", "desc": "Private sessions — accessible for people with disabilities", "contact": "Get in touch" }
+    }
+  },
+  "cultural": {
+    "title": "Cultural and religious respect",
+    "body": "This module respects Islamic inheritance law. Options consistent with both civil law and Sharia are provided. Every tradition and belief is valued. All information is kept confidential."
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete"
+  },
+  "a11y": {
+    "completed": "completed",
+    "not_completed": "not completed"
+  },
+  "toasts": {
+    "saved": "Saved",
+    "notes_saved": "Note saved",
+    "doc_created": "Document saved",
+    "doc_updated": "Document updated",
+    "doc_deleted": "Document deleted"
+  },
+  "errors": {
+    "sign_in_required": "Sign in to continue",
+    "save_failed": "Something went wrong while saving",
+    "notes_too_long": "Note is too long",
+    "doc_title_short": "Title is too short",
+    "doc_title_long": "Title is too long",
+    "doc_failed": "Could not complete the action",
+    "file_too_large": "File is too large (max 15 MB)",
+    "file_type": "File type is not supported",
+    "file_open": "Could not open the file"
+  }
+}

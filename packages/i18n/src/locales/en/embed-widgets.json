@@ -1,1 +1,130 @@
-﻿{}
+{
+  "title": "IMKON Widgets",
+  "subtitle": "Create embeddable widgets and place IMKON content on your own website.",
+  "auth": {
+    "title": "Sign in required",
+    "description": "Sign in to create and manage your embed widgets."
+  },
+  "create": {
+    "title": "Create a widget",
+    "typeLabel": "Widget type",
+    "button": "Create",
+    "successHint": "A unique public key is generated for each widget."
+  },
+  "types": {
+    "vacancies": {
+      "name": "Vacancies",
+      "description": "Show accessible job openings from IMKON."
+    },
+    "events": {
+      "name": "Events",
+      "description": "Show upcoming accessible events and webinars."
+    },
+    "courses": {
+      "name": "Courses",
+      "description": "Show published IMKON Academy courses."
+    },
+    "campaigns": {
+      "name": "Campaigns",
+      "description": "Show active community support campaigns."
+    },
+    "accessibility-checker": {
+      "name": "Accessibility checker",
+      "description": "An interactive tool visitors can use to check accessibility."
+    }
+  },
+  "list": {
+    "title": "Your widgets",
+    "empty": "You have no widgets yet. Create one above.",
+    "retry": "Try again",
+    "active": "Active",
+    "inactive": "Disabled",
+    "enable": "Enable widget",
+    "disable": "Disable widget",
+    "delete": "Delete widget",
+    "select": "Configure {{name}} widget"
+  },
+  "preview": {
+    "title": "Live preview",
+    "loading": "Loading preview…",
+    "error": "Could not load preview content.",
+    "empty": "No content available to preview yet.",
+    "poweredBy": "Powered by IMKON",
+    "accessibilityChecker": "Visitors can check how accessible your site is — free.",
+    "accessibilityCta": "Check accessibility",
+    "interactiveNote": "This is an interactive tool; the preview shows its appearance only.",
+    "interactive": "Interactive widget"
+  },
+  "configure": {
+    "title": "Configure",
+    "titleField": "Widget title",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeAuto": "Automatic",
+    "size": "Size",
+    "sizeSmall": "Small (280px)",
+    "sizeMedium": "Medium (320px)",
+    "sizeLarge": "Large (400px)",
+    "sizeResponsive": "Responsive (100%)",
+    "limit": "Items to show",
+    "lang": "Language"
+  },
+  "snippet": {
+    "previewOnly": "Preview only: the public serving endpoint is not deployed yet, so this snippet will not render live content until it is enabled.",
+    "formatLabel": "Snippet format",
+    "iframe": "iframe",
+    "script": "Script",
+    "codeLabel": "Embed code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyError": "Copy failed",
+    "copiedAnnounce": "Embed code copied to clipboard.",
+    "copyErrorAnnounce": "Could not copy. Please select the code and copy manually.",
+    "keyLabel": "Public key"
+  },
+  "analytics": {
+    "title": "Analytics",
+    "emptyTitle": "No data yet",
+    "emptyHint": "Analytics will appear here once widgets are served on live pages."
+  },
+  "partner": {
+    "cardTitle": "Become a partner",
+    "cardDescription": "Partner with IMKON for custom branding and dedicated widgets.",
+    "cta": "Submit an inquiry",
+    "title": "Partnership inquiry",
+    "description": "Tell us about your organization and we will get in touch.",
+    "orgName": "Organization name",
+    "contactName": "Contact name",
+    "email": "Email",
+    "phone": "Phone (optional)",
+    "message": "Message (optional)",
+    "submit": "Send inquiry",
+    "cancel": "Cancel",
+    "success": "Your inquiry was sent. We will be in touch.",
+    "error": "Could not send your inquiry. Please try again.",
+    "invalidOrg": "Enter a valid organization name.",
+    "invalidName": "Enter a valid contact name.",
+    "invalidEmail": "Enter a valid email address."
+  },
+  "deleteDialog": {
+    "title": "Delete widget",
+    "description": "This permanently removes the widget configuration.",
+    "confirm": "Delete the \"{{name}}\" widget? This cannot be undone.",
+    "cancel": "Cancel",
+    "delete": "Delete"
+  },
+  "toasts": {
+    "created": "Widget created.",
+    "saved": "Settings saved.",
+    "enabled": "Widget enabled.",
+    "disabled": "Widget disabled.",
+    "deleted": "Widget deleted."
+  },
+  "errors": {
+    "load": "Could not load your widgets.",
+    "create": "Could not create the widget.",
+    "update": "Could not save changes.",
+    "delete": "Could not delete the widget."
+  }
+}

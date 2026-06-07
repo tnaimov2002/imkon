@@ -1,1 +1,145 @@
-﻿{}
+{
+  "common": {
+    "som": "so'm",
+    "retry": "Qayta urinish",
+    "back": "Orqaga",
+    "done": "Tayyor"
+  },
+  "hero": {
+    "badge": "Hunarmandchilik",
+    "title": "IMKON Hunarmandchilik Bozori",
+    "subtitle": "Nogiron ustalar tomonidan yaratilgan an'anaviy o'zbek hunarmandchiligi va zamonaviy asarlar. Har bir xarid — bir hayotni qo'llab-quvvatlaydi va an'anani saqlab qoladi.",
+    "cta_shop": "Asarlarni ko'rish",
+    "cta_become": "Usta bo'lish"
+  },
+  "impact": {
+    "sellers": "Tasdiqlangan ustalar",
+    "items": "Mavjud asarlar",
+    "regions": "Hududlar"
+  },
+  "catalog": {
+    "heading": "Tanlangan asarlar",
+    "filter_label": "Hunar bo'yicha saralash",
+    "all": "Barchasi",
+    "buy": "Sotib olish",
+    "handmade": "Qo'lda ishlangan",
+    "add_favorite": "Saralanganlarga qo'shish",
+    "remove_favorite": "Saralanganlardan olib tashlash",
+    "loading": "Asarlar yuklanmoqda…",
+    "error_title": "Katalogni yuklab bo'lmadi",
+    "error_message": "Internet aloqasini tekshirib, qayta urinib ko'ring.",
+    "empty_title": "Hozircha asarlar yo'q",
+    "empty_message": "Ustalar asarlari qo'shilishi bilan shu yerda ko'rinadi.",
+    "empty_filter_title": "Bu hunarda hozircha asar yo'q",
+    "empty_filter_message": "Boshqa hunar toifasini tanlab ko'ring."
+  },
+  "craft": {
+    "textiles": "To'qimachilik",
+    "ceramics": "Kulolchilik",
+    "handicraft": "Hunarmandchilik",
+    "metalwork": "Metallsozlik",
+    "woodwork": "Yog'ochsozlik",
+    "paintings": "Rassomchilik",
+    "jewelry": "Zargarlik",
+    "other": "Boshqa"
+  },
+  "sellers": {
+    "heading": "Ustalar va kooperativlar",
+    "verified": "Tasdiqlangan",
+    "product_count": "{{count}} ta asar",
+    "product_count_plural": "{{count}} ta asar"
+  },
+  "buy": {
+    "title": "Buyurtma berish",
+    "quantity": "Miqdori",
+    "notes": "Ustaga izoh (ixtiyoriy)",
+    "notes_placeholder": "Yetkazib berish, maxsus so'rovlar…",
+    "total": "Jami",
+    "payment_pending_note": "Buyurtmangiz «kutilmoqda» holatida qayd etiladi. To'lov buyurtma tasdiqlangach usta bilan alohida kelishiladi — bu yerda to'lov olinmaydi.",
+    "confirm": "Buyurtma berish",
+    "submitting": "Buyurtma berilmoqda…",
+    "order_recorded": "Buyurtma qayd etildi",
+    "success_title": "Buyurtma berildi",
+    "success_body": "Buyurtmangiz «kutilmoqda» holatida qayd etildi. Usta to'lov va yetkazib berishni kelishish uchun siz bilan bog'lanadi.",
+    "order_ref": "Buyurtma raqami: {{id}}"
+  },
+  "commission": {
+    "title_heading": "Maxsus buyurtma",
+    "subtitle": "Ustadan yagona asar buyurtma qiling",
+    "steps_label": "Buyurtma bosqichlari",
+    "step": {
+      "request": "So'rov",
+      "review": "Ko'rib chiqish",
+      "agreement": "Kelishuv",
+      "crafting": "Ishlash",
+      "delivery": "Topshirish"
+    },
+    "craft": {
+      "textiles": {
+        "label": "To'qimachilik buyurtmasi",
+        "desc": "Gilam, suzani, atlas — o'lcham va ranglarga qarab"
+      },
+      "ceramics": {
+        "label": "Kulolchilik buyurtmasi",
+        "desc": "Maxsus naqsh va o'lchamdagi sopol buyumlar"
+      },
+      "jewelry": {
+        "label": "Zargarlik buyurtmasi",
+        "desc": "Shaxsiy dizayndagi kumush va oltin buyumlar"
+      },
+      "art": {
+        "label": "San'at buyurtmasi",
+        "desc": "Portret, manzara, mavzuli rasm"
+      }
+    },
+    "start": "Boshlash",
+    "selected": "Tanlangan hunar: {{craft}}",
+    "field_title": "So'rovingiz sarlavhasi",
+    "field_description": "Nima kerakligini yozing",
+    "description_placeholder": "O'lcham, ranglar, materiallar, muddat…",
+    "title_invalid": "Kamida 3 ta belgidan iborat sarlavha kiriting.",
+    "submit": "So'rov yuborish",
+    "submitting": "Yuborilmoqda…",
+    "submitted": "Buyurtma so'rovi yuborildi",
+    "success_title": "So'rov yuborildi",
+    "success_body": "Buyurtma so'rovingiz qayd etildi va usta ko'rib chiqishini kutmoqda. Tafsilotlarni kelishish uchun siz bilan bog'lanishadi.",
+    "request_ref": "So'rov raqami: {{id}}",
+    "new_request": "Yangi so'rov"
+  },
+  "patron": {
+    "heading": "Homiylik dasturi",
+    "subtitle": "Usta ishini qo'llab-quvvatlang",
+    "body": "Ustani qo'llab-quvvatlashga qiziqishingizni bildiring. Qiziqishingizni qayd etamiz va jamoa a'zosi qanday yordam berish mumkinligi bo'yicha bog'lanadi.",
+    "cta": "Homiy sifatida qiziqish bildirish"
+  },
+  "apprenticeship": {
+    "heading": "Shogirdlik dasturi",
+    "subtitle": "Ustadan o'rganing — an'anani davom ettiring",
+    "body": "Ustadan hunar o'rganishga qiziqasizmi? Qiziqishingizni qayd eting, biz mavjud o'rinlar bo'yicha bog'lanamiz.",
+    "cta": "Shogirdlikka ariza berish"
+  },
+  "become": {
+    "heading": "Siz ham usta bo'lishingiz mumkin",
+    "body": "Agar nogiron hunarmand bo'lsangiz, IMKON platformasida asarlaringizni sotishga qiziqish bildiring.",
+    "cta": "Usta sifatida ro'yxatdan o'tish"
+  },
+  "interest": {
+    "recorded": "Qiziqishingiz qayd etildi — tez orada bog'lanamiz.",
+    "received": "Qiziqish qabul qilindi",
+    "failed": "Qiziqishingizni qayd etib bo'lmadi. Qayta urinib ko'ring.",
+    "patron_detail": "Ustaning homiysi bo'lishga qiziqaman.",
+    "apprenticeship_detail": "Shogirdlik dasturiga qo'shilishga qiziqaman.",
+    "become_detail": "Usta-sotuvchi sifatida ro'yxatdan o'tishga qiziqaman."
+  },
+  "errors": {
+    "sign_in_required": "Davom etish uchun tizimga kiring.",
+    "not_favoritable": "Bu mahsulotni hozircha saralanganlarga qo'shib bo'lmaydi.",
+    "favorite": "Saralanganlarni yangilab bo'lmadi. Qayta urinib ko'ring.",
+    "order": "Buyurtmani berib bo'lmadi. Qayta urinib ko'ring.",
+    "commission": "So'rovni yuborib bo'lmadi. Qayta urinib ko'ring."
+  },
+  "toasts": {
+    "added_favorite": "Saralanganlarga qo'shildi",
+    "removed_favorite": "Saralanganlardan olib tashlandi"
+  }
+}

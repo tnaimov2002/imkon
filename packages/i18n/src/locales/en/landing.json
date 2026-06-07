@@ -4,7 +4,11 @@
     "partners": "Partners",
     "help": "Help",
     "sign_in": "Sign In",
-    "sign_up": "Sign Up"
+    "sign_up": "Sign Up",
+    "main_aria": "Main navigation",
+    "mobile_aria": "Mobile navigation",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu"
   },
   "hero": {
     "headline": "Equal opportunities for every person",
@@ -16,7 +20,13 @@
     "people": "Persons with disabilities in Uzbekistan",
     "modules": "Integrated modules",
     "ai": "AI assistant",
-    "languages": "UZ · UZ-Cyrl · RU · EN"
+    "languages": "UZ · UZ-Cyrl · RU · EN",
+    "section_aria": "Platform statistics",
+    "loading": "Loading",
+    "total_users": "Registered users",
+    "jobs_placed": "Jobs placed",
+    "courses_completed": "Courses completed",
+    "support_resolved": "Support requests resolved"
   },
   "modules_section": {
     "heading": "One platform — five directions",
@@ -97,7 +107,9 @@
     "f5_desc": "Translates content to simple language or other languages"
   },
   "partners": {
-    "heading": "Partners and supporters",
+    "heading": "Institutions we aim to collaborate with",
+    "sub": "We are working toward partnerships with the following organizations",
+    "note": "Note: this list reflects intended partners; it will be updated with real logos once partnerships are confirmed.",
     "p1": "Ministry of Employment and Poverty Reduction",
     "p2": "Ministry of Health",
     "p3": "Ministry of Digital Technologies",
@@ -142,6 +154,8 @@
     "cookies": "Cookie Policy",
     "accessibility_statement": "Accessibility Statement",
     "made_in": "Made in Bukhara",
+    "social_telegram": "Telegram",
+    "opens_new_window": "opens in a new window",
     "copyright": "© {{year}} IMKON. All rights reserved."
   }
 }

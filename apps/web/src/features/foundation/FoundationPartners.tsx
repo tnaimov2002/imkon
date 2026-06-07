@@ -1,35 +1,68 @@
-import { ArrowLeft } from 'lucide-react';
-interface Props { onBack: () => void; }
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ArrowLeft, Handshake, Info } from 'lucide-react';
+import { PartnershipInquiryDialog } from './FoundationFormDialogs';
+
+interface Props {
+  onBack: () => void;
+}
+
+const TIER_KEYS = ['bronze', 'silver', 'gold', 'platinum'] as const;
+const TIER_EMOJI: Record<(typeof TIER_KEYS)[number], string> = {
+  bronze: '🥉',
+  silver: '🥈',
+  gold: '🥇',
+  platinum: '💎',
+};
+
 export function FoundationPartners({ onBack }: Props) {
-  return (<div><button className="fnd-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-    <h1 className="fnd-section-title" style={{ fontSize: '1.3rem', marginBottom: '1rem' }}>🤝 Korporativ hamkorlik</h1>
-    <div className="fnd-section"><h2 className="fnd-section-title" style={{ fontSize: '0.95rem' }}>🏅 Hamkorlik darajalari</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: '0.75rem' }}>
-        {[{ tier: '🥉 Bronza', range: '$5,000-$15,000/yil', features: ['Logotip fondning saytda','Yillik hisobotda eslatish','Tadbirlarga taklif'] },
-          { tier: '🥈 Kumush', range: '$15,000-$50,000/yil', features: ['Bronza + Featured joylashtirish','Hamkorlik kontenti','Choraklik ta\'sir hisobotlari'] },
-          { tier: '🥇 Oltin', range: '$50,000-$200,000/yil', features: ['Kumush + Ko\'rgazmali joylashtirish','Hamkorlikda ishlab chiqilgan dasturlar','PR imkoniyatlari'] },
-          { tier: '💎 Platina', range: '$200,000+/yil', features: ['Oltin + Nomlangan dastur homiylik','Kengash kuzatuvchisi','Strategik hamkorlik'] },
-        ].map(t => (
-          <div key={t.tier} style={{ background: 'white', borderRadius: '16px', padding: '1rem', border: '1.5px solid #f3f4f6' }}>
-            <div style={{ fontWeight: 800, fontSize: '1rem', marginBottom: '0.1rem' }}>{t.tier}</div>
-            <div style={{ fontSize: '0.72rem', color: '#be185d', fontWeight: 600, marginBottom: '0.4rem' }}>{t.range}</div>
-            {t.features.map(f => <div key={f} style={{ fontSize: '0.72rem', color: '#6b7280', marginBottom: '0.1rem' }}>✓ {f}</div>)}
-          </div>))}
+  const { t } = useTranslation('foundation');
+  const [inquiryOpen, setInquiryOpen] = useState(false);
+
+  return (
+    <div>
+      <button type="button" className="fnd-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('common.back')}
+      </button>
+      <h1 className="fnd-page-title">🤝 {t('partners.title')}</h1>
+      <p className="fnd-page-sub">{t('partners.subtitle')}</p>
+
+      {/* Partnership tiers — presentation content (program descriptions), not fabricated data */}
+      <section aria-labelledby="fnd-tiers-heading" className="fnd-section">
+        <h2 id="fnd-tiers-heading" className="fnd-section-title">🏅 {t('partners.tiers_title')}</h2>
+        <div className="fnd-card-grid">
+          {TIER_KEYS.map((tier) => (
+            <div key={tier} className="fnd-tier-card">
+              <div className="fnd-tier-card__name">
+                <span aria-hidden="true">{TIER_EMOJI[tier]} </span>{t(`partners.tiers.${tier}.name`)}
+              </div>
+              <div className="fnd-tier-card__range">{t(`partners.tiers.${tier}.range`)}</div>
+              <ul className="fnd-tier-card__features">
+                {(t(`partners.tiers.${tier}.features`, { returnObjects: true }) as string[]).map((f) => (
+                  <li key={f}>{f}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Honest: we do not fabricate a current-partners roster */}
+      <section aria-labelledby="fnd-current-partners" className="fnd-section">
+        <h2 id="fnd-current-partners" className="fnd-section-title">🏢 {t('partners.current_title')}</h2>
+        <div className="fnd-notice">
+          <Info size={18} aria-hidden="true" />
+          <p>{t('partners.current_pending')}</p>
+        </div>
+      </section>
+
+      <div className="fnd-section-foot">
+        <button type="button" className="fnd-btn fnd-btn-primary" onClick={() => setInquiryOpen(true)}>
+          <Handshake size={16} aria-hidden="true" /> {t('partners.inquiry_cta')}
+        </button>
       </div>
+
+      <PartnershipInquiryDialog isOpen={inquiryOpen} onClose={() => setInquiryOpen(false)} />
     </div>
-    <div className="fnd-section"><h2 className="fnd-section-title" style={{ fontSize: '0.95rem' }}>🏢 Joriy hamkorlar</h2>
-      {[{ name: 'TechPro LLC', tier: '🥇 Oltin', since: '2025', contribution: '$80,000' },
-        { name: 'Uzbekistan Airways', tier: '🥈 Kumush', since: '2025', contribution: '$25,000' },
-        { name: 'NBU Bank', tier: '💎 Platina', since: '2024', contribution: '$250,000' },
-        { name: 'Artel Electronics', tier: '🥉 Bronza', since: '2026', contribution: '$10,000' },
-        { name: 'IT Park Tashkent', tier: '🥈 Kumush', since: '2025', contribution: '$30,000' },
-      ].map(p => (
-        <div key={p.name} style={{ background: 'white', borderRadius: '12px', padding: '0.75rem', border: '1.5px solid #f3f4f6', marginBottom: '0.4rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div><div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{p.name}</div>
-            <div style={{ fontSize: '0.72rem', color: '#6b7280' }}>{p.tier} · {p.since} yildan</div></div>
-          <div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#be185d' }}>{p.contribution}</div>
-        </div>))}
-    </div>
-    <button className="fnd-btn fnd-btn-primary" style={{ width: '100%' }}>📧 Hamkorlik uchun murojaat qilish</button>
-  </div>);
+  );
 }

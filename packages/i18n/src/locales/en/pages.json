@@ -7,7 +7,10 @@
     "question": "Was this page helpful?",
     "yes": "Yes",
     "no": "No",
-    "thanks": "Thank you for your feedback!"
+    "yes_aria": "Yes, this page was helpful",
+    "no_aria": "No, this page was not helpful",
+    "thanks": "Thank you for your feedback!",
+    "error": "Could not send your feedback. Please try again."
   },
   "share": {
     "label": "Share",
@@ -54,28 +57,78 @@
   },
   "careers": {
     "title": "Careers",
-    "subtitle": "Join the IMKON team",
+    "subtitle": "Want to make a social impact through technology? Join the IMKON team!",
     "filter_all": "All",
     "filter_remote": "Remote",
     "filter_pwd": "PWD priority",
-    "apply": "Apply"
+    "apply": "Submit application",
+    "open_positions": "Open positions",
+    "none_title": "No open positions right now",
+    "none_body": "There are currently no published vacancies. If you'd like to join the team, send a spontaneous application and we'll reach out when a suitable role opens.",
+    "apply_spontaneous": "Send a spontaneous application",
+    "apply_desc": "Tell us about yourself and the area you'd like to work in.",
+    "apply_success_title": "Application received!",
+    "apply_success_body": "Thank you. We'll be in touch if a suitable role opens up."
   },
   "press": {
     "title": "Press",
-    "subtitle": "News, press releases and media contacts"
+    "subtitle": "Press releases, media materials and interview requests",
+    "kit_heading": "Press kit",
+    "kit_sub": "Want to write about IMKON? You can use the materials below.",
+    "kit_about_title": "About the organization",
+    "kit_media_title": "Logo and media",
+    "kit_interview_title": "Interview request",
+    "kit_interview_desc": "To arrange a conversation with the IMKON team",
+    "kit_interview_cta": "Send request",
+    "kit_preparing": "These materials are being prepared and will be available soon.",
+    "facts_heading": "Key facts",
+    "releases_heading": "Press releases",
+    "empty": "No press releases have been published yet.",
+    "load_error": "Could not load press releases. Please try again.",
+    "contact_heading": "Press contact",
+    "contact_sub": "Are you a journalist or blogger who wants to write about IMKON?"
   },
   "help": {
     "title": "Help Center",
-    "subtitle": "Guides on how to use the IMKON platform",
+    "subtitle": "Detailed guides on how to use the IMKON platform",
     "search_placeholder": "Type your question...",
     "all_categories": "All",
-    "no_results": "Nothing found",
-    "still_need_help": "Didn't find an answer?"
+    "no_results": "Nothing found. Please try different words or",
+    "empty": "No help articles have been published yet. For questions, please",
+    "still_need_help": "Didn't find an answer?",
+    "still_need_help_sub": "Our team is ready to help — reach out with any question or issue.",
+    "back_to_list": "Back to articles",
+    "all_articles": "All articles ({{count}})",
+    "search_results": "Results for \"{{query}}\" ({{count}})",
+    "load_error": "Could not load articles. Please try again.",
+    "category": {
+      "getting_started": "Getting started",
+      "education": "Education module",
+      "employment": "Employment module",
+      "health": "Health module",
+      "social": "Social support",
+      "account": "Account & security",
+      "accessibility": "Accessibility"
+    }
   },
   "faq": {
     "title": "Frequently Asked Questions",
     "subtitle": "The most common questions and answers about the IMKON platform",
-    "search_placeholder": "Search questions..."
+    "search_placeholder": "Search questions...",
+    "categories_label": "FAQ categories",
+    "search_results": "Results for \"{{query}}\" ({{count}})",
+    "load_error": "Could not load questions. Please try again.",
+    "empty": "No questions have been published yet. For help, please",
+    "no_results": "Nothing found. Please try different words or",
+    "category": {
+      "general": "General",
+      "education": "Education module",
+      "employment": "Employment module",
+      "health": "Health module",
+      "social": "Social support",
+      "account": "Account management",
+      "accessibility_settings": "Accessibility settings"
+    }
   },
   "contact": {
     "title": "Contact Us",
@@ -117,6 +170,9 @@
     "view_all": "View all",
     "loading": "Loading...",
     "error": "An error occurred",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "close": "Close",
     "minutes_read": "{{count}} min read"
   }
 }

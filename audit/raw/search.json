@@ -116,5 +116,52 @@
       "suggestedFix": "Remove unused imports. When wiring real Supabase search, use Loader2 to render an actual loading state during query fetch."
     }
   ],
-  "summary": "SuperSearch is the platform-wide global search modal (opened from the dashboard header, Ctrl+K) and is entirely backed by a 24-record hardcoded mock index (CONTENT_INDEX) plus a static 'trending' list — no Supabase data layer exists at all, so real courses, jobs, events and products are never searchable and there are no loading/error states. The microphone 'Voice search' button is a dead control with no handler, and Enter-key selection does a full window.location reload that breaks SPA navigation. Accessibility gaps are concrete: no combobox/listbox ARIA wiring for arrow navigation, no focus trap or focus restoration in the dialog, and no aria-live for async result counts. i18n is broken for this surface — the search.* t() keys are missing from all locale files so hardcoded Uzbek fallbacks always render, and many strings bypass t() entirely."
+  "summary": "SuperSearch is the platform-wide global search modal (opened from the dashboard header, Ctrl+K) and is entirely backed by a 24-record hardcoded mock index (CONTENT_INDEX) plus a static 'trending' list — no Supabase data layer exists at all, so real courses, jobs, events and products are never searchable and there are no loading/error states. The microphone 'Voice search' button is a dead control with no handler, and Enter-key selection does a full window.location reload that breaks SPA navigation. Accessibility gaps are concrete: no combobox/listbox ARIA wiring for arrow navigation, no focus trap or focus restoration in the dialog, and no aria-live for async result counts. i18n is broken for this surface — the search.* t() keys are missing from all locale files so hardcoded Uzbek fallbacks always render, and many strings bypass t() entirely.",
+  "remediation": {
+    "status": "complete",
+    "dataLayer": "real (parallel federated supabaseAny selects across 10 public tables + synchronous static page-route index)",
+    "newFiles": [
+      "apps/web/src/features/search/searchApi.ts",
+      "apps/web/src/features/search/useSearchHooks.ts"
+    ],
+    "rewrittenFiles": [
+      "apps/web/src/features/search/SuperSearch.tsx",
+      "apps/web/src/features/search/search.css"
+    ],
+    "i18nFilled": [
+      "packages/i18n/src/locales/uz/common.json (search.* object)",
+      "packages/i18n/src/locales/uz-cyrl/common.json (search.* object)",
+      "packages/i18n/src/locales/ru/common.json (search.* object)",
+      "packages/i18n/src/locales/en/common.json (search.* object)"
+    ],
+    "tablesNowUsed": [
+      "courses",
+      "emp_vacancies",
+      "events",
+      "mk_products",
+      "hlth_facilities",
+      "doc_templates",
+      "soc_campaigns",
+      "podcast_episodes",
+      "tour_destinations",
+      "institutions"
+    ],
+    "resolved": {
+      "mock-data(CONTENT_INDEX)": "removed; federatedSearch() runs 10 parallel ilike-filtered queries (limit 5 each) + searchPageRoutes() static synchronous group; localized jsonb names (uz fallback); honest per-source error tolerance - a failed source is skipped silently with a DEV-only console.warn, never breaking the whole result set",
+      "mock-data(trending)": "trending terms now come from i18n search.trendingTerms (returnObjects array) per locale, presented as suggested searches; no fabricated analytics implied",
+      "fake-control(voice)": "Mic button wired to the REAL Web Speech API (SpeechRecognition, uz-UZ/ru-RU/en-US) via useVoiceSearch; honest isSupported flag - when unsupported the button is disabled and shows MicOff plus a translated not-supported label/title; real listening + error states surfaced; never a fake listening state",
+      "other(full reload)": "Enter / click now navigate via react-router useNavigate(result.path) - no window.location.href, no SPA reboot",
+      "perf(no debounce)": "250ms debounce (useDebounce) + requestSeq stale-response guard so out-of-order responses are ignored",
+      "a11y(combobox)": "input is role=combobox with aria-expanded/aria-controls/aria-activedescendant/aria-autocomplete; results are role=listbox with role=option + aria-selected; ArrowUp/Down/Home/End/Enter/Esc handled; active option scrollIntoView",
+      "a11y(focus trap)": "modal owns a Tab/Shift+Tab focus trap; input auto-focused on open; Escape closes",
+      "a11y(aria-live)": "polite aria-atomic live region announces the result count once searching settles",
+      "a11y(touch target)": "clear + voice icon buttons are 44x44 (.super-search-icon-btn) with AAA focus rings; reduced-motion disables entrance/pulse",
+      "i18n": "search.* object added to common in all 4 locales (uz-cyrl = Cyrillic of uz); all labels/empty/footer/sources via t(); ALSO repairs PodcastsPage previously-dead search.placeholder/search.label",
+      "other(unused imports)": "import set cleaned; Loader2 now used for the real loading state"
+    },
+    "sharedFilesTouched": "Only the four common.json locale files (search.* keys) - explicitly within search-feature i18n ownership per mission. The flat search string was unused via t() in app code (grep-verified), so converting it to an object is runtime-safe and non-breaking.",
+    "verification": "tsc --noEmit: 0 errors in search files (0 total across the whole app); eslint src/features/search: clean; all 4 common.json parse",
+    "remlog": "audit/raw/remlog-search.md",
+    "sharedRequests": "audit/raw/shared-requests-search.md (optional central server-side search RPC for ranking/typo-tolerance)"
+  }
 }

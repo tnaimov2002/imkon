@@ -1,13 +1,17 @@
 {
   "feature": "landing",
-  "routes": ["/"],
+  "routes": [
+    "/"
+  ],
   "files": [
     "apps/web/src/features/landing/LandingPage.tsx",
     "apps/web/src/features/landing/data/modules.ts"
   ],
   "dataLayer": "none",
   "tablesReferenced": [],
-  "tablesIntended": ["public.platform_statistics"],
+  "tablesIntended": [
+    "public.platform_statistics"
+  ],
   "findings": [
     {
       "file": "apps/web/src/features/landing/LandingPage.tsx",
@@ -98,5 +102,31 @@
       "suggestedFix": "Replace these internal <a href> with react-router <Link to>. Reserve raw <a> for true external links and in-page hash anchors."
     }
   ],
-  "summary": "The landing feature is a purely presentational marketing page (mounted at /, not /dashboard/*) with NO data layer: all content is static i18n strings plus a hardcoded MODULES config array, and impact statistics are inline literals where public.platform_statistics is the intended source. The most serious issues are fake/dead controls on conversion-critical surfaces: the 'Watch demo' final CTA button has no handler, the header 'Help' nav points to a non-existent #help anchor, and all three footer social links are href='#' placeholders. Secondary issues are placeholder partner tiles (TODO, no logos), a hardcoded Uzbek screen-reader announcement that ignores locale, an external-host developer photo pending Supabase migration, missing focus management on the mobile nav, and several internal links using raw anchors instead of react-router Link. No security/RLS exposure (no client data access); developer PII in source is the author's own intentional contact info."
+  "summary": "The landing feature is a purely presentational marketing page (mounted at /, not /dashboard/*) with NO data layer: all content is static i18n strings plus a hardcoded MODULES config array, and impact statistics are inline literals where public.platform_statistics is the intended source. The most serious issues are fake/dead controls on conversion-critical surfaces: the 'Watch demo' final CTA button has no handler, the header 'Help' nav points to a non-existent #help anchor, and all three footer social links are href='#' placeholders. Secondary issues are placeholder partner tiles (TODO, no logos), a hardcoded Uzbek screen-reader announcement that ignores locale, an external-host developer photo pending Supabase migration, missing focus management on the mobile nav, and several internal links using raw anchors instead of react-router Link. No security/RLS exposure (no client data access); developer PII in source is the author's own intentional contact info.",
+  "remediation": {
+    "status": "remediated",
+    "date": "2026-06-07",
+    "filesChanged": [
+      "apps/web/src/features/landing/LandingPage.tsx",
+      "apps/web/src/features/landing/landingApi.ts (new)",
+      "apps/web/src/features/landing/landing.css",
+      "packages/i18n/src/locales/{uz,uz-cyrl,ru,en}/landing.json"
+    ],
+    "itemsResolved": [
+      "Watch demo dead button -> honest in-page anchor to #modules (no demo exists)",
+      "#help nav anchor -> <Link to=/help>",
+      "Footer href=# social links -> single verified Telegram link (new tab); unverified removed",
+      "Impact stats -> real public.platform_statistics (anon) with honest fallback to product facts",
+      "Partner logos -> relabeled aspirational with explicit honesty note",
+      "Internal nav (logo, nav, module cards, footer modules) -> <Link>",
+      "Mobile nav focus trap + Esc + aria-expanded + aria-controls + focus restore",
+      "footer.made_in + nav/stats/partners i18n keys added in 4 locales"
+    ],
+    "verification": {
+      "tscOwnFiles": "clean",
+      "eslintOwnFiles": "clean",
+      "localeJson": "valid"
+    },
+    "notes": "platform_statistics read is anon; latest-period overall row per metric."
+  }
 }

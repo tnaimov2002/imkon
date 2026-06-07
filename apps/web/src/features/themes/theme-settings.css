@@ -11,14 +11,33 @@
   border: 2px solid var(--theme-border, #e5e7eb);
   background: var(--theme-surface, #fff);
   cursor: pointer;
-  transition: all 200ms ease;
+  transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
   text-align: left;
+}
+
+/* Honor reduced-motion globally for the preview cards. */
+@media (prefers-reduced-motion: reduce) {
+  .theme-preview-card {
+    transition: none;
+  }
 }
 
 .theme-preview-card:hover {
   border-color: var(--theme-primary, #0050b3);
-  transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Compositor-friendly lift only when motion is welcome (WCAG 2.2). */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-preview-card:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Clear keyboard focus indicator for the preview buttons. */
+.theme-preview-card:focus-visible {
+  outline: 3px solid var(--theme-primary, #0050b3);
+  outline-offset: 2px;
 }
 
 .theme-preview-card--active {
@@ -89,4 +108,42 @@
   font-weight: 600;
   color: var(--theme-text, #111827);
   flex: 1;
+}
+
+/* ============================================
+   Auto-mode buttons — keyboard focus
+   ============================================ */
+
+.theme-mode-btn:focus-visible {
+  outline: 3px solid var(--theme-primary, #0050b3);
+  outline-offset: 2px;
+}
+
+/* ============================================
+   Cross-device sync status chip
+   ============================================ */
+
+.theme-sync-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.theme-sync-chip__spin {
+  animation: theme-sync-spin 900ms linear infinite;
+}
+
+@keyframes theme-sync-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Stop the spinner for motion-sensitive users; the label still conveys state. */
+@media (prefers-reduced-motion: reduce) {
+  .theme-sync-chip__spin {
+    animation: none;
+  }
 }

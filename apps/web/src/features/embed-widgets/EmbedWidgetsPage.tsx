@@ -1,298 +1,489 @@
-import { useState } from 'react';
+/**
+ * EmbedWidgetsPage — manage embeddable IMKON widgets.
+ *
+ * REAL behavior end to end:
+ *   - CRUD over public.embed_configs (user-scoped via RLS), see embedWidgetsApi.
+ *   - Create a widget config (widget_type + jsonb config); the DB mints a real
+ *     public_key. Configure (theme/size/limit/lang), toggle active, delete
+ *     (confirm Dialog).
+ *   - Embed snippet shows the REAL public_key (preview-only, honestly labelled —
+ *     no public serving endpoint deployed yet).
+ *   - Live preview renders REAL public content (vacancies/events/courses/
+ *     campaigns) from the database.
+ *   - Analytics: honest "no data until widgets are served" empty state.
+ *   - Partner CTA: real partnership-inquiry-submit edge function.
+ *
+ * Skeleton / error / empty / auth states are all explicit. No fabricated data.
+ */
+import { useCallback, useEffect, useMemo, useState, type ElementType } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import {
-  Code2, Copy, Check, Eye, ExternalLink, Palette, Shield,
-  BarChart3, Settings, Users, Accessibility, HeartPulse,
-  Building2, Calendar, Globe2, MessageSquare, Briefcase,
-  Activity, Sparkles,
+  Code2, Plus, Eye, Settings, BarChart3, Shield, ExternalLink,
+  Trash2, Power, PowerOff, Sparkles, Loader2, AlertCircle,
+  Briefcase, Calendar, GraduationCap, HeartHandshake, Accessibility,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { Select } from '@/components/ui/Select';
+import { Input } from '@/components/ui/Input';
+import { Dialog, useDialog } from '@/components/ui/Dialog';
+import { SkeletonCard } from '@/components/ui/Skeleton';
+import { useAuth } from '@/features/auth/AuthProvider';
 import { cn } from '@/lib/utils';
+import {
+  WIDGET_TYPES, DEFAULT_CONFIG, listMyConfigs, createConfig, updateConfig,
+  deleteConfig, widgetConfigSchema,
+  type WidgetType, type WidgetConfig, type EmbedConfig,
+} from './embedWidgetsApi';
+import { WidgetLivePreview } from './WidgetLivePreview';
+import { EmbedSnippetPanel } from './EmbedSnippetPanel';
+import { PartnerInquiryDialog } from './PartnerInquiryDialog';
+import './embed-widgets.css';
 
-/* ── Widget Types ── */
-interface EmbedWidget {
-  id: string;
-  name: string;
-  description: string;
-  icon: React.ElementType;
-  color: string;
-  category: string;
-  previewHtml: string;
-}
-
-const EMBED_WIDGETS: EmbedWidget[] = [
-  {
-    id: 'accessibility-check',
-    name: 'Accessibility Check',
-    description: 'Saytingizning imkoniyatlarini tekshiring',
-    icon: Accessibility,
-    color: 'purple',
-    category: 'Asosiy',
-    previewHtml: '<div style="font-family:Inter,sans-serif;border:2px solid #7c3aed;border-radius:12px;padding:16px;max-width:300px;background:#f5f3ff"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:20px">♿</span><strong style="color:#7c3aed">Accessibility Check</strong></div><p style="color:#6b7280;font-size:13px;margin:0">Saytingiz qanchalik qulay? Bepul tekshiring!</p><button style="margin-top:12px;width:100%;padding:8px;background:#7c3aed;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600">Tekshirish →</button></div>',
-  },
-  {
-    id: 'telemedicine',
-    name: 'Telemedicina',
-    description: 'Shifokor bilan onlayn uchrashuv',
-    icon: HeartPulse,
-    color: 'red',
-    category: 'Sog\'liq',
-    previewHtml: '<div style="font-family:Inter,sans-serif;border:2px solid #ef4444;border-radius:12px;padding:16px;max-width:300px;background:#fef2f2"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:20px">🩺</span><strong style="color:#ef4444">Telemedicina</strong></div><p style="color:#6b7280;font-size:13px;margin:0">Imkoniyatli shifokor bilan onlayn uchrashuv</p><button style="margin-top:12px;width:100%;padding:8px;background:#ef4444;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600">Yozilish →</button></div>',
-  },
-  {
-    id: 'employer-badge',
-    name: 'Employer Badge',
-    description: 'Inklyuziv ish beruvchi belgisi',
-    icon: Building2,
-    color: 'emerald',
-    category: 'Karera',
-    previewHtml: '<div style="font-family:Inter,sans-serif;border:2px solid #10b981;border-radius:12px;padding:16px;max-width:280px;background:#ecfdf5;text-align:center"><span style="font-size:32px">🏅</span><div style="font-weight:700;color:#059669;margin-top:4px">Inklyuziv Ish Beruvchi</div><div style="font-size:12px;color:#6b7280;margin-top:2px">IMKON Verified 2026</div></div>',
-  },
-  {
-    id: 'events',
-    name: 'Tadbirlar',
-    description: 'Kelgusi tadbirlar va webinarlar',
-    icon: Calendar,
-    color: 'amber',
-    category: 'Jamiyat',
-    previewHtml: '<div style="font-family:Inter,sans-serif;border:2px solid #f59e0b;border-radius:12px;padding:16px;max-width:300px;background:#fffbeb"><div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span style="font-size:20px">📅</span><strong style="color:#d97706">Yaqin Tadbirlar</strong></div><div style="font-size:13px;color:#374151;padding:6px 0;border-top:1px solid #fde68a">🏆 IMKON Summit — 15 okt</div><div style="font-size:13px;color:#374151;padding:6px 0;border-top:1px solid #fde68a">💻 Webinar — 5 may</div></div>',
-  },
-  {
-    id: 'jobs',
-    name: 'Ish e\'lonlari',
-    description: 'Imkoniyatli ish o\'rinlari',
-    icon: Briefcase,
-    color: 'blue',
-    category: 'Karera',
-    previewHtml: '<div style="font-family:Inter,sans-serif;border:2px solid #3b82f6;border-radius:12px;padding:16px;max-width:300px;background:#eff6ff"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:20px">💼</span><strong style="color:#2563eb">Ish O\'rinlari</strong></div><p style="color:#6b7280;font-size:13px;margin:0">12 ta yangi ish — inklyuziv kompaniyalar</p><button style="margin-top:12px;width:100%;padding:8px;background:#3b82f6;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600">Ko\'rish →</button></div>',
-  },
-  {
-    id: 'forum',
-    name: 'Forum',
-    description: 'Jamiyat munozaralari',
-    icon: MessageSquare,
-    color: 'teal',
-    category: 'Jamiyat',
-    previewHtml: '<div style="font-family:Inter,sans-serif;border:2px solid #14b8a6;border-radius:12px;padding:16px;max-width:300px;background:#f0fdfa"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:20px">💬</span><strong style="color:#0d9488">IMKON Forum</strong></div><p style="color:#6b7280;font-size:13px;margin:0 0 8px">245 ta faol muhokama</p><button style="width:100%;padding:8px;background:#14b8a6;color:white;border:none;border-radius:8px;cursor:pointer;font-weight:600">Qo\'shilish →</button></div>',
-  },
-  {
-    id: 'rating',
-    name: 'Reyting',
-    description: 'Inklyuzivlik reytingi ko\'rsatgichi',
-    icon: Activity,
-    color: 'indigo',
-    category: 'Asosiy',
-    previewHtml: '<div style="font-family:Inter,sans-serif;border:2px solid #6366f1;border-radius:12px;padding:16px;max-width:280px;background:#eef2ff;text-align:center"><div style="font-size:40px;font-weight:800;color:#4f46e5">A+</div><div style="font-weight:600;color:#4f46e5;margin-top:2px">Inklyuzivlik Reytingi</div><div style="font-size:11px;color:#6b7280;margin-top:4px">IMKON tomonidan baholangan</div></div>',
-  },
-  {
-    id: 'info',
-    name: 'Ma\'lumot',
-    description: 'Imkoniyatlar haqida umumiy ma\'lumot',
-    icon: Globe2,
-    color: 'sky',
-    category: 'Asosiy',
-    previewHtml: '<div style="font-family:Inter,sans-serif;border:2px solid #0ea5e9;border-radius:12px;padding:16px;max-width:300px;background:#f0f9ff"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:20px">ℹ️</span><strong style="color:#0284c7">IMKON Ma\'lumot</strong></div><p style="color:#6b7280;font-size:13px;margin:0">O\'zbekistonda 2.3M+ imkoniyati cheklangan shaxs — har biri muhim!</p></div>',
-  },
-];
-
-function generateEmbedCode(widgetId: string, theme: string, size: string): string {
-  return `<!-- IMKON Widget: ${widgetId} -->
-<div id="imkon-widget-${widgetId}"></div>
-<script src="https://cdn.imkon.uz/widget/v1/loader.js"
-  data-widget="${widgetId}"
-  data-theme="${theme}"
-  data-size="${size}"
-  data-lang="uz"
-  async>
-</script>`;
-}
+const WIDGET_ICONS: Record<WidgetType, ElementType> = {
+  vacancies: Briefcase,
+  events: Calendar,
+  courses: GraduationCap,
+  campaigns: HeartHandshake,
+  'accessibility-checker': Accessibility,
+};
 
 export function EmbedWidgetsPage() {
-  const { t } = useTranslation();
-  const [selectedWidget, setSelectedWidget] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
-  const [theme, setTheme] = useState('light');
-  const [size, setSize] = useState('medium');
+  const { t } = useTranslation('embed-widgets');
+  const { user, isLoading: authLoading } = useAuth();
 
-  const activeWidget = EMBED_WIDGETS.find(w => w.id === selectedWidget);
-  const embedCode = selectedWidget ? generateEmbedCode(selectedWidget, theme, size) : '';
+  const [configs, setConfigs] = useState<EmbedConfig[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const copyCode = () => {
-    navigator.clipboard.writeText(embedCode);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  // Create form state.
+  const [newType, setNewType] = useState<WidgetType>('vacancies');
+  const [creating, setCreating] = useState(false);
+
+  // Delete confirmation.
+  const deleteDialog = useDialog();
+  const [pendingDelete, setPendingDelete] = useState<EmbedConfig | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  // Partner inquiry dialog.
+  const partnerDialog = useDialog();
+
+  // Per-config config-edit working copy (theme/size/limit/lang).
+  const [savingId, setSavingId] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    if (!user?.id) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const rows = await listMyConfigs(user.id);
+      setConfigs(rows);
+      setSelectedId((prev) => prev ?? rows[0]?.id ?? null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('errors.load'));
+    } finally {
+      setLoading(false);
+    }
+  }, [user?.id, t]);
+
+  useEffect(() => {
+    if (user?.id) void load();
+  }, [user?.id, load]);
+
+  const selected = useMemo(
+    () => configs.find((c) => c.id === selectedId) ?? null,
+    [configs, selectedId],
+  );
+
+  const handleCreate = async () => {
+    if (!user?.id) return;
+    setCreating(true);
+    try {
+      const config = widgetConfigSchema.parse({ ...DEFAULT_CONFIG });
+      const created = await createConfig({ userId: user.id, widgetType: newType, config });
+      setConfigs((prev) => [created, ...prev]);
+      setSelectedId(created.id);
+      toast.success(t('toasts.created'));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('errors.create'));
+    } finally {
+      setCreating(false);
+    }
   };
+
+  const handleConfigChange = async (config: EmbedConfig, patch: Partial<WidgetConfig>) => {
+    setSavingId(config.id);
+    const nextConfig = { ...config.config, ...patch };
+    try {
+      const updated = await updateConfig(config.id, { config: nextConfig });
+      setConfigs((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+      toast.success(t('toasts.saved'));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('errors.update'));
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const handleToggleActive = async (config: EmbedConfig) => {
+    setSavingId(config.id);
+    try {
+      const updated = await updateConfig(config.id, { isActive: !config.is_active });
+      setConfigs((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+      toast.success(updated.is_active ? t('toasts.enabled') : t('toasts.disabled'));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('errors.update'));
+    } finally {
+      setSavingId(null);
+    }
+  };
+
+  const askDelete = (config: EmbedConfig) => {
+    setPendingDelete(config);
+    deleteDialog.open();
+  };
+
+  const confirmDelete = async () => {
+    if (!pendingDelete) return;
+    setDeleting(true);
+    try {
+      await deleteConfig(pendingDelete.id);
+      setConfigs((prev) => prev.filter((c) => c.id !== pendingDelete.id));
+      if (selectedId === pendingDelete.id) setSelectedId(null);
+      toast.success(t('toasts.deleted'));
+      deleteDialog.close();
+      setPendingDelete(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('errors.delete'));
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  /* ── Auth gate ── */
+  if (authLoading) {
+    return (
+      <div className="space-y-6 max-w-5xl">
+        <SkeletonCard />
+        <SkeletonCard />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="max-w-5xl">
+        <div className="ew-auth-gate" role="status">
+          <Shield className="h-10 w-10" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
+          <h1 className="text-xl font-bold" style={{ color: 'var(--theme-text)' }}>{t('auth.title')}</h1>
+          <p style={{ color: 'var(--theme-text-secondary)' }}>{t('auth.description')}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const typeOptions = WIDGET_TYPES.map((wt) => ({
+    value: wt,
+    label: t(`types.${wt}.name`),
+  }));
 
   return (
     <div className="space-y-6 max-w-5xl">
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-3" style={{ color: 'var(--theme-text)' }}>
-          <Code2 className="h-7 w-7 text-indigo-500" aria-hidden="true" />
-          IMKON Widgetlar
+          <Code2 className="h-7 w-7" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
+          {t('title')}
         </h1>
         <p className="mt-1" style={{ color: 'var(--theme-text-secondary)' }}>
-          O'z saytingizga IMKON widgetlarini joylashtiring
+          {t('subtitle')}
         </p>
       </div>
 
-      {/* Info Banner */}
-      <div className="rounded-xl p-4 flex items-center gap-3" style={{ background: 'var(--theme-primary-light)', border: '1px solid var(--theme-border)' }}>
-        <Sparkles className="h-5 w-5" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
-        <p className="text-sm" style={{ color: 'var(--theme-text)' }}>
-          Widget tanlang → embed kodni nusxalang → saytingizga joylashtiring. Hammasi bepul!
-        </p>
-      </div>
-
-      {/* Widget Gallery */}
+      {/* Create */}
       <Card>
         <CardHeader>
-          <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>Widget tanlang</h2>
+          <h2 className="text-lg font-semibold flex items-center gap-2" style={{ color: 'var(--theme-text)' }}>
+            <Plus className="h-5 w-5" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
+            {t('create.title')}
+          </h2>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            {EMBED_WIDGETS.map(widget => (
-              <button
-                key={widget.id}
-                onClick={() => setSelectedWidget(widget.id)}
-                className={cn(
-                  'p-4 rounded-xl border text-left transition-all',
-                  selectedWidget === widget.id ? 'ring-2 ring-blue-400' : 'hover:shadow-md',
-                )}
-                style={{
-                  borderColor: selectedWidget === widget.id ? 'var(--theme-primary)' : 'var(--theme-border)',
-                  background: selectedWidget === widget.id ? 'var(--theme-primary-light)' : 'var(--theme-surface)',
-                }}
-              >
-                <widget.icon className="h-6 w-6 mb-2" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
-                <div className="font-medium text-sm" style={{ color: 'var(--theme-text)' }}>{widget.name}</div>
-                <div className="text-xs mt-0.5" style={{ color: 'var(--theme-text-muted)' }}>{widget.description}</div>
-                <Badge variant="info" size="sm" className="mt-2">{widget.category}</Badge>
-              </button>
-            ))}
+          <div className="flex flex-col sm:flex-row gap-3 sm:items-end">
+            <div className="flex-1">
+              <Select
+                label={t('create.typeLabel')}
+                options={typeOptions}
+                value={newType}
+                onChange={(e) => setNewType(e.target.value as WidgetType)}
+              />
+            </div>
+            <Button onClick={handleCreate} isLoading={creating}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {t('create.button')}
+            </Button>
           </div>
+          <p className="text-xs mt-2" style={{ color: 'var(--theme-text-muted)' }}>
+            {t(`types.${newType}.description`)}
+          </p>
         </CardContent>
       </Card>
 
-      {/* Widget Configurator + Preview */}
-      {activeWidget && (
+      {/* Config list */}
+      <Card>
+        <CardHeader>
+          <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>{t('list.title')}</h2>
+        </CardHeader>
+        <CardContent>
+          {loading ? (
+            <div className="space-y-3">
+              <SkeletonCard />
+              <SkeletonCard />
+            </div>
+          ) : error ? (
+            <div className="ew-state" role="alert">
+              <AlertCircle className="h-6 w-6 text-red-500" aria-hidden="true" />
+              <p style={{ color: 'var(--theme-text-secondary)' }}>{error}</p>
+              <Button variant="outline" size="sm" onClick={load}>{t('list.retry')}</Button>
+            </div>
+          ) : configs.length === 0 ? (
+            <div className="ew-state">
+              <Code2 className="h-8 w-8" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
+              <p style={{ color: 'var(--theme-text-secondary)' }}>{t('list.empty')}</p>
+            </div>
+          ) : (
+            <ul className="ew-config-list">
+              {configs.map((config) => {
+                const Icon = WIDGET_ICONS[config.widget_type];
+                const isSelected = config.id === selectedId;
+                const isSaving = savingId === config.id;
+                return (
+                  <li key={config.id}>
+                    <div
+                      className={cn('ew-config-row', isSelected && 'ew-config-row--selected')}
+                    >
+                      <button
+                        type="button"
+                        className="ew-config-main"
+                        onClick={() => setSelectedId(config.id)}
+                        aria-pressed={isSelected}
+                        aria-label={t('list.select', { name: t(`types.${config.widget_type}.name`) })}
+                      >
+                        <Icon className="h-5 w-5 shrink-0" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
+                        <div className="ew-config-info">
+                          <div className="ew-config-name">{t(`types.${config.widget_type}.name`)}</div>
+                          <div className="ew-config-meta">
+                            <code>{config.public_key.slice(0, 10)}…</code>
+                          </div>
+                        </div>
+                      </button>
+                      <div className="ew-config-actions">
+                        <Badge variant={config.is_active ? 'success' : 'default'}>
+                          {config.is_active ? t('list.active') : t('list.inactive')}
+                        </Badge>
+                        <button
+                          type="button"
+                          className="ew-icon-btn"
+                          onClick={() => handleToggleActive(config)}
+                          disabled={isSaving}
+                          aria-label={config.is_active ? t('list.disable') : t('list.enable')}
+                          title={config.is_active ? t('list.disable') : t('list.enable')}
+                        >
+                          {isSaving ? (
+                            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                          ) : config.is_active ? (
+                            <PowerOff className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <Power className="h-4 w-4" aria-hidden="true" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          className="ew-icon-btn ew-icon-btn--danger"
+                          onClick={() => askDelete(config)}
+                          aria-label={t('list.delete')}
+                          title={t('list.delete')}
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Configure + Preview + Snippet for the selected config */}
+      {selected && (
         <div className="grid lg:grid-cols-2 gap-6">
-          {/* Preview */}
+          {/* Live preview */}
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Eye className="h-5 w-5" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
-                <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>Ko'rinish</h2>
+                <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>{t('preview.title')}</h2>
               </div>
             </CardHeader>
             <CardContent>
-              <div className="flex items-center justify-center p-6 rounded-lg" style={{ background: theme === 'dark' ? '#1a1a1a' : '#f9fafb' }}>
-                <div dangerouslySetInnerHTML={{ __html: activeWidget.previewHtml }} />
+              <div className="ew-preview-stage" data-theme={selected.config.theme}>
+                <WidgetLivePreview widgetType={selected.widget_type} config={selected.config} />
               </div>
             </CardContent>
           </Card>
 
-          {/* Config + Code */}
+          {/* Configure + snippet */}
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
                 <Settings className="h-5 w-5" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
-                <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>Sozlamalar</h2>
+                <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>{t('configure.title')}</h2>
+                {savingId === selected.id && (
+                  <Loader2 className="h-4 w-4 animate-spin" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
+                )}
               </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                <Select
-                  label="Mavzu"
-                  options={[
-                    { value: 'light', label: '☀️ Yorug\'' },
-                    { value: 'dark', label: '🌙 Qorong\'u' },
-                    { value: 'auto', label: '💻 Avtomatik' },
-                  ]}
-                  value={theme}
-                  onChange={(e) => setTheme(e.target.value)}
+                <Input
+                  label={t('configure.titleField')}
+                  value={selected.config.title ?? ''}
+                  placeholder={t(`types.${selected.widget_type}.name`)}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setConfigs((prev) =>
+                      prev.map((c) =>
+                        c.id === selected.id ? { ...c, config: { ...c.config, title: value } } : c,
+                      ),
+                    );
+                  }}
+                  onBlur={(e) => handleConfigChange(selected, { title: e.target.value })}
                 />
                 <Select
-                  label="O'lcham"
+                  label={t('configure.theme')}
                   options={[
-                    { value: 'small', label: 'Kichik (280px)' },
-                    { value: 'medium', label: 'O\'rta (320px)' },
-                    { value: 'large', label: 'Katta (400px)' },
-                    { value: 'responsive', label: 'Moslashuvchan (100%)' },
+                    { value: 'light', label: t('configure.themeLight') },
+                    { value: 'dark', label: t('configure.themeDark') },
+                    { value: 'auto', label: t('configure.themeAuto') },
                   ]}
-                  value={size}
-                  onChange={(e) => setSize(e.target.value)}
+                  value={selected.config.theme}
+                  onChange={(e) => handleConfigChange(selected, { theme: e.target.value as WidgetConfig['theme'] })}
+                />
+                <Select
+                  label={t('configure.size')}
+                  options={[
+                    { value: 'small', label: t('configure.sizeSmall') },
+                    { value: 'medium', label: t('configure.sizeMedium') },
+                    { value: 'large', label: t('configure.sizeLarge') },
+                    { value: 'responsive', label: t('configure.sizeResponsive') },
+                  ]}
+                  value={selected.config.size}
+                  onChange={(e) => handleConfigChange(selected, { size: e.target.value as WidgetConfig['size'] })}
+                />
+                {selected.widget_type !== 'accessibility-checker' && (
+                  <Select
+                    label={t('configure.limit')}
+                    options={[1, 3, 5, 8, 10].map((n) => ({ value: String(n), label: String(n) }))}
+                    value={String(selected.config.limit)}
+                    onChange={(e) => handleConfigChange(selected, { limit: Number(e.target.value) })}
+                  />
+                )}
+                <Select
+                  label={t('configure.lang')}
+                  options={[
+                    { value: 'uz', label: "O'zbekcha" },
+                    { value: 'uz-cyrl', label: 'Ўзбекча' },
+                    { value: 'ru', label: 'Русский' },
+                    { value: 'en', label: 'English' },
+                  ]}
+                  value={selected.config.lang}
+                  onChange={(e) => handleConfigChange(selected, { lang: e.target.value as WidgetConfig['lang'] })}
                 />
 
-                {/* Code Block */}
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold" style={{ color: 'var(--theme-text-secondary)' }}>HTML kodi</span>
-                    <Button variant="outline" onClick={copyCode}>
-                      {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-                      {copied ? 'Nusxalandi!' : 'Nusxalash'}
-                    </Button>
-                  </div>
-                  <pre className="p-3 rounded-lg text-xs font-mono overflow-x-auto" style={{ background: '#1e1e1e', color: '#d4d4d4' }}>
-                    {embedCode}
-                  </pre>
-                </div>
+                <EmbedSnippetPanel publicKey={selected.public_key} />
               </div>
             </CardContent>
           </Card>
         </div>
       )}
 
-      {/* Partners + Analytics */}
+      {/* Analytics (honest empty) + Partner CTA */}
       <div className="grid sm:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <Shield className="h-5 w-5" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
-              <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>Hamkor sifatida ro'yxatdan o'tish</h2>
+              <BarChart3 className="h-5 w-5" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
+              <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>{t('analytics.title')}</h2>
             </div>
           </CardHeader>
           <CardContent>
-            <p className="text-sm mb-4" style={{ color: 'var(--theme-text-secondary)' }}>
-              IMKON hamkori sifatida qo'shimcha brending imkoniyatlari va maxsus widgetlarga ega bo'ling.
-            </p>
-            <Button variant="outline" className="w-full">
-              <ExternalLink className="h-4 w-4" aria-hidden="true" />
-              Ariza topshirish
-            </Button>
+            <div className="ew-analytics-empty" role="status">
+              <BarChart3 className="h-8 w-8" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
+              <p className="text-sm font-medium" style={{ color: 'var(--theme-text-secondary)' }}>
+                {t('analytics.emptyTitle')}
+              </p>
+              <p className="text-xs" style={{ color: 'var(--theme-text-muted)' }}>
+                {t('analytics.emptyHint')}
+              </p>
+            </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
-              <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>Analitika</h2>
+              <Sparkles className="h-5 w-5" style={{ color: 'var(--theme-primary)' }} aria-hidden="true" />
+              <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>{t('partner.cardTitle')}</h2>
             </div>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-3 gap-3 text-center">
-              {[
-                { label: 'Ko\'rishlar', value: '—', icon: '👁️' },
-                { label: 'Kliklar', value: '—', icon: '👆' },
-                { label: 'CTR', value: '—', icon: '📊' },
-              ].map((stat, i) => (
-                <div key={i} className="p-3 rounded-lg" style={{ background: 'var(--theme-surface-2)' }}>
-                  <div className="text-lg mb-1">{stat.icon}</div>
-                  <div className="text-lg font-bold" style={{ color: 'var(--theme-text)' }}>{stat.value}</div>
-                  <div className="text-[10px]" style={{ color: 'var(--theme-text-muted)' }}>{stat.label}</div>
-                </div>
-              ))}
-            </div>
-            <p className="text-xs text-center mt-3" style={{ color: 'var(--theme-text-muted)' }}>
-              Widget joylashtirilganda analitika ishlaydi
+            <p className="text-sm mb-4" style={{ color: 'var(--theme-text-secondary)' }}>
+              {t('partner.cardDescription')}
             </p>
+            <Button variant="outline" className="w-full" onClick={partnerDialog.open}>
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              {t('partner.cta')}
+            </Button>
           </CardContent>
         </Card>
       </div>
+
+      {/* Delete confirmation */}
+      <Dialog
+        isOpen={deleteDialog.isOpen}
+        onClose={() => { if (!deleting) { deleteDialog.close(); setPendingDelete(null); } }}
+        title={t('deleteDialog.title')}
+        description={t('deleteDialog.description')}
+        size="sm"
+      >
+        <div className="space-y-4">
+          {pendingDelete && (
+            <p className="text-sm" style={{ color: 'var(--theme-text-secondary)' }}>
+              {t('deleteDialog.confirm', { name: t(`types.${pendingDelete.widget_type}.name`) })}
+            </p>
+          )}
+          <div className="flex gap-3 justify-end">
+            <Button
+              variant="ghost"
+              onClick={() => { deleteDialog.close(); setPendingDelete(null); }}
+              disabled={deleting}
+            >
+              {t('deleteDialog.cancel')}
+            </Button>
+            <Button variant="destructive" onClick={confirmDelete} isLoading={deleting}>
+              <Trash2 className="h-4 w-4" aria-hidden="true" />
+              {t('deleteDialog.delete')}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      <PartnerInquiryDialog isOpen={partnerDialog.isOpen} onClose={partnerDialog.close} />
     </div>
   );
 }

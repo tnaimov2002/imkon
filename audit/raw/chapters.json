@@ -1,5 +1,17 @@
 {
   "feature": "chapters",
+  "remediation": {
+    "status": "complete",
+    "dataLayerNow": "real",
+    "liveTables": ["public.chapters (empty -> honest empty + seed draft)", "public.chapter_memberships (real join insert, auth.uid()=user_id)", "public.events (chapter detail events by city)"],
+    "filesAdded": ["chaptersApi.ts", "useChaptersData.ts", "ChapterStates.tsx"],
+    "i18n": ["uz", "uz-cyrl", "ru", "en"],
+    "keyFixes": ["selected chapter threaded through detail+join (no more all-cards-open-Tashkent)", "real membership insert behind confirm dialog (no fake success)", "removed unpersistable interest/leadership controls", "keyboard-operable button cards", "real events by city", "honest empties for empty chapters table + fabricated leaders/resources removed"],
+    "honesty": "join success only after insert resolves; checks existing membership; chapters table empty -> honest 'launching soon'; no fabricated leaders/events/stats",
+    "verification": "tsc own-files clean; eslint clean; all 4 locale JSON parse",
+    "remlog": "audit/raw/remlog-chapters.md",
+    "dbRequests": "audit/raw/db-requests-chapters.sql"
+  },
   "routes": [
     "/dashboard/chapters"
   ],

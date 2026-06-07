@@ -1,1 +1,153 @@
-﻿{}
+{
+  "common": {
+    "back": "Orqaga",
+    "retry": "Qayta urinish"
+  },
+  "hero": {
+    "badge": "IMKON Fondi",
+    "title": "Har bir inson imkoniyatga loyiq",
+    "subtitle": "IMKON Fondi — nogironligi bo'lgan shaxslar hayotini o'zgartiruvchi tibbiy, ta'lim va jihozlash kampaniyalari.",
+    "cta_programs": "Dasturlarni ko'rish"
+  },
+  "nav": {
+    "impact": "Ta'sir ko'rsatkichlari",
+    "partners": "Korporativ hamkorlik",
+    "grants": "Grant arizasi"
+  },
+  "stats": {
+    "title": "Ko'rsatkichlar",
+    "loading": "Ko'rsatkichlar yuklanmoqda...",
+    "unavailable": "Ko'rsatkichlar hozircha mavjud emas.",
+    "no_value": "Ma'lumot yo'q",
+    "donations_total": "Jami xayriyalar",
+    "raised_campaigns": "Kampaniyalarda jamlangan",
+    "active_campaigns": "Faol kampaniyalar",
+    "total_donors": "Xayriyachilar"
+  },
+  "landing": {
+    "programs_title": "Faol kampaniyalar",
+    "loading": "Kampaniyalar yuklanmoqda...",
+    "load_error": "Kampaniyalarni yuklab bo'lmadi.",
+    "empty": "Hozircha faol kampaniya yo'q.",
+    "empty_hint": "Tez orada yangi kampaniyalar e'lon qilinadi.",
+    "view_all_programs": "Barcha kampaniyalar",
+    "more_title": "Qo'shimcha",
+    "card_aria": "{{title}} — {{pct}}% jamlangan, xayriya qilish",
+    "progress_aria": "{{pct}}% jamlangan"
+  },
+  "category": {
+    "all": "Barchasi",
+    "medical": "Tibbiy",
+    "equipment": "Jihozlar",
+    "education": "Ta'lim",
+    "housing": "Uy-joy"
+  },
+  "programs": {
+    "title": "Grant dasturlari",
+    "subtitle": "Quyidagi kampaniyalar haqiqiy va tasdiqlangan. Xayriya qiling yoki grant uchun murojaat qoldiring.",
+    "filter_label": "Toifa bo'yicha filtr",
+    "loading": "Dasturlar yuklanmoqda...",
+    "load_error": "Dasturlarni yuklab bo'lmadi.",
+    "empty": "Bu toifada dastur topilmadi.",
+    "empty_hint": "Boshqa toifani tanlab ko'ring.",
+    "verified": "Tasdiqlangan",
+    "of_goal": "{{amount}} dan",
+    "progress_pct": "{{pct}}% jamlangan",
+    "donors": "{{count}} xayriyachi",
+    "days_left": "{{count}} kun qoldi",
+    "donate": "Xayriya",
+    "apply": "Ariza berish",
+    "apply_form": {
+      "title": "{{title}} — grant arizasi",
+      "subtitle": "Arizangiz fond jamoasiga yuboriladi va ko'rib chiqiladi.",
+      "name_label": "To'liq ism",
+      "email_label": "Email",
+      "phone_label": "Telefon (ixtiyoriy)",
+      "message_label": "Qo'shimcha ma'lumot (ixtiyoriy)",
+      "note": "Bu ariza yuborilgani — tasdiqlangan grant emas. Fond jamoasi siz bilan bog'lanadi.",
+      "submit": "Arizani yuborish",
+      "submitting": "Yuborilmoqda...",
+      "success": "Arizangiz qabul qilindi. Fond jamoasi siz bilan bog'lanadi.",
+      "error": "Arizani yuborib bo'lmadi. Keyinroq qayta urinib ko'ring."
+    }
+  },
+  "donate": {
+    "title": "{{title}} uchun xayriya",
+    "preset_group": "Tayyor miqdorlar",
+    "amount_label": "Miqdor (so'm)",
+    "amount_placeholder": "Miqdorni kiriting",
+    "amount_invalid": "To'g'ri miqdor kiriting.",
+    "anonymous_label": "Anonim xayriya",
+    "anonymous_desc": "Ismingiz xayriyachilar ro'yxatida ko'rsatilmaydi.",
+    "pending_note": "To'lov tizimi hali ulanmagan. Bu sizning va'dangizni qayd etadi — to'lov keyinroq amalga oshiriladi. Hech qanday pul hozir yechilmaydi.",
+    "sign_in_required": "Xayriya qilish uchun tizimga kiring.",
+    "pledge_recorded": "Va'dangiz qayd etildi. To'lov tizimi ulanganda siz bilan bog'lanamiz.",
+    "error": "Va'dani qayd etib bo'lmadi. Keyinroq qayta urinib ko'ring.",
+    "cancel": "Bekor qilish",
+    "confirm": "Va'da berish",
+    "submitting": "Saqlanmoqda..."
+  },
+  "impact": {
+    "title": "Ta'sir ko'rsatkichlari",
+    "subtitle": "Quyidagi raqamlar haqiqiy ma'lumotlardan olingan.",
+    "metrics_title": "Asosiy ko'rsatkichlar",
+    "allocation_title": "Toifalar bo'yicha taqsimot",
+    "loading": "Taqsimot yuklanmoqda...",
+    "load_error": "Taqsimotni yuklab bo'lmadi.",
+    "allocation_empty": "Hozircha taqsimot uchun ma'lumot yo'q.",
+    "allocation_aria": "{{category}}: {{pct}}%",
+    "report_title": "Yillik hisobot",
+    "report_pending": "Yillik hisobot tayyorlanmoqda. Tayyor bo'lgach, shu yerda yuklab olish uchun mavjud bo'ladi."
+  },
+  "partners": {
+    "title": "Korporativ hamkorlik",
+    "subtitle": "Fond bilan hamkorlik orqali nogironligi bo'lgan shaxslarga yordam bering.",
+    "tiers_title": "Hamkorlik darajalari",
+    "current_title": "Joriy hamkorlar",
+    "current_pending": "Hamkorlar ro'yxati hozircha jamoatchilik uchun e'lon qilinmagan. Hamkor bo'lishni istasangiz, quyidagi murojaat shaklini to'ldiring.",
+    "inquiry_cta": "Hamkorlik uchun murojaat",
+    "tiers": {
+      "bronze": {
+        "name": "Bronza",
+        "range": "$5,000–$15,000/yil",
+        "features": ["Saytda logotip", "Yillik hisobotda eslatish", "Tadbirlarga taklif"]
+      },
+      "silver": {
+        "name": "Kumush",
+        "range": "$15,000–$50,000/yil",
+        "features": ["Bronza darajasidagi barcha imkoniyatlar", "Hamkorlik kontenti", "Choraklik ta'sir hisobotlari"]
+      },
+      "gold": {
+        "name": "Oltin",
+        "range": "$50,000–$200,000/yil",
+        "features": ["Kumush darajasidagi barcha imkoniyatlar", "Hamkorlikda ishlab chiqilgan dasturlar", "PR imkoniyatlari"]
+      },
+      "platinum": {
+        "name": "Platina",
+        "range": "$200,000+/yil",
+        "features": ["Oltin darajasidagi barcha imkoniyatlar", "Nomlangan dastur homiyligi", "Strategik hamkorlik"]
+      },
+      "other": {
+        "name": "Boshqa / aniqlanmagan",
+        "range": "Muhokama qilinadi",
+        "features": []
+      }
+    },
+    "inquiry": {
+      "title": "Hamkorlik uchun murojaat",
+      "subtitle": "Ma'lumotlaringizni qoldiring — fond jamoasi siz bilan bog'lanadi.",
+      "org_label": "Tashkilot nomi",
+      "type_label": "Hamkorlik darajasi",
+      "name_label": "Aloqa shaxsi",
+      "email_label": "Email",
+      "phone_label": "Telefon (ixtiyoriy)",
+      "message_label": "Xabar (ixtiyoriy)",
+      "required": "Bu maydon majburiy.",
+      "email_invalid": "To'g'ri email kiriting.",
+      "submit": "Murojaatni yuborish",
+      "submitting": "Yuborilmoqda...",
+      "success": "Murojaatingiz qabul qilindi. Fond jamoasi tez orada bog'lanadi.",
+      "error": "Murojaatni yuborib bo'lmadi. Keyinroq qayta urinib ko'ring."
+    }
+  }
+}

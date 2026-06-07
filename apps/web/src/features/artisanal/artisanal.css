@@ -1,0 +1,138 @@
+/**
+ * artisanal.css — Design tokens + a11y utilities for the artisanal marketplace.
+ * Amber/heritage palette; AAA-contrast text on tinted chips; reduced-motion
+ * guards on all hover transforms/transitions.
+ */
+.art-root {
+  --art-50: #fffbeb;
+  --art-100: #fef3c7;
+  --art-200: #fde68a;
+  --art-600: #b45309;
+  --art-700: #92400e;
+  --art-800: #78350f;
+  --art-900: #451a03;
+  /* AAA-safe text on light tinted chips (>= 7:1 on #fef3c7 / #fde68a). */
+  --art-chip-text: #5a2d05;
+}
+
+/* Screen-reader-only text. */
+.art-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* State blocks (loading/error/empty). */
+.art-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+  padding: 2.5rem 1rem;
+  border-radius: 16px;
+  border: 1.5px solid var(--theme-border, #e5e7eb);
+  background: var(--theme-surface, #fff);
+}
+.art-state-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--theme-text, #111827);
+}
+.art-state-msg {
+  font-size: 0.82rem;
+  color: var(--theme-text-muted, #6b7280);
+  max-width: 36ch;
+}
+.art-state-icon {
+  color: var(--art-600);
+}
+.art-state-icon-error {
+  color: #b91c1c;
+}
+
+/* Skeleton shimmer. */
+.art-skel {
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 37%, #f3f4f6 63%);
+  background-size: 400% 100%;
+  border-radius: 8px;
+  animation: art-shimmer 1.4s ease infinite;
+}
+.art-skel-img {
+  height: 12rem;
+  border-radius: 12px;
+}
+.art-skel-line {
+  height: 0.7rem;
+  margin-top: 0.5rem;
+}
+@keyframes art-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+/* AAA-contrast chip for craft/status labels on tinted backgrounds. */
+.art-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: var(--art-100);
+  color: var(--art-chip-text);
+}
+
+/* Favorite toggle: visible focus + non-color active cue (ring) in addition to fill. */
+.art-fav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--theme-border, #e5e7eb);
+  background: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+}
+.art-fav[aria-pressed='true'] {
+  border-color: #b91c1c;
+  background: #fee2e2;
+}
+.art-fav:focus-visible,
+.art-card-btn:focus-visible {
+  outline: 3px solid var(--art-600);
+  outline-offset: 2px;
+}
+
+/* Card hover lift — guarded by reduced-motion. */
+.art-card {
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.art-card:hover {
+  box-shadow: 0 8px 24px rgba(146, 64, 14, 0.15);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-card,
+  .art-card:hover {
+    transition: none;
+    transform: none;
+  }
+  .art-skel {
+    animation: none;
+  }
+}

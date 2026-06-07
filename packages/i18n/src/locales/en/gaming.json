@@ -1,1 +1,77 @@
-﻿{}
+{
+  "badge": "Games",
+  "play": "Play",
+  "launchingSoon": "Launching soon",
+  "a11yFeaturesLabel": "Accessibility features",
+  "hero": {
+    "title": "Adaptive Gaming Platform",
+    "subtitle": "Accessible games for everyone — joy, connection, and intellectual growth. With voice, a switch, your eyes, or a keyboard — you play too!"
+  },
+  "stats": {
+    "title": "My gaming stats",
+    "subtitle": "These numbers come from your real play sessions",
+    "signedOut": "Sign in to see your stats",
+    "gamesPlayed": "Sessions played",
+    "minutesPlayed": "Minutes",
+    "distinctGames": "Distinct games",
+    "bestScore": "Best score"
+  },
+  "input": {
+    "title": "Control method",
+    "subtitle": "Choose your preferred control method — it is saved across the whole platform",
+    "save": "Save",
+    "saved": "Saved",
+    "saveError": "Could not save",
+    "signedOutNote": "Sign in to save",
+    "methods": {
+      "keyboard": "Keyboard",
+      "voice": "Voice",
+      "switch": "Switch",
+      "eye_tracking": "Eye tracking",
+      "sign_language": "Sign language"
+    }
+  },
+  "catalog": {
+    "title": "Game catalogue",
+    "all": "All",
+    "filterLabel": "Filter games by category"
+  },
+  "categories": {
+    "strategy": "Strategy",
+    "word": "Word games",
+    "memory": "Memory",
+    "esports": "Esports",
+    "casual": "Casual"
+  },
+  "features": {
+    "keyboard_nav": "Keyboard navigation",
+    "screen_reader": "Screen reader",
+    "high_contrast": "High contrast",
+    "adjustable_speed": "Adjustable speed",
+    "large_targets": "Large targets",
+    "audio_only": "Audio only"
+  },
+  "tournaments": {
+    "title": "Tournaments",
+    "subtitle": "Competitive games",
+    "emptyTitle": "No tournaments scheduled",
+    "empty": "There are no tournaments scheduled right now. When tournaments are announced, they will appear here."
+  },
+  "notice": {
+    "title": "A game for everyone",
+    "body": "Every game is selected with accessibility in mind. The badges above show the real features each game supports (screen reader, keyboard navigation, high contrast, and more)."
+  },
+  "states": {
+    "loading": "Loading…",
+    "errorTitle": "Could not load games",
+    "retry": "Try again",
+    "emptyTitle": "No games found",
+    "empty": "There are no active games yet.",
+    "emptyFilter": "No games in this category."
+  },
+  "toast": {
+    "signInRequired": "Sign in to play",
+    "launched": "{{name}} launched",
+    "launchFailed": "Could not launch the game"
+  }
+}

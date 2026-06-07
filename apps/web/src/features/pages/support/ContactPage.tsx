@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
 import { PageLayout, PageHeader, Breadcrumbs, FeedbackWidget, DeveloperContactCard } from '../_shared';
 import { Mail, Phone, MapPin, Clock, Send, CheckCircle } from 'lucide-react';
 import { Input, Textarea, Select, Button } from '@/components/ui';
+import { contactSchema, submitContact, type ContactInput } from '../pagesApi';
 
 const CONTACT_CHANNELS = [
   { icon: Mail, title: "Email", value: "tnaimov2002@gmail.com", sub: "Javob: 1 ish kuni", href: "mailto:tnaimov2002@gmail.com", ariaLabel: "Email yuborish: tnaimov2002@gmail.com", external: false },
@@ -26,18 +29,39 @@ const TOPIC_OPTIONS = [
   { value: 'other', label: "Boshqa" },
 ];
 
-export function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [needsInterpreter, setNeedsInterpreter] = useState(false);
+const LANGUAGE_OPTIONS = [
+  { value: 'uz', label: "O'zbekcha (lotin)" },
+  { value: 'uz-cyrl', label: "Ўзбекча (кирилл)" },
+  { value: 'ru', label: "Русский" },
+  { value: 'en', label: "English" },
+];
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setIsLoading(true);
-    // TODO: Submit to contact-submit Edge Function
-    await new Promise(r => setTimeout(r, 1500));
-    setSubmitted(true);
-    setIsLoading(false);
+export function ContactPage() {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting, isSubmitSuccessful },
+  } = useForm<ContactInput>({
+    resolver: zodResolver(contactSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+      phone: '',
+      topic: '',
+      message: '',
+      language: 'uz',
+      needs_sign_language: false,
+    },
+  });
+
+  async function onSubmit(values: ContactInput) {
+    const res = await submitContact(values);
+    if (res.error) {
+      // Honest failure — keep the form, surface a real, retryable error.
+      toast.error("Xabar yuborilmadi. Iltimos, qayta urinib ko'ring yoki to'g'ridan-to'g'ri email orqali murojaat qiling.");
+      throw new Error(res.error); // prevents isSubmitSuccessful from flipping true
+    }
+    toast.success("Xabaringiz yuborildi.");
   }
 
   return (
@@ -122,71 +146,99 @@ export function ContactPage() {
         <div className="page-container page-container--narrow">
           <h2 id="form-heading" className="page-section__heading">Xabar yuboring</h2>
 
-          {submitted ? (
-            <div style={{ textAlign: 'center', padding: '3rem 1rem' }} role="status">
+          {isSubmitSuccessful ? (
+            <div style={{ textAlign: 'center', padding: '3rem 1rem' }} role="status" aria-live="polite">
               <CheckCircle size={48} style={{ color: 'var(--page-success)', margin: '0 auto 16px' }} aria-hidden="true" />
               <h3 style={{ fontFamily: 'var(--page-font-heading)', fontSize: '1.25rem', fontWeight: 700, margin: '0 0 8px' }}>
                 Xabaringiz qabul qilindi!
               </h3>
               <p style={{ color: 'var(--page-fg-muted)' }}>
-                Tanlagan kanalingiz orqali tez orada javob beramiz. Murojaat raqamingiz: <strong>IMKON-{Date.now().toString(36).toUpperCase()}</strong>
+                Tanlagan kanalingiz orqali tez orada javob beramiz. Rahmat!
               </p>
             </div>
           ) : (
-            <form className="page-form" onSubmit={handleSubmit}>
+            <form className="page-form" onSubmit={handleSubmit(onSubmit)} noValidate>
               <div className="page-form__row page-form__row--2col">
                 <div className="page-form__field">
-                  <label className="page-form__label" htmlFor="contact-name">Ismingiz *</label>
-                  <Input id="contact-name" label="Ismingiz" hideLabel required placeholder="To'liq ismingiz" />
+                  <Input
+                    id="contact-name"
+                    label="Ismingiz"
+                    required
+                    placeholder="To'liq ismingiz"
+                    autoComplete="name"
+                    error={errors.name ? "Ismingizni kiriting (kamida 2 belgi)" : undefined}
+                    {...register('name')}
+                  />
                 </div>
                 <div className="page-form__field">
-                  <label className="page-form__label" htmlFor="contact-email">Email *</label>
-                  <Input id="contact-email" label="Email" hideLabel type="email" required placeholder="email@misol.uz" />
+                  <Input
+                    id="contact-email"
+                    label="Email"
+                    type="email"
+                    required
+                    placeholder="email@misol.uz"
+                    autoComplete="email"
+                    error={errors.email ? "To'g'ri email manzil kiriting" : undefined}
+                    {...register('email')}
+                  />
                 </div>
               </div>
               <div className="page-form__row page-form__row--2col">
                 <div className="page-form__field">
-                  <label className="page-form__label page-form__label--optional" htmlFor="contact-phone">Telefon</label>
-                  <Input id="contact-phone" label="Telefon" hideLabel type="tel" placeholder="+998 XX XXX XX XX" />
+                  <Input
+                    id="contact-phone"
+                    label="Telefon"
+                    type="tel"
+                    placeholder="+998 XX XXX XX XX"
+                    autoComplete="tel"
+                    error={errors.phone ? "Telefon raqami juda uzun" : undefined}
+                    {...register('phone')}
+                  />
                 </div>
                 <div className="page-form__field">
-                  <label className="page-form__label" htmlFor="contact-topic">Mavzu *</label>
-                  <Select id="contact-topic" label="Mavzu" hideLabel required options={TOPIC_OPTIONS} />
+                  <Select
+                    id="contact-topic"
+                    label="Mavzu"
+                    required
+                    options={TOPIC_OPTIONS}
+                    error={errors.topic ? "Mavzuni tanlang" : undefined}
+                    {...register('topic')}
+                  />
                 </div>
               </div>
               <div className="page-form__field">
-                <label className="page-form__label" htmlFor="contact-message">Xabaringiz *</label>
-                <Textarea id="contact-message" label="Xabaringiz" hideLabel required rows={5} placeholder="Savolingiz yoki muammongizni batafsil yozing..." />
+                <Textarea
+                  id="contact-message"
+                  label="Xabaringiz"
+                  required
+                  rows={5}
+                  placeholder="Savolingiz yoki muammongizni batafsil yozing..."
+                  error={errors.message ? "Xabar matnini kiriting (kamida 5 belgi)" : undefined}
+                  {...register('message')}
+                />
               </div>
               <div className="page-form__field">
-                <label className="page-form__label" htmlFor="contact-language">Javob tili</label>
                 <Select
                   id="contact-language"
                   label="Javob tili"
-                  hideLabel
-                  options={[
-                    { value: 'uz', label: "O'zbekcha (lotin)" },
-                    { value: 'uz-cyrl', label: "Ўзбекча (кирилл)" },
-                    { value: 'ru', label: "Русский" },
-                    { value: 'en', label: "English" },
-                  ]}
+                  options={LANGUAGE_OPTIONS}
+                  {...register('language')}
                 />
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <input
                   type="checkbox"
                   id="contact-interpreter"
-                  checked={needsInterpreter}
-                  onChange={(e) => setNeedsInterpreter(e.target.checked)}
                   style={{ width: '20px', height: '20px', accentColor: 'var(--page-primary)' }}
+                  {...register('needs_sign_language')}
                 />
                 <label htmlFor="contact-interpreter" style={{ fontSize: '0.9375rem', color: 'var(--page-fg-muted)' }}>
                   Imo-ishora tili tarjimoni kerak
                 </label>
               </div>
-              <Button type="submit" isLoading={isLoading} style={{ alignSelf: 'flex-start' }}>
-                <Send size={16} aria-hidden="true" />
-                Xabar yuborish
+              <Button type="submit" isLoading={isSubmitting} style={{ alignSelf: 'flex-start' }}>
+                {!isSubmitting && <Send size={16} aria-hidden="true" />}
+                {isSubmitting ? "Yuborilmoqda..." : "Xabar yuborish"}
               </Button>
             </form>
           )}
@@ -200,7 +252,7 @@ export function ContactPage() {
         </div>
       </section>
 
-      {/* Map placeholder */}
+      {/* Map */}
       <section className="page-section page-section--muted" aria-labelledby="map-heading">
         <div className="page-container page-container--narrow">
           <h2 id="map-heading" className="page-section__heading">Bizning manzil</h2>
@@ -218,7 +270,8 @@ export function ContactPage() {
               rel="noopener noreferrer"
               style={{ color: 'var(--page-primary)', fontSize: '0.875rem' }}
             >
-              Xaritada ko'rish →
+              Xaritada ko'rish <span aria-hidden="true">→</span>
+              <span className="sr-only"> (yangi oynada ochiladi)</span>
             </a>
           </div>
         </div>

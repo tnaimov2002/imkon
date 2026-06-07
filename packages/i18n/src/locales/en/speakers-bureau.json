@@ -1,1 +1,166 @@
-﻿{}
+{
+  "common": {
+    "back": "Back",
+    "next": "Next",
+    "home": "Home",
+    "signInRequired": "Sign in to continue"
+  },
+  "errors": {
+    "loadFailed": "Couldn't load data. Please try again."
+  },
+  "fee": {
+    "free": "Free",
+    "honorarium": "Honorarium (by agreement)",
+    "paid": "Paid"
+  },
+  "format": {
+    "online": "Online",
+    "in_person": "In person",
+    "hybrid": "Hybrid"
+  },
+  "lang": {
+    "uz": "Uzbek",
+    "ru": "Russian",
+    "en": "English",
+    "kaa": "Karakalpak"
+  },
+  "bookingStatus": {
+    "pending": "Pending",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "quote": {
+    "free": "This speaker presents free of charge. Logistics costs may be discussed separately.",
+    "honorarium": "This speaker works on an honorarium basis. The exact amount is agreed directly with the speaker.",
+    "paid": "This speaker offers paid services. The exact fee is agreed with the speaker based on the event details."
+  },
+  "hero": {
+    "badge": "IMKON Speakers Bureau",
+    "title": "Inspiring voices",
+    "subtitle": "Invite specialists with disabilities and motivational speakers to your events. Fair pay, professional service.",
+    "browseCta": "Speakers",
+    "applyCta": "Become a speaker"
+  },
+  "featured": {
+    "title": "New speakers",
+    "empty": "No active speakers yet",
+    "emptyHint": "Be the first to apply — once reviewed, you'll appear in the directory."
+  },
+  "landing": {
+    "actionsTitle": "Quick actions",
+    "allSpeakers": "All speakers",
+    "apply": "Apply",
+    "bookingHint": "To book, open a speaker's profile first."
+  },
+  "directory": {
+    "title": "Speakers directory",
+    "searchRegion": "Search and filter speakers",
+    "searchLabel": "Search speaker",
+    "searchPlaceholder": "Search by name or topic...",
+    "topicLabel": "Filter by topic",
+    "allTopics": "All topics",
+    "formatLabel": "Filter by format",
+    "allFormats": "All formats",
+    "feeLabel": "Filter by fee type",
+    "allFees": "All fee types",
+    "resultsLabel": "{{count}} speakers found",
+    "empty": "No speakers yet",
+    "emptyHint": "When active speakers join, they'll appear here.",
+    "noMatches": "No matching speakers found",
+    "noMatchesHint": "Try changing your search or filters.",
+    "langHint": "Available languages: {{langs}}"
+  },
+  "profile": {
+    "notFound": "Speaker not found",
+    "notFoundHint": "This profile does not exist or is not active.",
+    "bookCta": "Book",
+    "tabsLabel": "Speaker information",
+    "tabBio": "Bio",
+    "tabTopics": "Topics",
+    "tabDetails": "Details",
+    "noBio": "No biography added yet.",
+    "noTopics": "No topics added yet.",
+    "languages": "Languages",
+    "formats": "Formats",
+    "region": "Region",
+    "fee": "Fee type"
+  },
+  "apply": {
+    "title": "Apply as a speaker",
+    "progressLabel": "Application steps",
+    "step": {
+      "eligibility": "Eligibility",
+      "profile": "Details",
+      "preferences": "Preferences",
+      "review": "Review"
+    },
+    "eligibilityTitle": "Eligibility criteria",
+    "eligibility": {
+      "e1": "I have a disability and an inspiring experience",
+      "e2": "I can communicate professionally and fluently",
+      "e3": "I have public speaking experience",
+      "e4": "I agree with IMKON's values and code of conduct"
+    },
+    "eligibilityHint": "Confirm all criteria to continue.",
+    "profileTitle": "Your details",
+    "fullName": "Full name",
+    "bio": "Biography",
+    "topics": "Topics",
+    "topicsPlaceholder": "E.g. Motivation, Accessibility, Career",
+    "topicsHint": "Separate topics with commas.",
+    "region": "Region (optional)",
+    "preferencesTitle": "Language, format and fee",
+    "languages": "Languages",
+    "formats": "Formats",
+    "feePolicy": "Fee type",
+    "feeHint": "The exact amount is agreed later for each booking request.",
+    "video": "Intro video (optional)",
+    "videoHint": "Upload a short speaking sample (max 200MB). It helps with the review.",
+    "reviewStepTitle": "Review your application",
+    "reviewDisclaimer": "Your application will be reviewed by the IMKON team. Until approved, your profile is not shown in the directory.",
+    "submit": "Submit application",
+    "submitting": "Submitting...",
+    "submitted": "Application submitted",
+    "submitError": "Couldn't submit your application. Please try again.",
+    "videoUploading": "Uploading video...",
+    "videoUploaded": "Video uploaded",
+    "videoError": "Couldn't upload the video. Your profile was created — you can add the video later.",
+    "reviewTitle": "Application under review",
+    "reviewBody": "Your application is being reviewed by the IMKON team. Once approved, you'll appear in the speakers directory.",
+    "liveTitle": "Your profile is active",
+    "liveBody": "Your profile is visible in the directory and you can receive booking requests."
+  },
+  "booking": {
+    "title": "Book a speaker",
+    "titleFor": "Book {{name}}",
+    "progressLabel": "Booking steps",
+    "step": {
+      "event": "Event",
+      "topic": "Topic",
+      "review": "Review"
+    },
+    "eventTitle": "Event details",
+    "organization": "Organization",
+    "eventDate": "Date",
+    "topicTitle": "Topic and message",
+    "topic": "Topic",
+    "selectTopic": "Select a topic",
+    "customTopic": "Other topic",
+    "customTopicLabel": "Enter a topic",
+    "format": "Format",
+    "message": "Message (optional)",
+    "messagePlaceholder": "Briefly describe the event and expectations...",
+    "speaker": "Speaker",
+    "reviewTitle": "Confirm your request",
+    "reviewDisclaimer": "The request will be sent to the speaker. After the speaker responds, details are agreed. No payment is charged automatically.",
+    "submit": "Send request",
+    "submitting": "Sending...",
+    "submitted": "Request sent",
+    "submitError": "Couldn't send your request. Please try again.",
+    "invalidDate": "The date entered is invalid.",
+    "sentTitle": "Request sent",
+    "sentBody": "{{name}} will review your request and get in touch. A response is not guaranteed — the speaker decides."
+  }
+}

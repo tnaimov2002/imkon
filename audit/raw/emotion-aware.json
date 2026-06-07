@@ -115,5 +115,37 @@
       "suggestedFix": "Derive retention settings and last-purge timestamp from emotion_aware.user_config / a maintenance job record; render real values or hide until available."
     }
   ],
-  "summary": "The emotion-aware feature is a fully static, single-language (Uzbek) prototype with no data layer: all five screens render hardcoded module-level arrays and none use the Supabase hooks, useAuth, mutations, or i18n. Privacy- and consent-critical controls are fake — detection-source toggles are non-interactive decorative divs, the master enable toggle only flips local state, and the destructive 'delete everything'/'export data' buttons have no handlers or confirmation, so the feature's core privacy promise is non-functional. Intended tables (emotion_aware.user_config, state_inferences, adaptations_log, user_feedback) live in a non-public schema that supabase-js cannot reach, so any real implementation needs public views/RPCs. Additional gaps: numerous a11y violations (non-operable switches, color/emoji-only data, no aria-live), missing loading/error/empty states everywhere, and complete absence of translation for ru/en/uz-cyrl users."
+  "summary": "The emotion-aware feature is a fully static, single-language (Uzbek) prototype with no data layer: all five screens render hardcoded module-level arrays and none use the Supabase hooks, useAuth, mutations, or i18n. Privacy- and consent-critical controls are fake — detection-source toggles are non-interactive decorative divs, the master enable toggle only flips local state, and the destructive 'delete everything'/'export data' buttons have no handlers or confirmation, so the feature's core privacy promise is non-functional. Intended tables (emotion_aware.user_config, state_inferences, adaptations_log, user_feedback) live in a non-public schema that supabase-js cannot reach, so any real implementation needs public views/RPCs. Additional gaps: numerous a11y violations (non-operable switches, color/emoji-only data, no aria-live), missing loading/error/empty states everywhere, and complete absence of translation for ru/en/uz-cyrl users.",
+  "remediation": {
+    "date": "2026-06-07",
+    "status": "complete (code) / db-request drafted (not executed)",
+    "newFiles": [
+      "apps/web/src/features/emotion-aware/emotionApi.ts",
+      "apps/web/src/features/emotion-aware/EmotionStates.tsx"
+    ],
+    "rewrittenFiles": [
+      "apps/web/src/features/emotion-aware/EmotionSettings.tsx",
+      "apps/web/src/features/emotion-aware/EmotionDashboard.tsx",
+      "apps/web/src/features/emotion-aware/AdaptationHistory.tsx",
+      "apps/web/src/features/emotion-aware/EmotionSetup.tsx",
+      "apps/web/src/features/emotion-aware/EmotionAwareLanding.tsx",
+      "apps/web/src/features/emotion-aware/emotion-aware.css"
+    ],
+    "resolved": [
+      "P1 EmotionDashboard mock-data: now reads only real emo_state_inferences/emo_adaptations_log; honest 'no inferences — detection not running' empty state.",
+      "P1 AdaptationHistory mock-data: real emo_adaptations_log grouped by day; summary computed from real rows; honest empty state.",
+      "P1 EmotionSettings fake-control (source toggles): accessible role=switch toggles persisted to emo_user_config (honest default OFF).",
+      "P1 EmotionSettings fake-control (master toggle): persisted via upsert; loaded on mount.",
+      "P1 EmotionSettings fake-control (export/delete): export = real JSON Blob of own rows; delete = typed-confirm Dialog -> real cascade DELETE.",
+      "P1 EmotionSetup fake-control: real source toggles; wizard completes only after a real persisted save; fake calibration bar removed.",
+      "P2 missing-backend: full service layer (emotionApi.ts) with feature-detect + loading/empty/error/backend-missing states.",
+      "P2 a11y (switches): role=switch + aria-checked + keyboard via EmoSwitch.",
+      "P2 a11y (bars/timeline): probability bars now derived from real data; fabricated timeline removed.",
+      "P3 i18n: 117 keys in uz/uz-cyrl/ru/en (full parity).",
+      "P3 a11y (role=banner): replaced with labelled <section>.",
+      "P3 mock-data (retention facts): retention is a real editable config value; last-calibrated reads real timestamp or honest 'never'."
+    ],
+    "dbRequests": ["audit/raw/db-requests-emotion-aware.sql (public.emo_* security_invoker bridge views + grants; NOT executed)"],
+    "verification": { "typeCheckOwnFilesClean": true, "lintNoNewErrors": true, "localesParse": true, "keyParity": "117 x 4" }
+  }
 }

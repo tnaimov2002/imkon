@@ -1,1 +1,138 @@
-﻿{}
+{
+  "hero": {
+    "badge": "Vaqt Banki",
+    "title": "IMKON Vaqt Banki",
+    "subtitle": "Muqobil iqtisodiyot — VAQT valyuta. 1 soat berilgan = 1 soat olingan. Har bir inson teng. Pul to'siq emas.",
+    "offer_cta": "Vaqt taklif qilish",
+    "request_cta": "Yordam so'rash"
+  },
+  "account": {
+    "given": "Berilgan soatlar",
+    "received": "Olingan soatlar",
+    "balance": "Joriy balans",
+    "lifetime": "Jami soatlar",
+    "sign_in": "Balansingizni ko'rish uchun tizimga kiring",
+    "error": "Balansni yuklab bo'lmadi"
+  },
+  "principles": {
+    "title": "Asosiy tamoyillar",
+    "subtitle": "Vaqt banki falsafasi — tenglik va qadr-qimmat",
+    "equal_title": "Vaqt = Vaqt",
+    "equal_desc": "1 soat = 1 soat. Shifokorning soati = talabaning soati. Hamma teng.",
+    "mutual_title": "O'zarolik",
+    "mutual_desc": "Xayriya emas — o'zaro yordam. Hamma beradi VA oladi.",
+    "value_title": "Har bir hissa qadrli",
+    "value_desc": "Tinglash, o'qitish, hamrohlik — barchasi bir xil muhim."
+  },
+  "categories": {
+    "title": "Xizmat toifalari",
+    "all": "Barchasi",
+    "count_label": "taklif",
+    "errands": "Yumushlar",
+    "companionship": "Hamrohlik",
+    "skills": "Ko'nikmalar",
+    "transport": "Transport",
+    "household": "Uy yumushlari",
+    "digital_help": "Raqamli yordam",
+    "other": "Boshqa"
+  },
+  "offers": {
+    "title": "Faol takliflar",
+    "subtitle": "Jamiyat a'zolari taklif qilayotgan xizmatlar",
+    "filter_label": "Toifa bo'yicha filtr",
+    "error": "Ro'yxatni yuklab bo'lmadi",
+    "empty": "Hozircha takliflar yo'q. Birinchi bo'lib taklif qiling!",
+    "empty_filter": "Bu toifada hozircha hech narsa yo'q"
+  },
+  "requests": {
+    "title": "Yordam so'rovlari",
+    "subtitle": "Jamiyat a'zolari izlayotgan xizmatlar",
+    "empty": "Hozircha so'rovlar yo'q."
+  },
+  "exchanges": {
+    "title": "So'nggi almashuvlar",
+    "subtitle": "Sizning vaqt tranzaksiyalaringiz",
+    "sign_in": "Tarixni ko'rish uchun tizimga kiring",
+    "error": "Tarixni yuklab bo'lmadi",
+    "empty": "Hali tranzaksiyalar yo'q",
+    "untitled": "Vaqt almashuvi"
+  },
+  "circles": {
+    "title": "Vaqt doiralari",
+    "subtitle": "Muntazam almashinuv guruhlari — chuqur aloqalar",
+    "members": "a'zo",
+    "error": "Doiralarni yuklab bo'lmadi",
+    "empty": "Hozircha faol doiralar yo'q"
+  },
+  "dialog": {
+    "offer_title": "Vaqt taklif qilish",
+    "request_title": "Yordam so'rash",
+    "field_title": "Sarlavha",
+    "field_description": "Tavsif",
+    "field_category": "Toifa",
+    "field_hours": "Taxminiy soat",
+    "field_region": "Hudud"
+  },
+  "match": {
+    "help_title": "Yordam berishni tasdiqlang",
+    "request_title": "So'rovni tasdiqlang",
+    "commitment": "Bu boshqa inson bilan vaqt majburiyatini yaratadi.",
+    "honest_note": "Eslatma: e'lon egasi tasdiqlamaguncha moslik kutilmoqda holatida bo'ladi. Sizning balansingiz faqat xizmat yakunlangach yangilanadi."
+  },
+  "actions": {
+    "cancel": "Bekor qilish",
+    "confirm": "Tasdiqlash",
+    "publish": "Joylash",
+    "request": "So'rov",
+    "join": "Qo'shilish",
+    "leave": "Chiqish"
+  },
+  "status": {
+    "open": "Ochiq",
+    "matched": "Moslashtirildi",
+    "completed": "Yakunlandi",
+    "cancelled": "Bekor qilindi"
+  },
+  "tx_status": {
+    "pending": "Kutilmoqda",
+    "completed": "Yakunlandi",
+    "cancelled": "Bekor qilindi"
+  },
+  "units": {
+    "hours": "soat",
+    "h": "soat"
+  },
+  "common": {
+    "member": "Jamiyat a'zosi",
+    "yours": "Sizniki"
+  },
+  "toasts": {
+    "offer_created": "Taklifingiz joylandi",
+    "request_created": "So'rovingiz joylandi",
+    "matched": "Moslik o'rnatildi",
+    "match_pending": "So'rovingiz qabul qilindi. Tasdiqlash e'lon egasi tomonidan amalga oshiriladi.",
+    "circle_joined": "Doiraga qo'shildingiz",
+    "circle_left": "Doiradan chiqdingiz"
+  },
+  "notify": {
+    "offer_created_title": "Taklif joylandi",
+    "request_created_title": "So'rov joylandi",
+    "match_requested_title": "So'rov yuborildi",
+    "matched_title": "Moslik o'rnatildi"
+  },
+  "errors": {
+    "sign_in_required": "Davom etish uchun tizimga kiring",
+    "title_required": "Sarlavha 3–120 belgidan iborat bo'lsin",
+    "title_too_short": "Sarlavha juda qisqa",
+    "title_too_long": "Sarlavha juda uzun",
+    "description_too_long": "Tavsif juda uzun",
+    "hours_invalid": "Soat noto'g'ri",
+    "hours_too_large": "Soat juda katta",
+    "create_failed": "Saqlashda xatolik yuz berdi",
+    "circle_failed": "Amalni bajarib bo'lmadi"
+  },
+  "safety": {
+    "title": "Xavfsizlik va ishonch",
+    "body": "Almashuvlar ikkala tomon roziligi bilan amalga oshiriladi. Xizmat yakunlangach balans yangilanadi. Shubhali xatti-harakatlar haqida xabar bering."
+  }
+}

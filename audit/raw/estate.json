@@ -151,5 +151,16 @@
       "suggestedFix": "Make the crisis contact an actionable tel: link with an accessible label, and avoid relying on color alone to convey urgency."
     }
   ],
-  "summary": "EstatePlanningPage is a single static, presentational mock with no data layer at all: every section (will wizard, advance directives, special-needs trust, digital legacy, legal-review pricing, grief support) is rendered from hardcoded inline arrays, and progress/completion state is faked by array index rather than loaded from or saved to Supabase (the live public.estate_documents table is never referenced). All ~12 actionable buttons (hero CTAs, 'Continue', 'Start', 'Configure', trust creation, and paid legal-service 'Select') lack onClick handlers and are dead, including a hardcoded paid-service price list and a hardcoded crisis/grief hotline '1199'. The page imports useTranslation but never uses t — the entire UI ships as untranslated Uzbek-Latin literals with no estate i18n namespace. Net: this is a non-functional placeholder; primary remediation is wiring real queries/mutations, implementing the wizard/booking flows behind the dead buttons, and adding i18n plus loading/error/empty/a11y states."
+  "summary": "EstatePlanningPage is a single static, presentational mock with no data layer at all: every section (will wizard, advance directives, special-needs trust, digital legacy, legal-review pricing, grief support) is rendered from hardcoded inline arrays, and progress/completion state is faked by array index rather than loaded from or saved to Supabase (the live public.estate_documents table is never referenced). All ~12 actionable buttons (hero CTAs, 'Continue', 'Start', 'Configure', trust creation, and paid legal-service 'Select') lack onClick handlers and are dead, including a hardcoded paid-service price list and a hardcoded crisis/grief hotline '1199'. The page imports useTranslation but never uses t — the entire UI ships as untranslated Uzbek-Latin literals with no estate i18n namespace. Net: this is a non-functional placeholder; primary remediation is wiring real queries/mutations, implementing the wizard/booking flows behind the dead buttons, and adding i18n plus loading/error/empty/a11y states.",
+  "remediation": {
+    "status": "resolved",
+    "dataLayer": "real",
+    "tablesUsed": ["public.estate_progress", "public.estate_documents", "storage.cv-files"],
+    "filesAdded": ["apps/web/src/features/estate/estateApi.ts", "apps/web/src/features/estate/useEstateData.ts", "apps/web/src/features/estate/estate.css"],
+    "filesRewritten": ["apps/web/src/features/estate/EstatePlanningPage.tsx"],
+    "i18n": ["uz", "uz-cyrl", "ru", "en"],
+    "notes": "All P1/P2/P3 findings addressed: will steps/directives/digital-legacy are real persisted checklist toggles in estate_progress.checklist (server-side merge); documents are real CRUD with private file upload to cv-files ${user.id}/estate/ + signed-URL open; legal-review is a radiogroup persisting the choice with an HONEST 'lawyer network pending, no payment taken' banner (hardcoded prices removed); hero CTAs are real in-page anchors; crisis line 1199 is a real tel: link; progress bars use role=progressbar; full t() i18n. Added a personal-notes field persisted to estate_progress.notes. No fabricated documents/progress/prices/contacts remain.",
+    "verification": "tsc own-files-clean; eslint clean; 152 i18n keys in 4-locale parity",
+    "remlog": "audit/raw/remlog-estate.md"
+  }
 }

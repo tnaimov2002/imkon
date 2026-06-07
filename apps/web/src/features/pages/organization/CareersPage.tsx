@@ -1,7 +1,15 @@
-import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { PageLayout, PageHeader, Breadcrumbs, FeedbackWidget } from '../_shared';
-import { MapPin, Clock, Monitor, Heart, Users, Zap, Coffee, GraduationCap, Accessibility, ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Heart, Monitor, Coffee, Zap, GraduationCap, Accessibility, Users, Briefcase, Send, CheckCircle } from 'lucide-react';
+import { Dialog, useDialog, Input, Textarea, Button } from '@/components/ui';
+import {
+  spontaneousApplicationSchema,
+  submitSpontaneousApplication,
+  type SpontaneousApplicationInput,
+} from '../pagesApi';
 
 const BENEFITS = [
   { icon: Heart, title: "Ijtimoiy ta'sir", desc: "Millionlab to'siqlarni engishga yordam bering" },
@@ -12,166 +20,62 @@ const BENEFITS = [
   { icon: Accessibility, title: "Inklyuziv muhit", desc: "Nogironligi bo'lgan kadrlarni faol qo'llab-quvvatlaymiz" },
 ];
 
-const JOB_POSTINGS = [
-  {
-    slug: 'senior-react-developer',
-    title: "Senior React Developer",
-    department: "Dasturlash",
-    location: "Remote / Toshkent",
-    type: "To'liq stavka",
-    isRemote: true,
-    isPwd: true,
-    description: "IMKON platformasining frontend qismini rivojlantirish — React 18, TypeScript, WCAG AAA standartlariga to'liq muvofiq komponentlar yaratish.",
-    responsibilities: [
-      "UI komponentlar kutubxonasini yaratish va kengaytirish",
-      "WCAG 2.2 AAA standartlariga to'liq rioya qilish",
-      "AI chatbot interfeysini loyihalash va ishlab chiqish",
-      "Jamoada code review olib borish",
-    ],
-    requirements: [
-      "React va TypeScript (3+ yil tajriba)",
-      "WCAG/WAI-ARIA standartlari bilan ishlash tajribasi",
-      "CSS-in-JS yoki Tailwind CSS tajribasi",
-      "Git va CI/CD bilan ishlash",
-    ],
-  },
-  {
-    slug: 'ai-ml-engineer',
-    title: "AI/ML Engineer",
-    department: "AI",
-    location: "Remote / Toshkent",
-    type: "To'liq stavka",
-    isRemote: true,
-    isPwd: false,
-    description: "NLP modellari va AI yordamchini yaratish — o'zbek tilini qayta ishlash, kurs tavsiyalari, VITEK tahlili.",
-    responsibilities: [
-      "O'zbek tili uchun NLP modellari ishlab chiqish",
-      "AI kurs tavsiya algoritmini yaratish",
-      "VITEK hujjat tahlil tizimini ishlab chiqish",
-      "AI chatbot uchun RAG pipeline qurilishi",
-    ],
-    requirements: [
-      "ML/AI tajribasi (2+ yil)",
-      "Python, PyTorch yoki TensorFlow",
-      "NLP va LLM texnologiyalari bilan ishlash tajribasi",
-    ],
-  },
-  {
-    slug: 'ux-researcher',
-    title: "UX Researcher",
-    department: "Dizayn",
-    location: "Toshkent / Hibrid",
-    type: "To'liq stavka",
-    isRemote: false,
-    isPwd: true,
-    description: "Nogironligi bo'lgan foydalanuvchilar bilan UX tadqiqotlar o'tkazish va platformani yaxshilash.",
-    responsibilities: [
-      "Foydalanuvchilar bilan intervyu va usability test o'tkazish",
-      "Nogironlik turlariga qarab persona yaratish",
-      "Accessibility audit olib borish",
-      "Tadqiqot natijalarini dasturlash jamoasiga taqdim qilish",
-    ],
-    requirements: [
-      "UX tadqiqot tajribasi (2+ yil)",
-      "Inklyuziv dizayn tamoyillari bilan tanishliq",
-      "O'zbek va rus tillarida muloqot qobiliyati",
-    ],
-  },
-  {
-    slug: 'backend-engineer',
-    title: "Backend Engineer (Supabase/PostgreSQL)",
-    department: "Dasturlash",
-    location: "Remote",
-    type: "To'liq stavka",
-    isRemote: true,
-    isPwd: false,
-    description: "IMKON backend infratuzilmasini rivojlantirish — Supabase, PostgreSQL, Edge Functions.",
-    responsibilities: [
-      "Ma'lumotlar bazasi arxitekturasini loyihalash",
-      "Row Level Security (RLS) siyosatlarini yozish",
-      "Edge Functions yaratish va API dizayn",
-      "Ma'lumotlar xavfsizligi va shifrlash tizimini qurish",
-    ],
-    requirements: [
-      "PostgreSQL tajribasi (3+ yil)",
-      "Supabase yoki Firebase tajribasi afzal",
-      "TypeScript / Deno tajribasi",
-      "Xavfsizlik va RLS tushunchasi",
-    ],
-  },
-  {
-    slug: 'content-writer-uz',
-    title: "Kontent muharriri (O'zbek tili)",
-    department: "Kontent",
-    location: "Remote",
-    type: "Part-time",
-    isRemote: true,
-    isPwd: true,
-    description: "Sodda tilda o'zbek tilidagi kontent yaratish — yordam maqolalari, qo'llanmalar, FAQ.",
-    responsibilities: [
-      "Sodda tilda maqola va qo'llanmalar yozish",
-      "Mavjud kontentni qayta ko'rib chiqish va soddalashtrish",
-      "Nogironlik haqidagi adabiyotni o'rganish va kontentga kiritish",
-      "4 tilda kontentni muvofiqlashtirish",
-    ],
-    requirements: [
-      "O'zbek tilini mukammal bilish",
-      "Yozma kontentni sodda va tushunarli qilish tajribasi",
-      "Nogironlik sohasi bilan tanishliq afzal",
-    ],
-  },
-  {
-    slug: 'sign-language-interpreter',
-    title: "O'zbek imo-ishora tili tarjimoni",
-    department: "Accessibility",
-    location: "Toshkent / Hibrid",
-    type: "Shartnoma asosida",
-    isRemote: false,
-    isPwd: false,
-    description: "Platformadagi video kontent va real-vaqt xizmatlar uchun imo-ishora tili tarjimasi.",
-    responsibilities: [
-      "O'quv videolari uchun imo-ishora tarjimasi qilish",
-      "Live webinarlar va uchrashuvlarda tarjima",
-      "Imo-ishora tili lug'ati yaratishda ishtirok etish",
-    ],
-    requirements: [
-      "O'zbek imo-ishora tili sertifikati",
-      "Video orqali tarjima tajribasi",
-      "Kamerada ishlash tajribasi afzal",
-    ],
-  },
-];
-
+/**
+ * Careers — honest state.
+ *
+ * support.job_postings is currently EMPTY, so we do NOT fabricate openings.
+ * The page shows an explicit "no open positions" message and invites a
+ * spontaneous application, which is submitted through the deployed
+ * contact-submit edge function (topic = "careers"). When the job_postings table
+ * is seeded and a /careers role-detail surface exists, role-specific applications
+ * can use the job-application-submit function (see shared-requests-pages.md).
+ */
 export function CareersPage() {
-  const [filter, setFilter] = useState<'all' | 'remote' | 'pwd'>('all');
-  const [selectedJob, setSelectedJob] = useState<string | null>(null);
+  const { t } = useTranslation('pages');
+  const dialog = useDialog();
 
-  const filteredJobs = JOB_POSTINGS.filter((job) => {
-    if (filter === 'remote') return job.isRemote;
-    if (filter === 'pwd') return job.isPwd;
-    return true;
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting, isSubmitSuccessful },
+  } = useForm<SpontaneousApplicationInput>({
+    resolver: zodResolver(spontaneousApplicationSchema),
+    defaultValues: { name: '', email: '', phone: '', message: '' },
   });
 
-  const selected = JOB_POSTINGS.find(j => j.slug === selectedJob);
+  async function onSubmit(values: SpontaneousApplicationInput) {
+    const res = await submitSpontaneousApplication(values);
+    if (res.error) {
+      toast.error("Ariza yuborilmadi. Iltimos, qayta urinib ko'ring.");
+      throw new Error(res.error);
+    }
+    toast.success("Arizangiz yuborildi.");
+  }
+
+  function closeDialog() {
+    dialog.close();
+    reset();
+  }
 
   return (
     <PageLayout
-      title="Karyera"
+      title={t('careers.title')}
       description="IMKON jamoasiga qo'shiling — texnologiya orqali ijtimoiy ta'sir ko'rsating"
       relatedLinks={[
-        { to: '/about', label: "Biz haqimizda" },
-        { to: '/partnership', label: "Hamkorlik" },
-        { to: '/contact', label: "Bog'lanish" },
+        { to: '/about', label: t('about.title') },
+        { to: '/partnership', label: t('partnership.title') },
+        { to: '/contact', label: t('contact.title') },
       ]}
     >
       <PageHeader
-        title="Karyera"
-        subtitle="Texnologiya orqali ijtimoiy ta'sir ko'rsatishni xohlaysizmi? IMKON jamoasiga qo'shiling!"
+        title={t('careers.title')}
+        subtitle={t('careers.subtitle')}
         gradient="amber"
       >
         <Breadcrumbs items={[
-          { label: "Tashkilot", to: "/about" },
-          { label: "Karyera" },
+          { label: t('about.title'), to: "/about" },
+          { label: t('careers.title') },
         ]} />
       </PageHeader>
 
@@ -196,78 +100,27 @@ export function CareersPage() {
         </div>
       </section>
 
-      {/* Open Positions */}
+      {/* Open positions — honest empty state */}
       <section className="page-section page-section--muted" aria-labelledby="positions-heading">
-        <div className="page-container">
-          <h2 id="positions-heading" className="page-section__heading">
-            Ochiq pozitsiyalar ({filteredJobs.length})
-          </h2>
-
-          {/* Filters */}
-          <div className="page-tabs" role="tablist" aria-label="Pozitsiya filtrlari">
-            {([
-              { key: 'all', label: 'Barchasi' },
-              { key: 'remote', label: 'Remote ish' },
-              { key: 'pwd', label: 'Nogironligi borlar uchun ustuvor' },
-            ] as const).map(({ key, label }) => (
-              <button
-                key={key}
-                className={`page-tab ${filter === key ? 'page-tab--active' : ''}`}
-                onClick={() => setFilter(key)}
-                role="tab"
-                aria-selected={filter === key}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          {/* Job list */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {filteredJobs.map((job) => (
-              <button
-                key={job.slug}
-                className="page-job-card"
-                onClick={() => setSelectedJob(selectedJob === job.slug ? null : job.slug)}
-                aria-expanded={selectedJob === job.slug}
-                style={{ cursor: 'pointer', textAlign: 'left', width: '100%' }}
-              >
-                <h3 className="page-job-card__title">{job.title}</h3>
-                <div className="page-job-card__meta">
-                  <span><MapPin size={14} aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle' }} /> {job.location}</span>
-                  <span><Clock size={14} aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle' }} /> {job.type}</span>
-                  <span>{job.department}</span>
-                </div>
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                  {job.isRemote && <span className="page-job-card__tag">🏠 Remote</span>}
-                  {job.isPwd && <span className="page-job-card__tag" style={{ background: 'var(--page-primary-light)', color: 'var(--page-primary)' }}>♿ Ustuvor</span>}
-                </div>
-
-                {selectedJob === job.slug && (
-                  <div style={{ marginTop: '16px', borderTop: '1px solid var(--page-border)', paddingTop: '16px' }} onClick={(e) => e.stopPropagation()}>
-                    <p style={{ fontSize: '0.9375rem', color: 'var(--page-fg-muted)', lineHeight: 1.7 }}>{job.description}</p>
-
-                    <h4 style={{ fontWeight: 700, fontSize: '0.9375rem', margin: '16px 0 8px' }}>Vazifalar:</h4>
-                    <ul style={{ fontSize: '0.875rem', color: 'var(--page-fg-muted)', paddingLeft: '20px' }}>
-                      {job.responsibilities.map((r, i) => <li key={i} style={{ marginBottom: '4px' }}>{r}</li>)}
-                    </ul>
-
-                    <h4 style={{ fontWeight: 700, fontSize: '0.9375rem', margin: '16px 0 8px' }}>Talablar:</h4>
-                    <ul style={{ fontSize: '0.875rem', color: 'var(--page-fg-muted)', paddingLeft: '20px' }}>
-                      {job.requirements.map((r, i) => <li key={i} style={{ marginBottom: '4px' }}>{r}</li>)}
-                    </ul>
-
-                    <Link
-                      to={`/contact?subject=Karyera ariza: ${job.title}`}
-                      className="landing-btn landing-btn--primary"
-                      style={{ marginTop: '16px' }}
-                    >
-                      Ariza topshirish <ArrowRight size={16} aria-hidden="true" />
-                    </Link>
-                  </div>
-                )}
-              </button>
-            ))}
+        <div className="page-container page-container--narrow">
+          <h2 id="positions-heading" className="page-section__heading">{t('careers.open_positions')}</h2>
+          <div
+            style={{
+              textAlign: 'center', padding: '2.5rem 1.5rem',
+              background: 'var(--page-bg)', border: '1px solid var(--page-border)',
+              borderRadius: 'var(--page-radius)',
+            }}
+          >
+            <Briefcase size={40} style={{ margin: '0 auto 16px', color: 'var(--page-fg-subtle)' }} aria-hidden="true" />
+            <h3 style={{ fontFamily: 'var(--page-font-heading)', fontSize: '1.125rem', fontWeight: 700, margin: '0 0 8px', color: 'var(--page-fg)' }}>
+              {t('careers.none_title')}
+            </h3>
+            <p style={{ color: 'var(--page-fg-muted)', fontSize: '0.9375rem', lineHeight: 1.7, maxWidth: '520px', margin: '0 auto 20px' }}>
+              {t('careers.none_body')}
+            </p>
+            <Button type="button" onClick={dialog.open}>
+              <Send size={16} aria-hidden="true" /> {t('careers.apply_spontaneous')}
+            </Button>
           </div>
         </div>
       </section>
@@ -290,6 +143,72 @@ export function CareersPage() {
       <div className="page-container page-container--narrow" style={{ paddingBlock: '2rem' }}>
         <FeedbackWidget pagePath="/careers" />
       </div>
+
+      {/* Spontaneous application dialog */}
+      <Dialog
+        isOpen={dialog.isOpen}
+        onClose={closeDialog}
+        title={t('careers.apply_spontaneous')}
+        description={t('careers.apply_desc')}
+        size="lg"
+      >
+        {isSubmitSuccessful ? (
+          <div style={{ textAlign: 'center', padding: '1rem' }} role="status" aria-live="polite">
+            <CheckCircle size={48} style={{ color: 'var(--page-success)', margin: '0 auto 16px' }} aria-hidden="true" />
+            <h3 style={{ fontSize: '1.125rem', fontWeight: 700, margin: '0 0 8px' }}>{t('careers.apply_success_title')}</h3>
+            <p style={{ color: 'var(--page-fg-muted)' }}>{t('careers.apply_success_body')}</p>
+            <Button type="button" variant="outline" onClick={closeDialog} style={{ marginTop: '16px' }}>
+              {t('common.close')}
+            </Button>
+          </div>
+        ) : (
+          <form className="page-form" onSubmit={handleSubmit(onSubmit)} noValidate>
+            <Input
+              id="career-name"
+              label="Ismingiz"
+              required
+              autoComplete="name"
+              error={errors.name ? "Ismingizni kiriting (kamida 2 belgi)" : undefined}
+              {...register('name')}
+            />
+            <Input
+              id="career-email"
+              label="Email"
+              type="email"
+              required
+              autoComplete="email"
+              error={errors.email ? "To'g'ri email manzil kiriting" : undefined}
+              {...register('email')}
+            />
+            <Input
+              id="career-phone"
+              label="Telefon"
+              type="tel"
+              autoComplete="tel"
+              error={errors.phone ? "Telefon raqami juda uzun" : undefined}
+              {...register('phone')}
+            />
+            <Textarea
+              id="career-message"
+              label="O'zingiz va qiziqishingiz haqida"
+              required
+              rows={5}
+              placeholder="Qaysi yo'nalishda ishlamoqchisiz va tajribangiz haqida qisqacha yozing..."
+              error={errors.message ? "Matn kiriting (kamida 5 belgi)" : undefined}
+              {...register('message')}
+            />
+            <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
+              <Button type="button" variant="outline" onClick={closeDialog} disabled={isSubmitting}>
+                {t('common.cancel')}
+              </Button>
+              <Button type="submit" isLoading={isSubmitting}>
+                {!isSubmitting && <Send size={16} aria-hidden="true" />}
+                {isSubmitting ? "Yuborilmoqda..." : t('careers.apply')}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Dialog>
     </PageLayout>
   );
 }

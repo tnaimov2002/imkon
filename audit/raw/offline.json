@@ -1,94 +1,110 @@
 {
   "feature": "offline",
   "routes": ["/dashboard/offline"],
-  "files": ["apps/web/src/features/offline/OfflinePage.tsx"],
-  "dataLayer": "none",
-  "tablesReferenced": [],
-  "tablesIntended": [
-    "accessibility.user_preferences",
-    "notifications.queue"
+  "files": [
+    "apps/web/src/features/offline/OfflinePage.tsx",
+    "apps/web/src/features/offline/offline.css",
+    "apps/web/src/features/offline/useOfflineCapabilities.ts",
+    "apps/web/src/features/offline/useStorageEstimate.ts",
+    "apps/web/src/features/offline/useCacheInventory.ts",
+    "apps/web/src/features/offline/useOfflineIntents.ts",
+    "apps/web/src/features/offline/formatBytes.ts"
   ],
+  "dataLayer": "real browser APIs (StorageManager, Cache API, online/offline events) + localStorage intents",
+  "tablesReferenced": [],
+  "tablesIntended": [],
+  "status": "remediated",
   "findings": [
     {
       "file": "apps/web/src/features/offline/OfflinePage.tsx",
       "line": 31,
       "severity": "P1",
       "category": "mock-data",
-      "description": "StorageCard renders a hardcoded inline array of fake cached-content records (Kurslar 12.4 MB, Tibbiy hujjatlar 8.2 MB, Xaritalar 5.1 MB, etc.) with hardcoded synced/pending badges. There is no service worker, Cache Storage, or IndexedDB anywhere in the app (confirmed: no sw.js, no VitePWA, no caches./indexedDB usage), so nothing is actually cached on-device. The entire storage inventory is fabricated.",
-      "suggestedFix": "Either implement a real offline cache layer (service worker + Cache Storage / IndexedDB) and report actual cached sizes via navigator.storage.estimate(), or remove the fabricated inventory and show an honest empty state until offline caching exists."
+      "status": "resolved",
+      "description": "StorageCard rendered a hardcoded fake cached-content inventory (Kurslar 12.4 MB, etc.) with fake synced/pending badges. Nothing was actually cached.",
+      "resolution": "Replaced with useCacheInventory: real caches.keys() enumeration, per-cache entry counts and best-effort byte sizes (Content-Length, blob fallback). Honest states: unsupported (no Cache API), loading, error, and a true empty state ('Nothing is cached yet') since no SW populates the cache. No fabricated records."
     },
     {
       "file": "apps/web/src/features/offline/OfflinePage.tsx",
       "line": 57,
       "severity": "P1",
       "category": "mock-data",
-      "description": "Hardcoded storage usage meter '30.1 MB / 100 MB' with a static 30%-width progress bar. This is a static counter masquerading as a live storage gauge; the 100 MB quota and 30.1 MB usage are invented.",
-      "suggestedFix": "Compute real values from navigator.storage.estimate() ({usage, quota}) or remove the gauge. Add aria-valuenow/role=progressbar if kept."
+      "status": "resolved",
+      "description": "Hardcoded '30.1 MB / 100 MB' usage meter with a static 30%-width bar masquerading as a live gauge.",
+      "resolution": "Replaced with useStorageEstimate (navigator.storage.estimate()): real usage/quota, role=progressbar with aria-valuemin/max/now, locale-aware formatBytes, honest 'unsupported' + 'quota unknown' + 'error' states, and a refresh control. A scope note clarifies the figure covers all site storage, not just offline content."
     },
     {
       "file": "apps/web/src/features/offline/OfflinePage.tsx",
       "line": 104,
       "severity": "P1",
       "category": "fake-control",
-      "description": "Pre-download 'Yuklash' (Download) buttons are fake controls: onClick only does setDownloading(pkg.id) then setTimeout(...2000) to clear it — a simulated 2s spinner with no actual download, no caching, no network fetch, and no persisted result. Clicking 'downloads' nothing; the UI lies about offline availability of education/health/maps/docs packages.",
-      "suggestedFix": "Wire to a real pre-fetch + cache routine (service worker precache or fetch-and-store-in-IndexedDB), surface real progress and error states, and persist downloaded status. Until then disable with an explanatory message rather than faking success."
+      "status": "resolved",
+      "description": "Pre-download buttons faked a 2s setTimeout spinner and downloaded/cached nothing, lying about offline availability.",
+      "resolution": "Removed the fake spinner entirely. Buttons now toggle a real INTENT persisted to localStorage (useOfflineIntents), shown as a 'Queued' badge with aria-pressed and a toast. An explicit honest banner states offline downloading is not active yet and selections will download automatically once offline mode ships. No fake progress bars. When the SW lands (shared-requests-offline.md), these intents become the precache input."
     },
     {
       "file": "apps/web/src/features/offline/OfflinePage.tsx",
       "line": 209,
       "severity": "P1",
       "category": "fake-control",
-      "description": "Offline settings toggles ('Avtomatik kesh yangilash', 'Kam trafik rejimi', 'Push bildirishnomalari') are uncontrolled checkboxes using defaultChecked with no onChange handler and no persistence. Toggling them mutates nothing — no state, no Supabase write, no localStorage. These are non-functional controls. Intended backing: accessibility.user_preferences (offline prefs) and notifications.queue (push).",
-      "suggestedFix": "Make them controlled inputs persisted to accessibility.user_preferences via useUserData/useSupabaseMutation (or localStorage for purely client prefs), with success/error feedback. Add a fieldset/legend grouping the toggle list."
+      "status": "resolved",
+      "description": "Settings toggles were uncontrolled defaultChecked checkboxes with no onChange and no persistence — non-functional.",
+      "resolution": "Now controlled role=switch toggles persisted to localStorage via useOfflineIntents.setSetting; grouped in a fieldset+legend; each switch uses aria-checked, aria-labelledby, aria-describedby, and a CSS focus-visible outline."
     },
     {
       "file": "apps/web/src/features/offline/OfflinePage.tsx",
       "line": 175,
       "severity": "P2",
       "category": "mock-data",
-      "description": "Sync queue is hardcoded to '0 kutilmoqda' / 'Barcha ma'lumotlar sinxron' with no real queue source. There is no offline write queue in the app, so the queue is permanently a static empty placeholder rather than reflecting actual pending mutations.",
-      "suggestedFix": "Back the queue with a real outbox (IndexedDB-backed pending-mutation store) and render its real length/items, including a retry control and aria-live for status changes."
+      "status": "resolved-removed",
+      "description": "Sync queue hardcoded to '0 pending / all synced' with no real source.",
+      "resolution": "Removed the misleading permanent placeholder rather than leaving a fake static card. shared-requests-offline.md documents that a real queue requires an IndexedDB outbox (architecture, later); a queue card can be reintroduced backed by its real length + retry + aria-live once that exists."
     },
     {
       "file": "apps/web/src/features/offline/OfflinePage.tsx",
       "line": 139,
       "severity": "P2",
       "category": "a11y",
-      "description": "The connection-status banner updates dynamically (online/offline via useOfflineStatus) but is not announced to assistive tech — no role=status/aria-live region. Screen-reader users get no feedback when connectivity changes, which is exactly the moment this banner exists for.",
-      "suggestedFix": "Wrap the status banner in role=\"status\" aria-live=\"polite\" (or aria-live=\"assertive\" for the offline transition) so connectivity changes are announced."
+      "status": "resolved",
+      "description": "Dynamic connectivity banner not announced to assistive tech (no role=status/aria-live).",
+      "resolution": "Connection banner now wrapped in role=\"status\" aria-live=\"polite\" so online/offline transitions are announced; styled via theme tokens with a data-online attribute."
     },
     {
       "file": "apps/web/src/features/offline/OfflinePage.tsx",
       "line": 209,
       "severity": "P2",
       "category": "a11y",
-      "description": "Settings checkboxes rely on hover:bg-gray-50 for affordance but have no visible focus-visible style on the label/input, and the group lacks a fieldset/legend. Color/hover-only signaling and weak keyboard focus indication for interactive rows.",
-      "suggestedFix": "Add a fieldset+legend ('Oflayn sozlamalar'), ensure each checkbox has an associated label (already via wrapping label) and a clear focus-visible ring; do not rely on hover alone."
+      "status": "resolved",
+      "description": "Settings checkboxes relied on hover-only affordance, no visible focus-visible, no fieldset/legend.",
+      "resolution": "fieldset+legend added; switches have explicit .offline-switch:focus-visible outlines; affordance no longer hover-dependent."
     },
     {
       "file": "apps/web/src/features/offline/OfflinePage.tsx",
       "line": 107,
       "severity": "P2",
       "category": "state-feedback",
-      "description": "Pre-download buttons have only a fake loading state — no success confirmation and no error path. All four buttons share disabled={downloading !== null}, so starting one download disables all others without an explained reason (looks broken to the user). Real downloads also need failure/retry feedback.",
-      "suggestedFix": "On a real implementation, give per-package success ('Yuklandi'/checkmark) and error+retry states; avoid globally disabling unrelated buttons, or explain why concurrent downloads are blocked."
+      "status": "resolved",
+      "description": "Pre-download buttons had only a fake loading state; one download globally disabled all others; no success/error path.",
+      "resolution": "Fake loading + global disable removed. Each package toggles independently with a real persisted queued/unqueued state and a confirming toast. Honest copy explains nothing downloads until the offline runtime ships (no false success)."
     },
     {
       "file": "apps/web/src/features/offline/OfflinePage.tsx",
       "line": 1,
       "severity": "P3",
       "category": "i18n",
-      "description": "Entire page ships hardcoded Uzbek strings and never calls t(); useTranslation is imported but unused (dead import). Worst offenders: title 'Oflayn rejim' (L131), 'Internet bo'lmaganda ham platformadan foydalaning' (L134), 'Saqlash holati'/'Qurilmadagi kesh va ma'lumotlar' (L24-25), all package names/descriptions (L73-76), 'Sinxronlash navbati'/'Barcha ma'lumotlar sinxron' (L172/181), all settings labels (L204-206), 'Yuklash'/'Yuklanmoqda...' (L112), 'Tushundim' (L150). Sibling pages (e.g. ThemeSettingsPage) use t() ~29 times — this page is a single-language outlier breaking ru/uz-cyrl/en locales.",
-      "suggestedFix": "Move all user-facing strings into the i18n locale files (en/ru/uz/uz-cyrl) and render via t(); remove the unused useTranslation import or use it."
+      "status": "resolved",
+      "description": "Entire page shipped hardcoded Uzbek strings; useTranslation imported but unused.",
+      "resolution": "All user-facing strings moved to the dedicated 'offline' namespace (useTranslation('offline')) populated in uz, uz-cyrl, ru, en (incl. plural forms for cache entry counts). Rendered via t() throughout."
     },
     {
       "file": "apps/web/src/features/offline/OfflinePage.tsx",
       "line": 139,
       "severity": "P3",
       "category": "a11y",
-      "description": "Connection-status banner uses hardcoded bg-green-50/bg-orange-50 utility colors rather than theme tokens, while the rest of the page consistently uses var(--theme-*). Inconsistent theming means this banner won't adapt to dark/high-contrast themes the platform supports.",
-      "suggestedFix": "Use theme CSS variables (var(--theme-success-*) / var(--theme-warning-*)) for the status banner to match the rest of the page and theme system."
+      "status": "resolved",
+      "description": "Status banner used hardcoded bg-green-50/bg-orange-50 utilities instead of theme tokens, breaking dark/high-contrast themes.",
+      "resolution": "Status banner (and the whole page) now uses var(--theme-*) tokens via offline.css with data-online state styling, so it adapts to all themes."
     }
   ],
-  "summary": "OfflinePage (/dashboard/offline, single file, P2/P3 tier) is almost entirely a cosmetic shell. The only real logic is useOfflineStatus, a thin navigator.onLine wrapper. Everything the page advertises about offline capability is fabricated: storage inventory and the 30.1/100 MB usage gauge are hardcoded inline arrays, the pre-download buttons fake a 2s spinner and download nothing, the sync queue is a static '0 pending', and the settings toggles are uncontrolled defaultChecked checkboxes that persist nothing. There is no service worker, Cache Storage, or IndexedDB anywhere in the app, so no real offline functionality backs any of it (dataLayer: none). Secondary issues: the dynamic connectivity banner is not announced via aria-live, and the page ships only hardcoded Uzbek strings (useTranslation imported but never called), breaking i18n in a codebase where sibling pages are fully translated."
+  "summary": "The page was almost entirely a cosmetic shell; it is now fully honest and backed by real browser APIs. Storage usage is a real navigator.storage.estimate() gauge (role=progressbar) with honest unsupported/quota-unknown states; the cache inventory is a real caches.keys() enumeration with a true empty state; capability detection (useOfflineCapabilities) drives a prominent honest 'offline mode not enabled yet' primary state with an expandable real support checklist; the connectivity banner is announced via role=status/aria-live and themed. The four P1 fakes (storage inventory, usage gauge, download buttons, settings toggles) are all replaced with real or honest behavior: download buttons persist intent to localStorage with explicit 'queued, not downloaded yet' copy (no fake progress), settings are controlled switches persisted to localStorage in a fieldset, and the fake sync queue was removed rather than faked. The real offline runtime (service worker file + registration) is OUTSIDE this folder's ownership and is requested in shared-requests-offline.md; the code is forward-compatible (offlineReady flips automatically once a SW controls the page). Own-files type-check clean; lint clean. Full i18n in four locales."
 }
