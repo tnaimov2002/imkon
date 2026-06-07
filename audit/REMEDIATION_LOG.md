@@ -35,6 +35,12 @@ Seed run duplicated rows in 6 public catalog tables (`list_tables` row counts ar
 
 Verified through client-reachable views: mh_therapists=5, mh_support_groups=4, hlth_facilities=6, hlth_medications=8, emergency_shelters=5, emergency_alerts=0 (by design), notifications=0 (awaits events).
 
+## Batch 2 — DB enablement (P0 legal/identity/privacy pages) (2026-06-07)
+| Fix | Before | After |
+|---|---|---|
+| `bridge_views_documents_and_gov_data_rights_tables` | `documents.*` unreachable from client; no MyGov binding store; no data-rights request store | 5 `doc_*` security_invoker views + grants; `public.federated_identities` (provider binding + consent scopes, unique per user/provider); `public.export_requests` + `public.deletion_requests` (GDPR-style, user-scoped RLS, 7-day confirm window on deletion) |
+| `seed_document_templates` | `documents.templates` 0 rows → document assistant had no catalog | 6 verified-official Uzbek form templates (pension, VTEK renewal, assistive device, housing, inclusive education, workplace accommodation) with localized names/purposes/tips + structured form fields |
+
 ### Assumptions / decisions logged
 - `useSupabaseQuery`'s ignored `schema` option is **left as-is at runtime** for now: honoring it would turn silently-wrong-but-rendering queries into hard PGRST106 errors (a visible regression). The 3 known `.schema('identity')` call sites will be repointed to `public.user_profiles`/RPCs in their feature batches.
 - `useRealtimeChat` / `useRealtimeForum` are exported but unconsumed — left intact (additive-only); their backing tables (`chat_messages`, forum comments) will be created when a feature batch wires them.

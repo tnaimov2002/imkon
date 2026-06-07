@@ -128,7 +128,7 @@ const mergedResources = Object.fromEntries(
     lng,
     { ...resources[lng], ...EXTRA_RESOURCES[lng] },
   ]),
-) as typeof resources;
+) as unknown as typeof resources;
 
 i18n.use(initReactI18next).init({
   resources: mergedResources,
