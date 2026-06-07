@@ -5,6 +5,8 @@ import './features/landing/landing.css';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { SignInForm } from '@/features/auth/SignInForm';
 import { SignUpFlow } from '@/features/auth/SignUpFlow';
+import { ForgotPasswordForm } from '@/features/auth/ForgotPasswordForm';
+import { ResetPasswordForm } from '@/features/auth/ResetPasswordForm';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
@@ -175,6 +177,8 @@ export default function App() {
           {/* Auth routes */}
           <Route path="/sign-in" element={<AuthLayout><SignInForm /></AuthLayout>} />
           <Route path="/sign-up" element={<AuthLayout><SignUpFlow /></AuthLayout>} />
+          <Route path="/forgot-password" element={<AuthLayout><ForgotPasswordForm /></AuthLayout>} />
+          <Route path="/reset-password" element={<AuthLayout><ResetPasswordForm /></AuthLayout>} />
 
           {/* Protected dashboard routes */}
           <Route path="/dashboard" element={<DashboardLayout />}>

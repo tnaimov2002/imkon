@@ -1,4 +1,4 @@
-{
+﻿{
   "app_name": "IMKON",
   "app_tagline": "Equal opportunities for every person",
   "welcome": "Welcome",
@@ -20,10 +20,13 @@
   "yes": "Yes",
   "no": "No",
   "confirm": "Confirm",
+  "continue": "Continue",
+  "hide": "Hide",
+  "show": "Show",
   "skip_to_content": "Skip to main content",
   "open_accessibility": "Open accessibility preferences",
   "language_switcher": "Language",
-  "copyright": "© {{year}} IMKON. All rights reserved.",
+  "copyright": "В© {{year}} IMKON. All rights reserved.",
   "modules": {
     "education": "Education",
     "employment": "Employment",

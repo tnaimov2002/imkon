@@ -1,1 +1,169 @@
-﻿{}
+{
+  "hero": {
+    "badge": "Favqulodda",
+    "title": "Inqiroz Javob Tarmog'i",
+    "subtitle": "Favqulodda holatlarga tayyorgarlik va javob berish — nogironlar uchun maxsus. Shaxsiy reja, ogohlantirish tizimi, ko'ngillilar va boshpanalar.",
+    "myPlan": "Mening rejam",
+    "alerts": "Ogohlantirishlar"
+  },
+  "beacon": {
+    "title": "Favqulodda Yordam Tugmasi",
+    "idleHint": "Bosing — yordam so'rovi yuboriladi va joylashuvingiz qo'shiladi",
+    "buttonLabel": "Favqulodda yordam chaqirish",
+    "confirmTitle": "Favqulodda yordam chaqirilsinmi?",
+    "confirmDescription": "Bu shoshilinch yordam so'rovini yuboradi. Iloji bo'lsa joylashuvingiz qo'shiladi. Faqat haqiqiy favqulodda holatda foydalaning.",
+    "confirmWithLocation": "Joylashuv aniqlanmoqda...",
+    "confirmSend": "Ha, yordam chaqirish",
+    "confirmCancel": "Bekor qilish",
+    "sending": "Yordam so'rovi yuborilmoqda...",
+    "locating": "Joylashuvingiz aniqlanmoqda...",
+    "successTitle": "Yordam so'rovi yuborildi",
+    "successWithLocation": "So'rov qabul qilindi. Joylashuvingiz so'rovga qo'shildi. So'rov raqami: {{id}}",
+    "successNoLocation": "So'rov qabul qilindi. Joylashuv ulashilmadi — pastdagi raqamlarga ham qo'ng'iroq qiling. So'rov raqami: {{id}}",
+    "errorTitle": "Yordam so'rovi yuborilmadi",
+    "errorBody": "So'rov yuborilmadi. Iltimos, darhol quyidagi favqulodda raqamlarga qo'ng'iroq qiling.",
+    "retry": "Qayta urinish",
+    "locationDenied": "Joylashuvga ruxsat berilmadi — so'rov joylashuvsiz yuboriladi.",
+    "callNow": "Hoziroq qo'ng'iroq qiling",
+    "authRequired": "Yordam so'rovini yuborish uchun tizimga kiring. Shoshilinch holatda quyidagi raqamlarga qo'ng'iroq qiling."
+  },
+  "contacts": {
+    "title": "Favqulodda aloqalaringiz",
+    "subtitle": "Inqiroz paytida xabar beriladigan shaxslar",
+    "primary": "Asosiy",
+    "notify": "Inqirozda xabar beriladi",
+    "empty": "Hali favqulodda aloqa qo'shilmagan. Profil sozlamalarida qo'shing.",
+    "callLabel": "{{name}} ga qo'ng'iroq qilish",
+    "loadError": "Aloqalarni yuklab bo'lmadi."
+  },
+  "alerts": {
+    "title": "Joriy ogohlantirishlar",
+    "subtitle": "Hududingizdagi faol ogohlantirishlar",
+    "empty": "Hozircha faol ogohlantirish yo'q",
+    "emptyHint": "Yangi rasmiy ogohlantirishlar shu yerda paydo bo'ladi.",
+    "updated": "Yangilangan: {{time}}",
+    "source": "Manba: {{source}}",
+    "loadError": "Ogohlantirishlarni yuklab bo'lmadi.",
+    "severity": {
+      "warning": "Ogohlantirish",
+      "watch": "Kuzatuv",
+      "advisory": "Ma'lumot"
+    }
+  },
+  "plan": {
+    "title": "Shaxsiy favqulodda rejam",
+    "subtitle": "Faqat sizga tegishli — qutqaruvchilar uchun muhim ma'lumot",
+    "progress": "{{done}}/{{total}}",
+    "complete": "To'ldirish",
+    "edit": "Tahrirlash",
+    "lastReviewed": "Oxirgi ko'rib chiqish: {{date}}",
+    "neverReviewed": "Hali ko'rib chiqilmagan",
+    "empty": "Rejangiz hali bo'sh. Bo'limlarni to'ldirishni boshlang.",
+    "loadError": "Rejangizni yuklab bo'lmadi.",
+    "authRequired": "Rejangizni ko'rish uchun tizimga kiring.",
+    "saved": "Reja saqlandi",
+    "saveError": "Rejani saqlab bo'lmadi.",
+    "editorTitle": "Bo'limni to'ldirish: {{section}}",
+    "editorDescription": "Ma'lumotlarni kiriting va saqlang. Bo'lim bajarilgan deb belgilanadi.",
+    "editorPlaceholder": "Bu bo'lim uchun tafsilotlarni yozing...",
+    "markDone": "Bajarilgan deb belgilash",
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "done": "Bajarilgan",
+    "notDone": "To'ldirilmagan",
+    "sections": {
+      "personal_info": "Shaxsiy ma'lumotlar",
+      "emergency_contacts": "Favqulodda aloqalar",
+      "medical_info": "Tibbiy ma'lumotlar",
+      "evacuation": "Evakuatsiya rejasi",
+      "shelter": "Boshpana rejasi",
+      "emergency_kit": "Favqulodda to'plam",
+      "important_documents": "Muhim hujjatlar"
+    }
+  },
+  "kit": {
+    "title": "Favqulodda to'plam",
+    "subtitle": "Ehtiyojlaringizga moslashtirilgan ro'yxat — belgilab boring",
+    "checkedLabel": "{{item}} — tayyor",
+    "uncheckedLabel": "{{item}} — kerak",
+    "loadError": "To'plamni yuklab bo'lmadi.",
+    "authRequired": "To'plamingizni boshqarish uchun tizimga kiring.",
+    "saveError": "Belgini saqlab bo'lmadi — qaytarildi.",
+    "progress": "{{done}}/{{total}} tayyor",
+    "items": {
+      "medication": "Dorilar — 2 haftalik zaxira",
+      "medical_devices": "Tibbiy jihozlar (zaryad qurilmasi)",
+      "water": "Suv — 3 kun uchun",
+      "documents": "Hujjatlar nusxalari (pasport, VTEK)",
+      "assistive_devices": "Yordamchi qurilmalar (zaxira)",
+      "communication": "Aloqa qurilmasi (zaxira telefon)",
+      "first_aid": "Birinchi yordam to'plami",
+      "flashlight": "Chiroq va batareyalar"
+    }
+  },
+  "shelters": {
+    "title": "Qulay boshpanalar",
+    "subtitle": "Yaqiningizdagi nogironlarga qulay boshpanalar",
+    "capacity": "Sig'imi: {{capacity}}",
+    "occupancy": "Band: {{current}}/{{capacity}}",
+    "distance": "{{km}} km",
+    "distanceUnknown": "Masofa noma'lum",
+    "call": "Qo'ng'iroq",
+    "callLabel": "{{name}} ga qo'ng'iroq qilish",
+    "empty": "Hozircha boshpanalar mavjud emas.",
+    "loadError": "Boshpanalarni yuklab bo'lmadi.",
+    "status": {
+      "ready": "Tayyor",
+      "full": "To'lgan",
+      "closed": "Yopiq",
+      "unknown": "Holat noma'lum"
+    },
+    "features": {
+      "wheelchair": "Aravacha",
+      "ramp": "Pandus",
+      "medical_station": "Tibbiy punkt",
+      "accessible_wc": "Qulay hojatxona",
+      "sign_language_staff": "Imo-ishora xodimi",
+      "sensory": "Sezgi xonasi"
+    }
+  },
+  "volunteers": {
+    "title": "Yaqindagi ko'ngillilar",
+    "subtitle": "Tayyorlangan ko'ngillilar — tez yordam",
+    "available": "Bugun tayyor",
+    "availableLabel": "Bugun yordam berishga tayyor",
+    "unavailable": "Bugun band",
+    "unavailableLabel": "Bugun mavjud emas",
+    "responseTime": "O'rtacha javob: {{min}} daqiqa",
+    "completed": "{{count}} so'rov bajargan",
+    "skillsLabel": "Ko'nikmalar",
+    "empty": "Hozircha mavjud ko'ngillilar yo'q.",
+    "loadError": "Ko'ngillilarni yuklab bo'lmadi.",
+    "skills": {
+      "transport": "Transport",
+      "medical_escort": "Shifokorga kuzatish",
+      "shopping": "Xarid",
+      "government_office": "Davlat idoralari",
+      "sign_language": "Imo-ishora tarjimoni",
+      "reading_help": "O'qish yordami",
+      "document_help": "Hujjat to'ldirish",
+      "tech_support": "Texnik yordam",
+      "teaching": "O'qitish",
+      "companionship": "Hamrohlik",
+      "listening": "Quloq solish",
+      "language_practice": "Til mashqi",
+      "translation": "Tarjima",
+      "home_repair": "Uy ishlari",
+      "emergency": "Favqulodda",
+      "other": "Boshqa"
+    }
+  },
+  "note": {
+    "title": "Hayot saqlovchi infratuzilma",
+    "body": "Nogironlar ofatlarda 2-4 marta ko'proq zarar ko'radi. Shaxsiy rejangiz — qutqaruvchilar uchun muhim ma'lumot manbai. Favqulodda raqamlar har doim ishlaydi."
+  },
+  "common": {
+    "retry": "Qayta urinish",
+    "loading": "Yuklanmoqda"
+  }
+}

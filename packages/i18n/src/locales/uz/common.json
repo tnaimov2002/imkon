@@ -1,4 +1,4 @@
-{
+﻿{
   "app_name": "IMKON",
   "app_tagline": "Har bir inson uchun teng imkoniyatlar",
   "welcome": "Xush kelibsiz",
@@ -20,10 +20,13 @@
   "yes": "Ha",
   "no": "Yo'q",
   "confirm": "Tasdiqlash",
+  "continue": "Davom etish",
+  "hide": "Yashirish",
+  "show": "Ko'rsatish",
   "skip_to_content": "Asosiy kontentga o'tish",
   "open_accessibility": "Maxsus imkoniyatlar panelini ochish",
   "language_switcher": "Til",
-  "copyright": "© {{year}} IMKON. Barcha huquqlar himoyalangan.",
+  "copyright": "В© {{year}} IMKON. Barcha huquqlar himoyalangan.",
   "modules": {
     "education": "Ta'lim",
     "employment": "Ish joylari",

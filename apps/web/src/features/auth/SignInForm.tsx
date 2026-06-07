@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Mail, Phone, Eye, EyeOff, ArrowRight, LogIn } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
@@ -235,7 +235,7 @@ export function SignInForm() {
                 type="button"
                 className="absolute right-3 top-[38px] text-gray-400 hover:text-gray-600 min-h-[44px] min-w-[44px] inline-flex items-center justify-center -mr-3"
                 onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-label={showPassword ? t('common:hide') : t('common:show')}
               >
                 {showPassword ? (
                   <EyeOff className="h-5 w-5" aria-hidden="true" />
@@ -245,12 +245,12 @@ export function SignInForm() {
               </button>
             </div>
             <div className="text-right">
-              <a
-                href="/forgot-password"
+              <Link
+                to="/forgot-password"
                 className="text-sm text-[#0050b3] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b00] rounded"
               >
                 {t('auth:forgot_password')}
-              </a>
+              </Link>
             </div>
             <Button type="submit" className="w-full" isLoading={isLoading} disabled={isLoading}>
               {t('auth:sign_in')}
@@ -318,12 +318,12 @@ export function SignInForm() {
 
         {/* Sign up link */}
         <div className="mt-6 text-center text-sm text-gray-600">
-          <a
-            href="/sign-up"
+          <Link
+            to="/sign-up"
             className="text-[#0050b3] font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b00] rounded"
           >
             {t('auth:sign_up')}
-          </a>
+          </Link>
         </div>
       </div>
     </div>
