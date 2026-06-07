@@ -1,0 +1,205 @@
+{
+  "feature": "bolalar",
+  "routes": [
+    "/dashboard/bolalar"
+  ],
+  "files": [
+    "apps/web/src/features/bolalar/BolalarPage.tsx",
+    "apps/web/src/features/bolalar/BolalarHub.tsx",
+    "apps/web/src/features/bolalar/DevelopmentTracker.tsx",
+    "apps/web/src/features/bolalar/TherapyFinder.tsx",
+    "apps/web/src/features/bolalar/InclusiveEducation.tsx",
+    "apps/web/src/features/bolalar/ParentCommunity.tsx"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.children_profiles",
+    "public.forum_posts",
+    "public.forum_replies",
+    "public.support_requests",
+    "health.facilities",
+    "education.institutions",
+    "social_support.community_posts",
+    "social_support.support_groups"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/bolalar/BolalarPage.tsx",
+      "line": 76,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "The entire Bolalar (children with disabilities) feature has NO data layer. No file in the folder imports useSupabase/useUserData/useSupabaseMutation, @/lib/supabase, or useAuth. Every screen renders hardcoded demo arrays. For a P2/P3 page tier covering child medical/developmental data this is a fully-mocked primary feature with no persistence, no per-user data, and no auth gating beyond the parent DashboardLayout route.",
+      "suggestedFix": "Back each sub-screen with real Supabase data scoped to useAuth().user.id: milestones via public.children_profiles (+ a milestones table or JSONB), specialists via health.facilities/a therapists table, education resources via education.institutions, forum via public.forum_posts/forum_replies, groups via social_support.support_groups. Use useSupabaseQuery/useUserData/useSupabaseMutation per codebase canon. Note: only public-schema tables are reachable through these hooks (non-public schema option is silently ignored), so forum/community should target public.* tables."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/BolalarHub.tsx",
+      "line": 13,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "HERO_STATS are fabricated static counters ('1,280+' bolalar, '8,500+' terapiya seanslari, '340+' ota-onalar guruhi) rendered as if they were live platform metrics. These are presented to parents of disabled children as evidence of platform scale and are entirely invented.",
+      "suggestedFix": "Derive these counts from real aggregates (e.g. public.platform_statistics or COUNT queries over children_profiles / support groups), or remove the numeric claims. Add loading/empty handling so the hero never shows stale fabricated totals."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/BolalarHub.tsx",
+      "line": 145,
+      "severity": "P1",
+      "category": "security",
+      "description": "Trust banner makes explicit, false security/compliance guarantees: 'Barcha tibbiy va ta'lim ma'lumotlari shifrlangan. Faqat siz ruxsat bergan mutaxassislar ko'ra oladi. GDPR va O'zbekiston qonunlariga mos.' (All medical and education data is encrypted; only specialists you authorize can see it; GDPR & Uzbekistan-law compliant.) Nothing in this feature persists or encrypts any data, there is no consent/authorization mechanism, and no RLS is exercised. Asserting medical-grade encryption and GDPR compliance for child medical data that is not even stored is a material misrepresentation on a sensitive-population page.",
+      "suggestedFix": "Do not display compliance/encryption guarantees until the data is actually persisted under RLS with a real consent model. Tie the claim to an implemented consent/audit table (e.g. health.consent_audit_log pattern) and remove unverifiable absolute statements until backed by real controls."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/DevelopmentTracker.tsx",
+      "line": 35,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "DEMO_MILESTONES is a hardcoded array of a specific child's developmental milestones (speech/motor/social/cognitive/self-care) with completion dates. This is the primary content of the tracker and is fake demo data, not the signed-in family's child data.",
+      "suggestedFix": "Load milestones for the authenticated parent's child from Supabase (public.children_profiles linked to a milestones table) via useUserData/useSupabaseQuery filtered by child/user id."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/DevelopmentTracker.tsx",
+      "line": 53,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "toggleComplete only mutates local component state (setMilestones). Checking/unchecking a developmental milestone — including auto-stamping a completedDate — performs no mutation and is lost on reload. Parents tracking a disabled child's progress will believe their records are saved when nothing persists.",
+      "suggestedFix": "Wire toggleComplete to a Supabase mutation (useSupabaseMutation) that upserts milestone completion + completedDate for the child, with optimistic update, error rollback, and a success/error toast (sonner)."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/DevelopmentTracker.tsx",
+      "line": 8,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Plus icon is imported and the JSDoc promises 'individual recommendations', but there is no Add-milestone control, no recommendations UI, and no way to register a child. The tracker is read/toggle-only against demo data with an unused affordance imported.",
+      "suggestedFix": "Either implement an 'Add milestone' / child-setup flow backed by Supabase, or remove the unused Plus import and the 'individual recommendations' promise from the header copy."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/DevelopmentTracker.tsx",
+      "line": 158,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Milestone expand/collapse is implemented as onClick on a non-interactive <div> (bolalar-milestone__content) with no role, tabIndex, or keyboard handler. The expand/collapse chevron toggle is keyboard-inoperable and not announced (no aria-expanded), violating WCAG keyboard operability.",
+      "suggestedFix": "Make the expandable region a <button> (or add role=\"button\", tabIndex={0}, onKeyDown for Enter/Space) with aria-expanded reflecting isExpanded and aria-controls pointing at the details region."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/DevelopmentTracker.tsx",
+      "line": 78,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "No loading, error, or empty states. Because data is a static array the component never handles the real-data cases (no milestones for a newly added child, fetch failure). Toggling also gives no success/failure feedback.",
+      "suggestedFix": "When wired to Supabase, add loading skeletons, an error state with retry, and an empty state ('Add your first milestone'). Surface mutation success/failure via sonner toast and aria-live."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/TherapyFinder.tsx",
+      "line": 36,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "DEMO_SPECIALISTS hardcodes named therapists with real-format Uzbek phone numbers (e.g. '+998 90 123 4567'), prices, ratings, review counts, and addresses. These are rendered as bookable specialists for disabled children, with a click-to-call tel: link. Fabricated medical-provider listings on a sensitive-population page risk directing parents to fake or non-consenting contacts.",
+      "suggestedFix": "Source specialists from real verified data (health.facilities or a dedicated therapists table) with consent/verification flags. Until real data exists, do not surface concrete names/phone numbers/ratings."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/TherapyFinder.tsx",
+      "line": 114,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "toggleFavorite stores favorites only in a local useState Set. The heart/favorite control persists nothing and is reset on navigation away or reload. There is also no booking/scheduling action beyond a tel: link.",
+      "suggestedFix": "Persist favorites to Supabase (e.g. a user favorites/saved_items table) via useSupabaseMutation keyed to the authenticated user, with optimistic UI and error feedback."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/TherapyFinder.tsx",
+      "line": 132,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Results count ('{filtered.length} ta mutaxassis topildi') updates but there is no empty state when search/filter yields zero specialists — the grid simply renders nothing. No loading or error states either (static data).",
+      "suggestedFix": "Add a visible empty state ('Hech narsa topilmadi') with reset-filter action, plus loading/error states once backed by Supabase. Announce result count changes via aria-live for screen readers."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/InclusiveEducation.tsx",
+      "line": 54,
+      "severity": "P1",
+      "category": "dead-link",
+      "description": "Two education resources expose external links pointing to placeholder 'https://example.com' (id 4 'Autism Speaks Uzbekistan' line 54, id 5 'Logoped.uz' line 60). Rendered at line 130 as a 'Saytga o'tish' (Go to site) anchor that opens example.com in a new tab — a dead/placeholder destination shipped in UI for parents seeking autism/speech resources.",
+      "suggestedFix": "Replace example.com with real verified resource URLs sourced from education.institutions, or remove the external-link CTA for entries without a valid URL. Validate URLs before rendering the anchor."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/InclusiveEducation.tsx",
+      "line": 32,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "DEMO_RESOURCES hardcodes named schools/programs (e.g. 'Toshkent maxsus maktab-internati #37', '1-son inklyuziv maktab') with addresses and ratings as the entire content of the inclusive-education finder. This is fabricated institutional data presented as a directory.",
+      "suggestedFix": "Load from education.institutions (and/or a curated resources table) via useSupabaseQuery, including loading/empty/error states."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/InclusiveEducation.tsx",
+      "line": 135,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Batafsil' (Details) button rendered for resources without a url has no onClick handler — it is a non-functional control that mutates/navigates nothing when clicked.",
+      "suggestedFix": "Either route to a resource detail view (or open a modal with full details) and wire it to real data, or remove the button for entries that have no detail destination."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/ParentCommunity.tsx",
+      "line": 31,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "DEMO_POSTS and DEMO_GROUPS (lines 31 and 54) are hardcoded forum threads and support groups for parents of disabled children, with fake authors, like/reply counts, member counts, and meeting times. This is the entire community feature rendered from in-memory mock data.",
+      "suggestedFix": "Back the forum with public.forum_posts/public.forum_replies and groups with social_support.support_groups (or public equivalents reachable via the supabase-js public-schema-only client), scoped and ordered server-side with pagination."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/ParentCommunity.tsx",
+      "line": 131,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Forum 'like' (ThumbsUp, line 131) and 'reply' (MessageCircle, line 135) buttons have no onClick handlers — clicking does nothing. There is also no compose/new-post control and no group 'Qo'shilish' handler. The community is read-only with dead interactive affordances on a core engagement flow.",
+      "suggestedFix": "Wire like/reply to Supabase mutations (upvote on public.forum_posts, insert into public.forum_replies) with auth checks and optimistic updates; add a 'New post' composer; implement an actual join action."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/ParentCommunity.tsx",
+      "line": 164,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Qo'shilish' (Join group) button on each support-group card has no onClick handler. Joining a peer-support group for parents of disabled children does nothing.",
+      "suggestedFix": "Wire to a membership mutation (insert into a group_members / chapter_memberships table) keyed to useAuth().user.id, with success/error toast and updated member count from the server."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/ParentCommunity.tsx",
+      "line": 112,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Forum and Groups tabs have no loading/error/empty states (static arrays). Tab switching is fine, but with real data there is no handling for empty forum, fetch failure, or a parent who has joined no groups.",
+      "suggestedFix": "Add loading skeletons, error+retry, and empty states for both tabs once backed by Supabase. Mark active tab with aria-selected/role=tab and announce content changes."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/ParentCommunity.tsx",
+      "line": 94,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The Forum/Groups tab strip uses plain <button>s without tablist semantics: no role=\"tablist\"/role=\"tab\", no aria-selected, and the conditionally rendered panels have no role=\"tabpanel\"/aria-labelledby. Screen-reader users get no tab context.",
+      "suggestedFix": "Apply the WAI-ARIA tabs pattern: role=\"tablist\" on the container, role=\"tab\" + aria-selected + aria-controls on each button, role=\"tabpanel\" + aria-labelledby on each panel, with arrow-key navigation."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/BolalarPage.tsx",
+      "line": 87,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Navigation between sub-screens (hub/tracker/therapy/education/community) is a useState switch that swaps the whole view with no focus management. On back/forward the keyboard focus is not moved to the new screen's heading, and the URL never changes (state is not in the route), so deep-linking, browser back, and screen-reader context are all broken.",
+      "suggestedFix": "Move sub-screen state into the URL (nested routes or a search param per the URL-as-state pattern) so back/forward and deep links work, and move focus to the new screen's <h1> on transition."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/BolalarHub.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "The entire feature ships hardcoded Uzbek-Latin strings with zero useTranslation/t() usage across all 6 files (titles, descriptions, button labels, stat labels, availability text, trust banner). The codebase canon requires react-i18next with en/ru/uz/uz-cyrl locales; this feature is single-language only and will not localize. Worst offenders: BolalarHub.tsx hero+cards+trust banner (lines 29-149), DevelopmentTracker CATEGORY_CONFIG labels and headers (lines 27-32, 85-86), TherapyFinder TYPE_CONFIG + availability/CTA (lines 28-34, 213-219), ParentCommunity tabs/CTAs (lines 100-107, 164).",
+      "suggestedFix": "Extract all user-facing strings into i18n keys via useTranslation, providing en/ru/uz/uz-cyrl translations in packages/i18n. Keep config label maps as translation keys rather than literal strings."
+    },
+    {
+      "file": "apps/web/src/features/bolalar/DevelopmentTracker.tsx",
+      "line": 119,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Category filter bars and the per-milestone category indicator rely on color (config.color) to convey category. The category bar buttons lack aria-pressed to indicate active-filter state, and the colored progress fills carry meaning by color alone.",
+      "suggestedFix": "Add aria-pressed to the category filter buttons reflecting activeCategory, and ensure category identity is also conveyed by the always-present emoji+text label (already present) — verify contrast of colored fills meets the AAA bar."
+    }
+  ],
+  "summary": "The Bolalar (children with disabilities) feature is a fully-mocked, single-language (Uzbek-Latin) UI with no data layer: none of its 6 files touch Supabase, auth, i18n, or toast. Every screen renders hardcoded demo arrays — including a specific child's developmental milestones, named therapists with real-format phone numbers, named schools, and a parent-support forum — none of which persist (milestone completion, favorites, likes, replies, and group-join are all local-only or dead controls). On a sensitive-population page this is compounded by a P1 security misrepresentation: the hub's trust banner asserts medical-grade encryption, consent-gated access, and GDPR/Uzbekistan-law compliance for data that is never stored or protected. External education links point to placeholder example.com, the 'Batafsil', forum like/reply, and group-join buttons have no handlers, and sub-screen navigation lives in component state (broken back/forward, deep-linking, and focus management) with several keyboard/tablist a11y gaps."
+}

@@ -1,0 +1,162 @@
+{
+  "feature": "certifications",
+  "routes": ["/dashboard/certifications"],
+  "files": [
+    "apps/web/src/features/certifications/CertificationsPage.tsx",
+    "apps/web/src/features/certifications/CertificationsLanding.tsx",
+    "apps/web/src/features/certifications/CertificationPrograms.tsx",
+    "apps/web/src/features/certifications/CertificationApply.tsx",
+    "apps/web/src/features/certifications/CertificationRegistry.tsx",
+    "apps/web/src/features/certifications/CertificationVerify.tsx",
+    "apps/web/src/features/certifications/certifications.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "documents.certificates",
+    "education.courses",
+    "education.enrollments",
+    "business.applications",
+    "business.audit_results",
+    "business.companies"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/certifications/CertificationVerify.tsx",
+      "line": 7,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "Certificate verification is a client-side string-prefix sham: verify() returns 'valid' for ANY code starting with 'IMKON' (code.toUpperCase().startsWith('IMKON')) and 'invalid' otherwise. No DB lookup against documents.certificates. This is a trust/authenticity flow (verifying that a professional/organization credential is genuine) — an attacker types 'IMKON-anything' and the UI confirms 'Sertifikat haqiqiy!'. The 'valid' result also renders a hardcoded fixed identity (Xurshidov Aziz, Self-Advocacy Certified) regardless of what code was entered, so it actively reports false credential data.",
+      "suggestedFix": "Verify the entered code against a real source of truth (documents.certificates via useSupabaseQuery filtered by certificate number/serial, or a dedicated public RPC). Render the actual certificate holder, program, issue/expiry, and revocation status from the matched row; show 'not found' only when no row matches. Never derive validity from a string prefix."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationVerify.tsx",
+      "line": 19,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "The 'valid' verification panel hardcodes the certificate holder ('Egasi: Xurshidov Aziz'), program ('Self-Advocacy Certified') and date ('2026-04-01'). These are shown for every valid-prefixed code, presenting fabricated credential identity data as authoritative verification output.",
+      "suggestedFix": "Replace hardcoded holder/program/date with fields from the matched documents.certificates record."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationVerify.tsx",
+      "line": 15,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'QR kodni skanerlash' (Scan QR code) button has no onClick handler — it is a dead control on the primary advertised verification method (the landing page CTA at CertificationsLanding.tsx:48 explicitly promotes 'Sertifikatni tekshirish (QR kod)').",
+      "suggestedFix": "Wire the button to a camera/QR scanner (e.g. a barcode-detector or scanner component) that extracts the certificate code and runs the same real verification path, or remove the button until implemented."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationApply.tsx",
+      "line": 31,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "The application wizard is a pure UI shell with no persistence. Step 3 ('Ariza yuborish') shows a hardcoded success screen ('Ariza qabul qilindi!') without ever submitting anything — there is no mutation, no form state, no validation. The 'success' state is reached merely by advancing local step state.",
+      "suggestedFix": "Use react-hook-form + zod to capture inputs and a useSupabaseMutation to insert an application row (intended table: business.applications). Show the success state only after a confirmed insert; surface real submission errors."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationApply.tsx",
+      "line": 21,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Personal-info inputs (full name, phone, email, profession, experience) are uncontrolled and unbound — no value/onChange, no state, no labels associated to inputs. Whatever the user types is discarded; the form collects nothing.",
+      "suggestedFix": "Bind each field to form state with controlled inputs (or register() from react-hook-form) and validate before allowing 'Keyingi'."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationApply.tsx",
+      "line": 26,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Document-upload tiles ('Fayl yuklang (PDF, JPG)') are styled dashed-border divs with no file input, no onClick, and no handler. They imply uploading but cannot upload anything. The 'Keyingi' button advances regardless of whether any document was provided.",
+      "suggestedFix": "Replace each tile with a real file input wired to useSupabaseStorage(bucket) for upload, store returned paths on the application record, and require mandatory documents before advancing."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationRegistry.tsx",
+      "line": 7,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "The public certification registry renders an inline hardcoded array of 8 fake people/organizations (e.g. 'Abdullayev Bobur — Disability Rights Specialist', 'Hilton Tashkent', 'TechPro LLC') with fabricated names, programs, dates and 'active' status. This is the authoritative public lookup of who holds valid IMKON credentials, presented as real data. All search/filter operates only over this static array.",
+      "suggestedFix": "Load registry entries from a real source (documents.certificates joined to holder identity, scoped to active/public credentials) via useSupabaseQuery, and add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationRegistry.tsx",
+      "line": 40,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Every registry entry is hardcoded to status 'active' and renders a green dot + 'Faol' label. There is no representation of expired, revoked, or pending credentials — a registry whose entire purpose is trust signaling cannot show revocation.",
+      "suggestedFix": "Drive status from real certificate state and render distinct visual + textual treatments for active/expired/revoked (not color-only)."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationsLanding.tsx",
+      "line": 14,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Landing statistics ('15+ Dasturlar', '500+ Sertifikatlar', '3 Kategoriyalar', '100% Xalqaro mos') are hardcoded counters presented as platform metrics. The '500+ Sertifikatlar' figure in particular asserts issued-certificate volume that is not backed by data.",
+      "suggestedFix": "Compute counts from real data (count of programs, count(documents.certificates)) or remove the inflated metric; intended table public.platform_statistics or an aggregate query."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationPrograms.tsx",
+      "line": 4,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "The full program catalog (16 programs across 3 categories with titles, descriptions, requirements and fees such as '2,000,000 UZS') is a hardcoded inline array. Fees and requirements are pricing/eligibility data presented as authoritative but not sourced from any backend.",
+      "suggestedFix": "Source the program catalog and fees from a configurable backend (e.g. business.training_courses or a dedicated programs table/config) so pricing and requirements can be maintained without code edits."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationApply.tsx",
+      "line": 14,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Step 0 program picker hardcodes a 4-item subset of programs ('Self-Advocacy Certified (PWD)', etc.) that diverges from the 16-program catalog in CertificationPrograms.tsx — the apply flow cannot target most programs, and the lists will drift independently.",
+      "suggestedFix": "Drive the apply picker from the same single source of program data used by CertificationPrograms, ideally preselected from the program the user tapped 'Ariza' on."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationApply.tsx",
+      "line": 20,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Form labels are not programmatically associated with their inputs (no htmlFor/id pairing; placeholder reused as the only accessible name). Screen-reader users cannot reliably associate the label text with each field, and placeholder-only labels disappear on input. Same pattern of unlabeled input at Registry search (CertificationRegistry.tsx:28) and Verify code input (CertificationVerify.tsx:13) which rely on placeholder only.",
+      "suggestedFix": "Add unique id to each input and htmlFor on its label (or wrap input in label / use aria-label). Do not rely on placeholder as the accessible name."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationVerify.tsx",
+      "line": 16,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Verification result (success/failure) appears without an aria-live region, so screen-reader users get no announcement when the async-style result renders. Result is also signaled heavily by color (green vs red panels) plus emoji; while text is present, there is no role=status/alert to convey the state change.",
+      "suggestedFix": "Wrap the result panel in a container with role='status' / aria-live='polite' (use 'assertive' or role='alert' for the invalid case) so the outcome is announced."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationRegistry.tsx",
+      "line": 33,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Because data is static there is no loading/error state, and the empty state is only a bare count ('0 natija') with no message guiding the user when a search/filter yields nothing. Once wired to Supabase these states will be required.",
+      "suggestedFix": "Add explicit loading skeleton, error message, and a friendly empty-result state when the (real) query returns no rows."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationsLanding.tsx",
+      "line": 6,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships single-language hardcoded Uzbek strings with zero i18n. No useTranslation/t() anywhere across all 6 files; all user-facing copy is literal (e.g. 'Kasbiy kompetensiyani tasdiqlaing', section titles, button labels, program names, the multi-step process list at lines 36-39). Locales en/ru/uz/uz-cyrl exist in packages/i18n but are unused here. Note: line 6 also contains a likely typo 'tasdiqlaing'.",
+      "suggestedFix": "Route all user-facing copy through react-i18next t() with keys in packages/i18n for en/ru/uz/uz-cyrl; fix the 'tasdiqlaing' typo at the source string."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationsLanding.tsx",
+      "line": 4,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "role='banner' is applied to a per-section hero div. role='banner' is intended for the top-level site header landmark and should generally appear once per page; applying it to a feature sub-section creates a duplicate/misleading landmark.",
+      "suggestedFix": "Remove role='banner' from the hero div (use a plain section or <header> within the page's main landmark) and rely on heading structure."
+    },
+    {
+      "file": "apps/web/src/features/certifications/CertificationsLanding.tsx",
+      "line": 8,
+      "severity": "P3",
+      "category": "other",
+      "description": "Pervasive inline-style objects across all files instead of the CSS-token approach used by certifications.css; heavy hardcoded colors/spacing duplicated dozens of times. Maintainability/consistency concern, not a functional defect.",
+      "suggestedFix": "Migrate repeated inline styles into certifications.css classes / CSS custom properties to reduce duplication and keep visual tokens centralized."
+    }
+  ],
+  "summary": "The certifications feature (route /dashboard/certifications, 6 tsx files + 1 css) is a fully static, non-functional prototype with dataLayer 'none' — no Supabase hooks, no mutations, no forms library, and no i18n anywhere. The most serious issue is certificate verification (CertificationVerify.tsx), a trust-critical flow that fakes authenticity by returning 'valid' for any code starting with 'IMKON' and then displaying a fixed hardcoded holder identity, which actively misleads users about credential genuineness. The public registry, program catalog, landing stats, and the entire multi-step application wizard (including non-binding inputs and non-functional document upload, ending in a fake success screen with no submission) are all mocked/dead. Secondary issues include unlabeled inputs, missing aria-live on async-style results, color-only status signaling, missing loading/error/empty states, and complete absence of t()-based translation."
+}

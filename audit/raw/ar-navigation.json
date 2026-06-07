@@ -1,0 +1,234 @@
+{
+  "feature": "ar-navigation",
+  "routes": ["/dashboard/ar-navigation"],
+  "files": [
+    "apps/web/src/features/ar-navigation/ARNavigationPage.tsx",
+    "apps/web/src/features/ar-navigation/ARNavigationLanding.tsx",
+    "apps/web/src/features/ar-navigation/ARCameraView.tsx",
+    "apps/web/src/features/ar-navigation/IndoorNavigation.tsx",
+    "apps/web/src/features/ar-navigation/AccessibleRoutes.tsx",
+    "apps/web/src/features/ar-navigation/BuildingDirectory.tsx",
+    "apps/web/src/features/ar-navigation/ObstacleReporter.tsx",
+    "apps/web/src/features/ar-navigation/AudioNavigation.tsx"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "ar_navigation.buildings",
+    "ar_navigation.routes",
+    "ar_navigation.waypoints",
+    "ar_navigation.obstacle_reports",
+    "ar_navigation.navigation_sessions"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/ar-navigation/ObstacleReporter.tsx",
+      "line": 53,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Primary 'Xabar yuborish' (Submit report) button has NO onClick handler and no mutation. The entire crowdsourced obstacle-reporting flow is non-functional: selecting a type and typing a description does nothing on submit. The live table ar_navigation.obstacle_reports exists and is the intended sink.",
+      "suggestedFix": "Wire to useSupabaseMutation('obstacle_reports') against the ar_navigation schema. NOTE: useSupabaseQuery/useSupabaseMutation silently ignore the 'schema' option and only reach the public schema (known bug) — ar_navigation.obstacle_reports is NOT public, so this flow cannot work through the standard hooks until a public view/RPC or a schema-capable client is provided. Add loading/success/error toasts (sonner) and reset form on success."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ObstacleReporter.tsx",
+      "line": 49,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Rasm biriktirish' (Attach photo) button has no onClick handler — dead control. No file input, no useSupabaseStorage upload.",
+      "suggestedFix": "Attach a hidden <input type='file' accept='image/*'> and upload via useSupabaseStorage(bucket); store the returned URL on the report payload, with progress and error feedback."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ObstacleReporter.tsx",
+      "line": 50,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Joylashuvni qo'shish' (Add location) button has no onClick handler — dead control. No geolocation capture, yet obstacle reports are location-centric.",
+      "suggestedFix": "Call navigator.geolocation.getCurrentPosition (with permission handling and a manual fallback), persist lat/lng on the report, and surface the captured coordinates in the UI."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ObstacleReporter.tsx",
+      "line": 16,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "RECENT_REPORTS is a hardcoded array of 5 fake obstacle reports (Pandus buzilgan, chuqurlik, etc.) rendered as if it were a live community feed. Should come from ar_navigation.obstacle_reports ordered by created_at.",
+      "suggestedFix": "Replace with a query of recent obstacle_reports (intended table ar_navigation.obstacle_reports) including loading/empty/error states. Subject to the schema-access limitation noted above."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ARCameraView.tsx",
+      "line": 40,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'AR navigatsiyani boshlash' only flips local isActive state into a SIMULATED viewport. Despite landing-page 'WebXR' / camera-feed claims, there is no getUserMedia, no <video>, no WebXR session — the 'AR camera view' renders an emoji arrow over a CSS grid. The core advertised capability of the feature is fake.",
+      "suggestedFix": "Implement an actual camera feed via navigator.mediaDevices.getUserMedia (or WebXR where supported) with explicit permission request, error/unsupported fallback, and prefers-reduced-motion handling; or relabel honestly as a demo/preview."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ARCameraView.tsx",
+      "line": 82,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Live HUD telemetry is hardcoded: GPS='Yaxshi', Batareya='78%', Kompas='Shimol', plus distance '350m' and '~5 daq'. Presented as real sensor data inside an active navigation session.",
+      "suggestedFix": "Source from real Geolocation/Battery/DeviceOrientation APIs, or remove the simulated HUD. Persist active sessions to ar_navigation.navigation_sessions if a real session is started."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ARCameraView.tsx",
+      "line": 76,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "'Ovozli' (Voice) control button in the active AR view has no onClick handler — dead control.",
+      "suggestedFix": "Wire to a speech-synthesis / audio-cue handler or remove."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ARCameraView.tsx",
+      "line": 10,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "DESTINATIONS is a hardcoded inline array of 5 fake places with fabricated distances/times. This is the primary data the AR/navigation flow operates on; should be derived from ar_navigation.buildings / ar_navigation.routes.",
+      "suggestedFix": "Query ar_navigation.buildings (intended) for destinations and compute distance/time from a routing source; add loading/empty/error states. Subject to the schema-access limitation noted above."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/BuildingDirectory.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "BUILDINGS catalog (8 buildings with names, addresses, a11y_score, features, floors) is fully hardcoded. The landing page advertises '50+ bino' but only 8 static records exist. Intended table ar_navigation.buildings exists and is unused.",
+      "suggestedFix": "Replace with useSupabaseQuery against ar_navigation.buildings, render real accessibility scores/features, and add loading/empty/error states. Subject to the schema-access limitation noted above."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/BuildingDirectory.tsx",
+      "line": 53,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "'Ichki navigatsiya' (Indoor navigation) button on every building card calls onGoIndoor (a generic screen switch) without passing the selected building id. IndoorNavigation then ignores it and shows its own hardcoded building list — the directory->indoor flow loses context and is effectively cosmetic.",
+      "suggestedFix": "Pass the selected building id into IndoorNavigation and preselect that building (and load its real floors/rooms)."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/IndoorNavigation.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "FLOORS and BUILDINGS are hardcoded. Worse, FLOORS is a single static 3-floor plan reused for EVERY building regardless of selection, and the 'Jonli' (Live) badge (line 63) falsely claims the floor map is live. No use of ar_navigation.buildings / ar_navigation.waypoints / ar_navigation.routes.",
+      "suggestedFix": "Load building-specific floors/rooms/waypoints from ar_navigation tables; remove the false 'Jonli/Live' badge unless data is actually real-time. Subject to the schema-access limitation noted above."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/IndoorNavigation.tsx",
+      "line": 95,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "'AR navigatsiyani boshlash' button at the bottom of the indoor view has no onClick handler — dead control (does not even switch to the AR camera screen).",
+      "suggestedFix": "Wire to start AR/indoor navigation for the selected floor/room, or route to ARCameraView with context."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/IndoorNavigation.tsx",
+      "line": 69,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Floor-plan room cells use cursor:pointer and look interactive (style 'cursor: pointer', hover transition) but are plain <div>s with no onClick, no role, no tabIndex, no keyboard handler — non-operable affordance that misleads users including keyboard/AT users.",
+      "suggestedFix": "Either make them real buttons (button element, accessible label, keyboard operable) or remove the pointer affordance so they don't appear actionable."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/AccessibleRoutes.tsx",
+      "line": 14,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "SAMPLE_ROUTES (3 fake routes) and ROUTE_TYPES are hardcoded. The 'Namuna yo'llar' rows are styled and tabIndex=0 (focusable) but non-actionable, and represent navigation data that should come from ar_navigation.routes.",
+      "suggestedFix": "Load real routes from ar_navigation.routes; make route rows either non-focusable static content or real actionable links to a route detail/start flow. Subject to the schema-access limitation noted above."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/AccessibleRoutes.tsx",
+      "line": 48,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Sample-route rows have tabIndex={0} (keyboard focusable) and a ChevronRight affordance implying navigation, but no onClick, role, or keydown handler. Focusable-but-inert controls are a WCAG 2.2 operability/affordance violation.",
+      "suggestedFix": "Add an activation handler (open route detail / start route) with keyboard support, or remove tabIndex and the chevron so the row is not advertised as interactive."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/AudioNavigation.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "DEMO_STEPS is a hardcoded 8-step demo route (variable name literally 'DEMO_STEPS'). The audio navigation — explicitly marketed for blind/low-vision users — is a canned demo, not a real route from ar_navigation.routes/waypoints.",
+      "suggestedFix": "Generate turn-by-turn steps from a selected real route (ar_navigation.routes + ar_navigation.waypoints) for the chosen origin/destination. Subject to the schema-access limitation noted above."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/AudioNavigation.tsx",
+      "line": 46,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The Play/Pause button only toggles isPlaying state; NOTHING is ever spoken. Despite being a screen-reader/low-vision audio navigation tool, there is no SpeechSynthesis (TTS), no audio element, no vibration — the headline 'ovozli yo'naltirish' (voice guidance) feature produces no audio output at all. This is a fake control on a safety-relevant accessibility flow.",
+      "suggestedFix": "Implement window.speechSynthesis to read DEMO_STEPS[currentStep].text on play/step-change (respecting the speed selector and the 'Tebranish'/'Takrorlash' settings which are also currently inert), with start/stop and reduced-motion/auto-announce handling."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/AudioNavigation.tsx",
+      "line": 84,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Settings panel (Tebranish/Takrorlash/Masofa birliklar/Til) renders as static cards with no toggles, inputs, or handlers — purely decorative settings that mutate nothing.",
+      "suggestedFix": "Make settings real interactive controls bound to state (and persisted to accessibility.user_preferences where appropriate), or remove the panel."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/AudioNavigation.tsx",
+      "line": 51,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Step progress bar and the changing current-step text have no aria-live region; for blind users of an audio-nav tool, step changes are announced neither visually-for-AT nor via speech. The progress bar also lacks role='progressbar'/aria-valuenow.",
+      "suggestedFix": "Wrap the current-step text in an aria-live='polite' region and add role='progressbar' with aria-valuenow/min/max to the progress indicator."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/AudioNavigation.tsx",
+      "line": 71,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "All-steps list rows use a clickable <div> with onClick (set current step) but no role='button'/tabIndex/keyboard handler — not keyboard operable, fails WCAG 2.2 keyboard requirement on a low-vision-targeted feature.",
+      "suggestedFix": "Convert step rows to <button> (or add role='button', tabIndex=0, and onKeyDown for Enter/Space)."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ARNavigationPage.tsx",
+      "line": 16,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Registered voice commands (AR_COMMANDS) declare defaultTarget values 'camera'/'indoor'/'audio' that correspond to this page's internal Screen state, but the component never subscribes to voice intents to call setScreen. useVoiceCommands only registers commands with the global VoiceFirstProvider; nothing here consumes a matched intent. The advertised voice control of AR navigation does not actually change screens.",
+      "suggestedFix": "Subscribe to the voice intent result (e.g. an onCommand/last-intent from useVoiceFirst) and map matched targets to setScreen, or have the commands dispatch via a shared handler that drives local screen state."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ARNavigationLanding.tsx",
+      "line": 39,
+      "severity": "P3",
+      "category": "mock-data",
+      "description": "Hardcoded marketing counters/claims rendered as fact: '50+ bino' badge (directory actually has 8 static records) and 'Crowdsource' badge for a reporting flow that persists nothing. Static counters not backed by data.",
+      "suggestedFix": "Derive the building count from ar_navigation.buildings (or remove the specific number); only label features 'Crowdsource' once reports actually persist."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ARNavigationLanding.tsx",
+      "line": 11,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "role='banner' applied to a nested in-page hero <div>. The banner landmark should be reserved for the top-level page header; duplicating it inside a routed page can create multiple/competing banner landmarks for AT users.",
+      "suggestedFix": "Remove role='banner' from the hero or use a non-landmark container; rely on the page's actual <header> landmark."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ARNavigationLanding.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships hardcoded single-language (Uzbek Latin) user-facing strings with zero useTranslation/t() usage across all 8 files (headings, button labels, descriptions, badges, demo step text). The platform supports en/ru/uz/uz-cyrl but ru/en/uz-cyrl users get untranslated UI. Representative worst offenders: ARNavigationLanding hero/title/feature grid (lines 13-89), AudioNavigation DEMO_STEPS (lines 6-15), ObstacleReporter labels (lines 31-53).",
+      "suggestedFix": "Introduce useTranslation and move all literals to packages/i18n locale files (en/ru/uz/uz-cyrl); key the static data arrays (route/building/step text) through t() or store translatable content in the DB."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ARCameraView.tsx",
+      "line": 45,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Active AR/audio views use animated/blinking simulation elements (ar-viewport-grid, ar-direction-arrow, pulsing path points) with no visible prefers-reduced-motion guard in the component; combined with the emoji-only direction arrow, motion-sensitive users get unguarded animation. (Confirm coverage in ar-navigation.css.)",
+      "suggestedFix": "Ensure @media (prefers-reduced-motion: reduce) disables the viewport/arrow/path animations, and provide a non-emoji textual direction indicator."
+    },
+    {
+      "file": "apps/web/src/features/ar-navigation/ObstacleReporter.tsx",
+      "line": 53,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "No loading/success/error/empty states anywhere in the feature. Even where buttons exist (submit report, start AR, play audio), there is no pending indicator, no success confirmation, and no error path — consistent with the absence of any async/data layer.",
+      "suggestedFix": "Once flows are wired to Supabase, add loading spinners, sonner success/error toasts, optimistic feedback with rollback, and empty-state UI for the report feed and building/route lists."
+    }
+  ],
+  "summary": "The ar-navigation feature (mounted at /dashboard/ar-navigation, P1 core) is a fully static UI shell with NO data layer: zero imports of @/hooks/useSupabase, @/lib/supabase, useAuth, or i18n, despite four live ar_navigation tables (buildings, routes, waypoints, obstacle_reports, navigation_sessions) existing and being the obvious intended sources. Every primary capability is fake or dead: the AR camera is a CSS/emoji simulation with no getUserMedia/WebXR, audio navigation plays no speech, the obstacle report form's Submit/Photo/Location buttons do nothing and persist nothing, and all buildings/routes/destinations/steps are hardcoded inline arrays (with a false '50+ bino' claim and false 'Jonli/Live' badges). Even if these flows were wired, the standard Supabase hooks silently ignore non-public schemas (known bug), so reaching ar_navigation.* requires public views/RPCs first. Secondary issues: focusable-but-inert rows and clickable non-button divs (WCAG 2.2 keyboard violations), missing aria-live on the audio step changes, and the whole feature shipped in single-language Uzbek with no t()."
+}

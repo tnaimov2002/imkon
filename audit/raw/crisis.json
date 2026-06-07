@@ -1,0 +1,122 @@
+{
+  "feature": "crisis",
+  "routes": ["/dashboard/crisis"],
+  "files": ["apps/web/src/features/crisis/CrisisResponsePage.tsx"],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.emergency_plans",
+    "public.emergency_contacts",
+    "public.support_requests",
+    "social_support.volunteers",
+    "social_support.assistance_requests",
+    "social_support.assistance_interactions"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 57,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "HelpBeacon — the primary life-saving 'Favqulodda Yordam Tugmasi' (Emergency Help button). onClick only toggles local React state (setActive(!active)). It claims 'YORDAM CHAQIRILDI — Joylashuvingiz yuborildi' / 'Yaqindagi ko'ngillilarga va oila a'zolaringizga xabar berildi' (HELP CALLED — your location was sent / nearby volunteers and family were notified) but NOTHING is sent: no geolocation capture, no Supabase mutation, no notification dispatch, no emergency contact lookup. On a P0 safety-critical page this is a dangerous false-assurance control that could cost a disabled user their life by making them believe help is coming when no signal left the device.",
+      "suggestedFix": "Wire to a real flow: capture navigator.geolocation, insert into public.support_requests (or social_support.assistance_requests) via useSupabaseMutation, push to notifications.queue for nearby volunteers/emergency_contacts, and surface true success/error/pending states. Until backend exists, do NOT display a 'help was sent' confirmation."
+    },
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 15,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "ALERTS is a hardcoded inline array of two fake alerts (heat wave + water outage with literal dates 2026-04-23/2026-04-25). On a disaster-response page, presenting fabricated, stale 'live alerts' as current regional warnings is actively unsafe — a user could trust or distrust real conditions based on fiction. No fetch, no freshness, no error/empty handling beyond the static array.",
+      "suggestedFix": "Replace with real alert feed (FVV/emergency-management integration) via useSupabaseQuery against a real alerts table; include timestamp/freshness, loading, error, and empty states. Never ship hardcoded disaster alerts."
+    },
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 35,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "SHELTERS is a hardcoded array of three fake shelters with invented names, capacities (500/200/300), current=0, distances ('2.3 km') and a11y tags, all stamped 'Tayyor' (Ready). Directing a person with a disability to a non-existent or unverified shelter during a crisis is life-threatening. No real data source, no geolocation-based distance, no live capacity/status.",
+      "suggestedFix": "Source shelters from a verified live table (e.g. a real shelters/facilities table) via Supabase, compute distance from actual user location, reflect real-time capacity and accessibility status, and add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 42,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "VOLUNTEERS is a hardcoded array of three fake volunteers (Sardor A., Zulfiya M., Rustam K.) all marked available='Tayyor' with invented distances/skills. The HelpBeacon copy promises these volunteers are notified, but they do not exist and cannot be contacted. Fabricated responder availability on a safety-critical flow is a P0 hazard. Intended table: social_support.volunteers / social_support.volunteer_matches.",
+      "suggestedFix": "Query social_support.volunteers (with availability/geo matching) via useSupabaseQuery; only show truly available, verified volunteers and provide a real contact/dispatch action. Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 21,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "PLAN_STATUS (the user's 'Shaxsiy favqulodda rejam' / personal emergency plan, completed 5/7, lastReviewed 2026-03-15, section list) is fully hardcoded. The card claims 'AI yordamida yaratilgan — sizga maxsus' (AI-generated — personalized for you) but it is identical static data for every user. Intended table: public.emergency_plans. The note at line 220 calls the personal plan a critical info source for rescuers, so shipping fake plan state is a serious integrity failure.",
+      "suggestedFix": "Load the authenticated user's plan from public.emergency_plans via useUserData/useSupabaseQuery scoped to useAuth() user; render real completion state with loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 148,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Plan section 'To'ldirish' (Complete/Fill) button has no onClick handler — it mutates nothing and cannot let the user actually complete the missing 'Favqulodda to'plam' or 'Muhim hujjatlar' sections of their emergency plan. Dead primary action on a core safety flow.",
+      "suggestedFix": "Attach a handler that opens the relevant plan-section editor and persists to public.emergency_plans; disable with a stated reason only when genuinely unavailable."
+    },
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 105,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero CTA buttons 'Mening rejam' (My plan) and 'Ogohlantirishlar' (Alerts) at lines 105-106 have no onClick/href — they perform no navigation and no action. Two of the page's most prominent controls are dead.",
+      "suggestedFix": "Wire to real navigation/anchors (e.g. scroll to plan/alerts sections or route to dedicated views) or remove."
+    },
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 161,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Emergency Kit checklist is a hardcoded inline array of 8 items with fixed checked/unchecked state rendered as if it were the user's personalized kit ('Sizning ehtiyojlaringizga moslashtirilgan'). The checkboxes are non-interactive (no onChange) so the user cannot track their own preparedness. Static fake data + non-functional controls on a core flow.",
+      "suggestedFix": "Persist the kit checklist per user (Supabase) and make each item a real toggle that saves state with optimistic update + error rollback."
+    },
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 63,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "HelpBeacon success state ('YORDAM CHAQIRILDI...') and the dynamically rendered emergency-contact list (lines 72-80) appear on click with no aria-live region, so screen-reader users get no announcement that the (purported) help action completed. On a crisis page used by blind/low-vision users this is a concrete WCAG violation for status messaging. Also the active state is signaled largely by color (red) plus an emoji.",
+      "suggestedFix": "Wrap the status text in role=\"status\" aria-live=\"assertive\" (appropriate for an emergency confirmation) and ensure the state change is conveyed non-visually."
+    },
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 191,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Accessibility status of shelters and volunteer availability is conveyed via emoji + color Badges only (e.g. '♿ Aravach', '✅ Tayyor' vs '⏳ Band'). Emoji semantics are inconsistently exposed to assistive tech and color/emoji-only signaling fails WCAG 1.4.1 (use of color) for distinguishing ready vs busy responders/shelters.",
+      "suggestedFix": "Provide explicit text + aria-label for status (e.g. aria-label=\"Available\"), and ensure shelter accessibility tags have non-color text equivalents."
+    },
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 63,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "HelpBeacon uses animate-pulse and scale transitions (line 63) with no prefers-reduced-motion guard. A pulsing/scaling emergency button can be problematic for users with vestibular or motion sensitivities, especially on a page targeting people with disabilities.",
+      "suggestedFix": "Gate the pulse/scale animation behind a prefers-reduced-motion: no-preference check (or the project's useReducedMotion hook)."
+    },
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 88,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Pervasive hardcoded user-facing strings despite useTranslation() being imported (t is destructured at line 89 but never used). The entire UI ships single-language Uzbek literals: hero title 'Inqiroz Javob Tarmog'i' and body (lines 99-103), section headers 'Joriy ogohlantirishlar' (115), 'Shaxsiy favqulodda rejam' (141), 'Favqulodda to'plam' (158), 'Qulay boshpanalar' (182), 'Yaqindagi ko'ngilliylar' (202), button labels (105-106, 148), beacon copy (63-70), and all data labels in ALERTS/SHELTERS/VOLUNTEERS/EMERGENCY_CONTACTS. Worst offenders: HelpBeacon (lines 63-78), hero (99-106), and the closing note (220). The codebase supports en/ru/uz/uz-cyrl; a safety-critical page being Uzbek-only excludes Russian-speaking and other users in an emergency.",
+      "suggestedFix": "Route all user-facing strings through t() with keys in packages/i18n for en/ru/uz/uz-cyrl. Emergency-contact numbers (101/102/103/1050) can stay literal but their labels must be translated."
+    },
+    {
+      "file": "apps/web/src/features/crisis/CrisisResponsePage.tsx",
+      "line": 1,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Because the entire page renders only static module-scope arrays, there are no loading, error, or real empty states anywhere. The only 'empty' branch (line 117-118, no active alerts) is unreachable since ALERTS is a non-empty constant. No destructive/critical action (the Help Beacon) has any confirmation, retry, or failure feedback — it can never report that a (real) dispatch failed.",
+      "suggestedFix": "Once data is wired to Supabase, add loading skeletons, error retry affordances, and genuine empty states for alerts/shelters/volunteers/plan; add explicit failure feedback for the emergency dispatch action."
+    }
+  ],
+  "summary": "CrisisResponsePage is a single-file, P0 safety-critical page that is 100% static: no Supabase hooks, no useAuth, no mutations — dataLayer is 'none'. Every data set (alerts, shelters, volunteers, emergency plan, kit) is hardcoded mock content presented as live/personalized, and the central 'Emergency Help' beacon is a fake control that toggles local state while falsely telling the user their location was sent and volunteers/family were notified — a life-threatening false assurance. All primary actions (hero CTAs, plan 'Complete', kit checkboxes) are dead, the page is Uzbek-only despite four-locale support and an unused t(), and there are concrete a11y gaps (no aria-live on the emergency confirmation, color/emoji-only status, unguarded motion). This page must be treated as non-functional and unsafe to ship as a crisis tool until backed by real data and dispatch."
+}

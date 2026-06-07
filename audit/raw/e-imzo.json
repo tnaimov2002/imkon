@@ -1,0 +1,136 @@
+{
+  "feature": "e-imzo",
+  "routes": ["/dashboard/e-imzo"],
+  "files": ["apps/web/src/features/e-imzo/EImzoPage.tsx"],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "documents.certificates",
+    "documents.user_forms",
+    "documents.templates",
+    "audit.log"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 16,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "MOCK_CERTIFICATES is a hardcoded inline array representing a legally-binding digital signature certificate (cloud E-Imzo, issuer, validity window, fingerprint). The entire certificate inventory on a P0 legal e-signature page is fabricated; a real user would see a fake 'active' certificate they do not own. No Supabase query backs this. Intended table: documents.certificates (schema-qualified, NOT reachable via useSupabaseQuery since the supabase-js client only sees the public schema — known bug).",
+      "suggestedFix": "Replace with real certificate retrieval. Because documents.certificates is in a non-public schema and the hooks silently ignore the schema option, this requires either a public-schema view/table or an Edge Function / RPC that the SPA can call. Until a real backend exists, do not render a fabricated 'Faol' (active) certificate on a legal-signature surface."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 31,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "MOCK_DOCUMENTS is a hardcoded inline array of signed legal documents (employment contract, medical consent, disability certificate renewal, lease, academy certificate) with fake SHA256 hashes, fake signatories, and signed timestamps. On a safety-critical legal e-signature flow this presents fabricated 'fully_signed' legal records as the user's authentic signed-document vault. No mutation, no Supabase, no per-user scoping. Intended table: documents.user_forms / documents.certificates.",
+      "suggestedFix": "Render the user's real signed documents from a backend (per-user, RLS-enforced). Never display fabricated signed legal documents with fake cryptographic hashes — this is dangerously misleading on a flow that claims legal equivalence to a handwritten signature."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 99,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "SigningFlow is a fake multi-step signing wizard driven only by local useState(step). Steps advance via setStep with no document upload, no certificate selection persistence, no cryptographic signing, and no backend call. Step 2 (line 169) shows a spinner 'Imzolanmoqda... (Signing...)' then a 'Davom etish (demo)' button that fakes success. This is a counterfeit legal-signing flow that produces no real signature.",
+      "suggestedFix": "Wire the flow to a real E-Imzo signing integration (E-IMZO browser client / PKCS#7 or government signing service) and persist the resulting signature + audit entry. Until then, do not present a flow that simulates legally-binding signing."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 173,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "Step 3 'Muvaffaqiyatli imzolandi!' (Successfully signed!) renders a hardcoded fake hash 'SHA256:q7r8s9...' (line 181) and client-side new Date() as the signing timestamp. It claims a successful legal signature with no signing operation having occurred. This fabricates proof of a legal act.",
+      "suggestedFix": "Display only a hash returned by a real signing operation and a server-authoritative timestamp. Remove the hardcoded fake hash entirely."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 186,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "Post-sign action buttons 'Yuklab olish' (Download), 'QR kod' (QR code), and the per-document QR/Download/Eye buttons (lines 249-251) have no onClick handlers — they mutate and do nothing. On a legal-document vault, the Download/View buttons that should retrieve a signed legal instrument are dead controls.",
+      "suggestedFix": "Implement real download (signed PDF/PKCS#7 from storage), QR verification link generation, and document preview. Disable or remove controls that cannot yet perform their action rather than shipping dead buttons on a legal surface."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 52,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Qo'shish' (Add certificate) button in CertificateManagement header has no onClick and performs no action. Same for the empty-state 'Sertifikat qo'shish' button (line 89). Core action of the certificate management section is dead.",
+      "suggestedFix": "Wire to a certificate-enrollment flow (E-Imzo cloud cert provisioning) with a real mutation, or remove until implemented."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 132,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Fayl tanlash' (Choose file) upload button in SigningFlow step 0 has no onClick and no file input; the dashed dropzone is non-functional. The 'Keyingi' (Next) button (line 134) advances the step regardless of whether any file was selected, so the entire upload gate is fake.",
+      "suggestedFix": "Add a real file <input type=\"file\"> (PDF/DOCX/XML, 25MB cap), validate the selection, and block advancing until a valid document is chosen (use useSupabaseStorage for upload)."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 280,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "PublicVerification: 'Demo tekshirish' (Demo verify) QR button (line 280) and the hash-verification 'Search' button (line 293) plus the SHA256 input (line 287) have no handlers/state — they verify nothing. Public verification of a signed legal document's authenticity is a core safety guarantee and is entirely non-functional.",
+      "suggestedFix": "Implement real verification (resolve hash/QR against the signature store via RPC/Edge Function), show signatories, validity, and tamper status with proper loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 199,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "DocumentVault filters MOCK_DOCUMENTS purely in local state; there is no loading, error, or empty state for the document list (filtered.map renders an empty container silently when no documents match). Combined with mock data this hides the absence of a real backend.",
+      "suggestedFix": "Source documents from useUserData/useSupabaseQuery and add explicit loading skeleton, error message, and empty-state UI."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 287,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The SHA256 verification <input> has only a placeholder and no associated <label> or aria-label, so screen-reader users get no programmatic name for the field on a verification control. (WCAG 2.2 — 4.1.2 / 3.3.2.)",
+      "suggestedFix": "Add a visible <label> tied via htmlFor/id or an aria-label describing the field (e.g. 'Hujjat xeshini kiriting')."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 249,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Icon-only action buttons (QR code, Download, Eye on each document row, lines 249-251; QR/Download on success screen lines 186-187) contain only an SVG icon with no text label and no aria-label, leaving them unnamed for assistive tech. (WCAG 2.2 — 4.1.2 Name, Role, Value.)",
+      "suggestedFix": "Add aria-label to each icon-only Button (e.g. aria-label='QR kodni ko'rish', 'Yuklab olish', 'Ko'rish')."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 161,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The signing progress spinner ('Imzolanmoqda...') and the success state are not announced via aria-live, so screen-reader users are not notified when the async-looking signing state changes or completes. The step indicator (line 114) also conveys progress visually (color/checkmark) without an accessible status. (WCAG 2.2 — 4.1.3 Status Messages.)",
+      "suggestedFix": "Wrap transient signing/success status in an aria-live='polite' region and expose the current step via aria-current / role='status'."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 117,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Step progress indicators use color (emerald vs gray) plus a numeric/checkmark glyph; the completed-vs-current distinction leans on color. Borderline color-only signaling on the wizard; verify contrast and non-color cues. prefers-reduced-motion is not honored for the Loader2 animate-spin (line 163) or RefreshCw spinners.",
+      "suggestedFix": "Ensure non-color status cues and gate spin animations behind a prefers-reduced-motion check."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 304,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation() is imported and `t` is destructured (line 304) but NEVER used; every user-facing string in the entire page is hardcoded single-language Uzbek (Latin). Worst offenders: page title/subtitle (lines 311-316), all section headings (lines 49-50, 107-108, 209-210, 269-270), wizard step labels (line 115), legal notice (line 352), DOCUMENT_TYPES labels/descriptions (lines 22-27), badges 'Faol'/'Muddati o'tgan' (line 69). Ships only uz to ru/uz-cyrl/en users on a legal flow where comprehension is critical.",
+      "suggestedFix": "Move all strings into i18n keys (en/ru/uz/uz-cyrl) via t(); remove the unused t binding or actually use it."
+    },
+    {
+      "file": "apps/web/src/features/e-imzo/EImzoPage.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "other",
+      "description": "Many imported lucide icons are unused (e.g. Shield, AlertTriangle, FileText, UserCheck, Briefcase, Heart, GraduationCap, Filter, Calendar, ExternalLink, Stamp, ArrowRight, RefreshCw) indicating the page was scaffolded as a visual mock and never wired to behavior — dead imports corroborate the mock-only status.",
+      "suggestedFix": "Remove unused imports during the real implementation pass."
+    }
+  ],
+  "summary": "EImzoPage is a single-file, P0 SAFETY-CRITICAL legal digital-signature surface that is 100% mock with zero backend: it renders fabricated certificates (MOCK_CERTIFICATES), fabricated signed legal documents with fake SHA256 hashes (MOCK_DOCUMENTS), and a counterfeit signing wizard driven purely by local useState that fakes a 'successfully signed' result and a fake hash. Every actionable control — add certificate, file upload, download, QR, view, and public hash/QR verification — is a dead handler-less button, so the page makes legally-significant claims (documents 'fully signed', authenticity 'verifiable') that no code can fulfill. There is no Supabase query/mutation, no per-user/RLS scoping, and no loading/error/empty states; the intended documents.* / audit.log tables are non-public-schema and therefore unreachable through the current hooks. Secondary: useTranslation is imported but unused while all UI text is hardcoded Uzbek, plus concrete a11y gaps (unlabeled verification input, unnamed icon-only buttons, no aria-live on signing status)."
+}

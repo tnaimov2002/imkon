@@ -1,0 +1,176 @@
+{
+  "feature": "buddy",
+  "routes": ["/dashboard/buddy"],
+  "files": [
+    "apps/web/src/features/buddy/BuddyPage.tsx",
+    "apps/web/src/features/buddy/BuddyLanding.tsx",
+    "apps/web/src/features/buddy/BuddyFind.tsx",
+    "apps/web/src/features/buddy/MyBuddy.tsx",
+    "apps/web/src/features/buddy/BecomeBuddy.tsx",
+    "apps/web/src/features/buddy/BuddyCheckIns.tsx",
+    "apps/web/src/features/buddy/BuddyCircles.tsx",
+    "apps/web/src/features/buddy/buddy.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.buddy_matches",
+    "public.user_profiles",
+    "public.mentor_conversations"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/buddy/BuddyFind.tsx",
+      "line": 39,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "The 'matched buddies' list (b1-b5: Sardor K., Dilnoza M., Akbar T., Gulnora S., Jamshid R. with hardcoded match scores 94/91/88/85/82) is an inline static array rendered where AI-matched candidates from Supabase should appear. Header claims 'AI 5 ta eng mos buddyni tanladi' but no AI/query runs; the same five fake people appear regardless of the step-1 questionnaire input (which is never read).",
+      "suggestedFix": "Persist questionnaire answers and query candidate buddies via useSupabaseQuery('buddy_matches') / useSupabaseQuery('user_profiles') filtered by disability type, region, and interests. Render real rows with loading/empty/error states."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyFind.tsx",
+      "line": 60,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The primary 'So'rov yuborish' (Send request) button only advances local step state (setStep(3)); it performs no mutation. Selected buddy IDs are never written to public.buddy_matches. The success screen ('So'rov yuborildi!') is shown unconditionally with no backend persistence, so no buddy request actually exists.",
+      "suggestedFix": "On submit, call useSupabaseMutation('buddy_matches') to insert a match request row (requester user_id from useAuth, selected buddy_ids, questionnaire payload). Show pending/success/error feedback from the mutation result and a sonner toast."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyFind.tsx",
+      "line": 32,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "The step-1 questionnaire form (disability type, life stage, communication style, challenges textarea, region) collects no state and submits nothing. The 'Buddylarni topish' button just advances the step; none of the answers are captured or used to drive matching.",
+      "suggestedFix": "Wire inputs to react-hook-form + zod, capture values into state, and pass them to the matching query/mutation. The form must produce a real query payload."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyFind.tsx",
+      "line": 24,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Communication-style 'tag' buttons ('Gapdon', 'O'ylanuvchi', 'Tinch') are clickable <button> elements with no onClick handler and no selected state; clicking does nothing and selection is not tracked.",
+      "suggestedFix": "Add toggle state for selected communication styles (aria-pressed) and include them in the matching payload."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyFind.tsx",
+      "line": 45,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Buddy match cards use an onClick on a non-interactive <div> for selection (no role, tabIndex, or keyboard handler), so selection is mouse-only and unreachable by keyboard/screen-reader users. Selection state is conveyed only by border/background color plus a tiny checkmark, with no aria-pressed/aria-selected. This is a core control on an accessibility platform.",
+      "suggestedFix": "Make each card a real <button>/role='button' with tabIndex=0, Enter/Space handling, and aria-pressed reflecting selection; do not rely on color alone."
+    },
+    {
+      "file": "apps/web/src/features/buddy/MyBuddy.tsx",
+      "line": 4,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Entire 'My buddy' screen is hardcoded: assigned buddy (Sardor Karimov, 2 yil tajriba), stats (3 hafta / 5 uchrashuv / 4.9 baho), the 4-week program with statuses, and 'Keyingi uchrashuv' (2026-04-26 15:00). No Supabase query, no useAuth; every user sees the same fictional buddy regardless of whether a match exists.",
+      "suggestedFix": "Query the current user's active buddy match from public.buddy_matches joined to public.user_profiles, plus program/check-in progress. Render an empty state ('no buddy yet -> go find one') when none exists, with loading/error states."
+    },
+    {
+      "file": "apps/web/src/features/buddy/MyBuddy.tsx",
+      "line": 30,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Video qo'ng'iroq' (video call) and 'Xabar yozish' (send message) buttons have no onClick handlers — primary communication actions on the buddy relationship are dead.",
+      "suggestedFix": "Wire to a real messaging/conversation flow (e.g. public.mentor_conversations insert or navigate to a chat route) and a video-call provider; disable with a reason when no buddy is assigned."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyCheckIns.tsx",
+      "line": 7,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Check-in history (weeks 3/2/1 with dates 2026-04-19/12/05, durations, mood before/after, topics) is a hardcoded inline array rendered as the primary content of the screen. No Supabase query and no way to create a new check-in.",
+      "suggestedFix": "Source check-ins from a real table (intended public.buddy_matches-related check-in records) scoped to useAuth user; add loading/empty/error states and a 'log new check-in' mutation."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BecomeBuddy.tsx",
+      "line": 59,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Become a buddy' multi-step wizard never submits an application. Step 4 success screen ('Arizangiz qabul qilindi!') is reached purely by setStep(4) with no mutation; eligibility checkboxes (step 1), training modules (step 2), and profile bio/areas/video (step 3) are never read or persisted. The whole flow is theater.",
+      "suggestedFix": "Capture wizard state and on final submit insert a buddy-application/buddy-profile row via useSupabaseMutation (user_id from useAuth). Gate the success screen on a successful mutation and show error feedback on failure."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BecomeBuddy.tsx",
+      "line": 32,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Training modules (3 modules with titles/durations and 'Boshlash'/'Qulflangan' statuses) are hardcoded; module status is static, not tied to any progress record, and the 'Treningni boshlash' button only advances the wizard step rather than opening a module.",
+      "suggestedFix": "Drive module list and lock/progress state from a real progress source; make 'Boshlash' actually start the module."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BecomeBuddy.tsx",
+      "line": 51,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Profile 'areas of help' tag buttons (Platforma yo'riqnomasi, Ish qidirish, etc.) and the '🎥 Video yuklash' (upload video) button have no onClick and no state; they cannot be selected and the video upload does nothing (no useSupabaseStorage).",
+      "suggestedFix": "Add selection state (aria-pressed) for area tags and wire video upload to useSupabaseStorage(bucket); include selected areas in the application payload."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyCircles.tsx",
+      "line": 9,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "All 8 buddy circles (Yangi tashxis guruhi, Ota-ona guruhi, etc. with member counts like '4/5' and schedules) are a hardcoded inline array. No Supabase query backs the list; member counts and open/full status are static.",
+      "suggestedFix": "Query circles from a real table (e.g. public.chapters / a buddy-circles table) with live membership counts; add loading/empty/error states."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyCircles.tsx",
+      "line": 24,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Qo'shilish' (Join) / 'To'lgan' (Full) button on every circle card has no onClick handler — joining a circle does nothing. The 'full' state is derived from hardcoded c.open, not from real capacity, and there is no membership mutation.",
+      "suggestedFix": "Wire Join to an insert into a circle-membership table (public.chapter_memberships pattern) via useSupabaseMutation with useAuth user_id; reflect real capacity and disable when full with a stated reason; show success/error toast."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyLanding.tsx",
+      "line": 17,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Landing stat counters (340+ active pairs, 850+ buddies, 92% satisfaction, 4.9 rating, 15 circles) are hardcoded fake numbers presented as real platform metrics. public.platform_statistics exists as the canonical source for such counters.",
+      "suggestedFix": "Pull counts from public.platform_statistics (or aggregate from buddy_matches) instead of literals; fall back gracefully when unavailable."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyLanding.tsx",
+      "line": 42,
+      "severity": "P3",
+      "category": "mock-data",
+      "description": "Success-story testimonials (Rustam va Sardor, Nilufar va Madina, Akbar va Jamshid) are hardcoded fabricated stories presented as real outcomes. Lower severity as secondary marketing content.",
+      "suggestedFix": "Source testimonials from a content table or clearly mark as illustrative; ideally back with real, consented stories."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyLanding.tsx",
+      "line": 5,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Feature-wide i18n gap: every user-facing string across all 7 buddy files is a hardcoded Uzbthe Latin literal with no useTranslation/t() usage (e.g. \\\"Siz yolg'iz emassiz\\\", \\\"Buddy topish\\\", \\\"So'rov yuborildi!\\\"). The codebase canon supports en/ru/uz/uz-cyrl locales; this feature ships single-language only. Worst offenders: BuddyLanding.tsx (hero/steps/stories), BuddyFind.tsx (form labels + success copy), BecomeBuddy.tsx (wizard copy).",
+      "suggestedFix": "Move all strings into i18n resource files and consume via useTranslation('buddy'); provide en/ru/uz-cyrl translations."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyLanding.tsx",
+      "line": 5,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "role='banner' is applied to the in-page hero <div>. The banner landmark is reserved for the top-level site header; a duplicate banner inside dashboard content content creates a misleading/duplicate landmark for screen-reader users.",
+      "suggestedFix": "Remove role='banner'; use a plain section with an aria-labelledby pointing at the hero <h1>, or a <header> not exposed as a page-level banner."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyFind.tsx",
+      "line": 15,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Form <select> and <textarea> controls are associated to labels only visually (adjacent <label> without htmlFor and inputs without id), so the programmatic label association is missing for assistive tech. Affects all selects/textarea in step 1.",
+      "suggestedFix": "Give each control an id and link the <label htmlFor>; or wrap the control inside its <label>."
+    },
+    {
+      "file": "apps/web/src/features/buddy/BuddyFind.tsx",
+      "line": 63,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Async-style flows (matching, request submission) render an instant success screen with no loading state, no error state, and no aria-live region. Because nothing is actually async this masks the missing backend, and once wired there is no feedback scaffolding. Applies equally to BecomeBuddy step 4 and the missing states across MyBuddy/BuddyCheckIns/BuddyCircles.",
+      "suggestedFix": "Add loading/error/empty states and an aria-live='polite' region for status changes once the real mutations/queries are wired."
+    }
+  ],
+  "summary": "The buddy feature (/dashboard/buddy) is a fully static, self-contained UI mockup with no data layer whatsoever: zero Supabase, useAuth, react-i18next, react-hook-form, zod, or sonner usage across all 7 files. Every primary flow is theater — Find Buddy renders the same 5 hardcoded 'AI-matched' people regardless of input and its 'send request' button only advances local step state; Become Buddy's wizard reaches a success screen without persisting anything; My Buddy, Check-Ins, and Circles render hardcoded records; and Join/Video-call/Message/upload-video buttons have no handlers. Landing stats are fabricated counters where public.platform_statistics should be used. Secondary issues include keyboard-inoperable selection cards, missing label associations, a misused banner landmark, and a complete i18n gap (single-language Uzbek literals only). As a P2/P3 page tier with no safety-critical flow, the dominant findings are P1 (mocked primary data + dead primary controls) rather than P0."
+}

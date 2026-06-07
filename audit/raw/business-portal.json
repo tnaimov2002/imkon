@@ -1,0 +1,183 @@
+{
+  "feature": "business-portal",
+  "routes": [
+    "/dashboard/business-portal"
+  ],
+  "files": [
+    "apps/web/src/features/business-portal/BusinessPortalPage.tsx",
+    "apps/web/src/features/business-portal/BusinessLanding.tsx",
+    "apps/web/src/features/business-portal/BusinessDashboard.tsx",
+    "apps/web/src/features/business-portal/VacancyPosting.tsx",
+    "apps/web/src/features/business-portal/WorkplaceAudit.tsx",
+    "apps/web/src/features/business-portal/EmployeeTraining.tsx",
+    "apps/web/src/features/business-portal/TaxBenefits.tsx",
+    "apps/web/src/features/business-portal/CertificationProgram.tsx",
+    "apps/web/src/features/business-portal/business-portal.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "business.companies",
+    "business.vacancies",
+    "business.applications",
+    "business.audit_results",
+    "business.training_courses",
+    "business.training_enrollments",
+    "business.tax_calculations"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/business-portal/VacancyPosting.tsx",
+      "line": 19,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Primary submit button '📤 Vakansiya joylash' (Post vacancy) has NO onClick handler. The entire vacancy-creation form is non-functional: clicking the only CTA does nothing. This is the core write flow of the feature.",
+      "suggestedFix": "Convert the form to react-hook-form + zod, and on submit call useSupabaseMutation('vacancies').insert({ ... }) (intended table business.vacancies; note non-public schema is unreachable via supabase-js so a public-schema mirror/RPC or edge function is required). Show loading/disabled state, success toast via sonner, and error handling."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/VacancyPosting.tsx",
+      "line": 8,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "All four form inputs (Lavozim nomi, Kompaniya, Maosh, Tavsif) are uncontrolled with no value/onChange and no name attributes. No react-hook-form, no zod, no state. Nothing the user types is captured or validated.",
+      "suggestedFix": "Wire each field to react-hook-form register() with zod schema validation; bind values to state so the submit handler can read them."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/VacancyPosting.tsx",
+      "line": 15,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Accessibility-settings 'checkboxes' (Masofaviy ish, Moslashuvchan soatlar, Qulay kirish, Eshitish qurilmalari, Ekran o'quvchi muvofiq) are plain <div> squares with no input, no checked state, no click handler, and no keyboard support. They look interactive but cannot be toggled or read by AT.",
+      "suggestedFix": "Replace with real <input type=\"checkbox\"> + <label> (or role=\"checkbox\" with aria-checked, tabIndex, and keydown handling), bound to form state and persisted on submit."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/VacancyPosting.tsx",
+      "line": 7,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Banner promises 'AI avtomatik inklyuziv tilni tekshiradi va tavsiyalar beradi' (AI automatically checks inclusive language and gives recommendations) but no AI call, validation, or recommendation logic exists anywhere. Advertised core capability is vaporware.",
+      "suggestedFix": "Either implement the inclusive-language check (edge function / API) wired to the description field, or remove the promise to avoid misleading users."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/BusinessLanding.tsx",
+      "line": 18,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Landing stat counters ('500+' Nomzodlar bazasi, '3%' Qonuniy kvota, '50%' Soliq imtiyozi, '4' Sertifikat darajasi) are a hardcoded inline array presented as live platform metrics.",
+      "suggestedFix": "Fetch real counts (candidate base size, company certification level) from the intended business.* tables / platform_statistics; keep static only the legal constants (3% quota, 50% tax relief) and label them as policy facts, not live data."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/BusinessLanding.tsx",
+      "line": 57,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Pricing tiers (Bepul/Standart/Premium/Enterprise with prices $0/$100/$500/Maxsus) are hardcoded inline. No plan selection, no checkout, no link — purely decorative pricing that mutates nothing.",
+      "suggestedFix": "Drive from a real pricing/plans source and wire each tier to an upgrade/checkout flow, or clearly mark as informational and remove the implication of selectability."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/BusinessDashboard.tsx",
+      "line": 7,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Dashboard KPI tiles ('12' Faol vakansiyalar, '156' Jami arizalar, '8' Qabul qilingan, '78%' Inklyuzivlik bali) are fully hardcoded. This is the primary business panel and shows fabricated metrics for every employer.",
+      "suggestedFix": "Compute from useSupabaseQuery against business.vacancies / business.applications scoped to the authenticated company (useAuth + company_id); add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/BusinessDashboard.tsx",
+      "line": 13,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "'Faol vakansiyalar' (Active vacancies) list — Frontend dasturchi/Dizayner/Ma'lumotlar tahlilchisi with fixed application counts and ages — is a hardcoded inline array. Each row is non-interactive (no link to applicants or vacancy detail).",
+      "suggestedFix": "Load the employer's real vacancies from business.vacancies; make each row navigate to a vacancy/applicants view; add empty state ('No active vacancies — post one')."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/BusinessDashboard.tsx",
+      "line": 21,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "'Oylik soliq tejami' (Monthly tax saving) '4,500,000 UZS' and '3 nogiron xodim' are hardcoded financial figures presented as this company's real savings.",
+      "suggestedFix": "Derive from business.tax_calculations for the authenticated company; never display fabricated financial numbers as real."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/WorkplaceAudit.tsx",
+      "line": 7,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Workplace accessibility audit is entirely fabricated: overall score 78/100 plus per-category scores (Fizik 82, Raqamli 65, Siyosat 90, Madaniyat 75) and all checklist items are hardcoded inline. No audit was actually performed; there is no way to start, answer, or submit an audit. The whole feature is a static mockup.",
+      "suggestedFix": "Build a real audit questionnaire flow that persists answers and computes scores into business.audit_results (intended), then render the stored result. Until then it must not present fabricated scores as a completed audit."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/EmployeeTraining.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Employee training module is fully mocked: summary tiles ('8' Kurslar, '45' Xodimlar, '82%' Tugallangan) and all 8 course rows with enrollment/completion percentages are hardcoded inline arrays. Course rows are non-interactive — no enroll, no open, no assign.",
+      "suggestedFix": "Load courses from business.training_courses and progress/enrollment from business.training_enrollments (intended); make rows actionable (enroll/assign employees); add loading/empty/error states."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/TaxBenefits.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Tax-benefits 'calculator' performs no calculation. Annual saving '54,000,000 UZS', the named employee breakdown (Rustamov A. / Karimova D. / Toshmatov B. with disability groups, salaries, tax-saved amounts), and multi-year forecast (2026/2027/2028) are all hardcoded. It is labelled a calculator but has zero inputs and zero compute.",
+      "suggestedFix": "Implement real inputs (number/salary of PWD employees, disability group) and compute savings; persist/read via business.tax_calculations. Fabricated per-employee financial figures must be removed."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/TaxBenefits.tsx",
+      "line": 11,
+      "severity": "P2",
+      "category": "security",
+      "description": "Hardcoded named individuals with disability group classification and salary (e.g. 'Rustamov A. · II guruh · Maosh: 6,000,000') are rendered in UI. Even as placeholder, shipping named persons tied to disability + salary data normalizes leaking sensitive PII; if later wired to real data without RLS it becomes a confidentiality breach.",
+      "suggestedFix": "Remove fabricated named PII from placeholder UI; when wiring real data, enforce company-scoped RLS and minimize displayed PII (avoid showing salary + disability group together unless authorized)."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/CertificationProgram.tsx",
+      "line": 18,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "'Sizning kompaniyangiz: 🥉 Bronza' (Your company: Bronze) certification status is hardcoded for every viewer. No company lookup, no real certification level, and no apply/upgrade action — the page is informational only with a fabricated current-status claim.",
+      "suggestedFix": "Read the authenticated company's real certification level from business.companies / business.audit_results; add an action to apply for the next tier; show empty state when no certification exists."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/BusinessPortalPage.tsx",
+      "line": 17,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Navigation is local useState screen-switching only ('landing'|'dashboard'|... ). There is no URL/route state, so deep-linking, browser back/forward, and refresh all reset to landing. The 6 sub-screens are not reachable by URL despite being distinct app surfaces.",
+      "suggestedFix": "Use react-router nested routes or search params for sub-screens so state is shareable and browser navigation works; aligns with the codebase URL-as-state convention."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/BusinessDashboard.tsx",
+      "line": 1,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Across the whole feature there is NO data fetching and therefore no loading/error/empty states, and no aria-live regions. Once wired to async Supabase data, screen-reader users will get no status feedback. Also note BusinessLanding.tsx line 6 misuses role=\"banner\" on an in-page hero div (banner is a top-level landmark; multiple banners harm landmark navigation).",
+      "suggestedFix": "Add loading skeletons, error and empty states with role=\"status\"/aria-live=\"polite\" once data is wired; remove the erroneous role=\"banner\" from the hero div (use a plain section/heading)."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/VacancyPosting.tsx",
+      "line": 11,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Form labels are <label> elements not associated with their inputs (no htmlFor / id linkage), so clicking the label does not focus the field and AT may not announce the label. Inputs also lack required/aria-required and error messaging.",
+      "suggestedFix": "Associate each label with its input via htmlFor+id (react-hook-form ids), add aria-required and aria-describedby for validation errors."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/BusinessLanding.tsx",
+      "line": 8,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships single-language hardcoded Uzbek-Latin strings; useTranslation/t() is never imported in any of the 8 files. Every user-facing string is a literal (e.g. \"Inklyuziv ish beruvchi bo'ling\", \"Biznes paneli\", \"Vakansiya joylash\", \"Ish joyi auditi\", \"Soliq imtiyozlari kalkulyatori\"). ru/uz-cyrl/en users get untranslated UI. This is a project-wide pattern in this folder, not isolated.",
+      "suggestedFix": "Move all strings to react-i18next t() keys with entries in en/ru/uz/uz-cyrl locale files; worst offenders are the hero/section titles and CTA buttons in BusinessLanding.tsx and every sub-screen heading."
+    },
+    {
+      "file": "apps/web/src/features/business-portal/BusinessLanding.tsx",
+      "line": 10,
+      "severity": "P3",
+      "category": "other",
+      "description": "Heavy use of inline style objects throughout all screens instead of the design-token CSS already defined in business-portal.css. Inconsistent with the codebase web coding-style (CSS custom properties / classes) and harms maintainability and theming.",
+      "suggestedFix": "Extract repeated inline styles into the existing biz-* class system / CSS custom properties; reserve inline styles for truly dynamic values only."
+    }
+  ],
+  "summary": "The entire business-portal feature is a non-functional static mockup. All 8 screens (landing, dashboard, vacancy posting, workplace audit, employee training, tax-benefits calculator, certification) render hardcoded inline arrays with zero Supabase wiring — no file imports useSupabase*, supabase, useAuth, or useTranslation. The single primary write control (Post Vacancy submit) has no handler, the form inputs are uncontrolled, accessibility 'checkboxes' are inert divs, and the advertised AI inclusive-language check and tax 'calculator' perform no computation. Intended tables live under the non-public business.* schema, which the supabase-js client cannot reach (known schema bug), so a public mirror, RPC, or edge function is required before any wiring will work. Also fully single-language (Uzbek-Latin only) with no i18n, no loading/error/empty states, and fabricated named PII (disability group + salary) in the tax screen."
+}

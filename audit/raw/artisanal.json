@@ -1,0 +1,172 @@
+{
+  "feature": "artisanal",
+  "routes": ["/dashboard/artisanal"],
+  "files": ["apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx"],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.artisan_products",
+    "marketplace.products",
+    "marketplace.sellers",
+    "marketplace.orders",
+    "marketplace.categories",
+    "marketplace.custom_requests",
+    "marketplace.wishlist_items",
+    "culture.artisans (NOTE: no such table exists; closest live tables are culture.artists / culture.workshops)"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 16,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "CRAFT_CATEGORIES is a hardcoded module-level array of craft categories with fabricated per-category counts (count: 45, 32, 18, 14, 56, 28). This is primary marketplace navigation data rendered as the category grid and filter; it should come from Supabase (marketplace.categories with live product counts) but is fully mocked.",
+      "suggestedFix": "Load categories via useSupabaseQuery('categories', { schema mapping is ignored — use a public-schema view or RPC }) and derive counts from public.artisan_products. Replace the static array with fetched data plus loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 26,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "FEATURED_ARTISANS is a hardcoded array of fake artisan records (names, regions, ratings 4.9/4.8/5.0, sales counts 234/156/89/67, bios). Rendered as the 'Tanlangan Ustalar' grid — a core marketplace surface. No Supabase fetch; entirely fabricated seller data.",
+      "suggestedFix": "Fetch real sellers/artisans from a live table (marketplace.sellers or a public seller view) via useSupabaseQuery, including ratings/sales aggregated server-side. Remove the literal array."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 50,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "FEATURED_ITEMS is a hardcoded array of fake products (titles, artisan names, prices 12,500,000 so'm / $980 etc., hours, stories). This is the primary product catalog of the marketplace and is fully mocked. public.artisan_products exists and is the intended source.",
+      "suggestedFix": "Replace with useSupabaseQuery('artisan_products', { orderBy, limit }) and map fields. Add loading skeletons, error fallback, and an empty state when no products match the selected category."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 84,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "TRADITIONS is a hardcoded array of cultural heritage records (master counts 12/45/8/60/15, ages, endangered/vulnerable/thriving status). Secondary informational data rendered in the 'Madaniy meros' card; presented as factual platform data but fabricated.",
+      "suggestedFix": "Either back with a real content table (e.g. content.help_articles / culture.* curated content) or clearly mark as static editorial content. If kept static, move out of the data-driven sections and route copy through i18n."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 328,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "ImpactStats renders fabricated static counters: '127' artisans, '1,247' sold works, '₿850M' artisan income (also a wrong/nonsensical currency symbol — Bitcoin glyph for so'm), '23' traditions preserved. These are headline platform statistics presented as real metrics.",
+      "suggestedFix": "Compute these from Supabase aggregates (counts over public.artisan_products / sellers / orders) or remove. At minimum fix the '₿' currency symbol. Add a loading state while metrics resolve."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 171,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Sotib olish' (Buy) button on every ItemCard has no onClick handler and triggers no mutation. The core purchase action of the marketplace is a dead button — nothing is added to cart, no order created (marketplace.cart_items / marketplace.orders never touched).",
+      "suggestedFix": "Wire to a useSupabaseMutation against marketplace.cart_items or an order/checkout flow; gate on useAuth; show success/error toast via sonner and a disabled/loading state while submitting."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 137,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "ArtisanCard 'Profil' (View profile) and 'Buyurtma' (Commission/Order) buttons have no onClick handlers and no navigation. Both are dead controls on a core marketplace card.",
+      "suggestedFix": "'Profil' should navigate to an artisan detail route; 'Buyurtma' should open the commission flow / mutation. Add handlers and route targets."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 152,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "ItemCard 'like'/favorite heart button toggles only local component state (useState liked) and persists nothing. Favoriting is not saved to marketplace.wishlist_items, so the action is cosmetic and lost on remount.",
+      "suggestedFix": "Persist favorites via useSupabaseMutation against marketplace.wishlist_items keyed to the authenticated user; reflect server state on load."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 236,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "CommissionSection commission-type buttons ('To'qimachilik buyurtmasi', 'Kulolchilik buyurtmasi', etc. with 'Boshlash →') have no onClick and never advance the step state or create a custom request. The 5-step progress UI (step state) is initialized to 0 and never updated by any control — the entire commission flow is non-functional.",
+      "suggestedFix": "Add onClick handlers that advance step state and create a marketplace.custom_requests record via useSupabaseMutation; build out the multi-step form (react-hook-form + zod) rather than a static stepper."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 279,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "PatronshipSection 'Homiy bo'lish' (Become a patron) buttons on all three tiers have no onClick and no payment/subscription mutation. This is a money-related subscription CTA that does nothing.",
+      "suggestedFix": "Wire to a real patronage/subscription flow (mutation + payment integration) or hide until backed. Gate on auth and surface success/error feedback."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 318,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "ApprenticeshipSection 'Ariza berish' (Apply) buttons have no onClick handler and create no application record. The apprenticeship-application action is a dead control. The apprenticeship listings themselves (lines 303-305) are also hardcoded.",
+      "suggestedFix": "Add an application mutation (e.g. business.training_enrollments or a dedicated table) behind useAuth, and load apprenticeship openings from a real table."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 368,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero CTAs 'Xarid qilish' (Shop) and 'Usta bo'lish' (Become an artisan) have no onClick and no navigation — primary above-the-fold calls to action are dead.",
+      "suggestedFix": "Route 'Xarid qilish' to the catalog/scroll target and 'Usta bo'lish' to a seller-onboarding route or mutation."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 474,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Bottom CTA 'Usta sifatida ro'yxatdan o'tish' (Register as an artisan) button has no onClick — the seller-registration conversion action does nothing.",
+      "suggestedFix": "Wire to a seller registration flow/route with a backing mutation (e.g. create marketplace.sellers record) gated on useAuth."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 349,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Because the page has no data layer at all, there are zero loading, error, or empty states anywhere. The category filter (line 352) can produce an empty filteredItems result with no empty-state message; the grid simply renders nothing.",
+      "suggestedFix": "Introduce real fetching with loading skeletons, error fallbacks, and an explicit empty state for the filtered grid (e.g. 'No works in this category yet')."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 349,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation() is imported and destructured (const { t } = useTranslation()) but t() is never called. 100% of user-facing strings are hardcoded Uzbek literals (e.g. 'IMKON Hunarmandchilik Bozori', 'Sotib olish', 'Homiylik dasturi', 'Xalqaro yetkazib berish', status labels, tier names, benefits arrays). No en/ru/uz-cyrl support despite the platform shipping four locales.",
+      "suggestedFix": "Move all literals into the i18n resource files (en/ru/uz/uz-cyrl) and replace with t('...') keys. Remove the unused t binding or use it."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 152,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The favorite/like button (icon-only) has no accessible name (no aria-label / aria-pressed). Screen-reader users get an unlabeled button and no indication of toggle state. Liked state is conveyed by color/fill only (line 153), which is a color-only signal.",
+      "suggestedFix": "Add aria-label (e.g. 'Add to favorites') and aria-pressed={liked}; ensure a non-color cue for the active state."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 189,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Tradition status (endangered/vulnerable/thriving) is signaled primarily through color-coded badges (red/amber/green). While a text label is present here, the broader pattern relies on color; the LEVEL_CONFIG badges (line 93) and status badges combine color + emoji but verify contrast on the light tint backgrounds (e.g. bg-amber-100 text-amber-700) against the WCAG AAA bar.",
+      "suggestedFix": "Confirm AAA contrast for all *-100/*-700 badge combinations; the text label mitigates color-only reliance but contrast on tinted chips should be validated."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 332,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Stat values and decorative emoji (ImpactStats, category emojis, avatars like '👩‍🦯' representing a blind artisan) are rendered as bare text/spans without aria-hidden on purely decorative glyphs, adding noise for screen readers; meaningful emoji used as the only avatar have no text alternative.",
+      "suggestedFix": "Mark decorative emoji aria-hidden='true'; where an emoji is the only representation of identity/avatar, ensure adjacent text conveys the meaning."
+    },
+    {
+      "file": "apps/web/src/features/artisanal/ArtisanalMarketplacePage.tsx",
+      "line": 334,
+      "severity": "P3",
+      "category": "other",
+      "description": "ImpactStats uses the Bitcoin symbol '₿850M' to denote artisan income that is otherwise quoted in so'm/USD across the page — a likely copy/data error that misrepresents currency.",
+      "suggestedFix": "Use the correct currency unit (so'm or USD) consistent with the rest of the page."
+    }
+  ],
+  "summary": "ArtisanalMarketplacePage is a single-file, fully-mocked marketplace page: every dataset (categories, artisans, products, traditions, apprenticeships, patron tiers, impact stats) is a hardcoded module/inline constant with no Supabase integration, despite public.artisan_products and marketplace.* tables existing for this purpose. Every actionable control is dead — buy, commission, become-patron, apply-for-apprenticeship, view-profile, and both register-as-artisan CTAs have no handlers and mutate nothing; only the category filter and a local (non-persisted) like toggle work. There are no loading/error/empty states anywhere, and although useTranslation is imported, t() is never called so all UI text is hardcoded single-language Uzbek with no en/ru/uz-cyrl coverage. Notable polish/a11y issues include an unlabeled color-only favorite toggle and an erroneous Bitcoin currency symbol on the income stat."
+}

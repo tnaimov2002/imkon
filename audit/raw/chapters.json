@@ -1,0 +1,160 @@
+{
+  "feature": "chapters",
+  "routes": [
+    "/dashboard/chapters"
+  ],
+  "files": [
+    "apps/web/src/features/chapters/ChaptersPage.tsx",
+    "apps/web/src/features/chapters/ChaptersLanding.tsx",
+    "apps/web/src/features/chapters/ChapterDetail.tsx",
+    "apps/web/src/features/chapters/ChapterJoin.tsx",
+    "apps/web/src/features/chapters/chapters.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.chapters",
+    "public.chapter_memberships",
+    "public.events",
+    "employment.leadership"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/chapters/ChaptersLanding.tsx",
+      "line": 15,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Stat counters (14 bo'limlar, 2,800+ a'zolar, 120+ yillik tadbirlar, 48 yetakchilar) are hardcoded inline literals, not derived from any Supabase aggregate. These are primary KPIs on the landing screen and are pure fabrication.",
+      "suggestedFix": "Derive counts from useSupabaseQuery('chapters') and an aggregate over public.chapter_memberships / public.events instead of static strings."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChaptersLanding.tsx",
+      "line": 23,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "The entire chapter directory (12 regional chapters with member counts, status, events/month, emoji) is a hardcoded inline array. This is the primary list content of the feature and renders fake records where public.chapters data should appear.",
+      "suggestedFix": "Replace the inline array with useSupabaseQuery('chapters') and render real rows; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChaptersLanding.tsx",
+      "line": 36,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Every chapter card has onClick={onOpenChapter} which always navigates to the same hardcoded 'Toshkent shahri' detail screen regardless of which chapter was clicked. The control mutates nothing chapter-specific and discards the card identity — clicking Samarqand shows Tashkent data.",
+      "suggestedFix": "Pass the selected chapter id/slug to the detail screen and load that chapter's data; do not route all cards to a single static detail."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChaptersLanding.tsx",
+      "line": 36,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Chapter cards are clickable <div> elements (onClick on a div) with no role='button', tabIndex, or keyboard handler. They are not keyboard operable and not announced as interactive — WCAG 2.1.1 / 4.1.2 violation.",
+      "suggestedFix": "Render each card as a <button> (or add role='button', tabIndex={0}, and onKeyDown for Enter/Space) with an accessible name."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChaptersLanding.tsx",
+      "line": 41,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Chapter status (Faol/Yangi/Boshlang'ich) is signaled by color-coded badge backgrounds only; the status text is present but the meaning relies on color. Acceptable text exists, but the green/amber/blue semantic carries no non-color cue and contrast of small 0.58rem text on tinted backgrounds is unverified against AAA.",
+      "suggestedFix": "Verify AAA contrast for the small status text on each tint; add an icon or shape cue so status is not color-only."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChaptersLanding.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All user-facing strings are hardcoded single-language Uzbek (hero title, subtitle, section titles, stat labels, leadership roles) with no useTranslation/t() usage. The app ships en/ru/uz/uz-cyrl locales; this screen is untranslatable.",
+      "suggestedFix": "Route all literals through react-i18next t() keys and add entries to packages/i18n locales."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChaptersLanding.tsx",
+      "line": 5,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "The landing wrapper sets role='banner' on an inner content div. role='banner' is a top-level landmark and is already provided by the dashboard header; duplicating it inside page content is an incorrect landmark usage.",
+      "suggestedFix": "Remove role='banner' from the hero div or change to a non-landmark; reserve banner for the page-level header."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChapterDetail.tsx",
+      "line": 13,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Detail screen is entirely hardcoded: stats (520 a'zo, 15 yetakchilar, 8 tadbir/oy, 4.9 baho), leadership team (Akbar Mirzo etc.), upcoming events with fixed 2026 dates, and local resources are all inline literals. No Supabase data; the screen always shows the same single fabricated 'Toshkent shahri' chapter.",
+      "suggestedFix": "Load chapter detail, leadership (employment.leadership or public chapter leaders), and upcoming events (public.events filtered by chapter) from Supabase keyed by the selected chapter id."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChapterDetail.tsx",
+      "line": 31,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Upcoming events list with hardcoded future dates ('2026-04-26', '2026-05-03', '2026-05-10') will silently become stale/past and never updates. Secondary content that should be backed by public.events.",
+      "suggestedFix": "Query public.events for the chapter with date >= now() ordered ascending; render real upcoming events."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChapterDetail.tsx",
+      "line": 47,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All strings hardcoded in Uzbek (heading 'IMKON Toshkent shahri', stat labels, section titles, CTA 'Bu bo'limga qo'shilish') with no t() usage.",
+      "suggestedFix": "Externalize to i18n keys via useTranslation."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChapterJoin.tsx",
+      "line": 30,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "The Join form's submit handler is onClick={() => setJoined(true)} — it only flips local state to show a fake success screen. No mutation persists the membership, selected region, interests, or leadership interest. This is a form with no backend; the user is told 'Xush kelibsiz! Siz ... bo'limiga qo'shildingiz' but nothing was saved.",
+      "suggestedFix": "Wire to useSupabaseMutation('chapter_memberships') with react-hook-form + zod, insert the membership (region, interests, leadership flag, user id), show success only on resolved mutation, and surface errors via sonner toast."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChapterJoin.tsx",
+      "line": 18,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Form controls are entirely uncontrolled and unused: the <select> (region), interest checkboxes, and leadership radios have no value/onChange, name (on select/checkboxes), or form binding. Their values are never read and cannot affect the submit. They mutate nothing.",
+      "suggestedFix": "Bind controls with react-hook-form (register) or controlled state and include their values in the membership insert."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChapterJoin.tsx",
+      "line": 18,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The 'Viloyat tanlang' <label> is a sibling of the <select> with no htmlFor/id association (the select has no id). Screen readers will not reliably announce the label for this control. WCAG 1.3.1 / 4.1.2.",
+      "suggestedFix": "Add id to the select and htmlFor to the label, or wrap the select inside the label element."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChapterJoin.tsx",
+      "line": 7,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Join flow has no loading, error, or validation states — only an instant fake success. There is no aria-live region announcing the success transition, and no confirmation/validation that a region was chosen. Async feedback and error handling are absent.",
+      "suggestedFix": "Add pending/disabled state during mutation, validate required fields, announce result via an aria-live region, and render an error path on failure."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChapterJoin.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All form labels, options, success copy ('Xush kelibsiz!', 'Bo'limga qo'shilish', interest tags, Ha/Hozircha yo'q) are hardcoded Uzbek with no t() usage.",
+      "suggestedFix": "Externalize to i18n keys; option list (regions) should also come from the chapters query, not a static list."
+    },
+    {
+      "file": "apps/web/src/features/chapters/chapters.css",
+      "line": 17,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Card hover applies transform: translateY(-3px) with no prefers-reduced-motion guard. Buttons/cards also lack explicit :focus-visible styles, so keyboard focus is not clearly indicated for the (currently div-based) interactive cards.",
+      "suggestedFix": "Wrap transform/transition in a prefers-reduced-motion: no-preference media query and add :focus-visible outline styles for .chp-card and .chp-btn."
+    },
+    {
+      "file": "apps/web/src/features/chapters/ChaptersPage.tsx",
+      "line": 13,
+      "severity": "P2",
+      "category": "missing-backend",
+      "description": "Screen state machine (landing/detail/join) carries no selected-chapter identity. go('detail') opens a detail with no parameter, structurally guaranteeing the detail screen can never show a specific chapter. The whole feature is a static brochure with no data wiring.",
+      "suggestedFix": "Thread the chosen chapter id/slug through the screen transition (or use route params /dashboard/chapters/:slug) so detail and join operate on the selected chapter."
+    }
+  ],
+  "summary": "The chapters feature (mounted at /dashboard/chapters) is a fully static brochure with no data layer whatsoever — zero Supabase, auth, or i18n imports across all four .tsx files. The chapter directory, stats, leadership, events, and local resources are hardcoded inline arrays where public.chapters/chapter_memberships/events data should live, and every chapter card routes to the same fabricated 'Toshkent shahri' detail. The Join form is the most serious issue: it has uncontrolled, unused inputs and a submit handler that merely sets local state to show a fake 'you joined' success, persisting nothing. Secondary problems include keyboard-inoperable div cards, an unassociated select label, missing loading/error/aria-live states, no prefers-reduced-motion guard, and zero i18n in a multi-locale app."
+}

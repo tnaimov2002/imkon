@@ -1,0 +1,141 @@
+{
+  "feature": "animals",
+  "routes": ["/dashboard/animals"],
+  "files": ["apps/web/src/features/animals/PetTherapyPage.tsx"],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.therapy_animals"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 15,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "SERVICE_TYPES is a hardcoded inline array of 6 fake service-animal categories with static availability counts (e.g. count: 12). This is the page's primary data and drives the role filter, but nothing is fetched from Supabase. The live DB has a real backing table (public.therapy_animals) that is never queried.",
+      "suggestedFix": "Derive service-type categories and counts from useSupabaseQuery('therapy_animals') aggregations (group by role/species) instead of a static literal array."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 25,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "ANIMALS is a hardcoded inline array of 4 fake animal records (Rex, Luna, Mushuk, Sharik) rendered as the 'Mavjud hayvonlar' (Available animals) listing — the core surface of the page. No Supabase query; public.therapy_animals exists and is the intended source.",
+      "suggestedFix": "Replace with useSupabaseQuery('therapy_animals') and map fields (name, species, breed, age, role, training, status, compatibility). Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 33,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "THERAPY_PROGRAMS is a hardcoded inline array of 4 fake therapy programs (hippotherapy, dolphin therapy, etc.) with static participant counts and fees. Secondary data presented as real offerings; no backend table exists for these programs (no animal/therapy program table in the live schema).",
+      "suggestedFix": "Either back this with a real table (e.g. an events/programs table) or label as illustrative content. If kept static, move strings to i18n; do not present fabricated schedules/fees as live bookable programs."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 41,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "VETS is a hardcoded inline array of 2 fake veterinarian records with fabricated phone numbers (+998901234567), ratings and distances. Presented as a real 'accessible vets' directory; no Supabase source. Fabricated contact details could mislead users seeking real services.",
+      "suggestedFix": "Source from a real providers/facilities table or remove the fabricated phone numbers; never ship invented contact info as a live directory."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 154,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Legal-rights list ('Huquqiy asoslar') is a hardcoded inline array making legal claims (e.g. 'Xizmatchi hayvon jamoat transportida — Qonuniy', 'Ish beruvchi majburiy'). Presenting unverified legal status as fact in an accessibility platform is a content-accuracy risk.",
+      "suggestedFix": "Back with vetted CMS/help-articles content (content.help_articles) and have legal review; mark statements as informational, not authoritative."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 194,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Adoption section renders a hardcoded inline array of 3 fake adoptable animals (Toshba, Pushok, Buddy) with fabricated fees, using array index as React key (key={i}).",
+      "suggestedFix": "Source adoptable animals from public.therapy_animals (or a dedicated adoption table) with stable record ids as keys; add empty state."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 65,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero 'Hayvon topish' (Find animal) button has no onClick handler — dead control on the primary CTA.",
+      "suggestedFix": "Wire to a search/filter action or scroll-to-listing; if not implemented, do not ship as an actionable button."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 66,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero 'Terapiya seanssi' (Therapy session) button has no onClick handler — dead control.",
+      "suggestedFix": "Open a booking modal / navigate to a real booking flow, or remove."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 107,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Per-animal 'Ariza berish' (Apply) button has no onClick handler and no mutation. The page's main conversion action does nothing — no form, no useSupabaseMutation.",
+      "suggestedFix": "Open an application form (react-hook-form + zod) and persist via useSupabaseMutation against the appropriate applications/inquiries table."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 139,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Therapy-program 'Yozilish' (Enroll/Register) button has no onClick handler — dead control with no enrollment mutation.",
+      "suggestedFix": "Wire to an enrollment mutation/booking flow with confirmation and success feedback, or remove."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 205,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Adoption 'Ko'rish' (View) button has no onClick handler — dead control; no detail view or route exists.",
+      "suggestedFix": "Navigate to an animal detail view backed by real data, or remove."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 47,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Page is entirely static with no data-fetching, therefore no loading, error, or empty states anywhere. Once wired to Supabase these must exist; currently the role filter can silently render an empty grid (ANIMALS.filter(...) with no matches) with no empty-state message.",
+      "suggestedFix": "Add loading skeletons, error fallback, and an empty-state message for the filtered animal grid (e.g. when a role filter yields no animals)."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation()/t is imported (lines 2, 48) but never used. The ENTIRE user-facing UI is hardcoded Uzbek-Latin string literals (hero title/subtitle, section headings, badges, button labels, status text 'Mavjud'/'Moslashtirilgan', legal-rights text, cultural-sensitivity paragraph). The app supports en/ru/uz/uz-cyrl but only the nav label 'animals' exists in locales; this page ships single-language and is broken for the other 3 locales.",
+      "suggestedFix": "Move all visible strings into packages/i18n locale files (en/ru/uz/uz-cyrl) and render via t(); remove the unused t binding or actually use it."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 99,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Animal status is signaled with color-coded Badge variants (success vs info) plus text; acceptable for text, but the legal-rights list (lines 155-159) and vet a11y badges (line 180) rely on emoji glyphs (✅/⚠️/❌, ♿) to convey status/meaning without text alternatives or aria-labels, which is color/glyph-only signaling for AT users.",
+      "suggestedFix": "Add visually-hidden text or aria-label describing each status/icon (e.g. 'Legal', 'Airline-dependent', 'Not yet legal', 'Wheelchair accessible') so screen readers convey the same meaning."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 77,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Service-type filter buttons toggle a selection (roleFilter) but expose no pressed state to assistive tech (no aria-pressed). Selection is conveyed only visually via a ring. Also no aria-live region announces that the animal list below changed after filtering.",
+      "suggestedFix": "Add aria-pressed={roleFilter === st.key} to each toggle button and wrap the filtered results region with aria-live='polite' (or role='status') to announce result changes."
+    },
+    {
+      "file": "apps/web/src/features/animals/PetTherapyPage.tsx",
+      "line": 93,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Animal/program/adoption thumbnails are large emoji glyphs used as imagery inside non-text containers without aria-hidden; decorative emoji throughout (hero 🐾, section headers) are not marked aria-hidden, so screen readers will announce raw emoji names.",
+      "suggestedFix": "Mark decorative emoji with aria-hidden='true' (or wrap in <span aria-hidden>) and provide a meaningful text label where the emoji is the only content."
+    }
+  ],
+  "summary": "The animals feature is a single static page (PetTherapyPage) mounted at /dashboard/animals and is 100% mock: every section (service types, available animals, therapy programs, vet directory, legal rights, adoption) renders hardcoded inline arrays with no Supabase access, despite a real backing table (public.therapy_animals) existing. All five action buttons (Find animal, Therapy session, Apply, Enroll, View) are dead — no onClick handlers, no mutations, no forms — so the page's core flows are non-functional. It imports useTranslation but never calls t(): the entire UI ships in single-language hardcoded Uzbek, broken across the other three supported locales. Secondary risks include fabricated vet phone numbers and unverified legal claims presented as fact, plus several concrete a11y gaps (color/emoji-only signaling, missing aria-pressed/aria-live, unlabeled decorative emoji). No loading/error/empty states exist anywhere."
+}

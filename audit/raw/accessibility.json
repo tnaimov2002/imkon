@@ -1,0 +1,79 @@
+{
+  "feature": "accessibility",
+  "routes": ["/dashboard/accessibility"],
+  "files": [
+    "apps/web/src/features/accessibility/AccessibilityPage.tsx"
+  ],
+  "dataLayer": "mixed",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "accessibility.user_preferences"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/hooks/useAccessibility.ts",
+      "line": 279,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "saveToDatabase() persists preferences exclusively via RPC supabase.rpc('save_my_accessibility_prefs', { prefs }). This RPC function is NOT defined in any migration under supabase/migrations/*.sql (grep for 'FUNCTION' across all SQL returns zero CREATE FUNCTION statements). If the function is absent from the live DB, the page's primary action (Save) always fails: error -> setSaveStatus('error'). The Save button is the headline control of this core P1 page, so its backing server function being undefined in the repo is a broken-control risk. The client-side localStorage + DOM application of prefs (applyToDOM) is genuinely functional, which is why this is P1 (not P0): visual prefs work, but cross-device DB persistence is unverifiable/broken.",
+      "suggestedFix": "Ship a migration defining save_my_accessibility_prefs(prefs jsonb) and get_my_accessibility_prefs() as SECURITY DEFINER RPCs that upsert/select accessibility.user_preferences by auth.uid(), with RLS. Or refactor the hook to use a public-schema accessor since supabase-js cannot reach the 'accessibility' schema directly. Verify against live DB before release."
+    },
+    {
+      "file": "apps/web/src/hooks/useAccessibility.ts",
+      "line": 182,
+      "severity": "P2",
+      "category": "missing-backend",
+      "description": "Hydration on mount calls supabase.rpc('get_my_accessibility_prefs'). Same undefined RPC. The error is swallowed by try/catch (console.warn only), so a missing function silently degrades to localStorage-only behavior with no user-visible signal. Combined with the table-name drift (migrations only ever reference public.accessibility_preferences inside an IF EXISTS that creates nothing; canonical live table is accessibility.user_preferences), the intended persistence target is ambiguous and likely not wired.",
+      "suggestedFix": "Define the get RPC alongside the save RPC, reconcile the table name to the canonical accessibility.user_preferences, and surface a non-blocking warning toast (sonner) when DB hydration fails so users know prefs are local-only."
+    },
+    {
+      "file": "apps/web/src/features/accessibility/AccessibilityPage.tsx",
+      "line": 361,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Reset control ('Qaytarish' -> resetToDefaults) is destructive: it wipes ALL accessibility preferences (high contrast, font size, TTS, motor settings, etc.) instantly with no confirmation dialog and no undo. For an accessibility settings page specifically, a user who relies on these settings can lose their entire configuration with a single mis-click.",
+      "suggestedFix": "Add a confirmation step (dialog or two-step button) before resetToDefaults, and/or an undo toast via sonner that restores the previous prefs snapshot."
+    },
+    {
+      "file": "apps/web/src/features/accessibility/AccessibilityPage.tsx",
+      "line": 365,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Save status feedback (saving / saved / error) is rendered only as a changing icon+label inside the button with no aria-live region. Screen-reader users get no announcement when a save succeeds ('Saqlandi') or fails ('Xatolik'); the button label change inside an already-focused control is not reliably announced across AT. This is a concrete WCAG 4.1.3 (Status Messages) gap on the page's primary action — notable because this is the accessibility settings page itself.",
+      "suggestedFix": "Add an aria-live=\"polite\" (and aria-live=\"assertive\" for error) region that announces save success/failure text, decoupled from the button's internal label swap."
+    },
+    {
+      "file": "apps/web/src/features/accessibility/AccessibilityPage.tsx",
+      "line": 333,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "The 'Ovoz rejimini sozlash va yoqish' activation control is a raw <button> with custom gradient styling rather than the shared Button component. It does include min-h-[44px] and an aria-hidden icon, but it lacks the project's standardized focus-visible ring treatment used elsewhere (focus-visible:ring-[#ff6b00]). Focus visibility for this primary CTA depends on browser default outline only.",
+      "suggestedFix": "Reuse the shared Button component (or add the standard focus-visible ring classes) so keyboard focus is clearly visible and consistent with the rest of the app."
+    },
+    {
+      "file": "apps/web/src/features/accessibility/AccessibilityPage.tsx",
+      "line": 67,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Pervasive hardcoded single-language (Uzbek) user-facing strings. No 'accessibility' locale namespace exists in packages/i18n (en/ru/uz/uz-cyrl have no accessibility.json). Only t('modules.accessibility'), t('save'), t('skip_to_content') route through i18n; everything else is literal Uzbek: LivePreviewBanner title/body (lines 68,70), page subtitle (357), Reset label 'Qaytarish' (363), 'Saqlandi' (371), 'Xatolik' (373), all 5 category titles+descriptions (93-94,163-164,200-201,241-242,281-282), and every PreferenceToggle label/description and Select label/option across the file. On an accessibility page this is especially impactful for ru/uz-cyrl users.",
+      "suggestedFix": "Create packages/i18n/src/locales/{en,ru,uz,uz-cyrl}/accessibility.json and replace all literals with t('accessibility.*') keys. Move enum option labels into i18n as well."
+    },
+    {
+      "file": "apps/web/src/features/accessibility/AccessibilityPage.tsx",
+      "line": 295,
+      "severity": "P3",
+      "category": "other",
+      "description": "Duplicate DOM id 'voice-nav': used once at line 121 region (id=\"voice-nav\" on the Motor 'Ovozli navigatsiya' toggle, line 206) and again at line 295 for the Voice-First 'Ovozli navigatsiya' toggle. Duplicate ids break label/htmlFor association and aria-checked targeting; a click on one label can toggle the wrong/first matching input, and AT may mis-announce. (Both render the same underlying pref enable_voice_navigation, compounding confusion.)",
+      "suggestedFix": "Give each toggle a unique id (e.g. 'voice-nav-motor' vs 'voice-nav-vf'), or render the shared enable_voice_navigation control in a single place to avoid two controls bound to one pref."
+    },
+    {
+      "file": "apps/web/src/features/accessibility/AccessibilityPage.tsx",
+      "line": 113,
+      "severity": "P3",
+      "category": "other",
+      "description": "Pref/data drift between UI and hook type: the font-size Select offers value '0.8' (Kichik 80%) but DEFAULTS.font_size_multiplier and the load path floor invalid values via Number()||DEFAULT. Also the 'preferred_input_method' Select (line 227) omits the 'sign_language' option that exists in the AccessibilityPreferences union (useAccessibility.ts line 35), and tts_voice option values ('malika','botir',...) differ from DEFAULTS.tts_voice ('uz-female-1'), so a freshly-saved profile stores a voice id the dropdown never offers. Minor consistency/UX issues, not a broken control.",
+      "suggestedFix": "Align Select option value sets with the typed union and DEFAULTS (single source of truth), including the sign_language input method and a consistent tts_voice id scheme."
+    }
+  ],
+  "summary": "The Accessibility page is largely real and functional on the client: useAccessibility applies every preference to the DOM and persists to localStorage with cross-tab BroadcastChannel sync, and the Voice-First integration wires to a genuine engine context. However the DB persistence layer is the weak point: both load (get_my_accessibility_prefs) and save (save_my_accessibility_prefs) depend on Supabase RPC functions that are not defined in any repo migration, and the only table the migrations touch is public.accessibility_preferences (inside a no-op IF EXISTS), which diverges from the canonical accessibility.user_preferences. So the page's primary Save action has an unverifiable/likely-broken backend (P1) while client-side prefs still work. Secondary issues: the destructive Reset has no confirmation, save status lacks aria-live announcement, and i18n is almost entirely hardcoded Uzbek with no accessibility locale namespace at all."
+}

@@ -1,0 +1,275 @@
+{
+  "feature": "academy",
+  "routes": ["/dashboard/academy"],
+  "files": [
+    "apps/web/src/features/academy/AcademyPage.tsx",
+    "apps/web/src/features/academy/AcademyLanding.tsx",
+    "apps/web/src/features/academy/AcademyCatalog.tsx",
+    "apps/web/src/features/academy/CourseDetail.tsx",
+    "apps/web/src/features/academy/LearningInterface.tsx",
+    "apps/web/src/features/academy/MyCourses.tsx",
+    "apps/web/src/features/academy/LearningPaths.tsx",
+    "apps/web/src/features/academy/InstructorDirectory.tsx",
+    "apps/web/src/features/academy/EarnedCertificates.tsx",
+    "apps/web/src/features/academy/LiveEvents.tsx",
+    "apps/web/src/features/academy/academy.css"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "education.courses",
+    "education.lessons",
+    "education.lesson_progress",
+    "education.enrollments",
+    "education.instructors",
+    "education.reviews",
+    "education.saved_items",
+    "education.ai_recommendations",
+    "education.institutions",
+    "documents.certificates",
+    "culture.events"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/academy/AcademyLanding.tsx",
+      "line": 3,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "FEATURED_COURSES is a hardcoded inline array of 6 fake course records (titles, ratings, student counts) rendered as the landing 'Mashhur kurslar' grid. No Supabase fetch. This is primary data on the feature's entry screen.",
+      "suggestedFix": "Replace with useSupabaseQuery('courses', { schema: 'education', filters: { featured: true }, limit: 6 }) — note the schema option is silently ignored by the supabase-js client (public-only), so the education.courses table must be exposed via a public view/RPC or the hook must be wired to a reachable source. Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/academy/AcademyLanding.tsx",
+      "line": 27,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Hardcoded static stat counters ('60+' kurslar, '10K+' talabalar, '30+' o'qituvchilar, '10' kategoriyalar, '4.8' o'rtacha baho). Fabricated platform metrics shown as if real.",
+      "suggestedFix": "Derive counts from education.courses / education.instructors aggregates (or platform_statistics) rather than literals; show a skeleton while loading."
+    },
+    {
+      "file": "apps/web/src/features/academy/AcademyLanding.tsx",
+      "line": 17,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All user-facing copy is hardcoded Uzbek-Latin strings ('Bilim — eng kuchli qurol', hero subtitle, button labels, section titles). No useTranslation()/t() despite en/ru/uz/uz-cyrl locale support being the codebase canon. Representative worst offender for the whole feature.",
+      "suggestedFix": "Move all literals to react-i18next t() keys; provide en/ru/uz/uz-cyrl translations in packages/i18n."
+    },
+    {
+      "file": "apps/web/src/features/academy/AcademyLanding.tsx",
+      "line": 82,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Category tiles have cursor:pointer and look clickable but have NO onClick handler and are non-interactive <div>s. Clicking a category does nothing (should filter the catalog).",
+      "suggestedFix": "Make each category a <button> that navigates to AcademyCatalog with the category preselected; add keyboard handling and aria-label."
+    },
+    {
+      "file": "apps/web/src/features/academy/AcademyLanding.tsx",
+      "line": 82,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Category cards use div with cursor:pointer but no role=button, no tabIndex, no keyboard handler — not keyboard operable and not announced as actionable.",
+      "suggestedFix": "Convert to semantic <button> elements (the adjacent quick-nav and course cards already correctly use <button>)."
+    },
+    {
+      "file": "apps/web/src/features/academy/AcademyCatalog.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "ALL_COURSES is a 30-item hardcoded inline array driving the entire catalog (the feature's primary browse experience). Search and category/free filters operate purely client-side over fake data; no Supabase query.",
+      "suggestedFix": "Fetch from education.courses via useSupabaseQuery and apply filters server-side (or client-side over real rows). Add loading/error/empty UI states (only a static '{n} kurs topildi' count exists today)."
+    },
+    {
+      "file": "apps/web/src/features/academy/AcademyCatalog.tsx",
+      "line": 58,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Search input has placeholder only and no associated <label>/aria-label; the decorative Search icon is not labeled. Screen-reader users get no field name.",
+      "suggestedFix": "Add a visually-hidden <label> or aria-label='Kurs qidirish' to the input."
+    },
+    {
+      "file": "apps/web/src/features/academy/CourseDetail.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "CourseDetail ignores the courseSlug prop entirely and renders one hardcoded course ('Nogironligi bo'lgan shaxslar huquqlari') with fabricated modules, instructor, reviews, FAQ for EVERY course selected. Opening any catalog/landing course shows identical fake content.",
+      "suggestedFix": "Use courseSlug to fetch the specific course (education.courses), its lessons (education.lessons), instructor (education.instructors), and reviews (education.reviews). Render real data with loading/error/not-found states."
+    },
+    {
+      "file": "apps/web/src/features/academy/CourseDetail.tsx",
+      "line": 21,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Syllabusni yuklab olish' (Download syllabus) button has no onClick handler — dead control.",
+      "suggestedFix": "Wire to a real syllabus asset (useSupabaseStorage) or remove until backed; provide download or disabled-with-reason state."
+    },
+    {
+      "file": "apps/web/src/features/academy/CourseDetail.tsx",
+      "line": 20,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'O'rganishni boshlash' (Start learning) calls onStartLearning which only switches local screen state to the LearningInterface — it does not create/update an enrollment. No backend enrollment is recorded.",
+      "suggestedFix": "On start, upsert into education.enrollments for the current user (useSupabaseMutation) and surface success/error via sonner toast before navigating."
+    },
+    {
+      "file": "apps/web/src/features/academy/CourseDetail.tsx",
+      "line": 63,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Reviews tab renders 3 hardcoded fake reviews and a fabricated 4.9/2,450 aggregate. Secondary data presented as real.",
+      "suggestedFix": "Fetch from education.reviews filtered by course; compute aggregate from rows; show empty state when none."
+    },
+    {
+      "file": "apps/web/src/features/academy/LearningInterface.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "LESSONS is a hardcoded inline array; the lesson list, progress (% completed) and done flags are all fabricated. This is the core learning surface and reflects no real enrollment/progress.",
+      "suggestedFix": "Fetch lessons (education.lessons) and progress (education.lesson_progress) for the enrolled course/user; compute progress from real rows."
+    },
+    {
+      "file": "apps/web/src/features/academy/LearningInterface.tsx",
+      "line": 48,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Video player is a static placeholder (emoji ▶️, fixed '2:55 / 8:20', 35% progress bar). The play/pause button (line 56), sign-language button (line 63), Materiallar/AI tutor/Saqlash buttons (lines 71-73) have no onClick handlers. The CC and speed controls only toggle local UI state with no media to affect.",
+      "suggestedFix": "Embed a real accessible video player bound to the lesson's media URL; wire materials download (useSupabaseStorage), bookmark/save (education.saved_items), and AI tutor to a real endpoint, or remove the controls."
+    },
+    {
+      "file": "apps/web/src/features/academy/LearningInterface.tsx",
+      "line": 87,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Darsni tugatdim — keyingisiga o'tish' (Mark lesson complete / next) button has no onClick — it cannot record completion or advance. Core progress action is non-functional.",
+      "suggestedFix": "On click, upsert education.lesson_progress (completed=true) and advance currentLesson; show success/error feedback."
+    },
+    {
+      "file": "apps/web/src/features/academy/LearningInterface.tsx",
+      "line": 84,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Notes textarea is local-only state (notes) that is never persisted and never read back; notes are lost on unmount. No save action, no mutation.",
+      "suggestedFix": "Persist notes per lesson/user to a backing table (or omit). Add an explicit save with success feedback."
+    },
+    {
+      "file": "apps/web/src/features/academy/MyCourses.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Stats (3 active / 1 completed / 12 hours), in-progress courses, and the completed course are all hardcoded. No useUserData/auth; the same fake list shows for every user.",
+      "suggestedFix": "Fetch the user's education.enrollments + education.lesson_progress; compute stats; render empty state when the user has no courses."
+    },
+    {
+      "file": "apps/web/src/features/academy/MyCourses.tsx",
+      "line": 17,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Every 'continue course' row calls onOpenCourse('pwd-rights') with a hardcoded slug regardless of which course is clicked, so all three rows open the same (already-mocked) detail page.",
+      "suggestedFix": "Pass each course's real slug/id to onOpenCourse."
+    },
+    {
+      "file": "apps/web/src/features/academy/LearningPaths.tsx",
+      "line": 7,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "All 10 learning paths (names, course counts, hours, student counts) are a hardcoded inline array. No backend.",
+      "suggestedFix": "Source learning paths from a real table/view (e.g., education.ai_recommendations or a curated paths table) with loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/academy/LearningPaths.tsx",
+      "line": 27,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Every 'Boshlash' (Start path) button has no onClick handler — dead control. Selecting a learning path does nothing.",
+      "suggestedFix": "Wire to start the path (enroll in first course / open path detail) and give feedback."
+    },
+    {
+      "file": "apps/web/src/features/academy/InstructorDirectory.tsx",
+      "line": 7,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "All 9 instructors (names, specialties, course/student counts, ratings) are a hardcoded inline array. No fetch from education.instructors.",
+      "suggestedFix": "Fetch from education.instructors; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/academy/InstructorDirectory.tsx",
+      "line": 17,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Instructor cards are non-interactive <div>s with no way to view an instructor's profile or courses; the directory is purely cosmetic.",
+      "suggestedFix": "Make cards link to an instructor profile / filtered course list."
+    },
+    {
+      "file": "apps/web/src/features/academy/EarnedCertificates.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Certificate stats, the earned certificate (with a fabricated future issue date 2026-04-15 and ID #IMKON-CERT-2026-0001), and in-progress list are all hardcoded. No documents.certificates fetch; identical for all users.",
+      "suggestedFix": "Fetch the user's documents.certificates and education.enrollments; render real certificate data with empty state."
+    },
+    {
+      "file": "apps/web/src/features/academy/EarnedCertificates.tsx",
+      "line": 24,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Certificate actions 'PDF yuklab olish' (download PDF), 'Ulashish' (share), and 'QR kod' all lack onClick handlers — three dead controls on the certificate card.",
+      "suggestedFix": "Wire PDF download to the stored certificate asset (useSupabaseStorage), share to a real share link, and QR to a generated verification URL; or disable with reason."
+    },
+    {
+      "file": "apps/web/src/features/academy/LiveEvents.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Live/today, upcoming, and past event lists (including '156 tomoshabin', '450 views', specific dates/seats) are all hardcoded inline arrays. No fetch from culture.events or similar.",
+      "suggestedFix": "Fetch live/upcoming/past events from a real events table; add loading/error/empty states; viewer counts from a live source."
+    },
+    {
+      "file": "apps/web/src/features/academy/LiveEvents.tsx",
+      "line": 15,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Efirga qo'shilish' (Join live stream) button has no onClick — dead control on the headline live event.",
+      "suggestedFix": "Wire to the real stream/meeting URL or registration flow."
+    },
+    {
+      "file": "apps/web/src/features/academy/LiveEvents.tsx",
+      "line": 30,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Every upcoming-event 'Ro'yxat' (Register) button has no onClick handler — registration is non-functional.",
+      "suggestedFix": "Wire to an event registration mutation (e.g., culture.event_registrations) with success/error toast and seat-count update."
+    },
+    {
+      "file": "apps/web/src/features/academy/LiveEvents.tsx",
+      "line": 40,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Each past-recording 'Ko'rish' (Watch) button has no onClick — cannot open recordings.",
+      "suggestedFix": "Wire to the recording playback URL or remove."
+    },
+    {
+      "file": "apps/web/src/features/academy/AcademyPage.tsx",
+      "line": 16,
+      "severity": "P2",
+      "category": "other",
+      "description": "Navigation is local component state (useState screen) instead of react-router routes. Sub-screens (catalog, course detail, learning, certificates, etc.) are not URL-addressable, breaking deep links, back/forward, refresh, and shareable state — counter to the project's react-router v6 + URL-as-state canon.",
+      "suggestedFix": "Use nested routes under /dashboard/academy/* so each screen has a URL and the selected course slug lives in the path/query."
+    },
+    {
+      "file": "apps/web/src/features/academy/CourseDetail.tsx",
+      "line": 6,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Tab UI (course detail) and catalog category tabs are implemented as plain buttons with active class only — no role=tab/tablist/tabpanel, no aria-selected, no arrow-key tab semantics. Same pattern in AcademyCatalog (line 65) and LearningInterface implicit lesson list. WCAG 2.2 AAA tab pattern not met.",
+      "suggestedFix": "Apply the WAI-ARIA tabs pattern (role=tablist/tab/tabpanel, aria-selected, roving tabindex) or use an accessible headless tabs primitive."
+    },
+    {
+      "file": "apps/web/src/features/academy/AcademyLanding.tsx",
+      "line": 15,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Hero <div> uses role='banner'; the page-level banner landmark is typically reserved for the top-of-page header. Multiple feature pages reusing role=banner inside the dashboard content area can create duplicate/confusing landmarks.",
+      "suggestedFix": "Use a <section aria-labelledby> with the hero heading rather than role='banner' for an in-content hero."
+    }
+  ],
+  "summary": "The entire academy feature (/dashboard/academy) is a presentation-only mock: all 10 screens render hardcoded inline arrays with zero Supabase, auth, or i18n usage anywhere in the folder. Primary flows are non-functional — CourseDetail ignores the selected slug and always shows one fake course, and Start-learning, Mark-lesson-complete, Register-for-event, Join-live, Download-certificate/PDF/QR, Download-syllabus, learning-path Start, and watch-recording buttons all have no handlers. Data should come from the education.* schema (courses, lessons, enrollments, lesson_progress, instructors, reviews) plus documents.certificates and an events table, but note the known bug that useSupabaseQuery's schema option is ignored (public-only), so non-public tables need public views/RPCs to be reachable. Severity skews P1 (fully-mocked core data + many dead controls on core flows); remaining items are P2 a11y/state and P3 i18n/landmark polish."
+}
