@@ -1,1 +1,225 @@
-{ "dashboard": "Enterprise панели", "whitelabel": "Вайт-лейбл", "compliance": "Мувофиқлик", "api": "API бошқаруви" }
+{
+  "nav": {
+    "dashboard": "Enterprise панели",
+    "whitelabel": "White-label",
+    "compliance": "Мувофиқлик",
+    "api": "API бошқаруви",
+    "back": "Орқага"
+  },
+  "landing": {
+    "badge": "IMKON Enterprise",
+    "title": "Корхона даражасида инклюзивлик",
+    "subtitle": "IMKON платформасини ўз брендингиз билан улашинг. Ҳукумат, университетлар ва йирик корхоналар учун white-label ечим.",
+    "openDashboard": "Enterprise панели",
+    "openWhiteLabel": "White-label",
+    "featuresTitle": "Enterprise имкониятлари",
+    "features": {
+      "dashboard": "Фойдаланувчилар, модуллар ва таҳлиллар бошқаруви",
+      "whitelabel": "Брендинг, домен, лого ва ранг схемасини созланг",
+      "compliance": "Қонуний қулайлик талабларига мувофиқлик кузатуви",
+      "api": "REST API калитлари, rate limiting ва вебхуклар"
+    },
+    "plansTitle": "Тарифлар",
+    "plans": {
+      "government": { "name": "Ҳукумат", "desc": "Давлат муассасалари учун", "price": "Махсус нархлаш" },
+      "university": { "name": "Университетлар", "desc": "Таълим муассасалари", "price": "$2,000/ой" },
+      "enterprise": { "name": "Корхона", "desc": "1000+ ходим", "price": "$5,000/ой" }
+    },
+    "plansNote": "Нархлар йўналтирувчи; аниқ таклиф учун савдо бўлими билан боғланинг."
+  },
+  "common": {
+    "loading": "Юкланмоқда…",
+    "retry": "Қайта уриниш",
+    "cancel": "Бекор қилиш",
+    "save": "Сақлаш",
+    "create": "Яратиш",
+    "delete": "Ўчириш",
+    "close": "Ёпиш",
+    "copy": "Нусхалаш",
+    "copied": "Нусхаланди",
+    "active": "Фаол",
+    "inactive": "Нофаол",
+    "errorTitle": "Хатолик юз берди",
+    "backendMissing": "Бу бўлим маълумотлари ҳозирча мавжуд эмас — backend уланиши созланмоқда.",
+    "noTenantTitle": "Ҳали tenant йўқ",
+    "noTenantDesc": "Бошлаш учун биринчи tenantингизни яратинг.",
+    "selectTenant": "Tenant танланг",
+    "createFirstTenant": "Биринчи tenantни яратиш"
+  },
+  "dashboard": {
+    "title": "Enterprise бошқарув панели",
+    "stats": {
+      "users": "Фойдаланувчилар",
+      "modules": "Фаол модуллар",
+      "tenants": "Tenantлар",
+      "activeTenants": "Фаол tenantлар"
+    },
+    "tenantsTitle": "Tenantлар",
+    "usersLabel": "фойдаланувчи",
+    "modulesLabel": "модул",
+    "statusActive": "Фаол",
+    "statusInactive": "Синов",
+    "newTenant": "Янги tenant",
+    "loadError": "Tenantларни юклаб бўлмади.",
+    "announce": {
+      "loaded": "Бошқарув панели юкланди",
+      "empty": "Ҳали tenantлар йўқ"
+    }
+  },
+  "createTenant": {
+    "title": "Янги tenant яратиш",
+    "description": "Янги white-label tenant учун асосий маълумотларни киритинг.",
+    "name": "Ташкилот номи",
+    "namePlaceholder": "Масалан: Ўзбекистон Меҳнат Вазирлиги",
+    "slug": "Slug (манзил идентификатори)",
+    "slugPlaceholder": "mehnat-vazirligi",
+    "slugHelp": "Фақат кичик ҳарфлар, рақамлар ва чизиқча.",
+    "domain": "Домен (ихтиёрий)",
+    "domainPlaceholder": "inclusive.mehnat.uz",
+    "plan": "Тариф",
+    "plans": {
+      "standard": "Стандарт",
+      "government": "Ҳукумат",
+      "university": "Университет",
+      "enterprise": "Корхона"
+    },
+    "submit": "Tenant яратиш",
+    "creating": "Яратилмоқда…",
+    "success": "Tenant муваффақиятли яратилди.",
+    "error": "Tenantни яратиб бўлмади."
+  },
+  "whitelabel": {
+    "title": "White-label созлаш",
+    "brandingTitle": "Брендинг",
+    "platformName": "Платформа номи",
+    "domain": "Домен",
+    "logoUrl": "Лого URL",
+    "colorsTitle": "Ранг схемаси",
+    "colors": {
+      "primary": "Асосий",
+      "secondary": "Иккиламчи",
+      "accent": "Урғу",
+      "background": "Фон"
+    },
+    "modulesTitle": "Модул танлаш",
+    "modulesHelp": "Бу tenant учун ёқилган модулларни белгиланг.",
+    "save": "Сақлаш ва deploy қилиш",
+    "saving": "Сақланмоқда…",
+    "success": "White-label созламалари сақланди.",
+    "error": "Созламаларни сақлаб бўлмади.",
+    "loadError": "Tenant созламаларини юклаб бўлмади.",
+    "announce": {
+      "loaded": "White-label созламалари юкланди"
+    }
+  },
+  "modules": {
+    "education": "Таълим",
+    "employment": "Иш",
+    "health": "Саломатлик",
+    "sports": "Спорт",
+    "culture": "Маданият",
+    "documents": "Ҳужжат ёрдамчиси",
+    "digital-twin": "Рақамли дублёр",
+    "business": "Бизнес портал"
+  },
+  "api": {
+    "title": "API бошқаруви",
+    "keysTitle": "API калитлари",
+    "noKeys": "Ҳали API калитлари йўқ.",
+    "newKey": "Янги калит яратиш",
+    "created": "Яратилган",
+    "revoke": "Бекор қилиш",
+    "revoked": "Бекор қилинган",
+    "delete": "Ўчириш",
+    "loadError": "API калитларини юклаб бўлмади.",
+    "webhooksTitle": "Вебхуклар",
+    "noWebhooks": "Ҳали вебхуклар йўқ.",
+    "newWebhook": "Янги вебхук",
+    "webhooksLoadError": "Вебхукларни юклаб бўлмади.",
+    "usageTitle": "Фойдаланиш статистикаси",
+    "usagePendingTitle": "Телеметрия ҳали уланмаган",
+    "usagePendingDesc": "Ҳақиқий сўров статистикаси API шлюзи телеметрияси улангач кўрсатилади. Сохта кўрсаткичлар кўрсатилмайди.",
+    "create": {
+      "title": "Янги API калит яратиш",
+      "description": "Калит номи ва муҳитини танланг. Тўлиқ махфий калит фақат бир марта кўрсатилади.",
+      "name": "Калит номи",
+      "namePlaceholder": "Масалан: Production server",
+      "environment": "Муҳит",
+      "environments": {
+        "production": "Production",
+        "staging": "Staging",
+        "development": "Development"
+      },
+      "submit": "Калит яратиш",
+      "creating": "Яратилмоқда…",
+      "error": "Калитни яратиб бўлмади."
+    },
+    "reveal": {
+      "title": "API калити яратилди",
+      "warning": "Бу махфий калитни ҳозир нусхалаб олинг. У фақат бир марта кўрсатилади ва кейин қайта кўрсатилмайди.",
+      "copyButton": "Калитни нусхалаш",
+      "copied": "Калит вақтинчалик буферга нусхаланди",
+      "done": "Сақладим — ёпиш"
+    },
+    "revokeDialog": {
+      "title": "Калитни бекор қилиш",
+      "description": "“{{name}}” калити бекор қилинади ва ундан фойдаланувчи сўровлар рад этилади. Бу амални қайтариб бўлмайди.",
+      "confirm": "Ҳа, бекор қилиш"
+    },
+    "deleteDialog": {
+      "title": "Калитни ўчириш",
+      "description": "“{{name}}” калити бутунлай ўчирилади. Бу амални қайтариб бўлмайди.",
+      "confirm": "Ҳа, ўчириш"
+    },
+    "revokeSuccess": "Калит бекор қилинди.",
+    "deleteSuccess": "Калит ўчирилди.",
+    "createWebhook": {
+      "title": "Янги вебхук қўшиш",
+      "description": "Ҳодисалар юбориладиган URL манзилини киритинг.",
+      "url": "Вебхук URL",
+      "urlPlaceholder": "https://example.uz/api/webhook",
+      "events": "Ҳодисалар",
+      "eventsHelp": "Камида битта ҳодисани танланг.",
+      "submit": "Вебхук қўшиш",
+      "creating": "Қўшилмоқда…",
+      "error": "Вебхукни қўшиб бўлмади.",
+      "success": "Вебхук қўшилди."
+    },
+    "events": {
+      "user.created": "Фойдаланувчи яратилди",
+      "form.submitted": "Форма юборилди",
+      "training.completed": "Тренинг якунланди",
+      "application.updated": "Ариза янгиланди"
+    },
+    "webhookToggleSuccess": "Вебхук ҳолати янгиланди.",
+    "webhookDeleteDialog": {
+      "title": "Вебхукни ўчириш",
+      "description": "“{{url}}” вебхуки ўчирилади. Бу амални қайтариб бўлмайди.",
+      "confirm": "Ҳа, ўчириш"
+    },
+    "webhookDeleteSuccess": "Вебхук ўчирилди."
+  },
+  "compliance": {
+    "title": "Мувофиқлик ҳисоботи",
+    "scoreLabel": "Мувофиқлик бали",
+    "rating": {
+      "excellent": "Аъло",
+      "good": "Яхши",
+      "fair": "Қониқарли",
+      "poor": "Паст"
+    },
+    "categoriesTitle": "Тоифалар бўйича таҳлил",
+    "recommendationsTitle": "Тавсиялар",
+    "noReportTitle": "Ҳали мувофиқлик ҳисоботи йўқ",
+    "noReportDesc": "Бу tenant учун мувофиқлик ҳисоботи ҳали яратилмаган. Сохта баллар кўрсатилмайди.",
+    "loadError": "Мувофиқлик ҳисоботини юклаб бўлмади.",
+    "reportDate": "Ҳисобот санаси",
+    "download": "Ҳисоботни юклаб олиш (PDF)",
+    "downloadDisabledReason": "Юклаб олиш учун мавжуд ҳисобот керак.",
+    "downloadStarted": "Ҳисоботни чоп этиш ойнаси очилди.",
+    "printTitle": "Мувофиқлик ҳисоботи",
+    "announce": {
+      "loaded": "Мувофиқлик ҳисоботи юкланди"
+    }
+  }
+}

@@ -1,1 +1,225 @@
-{ "dashboard": "Enterprise paneli", "whitelabel": "White-label", "compliance": "Muvofiqlik", "api": "API boshqaruvi" }
+{
+  "nav": {
+    "dashboard": "Enterprise paneli",
+    "whitelabel": "White-label",
+    "compliance": "Muvofiqlik",
+    "api": "API boshqaruvi",
+    "back": "Orqaga"
+  },
+  "landing": {
+    "badge": "IMKON Enterprise",
+    "title": "Korxona darajasida inklyuzivlik",
+    "subtitle": "IMKON platformasini o'z brendingiz bilan ulashing. Hukumat, universitetlar va yirik korxonalar uchun white-label yechim.",
+    "openDashboard": "Enterprise paneli",
+    "openWhiteLabel": "White-label",
+    "featuresTitle": "Enterprise imkoniyatlari",
+    "features": {
+      "dashboard": "Foydalanuvchilar, modullar va tahlillar boshqaruvi",
+      "whitelabel": "Brending, domain, logo va rang sxemasini sozlang",
+      "compliance": "Qonuniy qulaylik talablariga muvofiqlik kuzatuvi",
+      "api": "REST API kalitlari, rate limiting va webhooklar"
+    },
+    "plansTitle": "Tariflar",
+    "plans": {
+      "government": { "name": "Hukumat", "desc": "Davlat muassasalari uchun", "price": "Maxsus narxlash" },
+      "university": { "name": "Universitetlar", "desc": "Ta'lim muassasalari", "price": "$2,000/oy" },
+      "enterprise": { "name": "Korxona", "desc": "1000+ xodim", "price": "$5,000/oy" }
+    },
+    "plansNote": "Narxlar yo'naltiruvchi; aniq taklif uchun savdo bo'limi bilan bog'laning."
+  },
+  "common": {
+    "loading": "Yuklanmoqda…",
+    "retry": "Qayta urinish",
+    "cancel": "Bekor qilish",
+    "save": "Saqlash",
+    "create": "Yaratish",
+    "delete": "O'chirish",
+    "close": "Yopish",
+    "copy": "Nusxalash",
+    "copied": "Nusxalandi",
+    "active": "Faol",
+    "inactive": "Nofaol",
+    "errorTitle": "Xatolik yuz berdi",
+    "backendMissing": "Bu bo'lim ma'lumotlari hozircha mavjud emas — backend ulanishi sozlanmoqda.",
+    "noTenantTitle": "Hali tenant yo'q",
+    "noTenantDesc": "Boshlash uchun birinchi tenantingizni yarating.",
+    "selectTenant": "Tenant tanlang",
+    "createFirstTenant": "Birinchi tenantni yaratish"
+  },
+  "dashboard": {
+    "title": "Enterprise boshqaruv paneli",
+    "stats": {
+      "users": "Foydalanuvchilar",
+      "modules": "Faol modullar",
+      "tenants": "Tenantlar",
+      "activeTenants": "Faol tenantlar"
+    },
+    "tenantsTitle": "Tenantlar",
+    "usersLabel": "foydalanuvchi",
+    "modulesLabel": "modul",
+    "statusActive": "Faol",
+    "statusInactive": "Sinov",
+    "newTenant": "Yangi tenant",
+    "loadError": "Tenantlarni yuklab bo'lmadi.",
+    "announce": {
+      "loaded": "Boshqaruv paneli yuklandi",
+      "empty": "Hali tenantlar yo'q"
+    }
+  },
+  "createTenant": {
+    "title": "Yangi tenant yaratish",
+    "description": "Yangi white-label tenant uchun asosiy ma'lumotlarni kiriting.",
+    "name": "Tashkilot nomi",
+    "namePlaceholder": "Masalan: O'zbekiston Mehnat Vazirligi",
+    "slug": "Slug (manzil identifikatori)",
+    "slugPlaceholder": "mehnat-vazirligi",
+    "slugHelp": "Faqat kichik harflar, raqamlar va chiziqcha.",
+    "domain": "Domain (ixtiyoriy)",
+    "domainPlaceholder": "inclusive.mehnat.uz",
+    "plan": "Tarif",
+    "plans": {
+      "standard": "Standart",
+      "government": "Hukumat",
+      "university": "Universitet",
+      "enterprise": "Korxona"
+    },
+    "submit": "Tenant yaratish",
+    "creating": "Yaratilmoqda…",
+    "success": "Tenant muvaffaqiyatli yaratildi.",
+    "error": "Tenantni yaratib bo'lmadi."
+  },
+  "whitelabel": {
+    "title": "White-label sozlash",
+    "brandingTitle": "Brending",
+    "platformName": "Platforma nomi",
+    "domain": "Domain",
+    "logoUrl": "Logo URL",
+    "colorsTitle": "Rang sxemasi",
+    "colors": {
+      "primary": "Asosiy",
+      "secondary": "Ikkilamchi",
+      "accent": "Urg'u",
+      "background": "Fon"
+    },
+    "modulesTitle": "Modul tanlash",
+    "modulesHelp": "Bu tenant uchun yoqilgan modullarni belgilang.",
+    "save": "Saqlash va deploy qilish",
+    "saving": "Saqlanmoqda…",
+    "success": "White-label sozlamalari saqlandi.",
+    "error": "Sozlamalarni saqlab bo'lmadi.",
+    "loadError": "Tenant sozlamalarini yuklab bo'lmadi.",
+    "announce": {
+      "loaded": "White-label sozlamalari yuklandi"
+    }
+  },
+  "modules": {
+    "education": "Ta'lim",
+    "employment": "Ish",
+    "health": "Salomatlik",
+    "sports": "Sport",
+    "culture": "Madaniyat",
+    "documents": "Hujjat yordamchisi",
+    "digital-twin": "Raqamli dublyor",
+    "business": "Biznes portal"
+  },
+  "api": {
+    "title": "API boshqaruvi",
+    "keysTitle": "API kalitlari",
+    "noKeys": "Hali API kalitlari yo'q.",
+    "newKey": "Yangi kalit yaratish",
+    "created": "Yaratilgan",
+    "revoke": "Bekor qilish",
+    "revoked": "Bekor qilingan",
+    "delete": "O'chirish",
+    "loadError": "API kalitlarini yuklab bo'lmadi.",
+    "webhooksTitle": "Webhooklar",
+    "noWebhooks": "Hali webhooklar yo'q.",
+    "newWebhook": "Yangi webhook",
+    "webhooksLoadError": "Webhooklarni yuklab bo'lmadi.",
+    "usageTitle": "Foydalanish statistikasi",
+    "usagePendingTitle": "Telemetriya hali ulanmagan",
+    "usagePendingDesc": "Haqiqiy so'rov statistikasi API shlyuzi telemetriyasi ulangach ko'rsatiladi. Soxta ko'rsatkichlar ko'rsatilmaydi.",
+    "create": {
+      "title": "Yangi API kalit yaratish",
+      "description": "Kalit nomi va muhitini tanlang. To'liq maxfiy kalit faqat bir marta ko'rsatiladi.",
+      "name": "Kalit nomi",
+      "namePlaceholder": "Masalan: Production server",
+      "environment": "Muhit",
+      "environments": {
+        "production": "Production",
+        "staging": "Staging",
+        "development": "Development"
+      },
+      "submit": "Kalit yaratish",
+      "creating": "Yaratilmoqda…",
+      "error": "Kalitni yaratib bo'lmadi."
+    },
+    "reveal": {
+      "title": "API kaliti yaratildi",
+      "warning": "Bu maxfiy kalitni hozir nusxalab oling. U faqat bir marta ko'rsatiladi va keyin qayta ko'rsatilmaydi.",
+      "copyButton": "Kalitni nusxalash",
+      "copied": "Kalit vaqtinchalik buferga nusxalandi",
+      "done": "Saqladim — yopish"
+    },
+    "revokeDialog": {
+      "title": "Kalitni bekor qilish",
+      "description": "“{{name}}” kaliti bekor qilinadi va undan foydalanuvchi so'rovlar rad etiladi. Bu amalni qaytarib bo'lmaydi.",
+      "confirm": "Ha, bekor qilish"
+    },
+    "deleteDialog": {
+      "title": "Kalitni o'chirish",
+      "description": "“{{name}}” kaliti butunlay o'chiriladi. Bu amalni qaytarib bo'lmaydi.",
+      "confirm": "Ha, o'chirish"
+    },
+    "revokeSuccess": "Kalit bekor qilindi.",
+    "deleteSuccess": "Kalit o'chirildi.",
+    "createWebhook": {
+      "title": "Yangi webhook qo'shish",
+      "description": "Hodisalar yuboriladigan URL manzilini kiriting.",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.uz/api/webhook",
+      "events": "Hodisalar",
+      "eventsHelp": "Kamida bitta hodisani tanlang.",
+      "submit": "Webhook qo'shish",
+      "creating": "Qo'shilmoqda…",
+      "error": "Webhookni qo'shib bo'lmadi.",
+      "success": "Webhook qo'shildi."
+    },
+    "events": {
+      "user.created": "Foydalanuvchi yaratildi",
+      "form.submitted": "Forma yuborildi",
+      "training.completed": "Trening yakunlandi",
+      "application.updated": "Ariza yangilandi"
+    },
+    "webhookToggleSuccess": "Webhook holati yangilandi.",
+    "webhookDeleteDialog": {
+      "title": "Webhookni o'chirish",
+      "description": "“{{url}}” webhooki o'chiriladi. Bu amalni qaytarib bo'lmaydi.",
+      "confirm": "Ha, o'chirish"
+    },
+    "webhookDeleteSuccess": "Webhook o'chirildi."
+  },
+  "compliance": {
+    "title": "Muvofiqlik hisoboti",
+    "scoreLabel": "Muvofiqlik bali",
+    "rating": {
+      "excellent": "A'lo",
+      "good": "Yaxshi",
+      "fair": "Qoniqarli",
+      "poor": "Past"
+    },
+    "categoriesTitle": "Toifalar bo'yicha tahlil",
+    "recommendationsTitle": "Tavsiyalar",
+    "noReportTitle": "Hali muvofiqlik hisoboti yo'q",
+    "noReportDesc": "Bu tenant uchun muvofiqlik hisoboti hali yaratilmagan. Soxta ballar ko'rsatilmaydi.",
+    "loadError": "Muvofiqlik hisobotini yuklab bo'lmadi.",
+    "reportDate": "Hisobot sanasi",
+    "download": "Hisobotni yuklab olish (PDF)",
+    "downloadDisabledReason": "Yuklab olish uchun mavjud hisobot kerak.",
+    "downloadStarted": "Hisobotni chop etish oynasi ochildi.",
+    "printTitle": "Muvofiqlik hisoboti",
+    "announce": {
+      "loaded": "Muvofiqlik hisoboti yuklandi"
+    }
+  }
+}

@@ -1,1 +1,192 @@
-﻿{}
+{
+  "page": {
+    "title": "Multi-account management",
+    "subtitle": "Manage several accounts from one place — family, guardianship, business and legacy",
+    "loading": "Loading…"
+  },
+  "guide": {
+    "title": "Relationship types",
+    "family": { "label": "Family", "desc": "Manage a family member's account" },
+    "guardian": { "label": "Guardian / Ward", "desc": "Management based on formal guardianship" },
+    "caregiver": { "label": "Caregiver", "desc": "Perform permitted actions" },
+    "business": { "label": "Business", "desc": "Manage an organization account" },
+    "legal": { "label": "Legal", "desc": "Lawyer or official representative" }
+  },
+  "scope": {
+    "documents": { "label": "Documents", "consequence": "This person can see your documents and forms, but cannot access medical or financial data." },
+    "medical": { "label": "Medical", "consequence": "This person can see your medical data, diagnoses and appointments. This is sensitive data." },
+    "financial": { "label": "Financial", "consequence": "This person can see your financial data and payments. This is sensitive data." },
+    "full": { "label": "Full access", "consequence": "This person gets full access to ALL data in your account — medical, financial and documents. Grant this only to someone you fully trust." }
+  },
+  "status": {
+    "pending": "Pending",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "revoked": "Revoked",
+    "expired": "Expired"
+  },
+  "relationships": {
+    "title": "Authorizations you granted",
+    "subtitle": "Access rights you have given to others",
+    "empty": "You have not granted anyone access yet.",
+    "loadError": "Could not load authorizations.",
+    "pendingConfig": "The authorizations backend is not configured yet. It will appear here once ready.",
+    "grantedTo": "To: {{email}}",
+    "noEmail": "Unspecified recipient",
+    "created": "Sent: {{date}}",
+    "expires": "Valid until: {{date}}",
+    "decided": "Decided: {{date}}",
+    "revoke": "Revoke",
+    "revoking": "Revoking…",
+    "revokeConfirmTitle": "Confirm revoking authorization",
+    "revokeConfirmBody": "The \"{{scope}}\" access granted to {{email}} will be revoked immediately. This person can no longer access your data.",
+    "revokeCta": "Yes, revoke",
+    "revokeCancel": "Cancel",
+    "revoked": "Authorization revoked",
+    "revokeError": "Could not revoke the authorization. Please try again.",
+    "retry": "Retry"
+  },
+  "incoming": {
+    "title": "Requests sent to you",
+    "subtitle": "Access requests others have sent you",
+    "empty": "No requests yet.",
+    "loadError": "Could not load requests.",
+    "pendingConfig": "The authorizations backend is not configured yet.",
+    "newBadge": "{{count}} new",
+    "from": "Requester ID: {{id}}",
+    "requestedScope": "Requested access: {{scope}}",
+    "messageLabel": "Message:",
+    "noMessage": "No message",
+    "accept": "Accept",
+    "decline": "Decline",
+    "deciding": "Working…",
+    "accepted": "Request accepted",
+    "declined": "Request declined",
+    "decideError": "Could not process the request. Please try again.",
+    "sensitiveNotice": "This is access to sensitive data. You must re-confirm your identity before approving.",
+    "retry": "Retry"
+  },
+  "add": {
+    "title": "Add a new relationship",
+    "subtitle": "Grant another person access to part of your account",
+    "cards": {
+      "family": { "label": "Family member", "desc": "Invite a family member", "action": "Invite" },
+      "guardian": { "label": "As guardian", "desc": "Link based on formal guardianship", "action": "Link" },
+      "caregiver": { "label": "Caregiver", "desc": "Send an access request to a caregiver", "action": "Send request" },
+      "business": { "label": "Business partner", "desc": "Invite an organization representative", "action": "Invite" }
+    },
+    "dialogTitle": "Send an authorization request",
+    "dialogDescription": "With your consent the selected person can access part of your account. They must accept the request.",
+    "emailLabel": "Recipient's email",
+    "emailPlaceholder": "ism@example.com",
+    "relationshipLabel": "Relationship type",
+    "scopeLabel": "Access scope",
+    "scopePlaceholder": "Choose a scope",
+    "messageLabel": "Message (optional)",
+    "messagePlaceholder": "Explain why you are requesting access",
+    "expiresLabel": "Expiry date (optional)",
+    "consequenceTitle": "What this means:",
+    "submit": "Send request",
+    "submitting": "Sending…",
+    "cancel": "Cancel",
+    "created": "Authorization request sent",
+    "createError": "Could not send the request. Please try again.",
+    "pendingConfig": "The authorizations backend is not configured yet. The request cannot be sent.",
+    "errors": {
+      "email": "Enter a valid email address",
+      "scope": "Choose an access scope",
+      "relationship": "Choose a relationship type"
+    }
+  },
+  "reauth": {
+    "title": "Confirm your identity",
+    "description": "Re-enter your password before granting access to sensitive data.",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "Your current password",
+    "confirm": "Confirm",
+    "confirming": "Checking…",
+    "cancel": "Cancel",
+    "wrong": "Incorrect password. Please try again.",
+    "unsupported": "Could not confirm identity (no email is linked to this account).",
+    "error": "Could not confirm. Please try again."
+  },
+  "switcher": {
+    "title": "Account context",
+    "subtitle": "Which account you are currently viewing as",
+    "primaryActive": "Your primary account is active",
+    "actingAs": "Now viewing: {{name}}",
+    "primaryAccount": "Primary account",
+    "active": "Active",
+    "returnToPrimary": "Return to primary account",
+    "bannerTitle": "You are currently viewing in another account's context",
+    "bannerBody": "This only changes the view and grants no new permissions. Real access is determined by accepted authorizations.",
+    "noManaged": "No accepted authorizations to manage.",
+    "auditTitle": "Context switched",
+    "auditBody": "Account context changed to {{name}}.",
+    "auditReturnBody": "Returned to the primary account."
+  },
+  "business": {
+    "title": "Business account",
+    "subtitle": "Organization members and roles",
+    "empty": "You are not a member of any organization.",
+    "loadError": "Could not load organization members.",
+    "pendingConfig": "Organization data is unavailable.",
+    "yourRole": "Your role: {{role}}",
+    "tenant": "Organization",
+    "members": "Members",
+    "addMemberInfo": "To add a member, contact your organization administrator. This action is currently managed through the portal.",
+    "joined": "Joined: {{date}}",
+    "retry": "Retry"
+  },
+  "family": {
+    "title": "Family members",
+    "subtitle": "Family members in your profile",
+    "empty": "You have not added any family members yet.",
+    "loadError": "Could not load family members.",
+    "manageHint": "Manage family members",
+    "primaryContact": "Primary contact",
+    "retry": "Retry"
+  },
+  "roles": {
+    "title": "Platform roles",
+    "subtitle": "System roles assigned to you",
+    "empty": "No special roles are assigned to you.",
+    "loadError": "Could not load roles.",
+    "granted": "Granted: {{date}}",
+    "retry": "Retry"
+  },
+  "matrix": {
+    "title": "Permissions matrix",
+    "subtitle": "A guide for each relationship and scope type",
+    "infoNote": "This is an informational guide. Actual permissions are set separately for each authorization.",
+    "action": "Action",
+    "allowed": "Allowed",
+    "denied": "Not allowed",
+    "actions": {
+      "view_documents": "View documents",
+      "view_medical": "Medical data",
+      "view_financial": "Financial data",
+      "edit_profile": "Edit profile",
+      "full_control": "Full control"
+    }
+  },
+  "legacy": {
+    "title": "Legacy planning",
+    "subtitle": "Your account's future and trusted representatives",
+    "body": "Legacy contacts, memorial account and data disposition are managed in the Legacy planning section.",
+    "openEstate": "Open legacy planning",
+    "items": {
+      "contact": { "label": "Trusted contact", "desc": "A person who gains access to your account after your death" },
+      "memorial": { "label": "Memorial account", "desc": "Setting to turn your account into a memorial page" },
+      "disposition": { "label": "Data disposition", "desc": "Which data to keep, delete or export" }
+    }
+  },
+  "audit": {
+    "title": "Audit log",
+    "subtitle": "A record of context switches and consent decisions",
+    "empty": "No audit entries yet.",
+    "loadError": "Could not load the audit log.",
+    "note": "This log shows system events on your account (context switching, consent decisions).",
+    "retry": "Retry"
+  }
+}

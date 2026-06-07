@@ -1,1 +1,225 @@
-{ "dashboard": "Enterprise Dashboard", "whitelabel": "White Label", "compliance": "Compliance", "api": "API Management" }
+{
+  "nav": {
+    "dashboard": "Enterprise Dashboard",
+    "whitelabel": "White-label",
+    "compliance": "Compliance",
+    "api": "API Management",
+    "back": "Back"
+  },
+  "landing": {
+    "badge": "IMKON Enterprise",
+    "title": "Enterprise-grade inclusivity",
+    "subtitle": "Deploy the IMKON platform under your own brand. A white-label solution for government agencies, universities, and large enterprises.",
+    "openDashboard": "Enterprise Dashboard",
+    "openWhiteLabel": "White-label",
+    "featuresTitle": "Enterprise capabilities",
+    "features": {
+      "dashboard": "Manage users, modules, and analytics",
+      "whitelabel": "Configure branding, domain, logo, and color scheme",
+      "compliance": "Track compliance with accessibility requirements",
+      "api": "REST API keys, rate limiting, and webhooks"
+    },
+    "plansTitle": "Plans",
+    "plans": {
+      "government": { "name": "Government", "desc": "For public institutions", "price": "Custom pricing" },
+      "university": { "name": "Universities", "desc": "Educational institutions", "price": "$2,000/mo" },
+      "enterprise": { "name": "Enterprise", "desc": "1000+ employees", "price": "$5,000/mo" }
+    },
+    "plansNote": "Prices are indicative; contact sales for an exact quote."
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "save": "Save",
+    "create": "Create",
+    "delete": "Delete",
+    "close": "Close",
+    "copy": "Copy",
+    "copied": "Copied",
+    "active": "Active",
+    "inactive": "Inactive",
+    "errorTitle": "Something went wrong",
+    "backendMissing": "This section's data is not available yet — the backend connection is being configured.",
+    "noTenantTitle": "No tenants yet",
+    "noTenantDesc": "Create your first tenant to get started.",
+    "selectTenant": "Select tenant",
+    "createFirstTenant": "Create your first tenant"
+  },
+  "dashboard": {
+    "title": "Enterprise control panel",
+    "stats": {
+      "users": "Users",
+      "modules": "Active modules",
+      "tenants": "Tenants",
+      "activeTenants": "Active tenants"
+    },
+    "tenantsTitle": "Tenants",
+    "usersLabel": "users",
+    "modulesLabel": "modules",
+    "statusActive": "Active",
+    "statusInactive": "Trial",
+    "newTenant": "New tenant",
+    "loadError": "Could not load tenants.",
+    "announce": {
+      "loaded": "Dashboard loaded",
+      "empty": "No tenants yet"
+    }
+  },
+  "createTenant": {
+    "title": "Create a new tenant",
+    "description": "Enter the basic details for a new white-label tenant.",
+    "name": "Organization name",
+    "namePlaceholder": "e.g. Ministry of Labor",
+    "slug": "Slug (address identifier)",
+    "slugPlaceholder": "ministry-of-labor",
+    "slugHelp": "Lowercase letters, digits, and hyphens only.",
+    "domain": "Domain (optional)",
+    "domainPlaceholder": "inclusive.mehnat.uz",
+    "plan": "Plan",
+    "plans": {
+      "standard": "Standard",
+      "government": "Government",
+      "university": "University",
+      "enterprise": "Enterprise"
+    },
+    "submit": "Create tenant",
+    "creating": "Creating…",
+    "success": "Tenant created successfully.",
+    "error": "Could not create tenant."
+  },
+  "whitelabel": {
+    "title": "White-label configuration",
+    "brandingTitle": "Branding",
+    "platformName": "Platform name",
+    "domain": "Domain",
+    "logoUrl": "Logo URL",
+    "colorsTitle": "Color scheme",
+    "colors": {
+      "primary": "Primary",
+      "secondary": "Secondary",
+      "accent": "Accent",
+      "background": "Background"
+    },
+    "modulesTitle": "Module selection",
+    "modulesHelp": "Select the modules enabled for this tenant.",
+    "save": "Save and deploy",
+    "saving": "Saving…",
+    "success": "White-label settings saved.",
+    "error": "Could not save settings.",
+    "loadError": "Could not load tenant settings.",
+    "announce": {
+      "loaded": "White-label settings loaded"
+    }
+  },
+  "modules": {
+    "education": "Education",
+    "employment": "Employment",
+    "health": "Health",
+    "sports": "Sports",
+    "culture": "Culture",
+    "documents": "Document assistant",
+    "digital-twin": "Digital twin",
+    "business": "Business portal"
+  },
+  "api": {
+    "title": "API Management",
+    "keysTitle": "API keys",
+    "noKeys": "No API keys yet.",
+    "newKey": "Create new key",
+    "created": "Created",
+    "revoke": "Revoke",
+    "revoked": "Revoked",
+    "delete": "Delete",
+    "loadError": "Could not load API keys.",
+    "webhooksTitle": "Webhooks",
+    "noWebhooks": "No webhooks yet.",
+    "newWebhook": "New webhook",
+    "webhooksLoadError": "Could not load webhooks.",
+    "usageTitle": "Usage statistics",
+    "usagePendingTitle": "Telemetry not connected yet",
+    "usagePendingDesc": "Real request statistics will appear once the API gateway telemetry is connected. No fabricated metrics are shown.",
+    "create": {
+      "title": "Create a new API key",
+      "description": "Choose a name and environment. The full secret key is shown only once.",
+      "name": "Key name",
+      "namePlaceholder": "e.g. Production server",
+      "environment": "Environment",
+      "environments": {
+        "production": "Production",
+        "staging": "Staging",
+        "development": "Development"
+      },
+      "submit": "Create key",
+      "creating": "Creating…",
+      "error": "Could not create key."
+    },
+    "reveal": {
+      "title": "API key created",
+      "warning": "Copy this secret key now. It is shown only once and will not be displayed again.",
+      "copyButton": "Copy key",
+      "copied": "Key copied to clipboard",
+      "done": "I've saved it — close"
+    },
+    "revokeDialog": {
+      "title": "Revoke key",
+      "description": "The key \"{{name}}\" will be revoked and requests using it will be rejected. This action cannot be undone.",
+      "confirm": "Yes, revoke"
+    },
+    "deleteDialog": {
+      "title": "Delete key",
+      "description": "The key \"{{name}}\" will be permanently deleted. This action cannot be undone.",
+      "confirm": "Yes, delete"
+    },
+    "revokeSuccess": "Key revoked.",
+    "deleteSuccess": "Key deleted.",
+    "createWebhook": {
+      "title": "Add a new webhook",
+      "description": "Enter the URL events will be sent to.",
+      "url": "Webhook URL",
+      "urlPlaceholder": "https://example.uz/api/webhook",
+      "events": "Events",
+      "eventsHelp": "Select at least one event.",
+      "submit": "Add webhook",
+      "creating": "Adding…",
+      "error": "Could not add webhook.",
+      "success": "Webhook added."
+    },
+    "events": {
+      "user.created": "User created",
+      "form.submitted": "Form submitted",
+      "training.completed": "Training completed",
+      "application.updated": "Application updated"
+    },
+    "webhookToggleSuccess": "Webhook status updated.",
+    "webhookDeleteDialog": {
+      "title": "Delete webhook",
+      "description": "The webhook \"{{url}}\" will be deleted. This action cannot be undone.",
+      "confirm": "Yes, delete"
+    },
+    "webhookDeleteSuccess": "Webhook deleted."
+  },
+  "compliance": {
+    "title": "Compliance report",
+    "scoreLabel": "Compliance score",
+    "rating": {
+      "excellent": "Excellent",
+      "good": "Good",
+      "fair": "Fair",
+      "poor": "Poor"
+    },
+    "categoriesTitle": "Category breakdown",
+    "recommendationsTitle": "Recommendations",
+    "noReportTitle": "No compliance report yet",
+    "noReportDesc": "A compliance report has not been generated for this tenant yet. No fabricated scores are shown.",
+    "loadError": "Could not load the compliance report.",
+    "reportDate": "Report date",
+    "download": "Download report (PDF)",
+    "downloadDisabledReason": "An existing report is required to download.",
+    "downloadStarted": "Report print window opened.",
+    "printTitle": "Compliance report",
+    "announce": {
+      "loaded": "Compliance report loaded"
+    }
+  }
+}

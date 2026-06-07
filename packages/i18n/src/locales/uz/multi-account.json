@@ -1,1 +1,192 @@
-﻿{}
+{
+  "page": {
+    "title": "Ko'p hisobli boshqaruv",
+    "subtitle": "Bir joydan bir nechta hisoblarni boshqaring — oila, vasiylik, biznes va meros",
+    "loading": "Yuklanmoqda…"
+  },
+  "guide": {
+    "title": "Munosabat turlari",
+    "family": { "label": "Oila", "desc": "Oila a'zosi hisobini boshqaring" },
+    "guardian": { "label": "Vasiy / Qaramog'", "desc": "Rasmiy vasiylik asosida boshqarish" },
+    "caregiver": { "label": "Parvarishchi", "desc": "Ruxsat etilgan amallarni bajarish" },
+    "business": { "label": "Biznes", "desc": "Tashkilot hisobini boshqarish" },
+    "legal": { "label": "Yuridik", "desc": "Advokat yoki rasmiy vakil" }
+  },
+  "scope": {
+    "documents": { "label": "Hujjatlar", "consequence": "Bu kishi sizning hujjatlaringiz va shakllaringizni ko'ra oladi, lekin tibbiy yoki moliyaviy ma'lumotlarga kira olmaydi." },
+    "medical": { "label": "Tibbiy", "consequence": "Bu kishi sizning tibbiy ma'lumotlaringiz, tashxislaringiz va uchrashuvlaringizni ko'ra oladi. Bu nozik ma'lumotdir." },
+    "financial": { "label": "Moliyaviy", "consequence": "Bu kishi sizning moliyaviy ma'lumotlaringiz va to'lovlaringizni ko'ra oladi. Bu nozik ma'lumotdir." },
+    "full": { "label": "To'liq kirish", "consequence": "Bu kishi sizning hisobingizdagi BARCHA ma'lumotlarga — tibbiy, moliyaviy va hujjatlarga to'liq kira oladi. Buni faqat to'liq ishonadigan kishingizga bering." }
+  },
+  "status": {
+    "pending": "Kutilmoqda",
+    "accepted": "Qabul qilingan",
+    "declined": "Rad etilgan",
+    "revoked": "Bekor qilingan",
+    "expired": "Muddati o'tgan"
+  },
+  "relationships": {
+    "title": "Bergan vakolatlaringiz",
+    "subtitle": "Siz boshqalarga bergan kirish huquqlari",
+    "empty": "Siz hali hech kimga kirish huquqi bermadingiz.",
+    "loadError": "Vakolatlarni yuklab bo'lmadi.",
+    "pendingConfig": "Vakolatlar bazasi hali sozlanmagan. Tayyor bo'lganda bu yerda paydo bo'ladi.",
+    "grantedTo": "Kimga: {{email}}",
+    "noEmail": "Belgilanmagan qabul qiluvchi",
+    "created": "Yuborilgan: {{date}}",
+    "expires": "Amal qiladi: {{date}}",
+    "decided": "Hal qilingan: {{date}}",
+    "revoke": "Bekor qilish",
+    "revoking": "Bekor qilinmoqda…",
+    "revokeConfirmTitle": "Vakolatni bekor qilishni tasdiqlang",
+    "revokeConfirmBody": "{{email}} uchun berilgan \"{{scope}}\" kirish huquqi darhol bekor qilinadi. Bu kishi endi sizning ma'lumotlaringizga kira olmaydi.",
+    "revokeCta": "Ha, bekor qilish",
+    "revokeCancel": "Bekor qilish",
+    "revoked": "Vakolat bekor qilindi",
+    "revokeError": "Vakolatni bekor qilib bo'lmadi. Qayta urinib ko'ring.",
+    "retry": "Qayta urinish"
+  },
+  "incoming": {
+    "title": "Sizga kelgan so'rovlar",
+    "subtitle": "Boshqalar sizga bergan kirish huquqi so'rovlari",
+    "empty": "Hozircha sizga so'rovlar yo'q.",
+    "loadError": "So'rovlarni yuklab bo'lmadi.",
+    "pendingConfig": "Vakolatlar bazasi hali sozlanmagan.",
+    "newBadge": "{{count}} yangi",
+    "from": "So'rovchi ID: {{id}}",
+    "requestedScope": "So'ralgan kirish: {{scope}}",
+    "messageLabel": "Xabar:",
+    "noMessage": "Xabar yo'q",
+    "accept": "Qabul qilish",
+    "decline": "Rad etish",
+    "deciding": "Bajarilmoqda…",
+    "accepted": "So'rov qabul qilindi",
+    "declined": "So'rov rad etildi",
+    "decideError": "So'rovni qayta ishlab bo'lmadi. Qayta urinib ko'ring.",
+    "sensitiveNotice": "Bu nozik ma'lumotga kirish. Tasdiqlashdan oldin shaxsingizni qayta tasdiqlashingiz kerak.",
+    "retry": "Qayta urinish"
+  },
+  "add": {
+    "title": "Yangi munosabat qo'shish",
+    "subtitle": "Boshqa kishiga hisobingizning bir qismiga kirish huquqini bering",
+    "cards": {
+      "family": { "label": "Oila a'zosi", "desc": "Oila a'zosini taklif qiling", "action": "Taklif qilish" },
+      "guardian": { "label": "Vasiy sifatida", "desc": "Rasmiy vasiylik asosida bog'lash", "action": "Bog'lash" },
+      "caregiver": { "label": "Parvarishchi", "desc": "Parvarishchiga ruxsat so'rovini yuborish", "action": "So'rov yuborish" },
+      "business": { "label": "Biznes hamkor", "desc": "Tashkilot vakilini taklif qiling", "action": "Taklif qilish" }
+    },
+    "dialogTitle": "Vakolat so'rovini yuborish",
+    "dialogDescription": "Tanlangan kishi sizning roziligingiz bilan hisobingizning bir qismiga kira oladi. U so'rovni qabul qilishi kerak.",
+    "emailLabel": "Qabul qiluvchining elektron pochtasi",
+    "emailPlaceholder": "ism@example.com",
+    "relationshipLabel": "Munosabat turi",
+    "scopeLabel": "Kirish doirasi",
+    "scopePlaceholder": "Doirani tanlang",
+    "messageLabel": "Xabar (ixtiyoriy)",
+    "messagePlaceholder": "Nega kirish huquqi so'rayotganingizni tushuntiring",
+    "expiresLabel": "Amal qilish muddati (ixtiyoriy)",
+    "consequenceTitle": "Bu nimani anglatadi:",
+    "submit": "So'rovni yuborish",
+    "submitting": "Yuborilmoqda…",
+    "cancel": "Bekor qilish",
+    "created": "Vakolat so'rovi yuborildi",
+    "createError": "So'rovni yuborib bo'lmadi. Qayta urinib ko'ring.",
+    "pendingConfig": "Vakolatlar bazasi hali sozlanmagan. So'rov yuborib bo'lmaydi.",
+    "errors": {
+      "email": "To'g'ri elektron pochta manzilini kiriting",
+      "scope": "Kirish doirasini tanlang",
+      "relationship": "Munosabat turini tanlang"
+    }
+  },
+  "reauth": {
+    "title": "Shaxsingizni tasdiqlang",
+    "description": "Nozik ma'lumotga kirish huquqini berishdan oldin parolingizni qayta kiriting.",
+    "passwordLabel": "Parol",
+    "passwordPlaceholder": "Joriy parolingiz",
+    "confirm": "Tasdiqlash",
+    "confirming": "Tekshirilmoqda…",
+    "cancel": "Bekor qilish",
+    "wrong": "Parol noto'g'ri. Qayta urinib ko'ring.",
+    "unsupported": "Shaxsni tasdiqlab bo'lmadi (hisobga elektron pochta bog'lanmagan).",
+    "error": "Tasdiqlab bo'lmadi. Qayta urinib ko'ring."
+  },
+  "switcher": {
+    "title": "Hisob konteksti",
+    "subtitle": "Hozir qaysi hisob nomidan ko'rayotganingiz",
+    "primaryActive": "Asosiy hisobingiz faol",
+    "actingAs": "Hozir ko'rilmoqda: {{name}}",
+    "primaryAccount": "Asosiy hisob",
+    "active": "Faol",
+    "returnToPrimary": "Asosiy hisobga qaytish",
+    "bannerTitle": "Siz hozir boshqa hisob kontekstida ko'ryapsiz",
+    "bannerBody": "Bu faqat ko'rinishni o'zgartiradi va hech qanday yangi ruxsat bermaydi. Haqiqiy kirish huquqi qabul qilingan vakolatlar bilan belgilanadi.",
+    "noManaged": "Boshqarish uchun qabul qilingan vakolatlar yo'q.",
+    "auditTitle": "Kontekst almashtirildi",
+    "auditBody": "Hisob konteksti {{name}} ga o'zgartirildi.",
+    "auditReturnBody": "Asosiy hisobga qaytildi."
+  },
+  "business": {
+    "title": "Biznes hisobi",
+    "subtitle": "Tashkilot a'zolari va rollari",
+    "empty": "Siz hech qanday tashkilotga a'zo emassiz.",
+    "loadError": "Tashkilot a'zolarini yuklab bo'lmadi.",
+    "pendingConfig": "Tashkilot ma'lumotlari mavjud emas.",
+    "yourRole": "Sizning rolingiz: {{role}}",
+    "tenant": "Tashkilot",
+    "members": "A'zolar",
+    "addMemberInfo": "A'zo qo'shish uchun tashkilot administratoriga murojaat qiling. Bu amal hozircha portal orqali boshqariladi.",
+    "joined": "Qo'shilgan: {{date}}",
+    "retry": "Qayta urinish"
+  },
+  "family": {
+    "title": "Oila a'zolari",
+    "subtitle": "Profilingizdagi oila a'zolari",
+    "empty": "Siz hali oila a'zolarini qo'shmadingiz.",
+    "loadError": "Oila a'zolarini yuklab bo'lmadi.",
+    "manageHint": "Oila a'zolarini boshqarish",
+    "primaryContact": "Asosiy kontakt",
+    "retry": "Qayta urinish"
+  },
+  "roles": {
+    "title": "Platforma rollari",
+    "subtitle": "Sizga berilgan tizim rollari",
+    "empty": "Sizga maxsus rollar berilmagan.",
+    "loadError": "Rollarni yuklab bo'lmadi.",
+    "granted": "Berilgan: {{date}}",
+    "retry": "Qayta urinish"
+  },
+  "matrix": {
+    "title": "Ruxsat matritsasi",
+    "subtitle": "Har bir munosabat va doira turi uchun ko'rsatma",
+    "infoNote": "Bu ma'lumot beruvchi qo'llanma. Haqiqiy ruxsatlar har bir vakolat uchun alohida belgilanadi.",
+    "action": "Amal",
+    "allowed": "Ruxsat berilgan",
+    "denied": "Ruxsat berilmagan",
+    "actions": {
+      "view_documents": "Hujjatlarni ko'rish",
+      "view_medical": "Tibbiy ma'lumot",
+      "view_financial": "Moliyaviy ma'lumot",
+      "edit_profile": "Profilni tahrirlash",
+      "full_control": "To'liq nazorat"
+    }
+  },
+  "legacy": {
+    "title": "Meros rejalashtirish",
+    "subtitle": "Hisobingiz kelajagi va ishonchli vakillar",
+    "body": "Meros aloqalari, xotira hisobi va ma'lumotlar taqdiri Meros rejalashtirish bo'limida boshqariladi.",
+    "openEstate": "Meros rejalashtirishni ochish",
+    "items": {
+      "contact": { "label": "Ishonchli aloqa", "desc": "Vafotingizdan keyin hisobingizga kirish huquqini oladigan kishi" },
+      "memorial": { "label": "Xotira hisobi", "desc": "Hisobingizni xotira sahifasiga aylantirish sozlamasi" },
+      "disposition": { "label": "Ma'lumotlar taqdiri", "desc": "Qaysi ma'lumotlarni saqlash, o'chirish yoki eksport qilish" }
+    }
+  },
+  "audit": {
+    "title": "Audit jurnali",
+    "subtitle": "Kontekst almashtirishlari va rozilik qarorlari yozuvi",
+    "empty": "Hozircha audit yozuvlari yo'q.",
+    "loadError": "Audit jurnalini yuklab bo'lmadi.",
+    "note": "Bu jurnal hisobingizdagi tizim hodisalarini (kontekst almashtirish, rozilik qarorlari) ko'rsatadi.",
+    "retry": "Qayta urinish"
+  }
+}

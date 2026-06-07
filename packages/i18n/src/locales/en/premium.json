@@ -1,1 +1,148 @@
-﻿{}
+{
+  "actions": {
+    "back": "Back",
+    "retry": "Try again",
+    "cancel": "Cancel"
+  },
+  "errors": {
+    "loadFailed": "Could not load premium information",
+    "signInRequired": "Please sign in to continue",
+    "trialFailed": "Could not start the trial. Please try again.",
+    "alreadySubscribed": "You already have an active plan",
+    "cancelFailed": "Could not cancel the subscription. Please try again.",
+    "discountFailed": "Could not submit the application. Please try again.",
+    "discountExists": "You have already applied for this discount"
+  },
+  "landing": {
+    "brand": "IMKON Plus",
+    "heroTitle": "Expand your possibilities",
+    "heroSub": "Core services are always FREE. Plus adds extra convenience, faster responses and advanced insights.",
+    "youHave": "Your current plan: {{plan}}",
+    "viewPlans": "View plans",
+    "billing": "Billing",
+    "freeAlwaysTitle": "IMKON is always free",
+    "freeAlwaysDesc": "All core services — legal aid, medical care, education, job search, community support — remain free forever. Plus only adds extra convenience.",
+    "benefitsTitle": "Plus benefits",
+    "benefits": [
+      { "icon": "🤖", "title": "Unlimited AI chats", "desc": "Unlimited instead of 10 a day" },
+      { "icon": "⚡", "title": "Priority responses", "desc": "Faster support" },
+      { "icon": "📊", "title": "Advanced insights", "desc": "Personal progress charts" },
+      { "icon": "📥", "title": "Offline downloads", "desc": "Courses and materials" },
+      { "icon": "👨‍👩‍👧‍👦", "title": "Family plan", "desc": "Share with up to 6 people" },
+      { "icon": "🎭", "title": "AI personality", "desc": "Your assistant's style" },
+      { "icon": "🏥", "title": "Priority queue", "desc": "First in telemedicine" },
+      { "icon": "🆕", "title": "Early access", "desc": "First to new features" }
+    ],
+    "freeTitle": "Always free",
+    "freeFeatures": [
+      "All core services",
+      "Emergency help and crisis resources",
+      "VITEK analysis (medical)",
+      "Job search and applications",
+      "Educational content (free courses)",
+      "Community support",
+      "Accessibility features",
+      "Mental health resources"
+    ],
+    "discountsTitle": "Discounts for people with disabilities",
+    "discounts": [
+      "Verified disability — permanent 50% discount",
+      "Low income — free Plus (with application)",
+      "Students — 30% discount",
+      "Regional adjustments (low-income areas)"
+    ],
+    "startTrialCta": "Start a 14-day free trial"
+  },
+  "plans": {
+    "title": "Plans",
+    "billingCycle": "Billing cycle",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "loading": "Loading plans",
+    "empty": "No plans are available right now.",
+    "free": "Free",
+    "som": "so'm",
+    "perMonth": "per month",
+    "perYear": "per year",
+    "savePercent": "save {{percent}}%",
+    "mostPopular": "Most popular",
+    "currentPlan": "Current plan",
+    "useFree": "Continue with Free",
+    "startTrial": "Start free trial",
+    "upgradeNow": "Upgrade now",
+    "cancelAnytime": "Cancel anytime · Pro-rated refunds"
+  },
+  "trial": {
+    "confirmTitle": "Start free trial?",
+    "confirmBody": "We will start a {{days}}-day free trial of {{plan}}. No payment is taken. You can cancel at any time.",
+    "confirmCta": "Start trial",
+    "starting": "Starting…",
+    "started": "{{plan}} trial started",
+    "cancel": "Not now"
+  },
+  "payment": {
+    "pendingReason": "Online payment (Click / Payme) is not configured yet. Paid upgrades are coming soon.",
+    "notConfigured": "Not configured",
+    "configured": "Available",
+    "providerPending": "{{provider}} — payment provider pending configuration"
+  },
+  "billing": {
+    "title": "Billing",
+    "currentPlan": "Current plan",
+    "freeIncluded": "All core services included",
+    "viewPlans": "View plans",
+    "trialEnds": "Trial ends {{date}}",
+    "invoices": "Payment history",
+    "invoicesLoading": "Loading payment history",
+    "invoicesError": "Could not load payment history",
+    "noInvoices": "No payments yet",
+    "paymentMethods": "Payment methods",
+    "subStatus": {
+      "trial": "Trial",
+      "active": "Active",
+      "past_due": "Past due",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "invStatus": {
+      "paid": "Paid",
+      "pending": "Pending",
+      "failed": "Failed",
+      "refunded": "Refunded"
+    }
+  },
+  "cancel": {
+    "cta": "Cancel subscription",
+    "confirmTitle": "Cancel subscription?",
+    "confirmBody": "Your plan will be cancelled. You keep access until the end of the current period, then return to the free plan.",
+    "confirmCta": "Cancel subscription",
+    "cancelling": "Cancelling…",
+    "keep": "Keep my plan",
+    "done": "Your subscription was cancelled"
+  },
+  "discount": {
+    "title": "Discount applications",
+    "intro": "Verified people with disabilities receive a permanent 50% discount. Free Plus is available for low-income families.",
+    "eligible": "Eligible",
+    "applyCta": "Apply for a discount",
+    "formTitle": "Apply for a discount",
+    "formBody": "Submit your request. A reviewer will verify it and decide. Decisions are not automatic.",
+    "typeLabel": "Discount type",
+    "evidenceLabel": "Note for the reviewer (optional)",
+    "evidencePlaceholder": "Briefly describe your situation or reference documents",
+    "reviewNote": "Your application will be reviewed manually. You will be notified of the decision.",
+    "submitCta": "Submit application",
+    "submitting": "Submitting…",
+    "submitted": "Your application was submitted for review",
+    "types": {
+      "pwd": "Disability discount (50%)",
+      "low_income": "Low income (free Plus)",
+      "student": "Student discount (30%)"
+    },
+    "status": {
+      "pending": "Pending review",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    }
+  }
+}

@@ -1,1 +1,148 @@
-﻿{}
+{
+  "actions": {
+    "back": "Orqaga",
+    "retry": "Qayta urinish",
+    "cancel": "Bekor qilish"
+  },
+  "errors": {
+    "loadFailed": "Premium ma'lumotlarini yuklab bo'lmadi",
+    "signInRequired": "Davom etish uchun tizimga kiring",
+    "trialFailed": "Sinovni boshlab bo'lmadi. Qayta urinib ko'ring.",
+    "alreadySubscribed": "Sizda allaqachon faol reja mavjud",
+    "cancelFailed": "Obunani bekor qilib bo'lmadi. Qayta urinib ko'ring.",
+    "discountFailed": "Arizani yuborib bo'lmadi. Qayta urinib ko'ring.",
+    "discountExists": "Siz bu chegirma uchun allaqachon ariza bergansiz"
+  },
+  "landing": {
+    "brand": "IMKON Plus",
+    "heroTitle": "Imkoniyatlaringizni kengaytiring",
+    "heroSub": "Asosiy xizmatlar har doim BEPUL. Plus sizga qo'shimcha qulaylik, tezroq javoblar va rivojlangan tahlillar beradi.",
+    "youHave": "Joriy rejangiz: {{plan}}",
+    "viewPlans": "Tariflarni ko'rish",
+    "billing": "Hisob-kitob",
+    "freeAlwaysTitle": "IMKON har doim bepul",
+    "freeAlwaysDesc": "Barcha asosiy xizmatlar — huquqiy yordam, tibbiy xizmat, ta'lim, ish qidirish, jamoaviy qo'llab-quvvatlash — har doim bepul bo'lib qoladi. Plus faqat qo'shimcha qulaylik qo'shadi.",
+    "benefitsTitle": "Plus imtiyozlari",
+    "benefits": [
+      { "icon": "🤖", "title": "Cheksiz AI suhbatlar", "desc": "Kuniga 10 o'rniga cheksiz" },
+      { "icon": "⚡", "title": "Ustuvor javoblar", "desc": "Tezroq qo'llab-quvvatlash" },
+      { "icon": "📊", "title": "Rivojlangan tahlillar", "desc": "Shaxsiy rivojlanish grafiklari" },
+      { "icon": "📥", "title": "Oflayn yuklab olish", "desc": "Kurslar va materiallar" },
+      { "icon": "👨‍👩‍👧‍👦", "title": "Oila rejasi", "desc": "6 kishigacha ulashish" },
+      { "icon": "🎭", "title": "AI shaxsiyat", "desc": "O'z yordamchingiz uslubi" },
+      { "icon": "🏥", "title": "Ustuvor navbat", "desc": "Telemeditsinada oldin" },
+      { "icon": "🆕", "title": "Erta kirish", "desc": "Yangi xususiyatlarga birinchi" }
+    ],
+    "freeTitle": "Doimo bepul",
+    "freeFeatures": [
+      "Barcha asosiy xizmatlar",
+      "Favqulodda yordam va inqirozli resurslar",
+      "VITEK tahlili (tibbiy)",
+      "Ish qidirish va ariza berish",
+      "Ta'lim kontenti (bepul kurslar)",
+      "Jamoaviy qo'llab-quvvatlash",
+      "Accessibility xususiyatlari",
+      "Ruhiy salomatlik resurslari"
+    ],
+    "discountsTitle": "Nogironligi bor shaxslar uchun chegirmalar",
+    "discounts": [
+      "Nogironligi tasdiqlangan — doimiy 50% chegirma",
+      "Past daromadli — bepul Plus (ariza bilan)",
+      "Talabalar — 30% chegirma",
+      "Mintaqaviy moslashuvlar (past daromadli hududlar)"
+    ],
+    "startTrialCta": "14 kunlik bepul sinov boshlash"
+  },
+  "plans": {
+    "title": "Tariflar",
+    "billingCycle": "To'lov davri",
+    "monthly": "Oylik",
+    "yearly": "Yillik",
+    "loading": "Tariflar yuklanmoqda",
+    "empty": "Hozircha tariflar mavjud emas.",
+    "free": "Bepul",
+    "som": "so'm",
+    "perMonth": "oyiga",
+    "perYear": "yiliga",
+    "savePercent": "{{percent}}% tejang",
+    "mostPopular": "Eng mashhur",
+    "currentPlan": "Joriy reja",
+    "useFree": "Bepul rejada davom etish",
+    "startTrial": "Bepul sinovni boshlash",
+    "upgradeNow": "Hozir yangilash",
+    "cancelAnytime": "Istalgan vaqtda bekor qilish · Pro-rated qaytarish"
+  },
+  "trial": {
+    "confirmTitle": "Bepul sinov boshlansinmi?",
+    "confirmBody": "{{plan}} rejasining {{days}} kunlik bepul sinovini boshlaymiz. Hech qanday to'lov olinmaydi. Istalgan vaqtda bekor qilishingiz mumkin.",
+    "confirmCta": "Sinovni boshlash",
+    "starting": "Boshlanmoqda…",
+    "started": "{{plan}} sinovi boshlandi",
+    "cancel": "Hozir emas"
+  },
+  "payment": {
+    "pendingReason": "Onlayn to'lov (Click / Payme) hali sozlanmagan. Pullik yangilashlar tez orada.",
+    "notConfigured": "Sozlanmagan",
+    "configured": "Mavjud",
+    "providerPending": "{{provider}} — to'lov provayderi sozlanishini kutmoqda"
+  },
+  "billing": {
+    "title": "Hisob-kitob",
+    "currentPlan": "Joriy reja",
+    "freeIncluded": "Barcha asosiy xizmatlar kiritilgan",
+    "viewPlans": "Tariflarni ko'rish",
+    "trialEnds": "Sinov {{date}} kuni tugaydi",
+    "invoices": "To'lov tarixi",
+    "invoicesLoading": "To'lov tarixi yuklanmoqda",
+    "invoicesError": "To'lov tarixini yuklab bo'lmadi",
+    "noInvoices": "Hali to'lovlar mavjud emas",
+    "paymentMethods": "To'lov usullari",
+    "subStatus": {
+      "trial": "Sinov",
+      "active": "Faol",
+      "past_due": "Muddati o'tgan",
+      "cancelled": "Bekor qilingan",
+      "expired": "Tugagan"
+    },
+    "invStatus": {
+      "paid": "To'langan",
+      "pending": "Kutilmoqda",
+      "failed": "Muvaffaqiyatsiz",
+      "refunded": "Qaytarilgan"
+    }
+  },
+  "cancel": {
+    "cta": "Obunani bekor qilish",
+    "confirmTitle": "Obuna bekor qilinsinmi?",
+    "confirmBody": "Rejangiz bekor qilinadi. Joriy davr oxirigacha kirish saqlanadi, so'ngra bepul rejaga qaytasiz.",
+    "confirmCta": "Obunani bekor qilish",
+    "cancelling": "Bekor qilinmoqda…",
+    "keep": "Rejani saqlash",
+    "done": "Obunangiz bekor qilindi"
+  },
+  "discount": {
+    "title": "Chegirma arizalari",
+    "intro": "Nogironligi tasdiqlangan shaxslar doimiy 50% chegirma oladi. Past daromadli oilalar uchun bepul Plus mavjud.",
+    "eligible": "Mos keladi",
+    "applyCta": "Chegirma uchun ariza berish",
+    "formTitle": "Chegirma uchun ariza berish",
+    "formBody": "Arizangizni yuboring. Tekshiruvchi uni ko'rib chiqib qaror qabul qiladi. Qaror avtomatik emas.",
+    "typeLabel": "Chegirma turi",
+    "evidenceLabel": "Tekshiruvchi uchun izoh (ixtiyoriy)",
+    "evidencePlaceholder": "Vaziyatingizni qisqacha tavsiflang yoki hujjatlarni ko'rsating",
+    "reviewNote": "Arizangiz qo'lda ko'rib chiqiladi. Qaror haqida xabar beriladi.",
+    "submitCta": "Arizani yuborish",
+    "submitting": "Yuborilmoqda…",
+    "submitted": "Arizangiz ko'rib chiqish uchun yuborildi",
+    "types": {
+      "pwd": "Nogironlik chegirmasi (50%)",
+      "low_income": "Past daromad (bepul Plus)",
+      "student": "Talaba chegirmasi (30%)"
+    },
+    "status": {
+      "pending": "Ko'rib chiqilmoqda",
+      "approved": "Tasdiqlangan",
+      "rejected": "Rad etilgan"
+    }
+  }
+}

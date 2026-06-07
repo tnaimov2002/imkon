@@ -1,48 +1,136 @@
-interface Props { onGoPlans: () => void; onGoBilling: () => void; }
-export function PremiumLanding({ onGoPlans, onGoBilling }: Props) {
-  return (<div>
-    <div className="prem-hero" role="banner">
-      <div className="prem-hero-badge">⭐ IMKON Plus</div>
-      <h1 className="prem-hero-title">Imkoniyatlaringizni kengaytiring ✨</h1>
-      <p className="prem-hero-sub">Asosiy xizmatlar har doim BEPUL. Plus sizga qo'shimcha qulaylik, tezroq javoblar va rivojlangan tahlillar beradi.</p>
-      <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem', flexWrap: 'wrap' }}>
-        <button className="prem-btn" onClick={onGoPlans} style={{ background: 'white', color: '#92400e' }}>⭐ Tariflarni ko'rish</button>
-        <button className="prem-btn" onClick={onGoBilling} style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: '1.5px solid rgba(255,255,255,0.2)' }}>💳 Hisob-kitob</button>
+import { useTranslation } from 'react-i18next';
+import { Star, CreditCard, Heart, CheckCircle2, Tag, Crown } from 'lucide-react';
+import { localize } from './premiumApi';
+import type { PremiumData } from './usePremiumData';
+
+interface Props {
+  data: PremiumData;
+  onGoPlans: () => void;
+  onGoBilling: () => void;
+}
+
+interface Benefit {
+  icon: string;
+  title: string;
+  desc: string;
+}
+
+/** Pull a localized string array from the i18n catalog safely. */
+function useList(t: ReturnType<typeof useTranslation<'premium'>>['t'], key: string): string[] {
+  const value = t(key, { returnObjects: true }) as unknown;
+  return Array.isArray(value) ? (value as string[]) : [];
+}
+
+export function PremiumLanding({ data, onGoPlans, onGoBilling }: Props) {
+  const { t, i18n } = useTranslation('premium');
+  const lang = i18n.language;
+  const { plans, subscription } = data;
+
+  const benefitsRaw = t('landing.benefits', { returnObjects: true }) as unknown;
+  const benefits: Benefit[] = Array.isArray(benefitsRaw) ? (benefitsRaw as Benefit[]) : [];
+  const freeFeatures = useList(t, 'landing.freeFeatures');
+  const discountItems = useList(t, 'landing.discounts');
+
+  const currentPlan = subscription
+    ? plans.find((p) => p.id === subscription.plan_id)
+    : undefined;
+
+  return (
+    <div>
+      {/* Hero — section landmark (NOT banner; the app shell owns the page banner) */}
+      <section className="prem-hero" aria-labelledby="prem-hero-heading">
+        <div className="prem-hero-badge">
+          <Star size={14} aria-hidden="true" /> {t('landing.brand')}
+        </div>
+        <h1 id="prem-hero-heading" className="prem-hero-title">{t('landing.heroTitle')}</h1>
+        <p className="prem-hero-sub">{t('landing.heroSub')}</p>
+
+        {currentPlan && (
+          <div className="prem-hero-current" role="status">
+            <Crown size={14} aria-hidden="true" />
+            {t('landing.youHave', { plan: localize(currentPlan.name, lang, currentPlan.slug) })}
+          </div>
+        )}
+
+        <div className="prem-hero-actions">
+          <button
+            type="button"
+            className="prem-btn prem-hero-btn-light"
+            onClick={onGoPlans}
+          >
+            <Star size={16} aria-hidden="true" /> {t('landing.viewPlans')}
+          </button>
+          <button
+            type="button"
+            className="prem-btn prem-hero-btn-ghost"
+            onClick={onGoBilling}
+          >
+            <CreditCard size={16} aria-hidden="true" /> {t('landing.billing')}
+          </button>
+        </div>
+      </section>
+
+      {/* Ethical notice — IMKON stays free */}
+      <div className="prem-notice" role="note">
+        <Heart size={18} aria-hidden="true" className="prem-notice-icon" />
+        <div>
+          <div className="prem-notice-title">{t('landing.freeAlwaysTitle')}</div>
+          <div className="prem-notice-desc">{t('landing.freeAlwaysDesc')}</div>
+        </div>
       </div>
-    </div>
-    {/* Ethical notice */}
-    <div style={{ background: '#ecfdf5', borderRadius: '14px', padding: '0.85rem', border: '1.5px solid #a7f3d0', marginBottom: '1.5rem', display: 'flex', gap: '0.5rem', alignItems: 'flex-start' }}>
-      <span style={{ fontSize: '1.1rem' }}>💚</span>
-      <div><div style={{ fontWeight: 700, fontSize: '0.82rem', color: '#065f46' }}>IMKON har doim bepul</div>
-        <div style={{ fontSize: '0.75rem', color: '#047857', lineHeight: 1.4 }}>Barcha asosiy xizmatlar — huquqiy yordam, tibbiy xizmat, ta'lim, ish qidirish, jamoaviy qo'llab-quvvatlash — har doim bepul bo'lib qoladi. Plus faqat qo'shimcha qulaylik qo'shadi.</div></div>
-    </div>
-    <div className="prem-section"><h2 className="prem-section-title">✨ Plus imtiyozlari</h2>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: '0.75rem' }}>
-        {[{ emoji: '🤖', title: 'Cheksiz AI suhbatlar', desc: "Kuniga 10 o'rniga cheksiz" },
-          { emoji: '⚡', title: 'Ustuvor javoblar', desc: 'Tezroq qo\'llab-quvvatlash' },
-          { emoji: '📊', title: 'Rivojlangan tahlillar', desc: 'Shaxsiy rivojlanish grafiklari' },
-          { emoji: '📥', title: 'Oflayn yuklab olish', desc: 'Kurslar va materiallar' },
-          { emoji: '👨‍👩‍👧‍👦', title: 'Oila rejasi', desc: '6 kishigacha ulashish' },
-          { emoji: '🎭', title: 'AI shaxsiyat', desc: "O'z AI yordamchingiz uslubi" },
-          { emoji: '🏥', title: 'Ustuvor navbat', desc: 'Telemedisinada oldin' },
-          { emoji: '🆕', title: 'Erta kirish', desc: 'Yangi xususiyatlarga birinchi' },
-        ].map(f => (
-          <div key={f.title} style={{ background: 'white', borderRadius: '14px', padding: '0.75rem', border: '1.5px solid #f3f4f6' }}>
-            <div style={{ fontSize: '1.3rem', marginBottom: '0.2rem' }}>{f.emoji}</div>
-            <div style={{ fontWeight: 700, fontSize: '0.82rem', marginBottom: '0.1rem' }}>{f.title}</div>
-            <div style={{ fontSize: '0.68rem', color: '#6b7280' }}>{f.desc}</div></div>))}
+
+      {/* Plus benefits */}
+      <div className="prem-section">
+        <h2 className="prem-section-title">
+          <Star size={18} aria-hidden="true" /> {t('landing.benefitsTitle')}
+        </h2>
+        <div className="prem-benefit-grid">
+          {benefits.map((b) => (
+            <div key={b.title} className="prem-benefit">
+              <div className="prem-benefit-emoji" aria-hidden="true">{b.icon}</div>
+              <div className="prem-benefit-title">{b.title}</div>
+              <div className="prem-benefit-desc">{b.desc}</div>
+            </div>
+          ))}
+        </div>
       </div>
-    </div>
-    <div className="prem-section"><h2 className="prem-section-title">🆓 Doimo bepul</h2>
-      {['Barcha asosiy xizmatlar','Favqulodda yordam va inqirozli resurslar','VITEK tahlili (tibbiy)','Ish qidirish va ariza berish','Ta\'lim kontenti (bepul kurslar)','Jamoaviy qo\'llab-quvvatlash','Accessibility xususiyatlari','Ruhiy salomatlik resurslari'].map(f => (
-        <div key={f} style={{ fontSize: '0.82rem', color: '#374151', marginBottom: '0.15rem' }}>✅ {f}</div>))}
-    </div>
-    <div className="prem-section"><h2 className="prem-section-title">♿ PWD uchun chegirmalar</h2>
-      <div style={{ background: '#fffbeb', borderRadius: '14px', padding: '0.85rem', border: '1.5px solid #fde68a' }}>
-        {['Nogironligi tasdiqlangan — doimiy 50% chegirma','Past daromadli — bepul Plus (ariza bilan)','Talabalar — 30% chegirma','Mintaqaviy moslashuvlar (past daromadli hududlar)'].map(d => (
-          <div key={d} style={{ fontSize: '0.78rem', color: '#92400e', marginBottom: '0.15rem' }}>🏷️ {d}</div>))}
+
+      {/* Always free */}
+      <div className="prem-section">
+        <h2 className="prem-section-title">{t('landing.freeTitle')}</h2>
+        <ul className="prem-free-list">
+          {freeFeatures.map((f) => (
+            <li key={f}>
+              <CheckCircle2 size={14} aria-hidden="true" /> {f}
+            </li>
+          ))}
+        </ul>
       </div>
+
+      {/* Discounts */}
+      <div className="prem-section">
+        <h2 className="prem-section-title">
+          <Tag size={18} aria-hidden="true" /> {t('landing.discountsTitle')}
+        </h2>
+        <div className="prem-discount-box">
+          <ul className="prem-discount-bullets">
+            {discountItems.map((d) => (
+              <li key={d}>
+                <Tag size={13} aria-hidden="true" /> {d}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onClick={onGoPlans}
+        className="prem-btn prem-btn-primary"
+        style={{ width: '100%' }}
+      >
+        <Star size={16} aria-hidden="true" /> {t('landing.startTrialCta')}
+      </button>
     </div>
-    <button onClick={onGoPlans} className="prem-btn prem-btn-primary" style={{ width: '100%' }}>⭐ 14 kunlik bepul sinov boshlash</button>
-  </div>);
+  );
 }

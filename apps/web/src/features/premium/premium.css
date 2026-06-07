@@ -6,15 +6,153 @@
   --prem-gradient-hero: linear-gradient(135deg, #78350f 0%, #92400e 25%, #b45309 50%, #d97706 75%, #f59e0b 100%);
   --prem-shadow: 0 4px 20px rgba(245, 158, 11, 0.15);
 }
+
+/* ── Hero ── */
 .prem-hero { background: var(--prem-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
 .prem-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(251,191,36,0.15) 0%, transparent 70%); border-radius: 50%; }
 .prem-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(251,191,36,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(251,191,36,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
 .prem-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
-.prem-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+.prem-hero-sub { font-size: 0.95rem; opacity: 0.92; max-width: 540px; line-height: 1.6; }
+.prem-hero-current { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1rem; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); border-radius: 999px; padding: 0.3rem 0.85rem; font-size: 0.8rem; font-weight: 600; }
+.prem-hero-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; position: relative; }
+.prem-hero-btn-light { background: white; color: var(--prem-800); }
+.prem-hero-btn-ghost { background: rgba(255,255,255,0.12); color: white; border: 1.5px solid rgba(255,255,255,0.25); }
+
+/* ── Sections ── */
 .prem-section { margin-bottom: 2rem; }
 .prem-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem; }
-.prem-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+
+/* ── Ethical notice ── */
+.prem-notice { background: #ecfdf5; border-radius: 14px; padding: 0.85rem; border: 1.5px solid #a7f3d0; margin-bottom: 1.5rem; display: flex; gap: 0.6rem; align-items: flex-start; }
+.prem-notice-icon { color: #059669; flex-shrink: 0; }
+.prem-notice-title { font-weight: 700; font-size: 0.85rem; color: #065f46; }
+.prem-notice-desc { font-size: 0.78rem; color: #047857; line-height: 1.45; margin-top: 0.15rem; }
+
+/* ── Buttons ── */
+.prem-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s, box-shadow 0.2s, opacity 0.2s; border: none; min-height: 44px; }
+.prem-btn:focus-visible { outline: 3px solid var(--prem-700); outline-offset: 2px; }
 .prem-btn-primary { background: var(--prem-gradient); color: white; box-shadow: var(--prem-shadow); }
+.prem-btn-primary:hover { box-shadow: 0 6px 26px rgba(245, 158, 11, 0.28); }
 .prem-btn-outline { background: white; color: var(--prem-700); border: 1.5px solid var(--prem-300); }
+.prem-btn-outline:hover { background: var(--prem-50); }
+.prem-btn-danger { background: #b00020; color: white; }
+.prem-btn-danger:hover { background: #8e001a; }
+.prem-btn-pending { background: #f3f4f6; color: #6b7280; cursor: not-allowed; }
+.prem-btn[disabled], .prem-btn[aria-disabled="true"] { opacity: 0.65; cursor: not-allowed; }
 .prem-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--prem-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
-@media (max-width: 768px) { .prem-hero-title { font-size: 1.4rem; } }
+.prem-back:focus-visible { outline: 3px solid var(--prem-700); outline-offset: 2px; border-radius: 6px; }
+
+/* ── Billing cycle toggle (radiogroup) ── */
+.prem-toggle { display: inline-flex; gap: 0.25rem; margin-bottom: 1.5rem; background: #f3f4f6; padding: 0.2rem; border-radius: 10px; }
+.prem-toggle-opt { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600; background: transparent; border: none; cursor: pointer; color: #6b7280; min-height: 40px; transition: background-color 0.2s, color 0.2s; }
+.prem-toggle-opt.is-active { background: white; color: var(--prem-800); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+.prem-toggle-opt:focus-visible { outline: 3px solid var(--prem-700); outline-offset: 2px; }
+
+/* ── Plan cards ── */
+.prem-plan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; }
+.prem-plan-card { background: white; border-radius: 18px; padding: 1.25rem; border: 1.5px solid #f3f4f6; position: relative; display: flex; flex-direction: column; }
+.prem-plan-card.is-highlight { border: 2.5px solid var(--prem-500); box-shadow: var(--prem-shadow); }
+.prem-plan-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--prem-gradient); color: white; font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 7px; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.25rem; }
+.prem-plan-name { font-weight: 800; font-size: 1.05rem; margin-bottom: 0.1rem; color: #111827; }
+.prem-plan-desc { font-size: 0.76rem; color: #6b7280; margin-bottom: 0.6rem; min-height: 2.2em; }
+.prem-plan-price { font-size: 1.6rem; font-weight: 800; color: var(--prem-800); margin-bottom: 0.1rem; }
+.prem-plan-cur { font-size: 0.9rem; font-weight: 700; }
+.prem-plan-per { font-size: 0.68rem; color: #9ca3af; margin-bottom: 0.6rem; }
+.prem-plan-save { color: #047857; font-weight: 700; }
+.prem-plan-features { list-style: none; margin: 0; padding: 0.6rem 0 0; border-top: 1px solid #f3f4f6; flex: 1; }
+.prem-plan-features li { display: flex; align-items: flex-start; gap: 0.35rem; font-size: 0.78rem; color: #374151; margin-bottom: 0.3rem; line-height: 1.35; }
+.prem-plan-features li svg { color: var(--prem-600); flex-shrink: 0; margin-top: 0.1rem; }
+
+/* ── Pending payment note ── */
+.prem-pending-note { display: flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 0.4rem 0.55rem; margin-top: 0.4rem; line-height: 1.4; }
+.prem-fineprint { text-align: center; margin-top: 1.5rem; font-size: 0.78rem; color: #6b7280; }
+
+/* ── Current plan card ── */
+.prem-card { background: white; border-radius: 16px; padding: 1rem; border: 1.5px solid #f3f4f6; margin-bottom: 1rem; }
+.prem-card-label { font-weight: 700; font-size: 0.9rem; margin-bottom: 0.5rem; color: #111827; }
+.prem-current { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.prem-current-name { font-size: 1.05rem; font-weight: 800; color: var(--prem-800); }
+.prem-current-meta { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.25rem; }
+.prem-current-sub { font-size: 0.74rem; color: #6b7280; }
+
+/* ── Status badges (icon + text, never color only) ── */
+.prem-badge { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 999px; }
+.prem-badge-ok { background: #dcfce7; color: #166534; }
+.prem-badge-info { background: #dbeafe; color: #1e40af; }
+.prem-badge-warn { background: #fef3c7; color: #92400e; }
+.prem-badge-danger { background: #fee2e2; color: #991b1b; }
+.prem-badge-muted { background: #f3f4f6; color: #4b5563; }
+
+/* ── Invoice list ── */
+.prem-invoice-list { list-style: none; margin: 0; padding: 0; }
+.prem-invoice-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.7rem 0.9rem; border: 1.5px solid #f3f4f6; border-radius: 12px; margin-bottom: 0.5rem; }
+.prem-invoice-amount { font-weight: 700; font-size: 0.9rem; color: #111827; }
+.prem-invoice-date { font-size: 0.72rem; color: #6b7280; margin-top: 0.1rem; }
+
+/* ── Empty / state blocks ── */
+.prem-empty { background: #f9fafb; border-radius: 12px; padding: 1.5rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; color: #9ca3af; }
+.prem-empty-text { font-size: 0.82rem; color: #6b7280; }
+.prem-state { background: white; border-radius: 16px; padding: 2.5rem 1.5rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; border: 1.5px solid #f3f4f6; }
+.prem-state-icon { color: #b00020; }
+.prem-state-title { font-weight: 700; font-size: 0.95rem; color: #111827; }
+.prem-state-desc { font-size: 0.8rem; color: #6b7280; max-width: 360px; }
+
+/* ── Payment providers ── */
+.prem-provider-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+.prem-provider { background: white; border-radius: 12px; padding: 0.65rem; border: 1.5px solid #f3f4f6; text-align: center; opacity: 0.85; }
+.prem-provider-name { display: block; font-size: 0.8rem; font-weight: 600; color: #374151; }
+.prem-provider-status { display: block; font-size: 0.62rem; color: #9ca3af; margin-top: 0.15rem; }
+
+/* ── Discounts ── */
+.prem-discount-box { background: #fffbeb; border-radius: 14px; padding: 0.95rem; border: 1.5px solid #fde68a; }
+.prem-discount-intro { font-size: 0.78rem; color: #b45309; line-height: 1.45; margin: 0 0 0.6rem; }
+.prem-discount-list { list-style: none; margin: 0; padding: 0; }
+.prem-discount-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.45rem 0; border-bottom: 1px solid #fef3c7; }
+.prem-discount-row:last-child { border-bottom: none; }
+.prem-discount-type { font-size: 0.8rem; font-weight: 600; color: #92400e; }
+.prem-discount-avail { font-size: 0.7rem; color: #b45309; font-weight: 600; }
+.prem-discount-bullets { list-style: none; margin: 0; padding: 0; }
+.prem-discount-bullets li { display: flex; align-items: flex-start; gap: 0.4rem; font-size: 0.78rem; color: #92400e; margin-bottom: 0.3rem; line-height: 1.4; }
+.prem-discount-bullets li svg { color: var(--prem-600); flex-shrink: 0; margin-top: 0.15rem; }
+
+/* ── Benefits / free lists ── */
+.prem-benefit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.75rem; }
+.prem-benefit { background: white; border-radius: 14px; padding: 0.85rem; border: 1.5px solid #f3f4f6; }
+.prem-benefit-emoji { font-size: 1.3rem; margin-bottom: 0.25rem; }
+.prem-benefit-title { font-weight: 700; font-size: 0.82rem; margin-bottom: 0.1rem; color: #111827; }
+.prem-benefit-desc { font-size: 0.7rem; color: #6b7280; line-height: 1.35; }
+.prem-free-list { list-style: none; margin: 0; padding: 0; }
+.prem-free-list li { display: flex; align-items: center; gap: 0.4rem; font-size: 0.82rem; color: #374151; margin-bottom: 0.25rem; }
+.prem-free-list li svg { color: #059669; flex-shrink: 0; }
+
+/* ── Forms / dialogs ── */
+.prem-form { display: flex; flex-direction: column; gap: 0.85rem; }
+.prem-field { display: flex; flex-direction: column; gap: 0.3rem; }
+.prem-field-label { font-size: 0.8rem; font-weight: 600; color: #374151; }
+.prem-input { width: 100%; border: 1.5px solid #d1d5db; border-radius: 10px; padding: 0.55rem 0.7rem; font-size: 0.85rem; font-family: inherit; color: #111827; background: white; min-height: 44px; }
+.prem-input:focus-visible { outline: 3px solid var(--prem-700); outline-offset: 1px; border-color: var(--prem-500); }
+textarea.prem-input { min-height: 80px; resize: vertical; }
+.prem-dialog-actions { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 0.4rem; }
+
+/* ── Skeletons ── */
+.prem-skel { background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%); background-size: 200% 100%; animation: prem-shimmer 1.4s ease-in-out infinite; border-radius: 8px; }
+.prem-skel-title { height: 1.2rem; width: 60%; margin-bottom: 0.6rem; }
+.prem-skel-line { height: 0.8rem; width: 100%; margin-bottom: 0.4rem; }
+.prem-skel-price { height: 1.6rem; width: 50%; margin: 0.6rem 0; }
+.prem-skeleton-card { display: flex; flex-direction: column; }
+@keyframes prem-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* ── Screen-reader-only ── */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+@media (max-width: 768px) {
+  .prem-hero-title { font-size: 1.4rem; }
+  .prem-provider-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ── Reduced motion (WCAG 2.2) ── */
+@media (prefers-reduced-motion: reduce) {
+  .prem-btn, .prem-toggle-opt, .prem-input { transition: none; }
+  .prem-skel { animation: none; background: #f3f4f6; }
+  .prem-hero::before { display: none; }
+}

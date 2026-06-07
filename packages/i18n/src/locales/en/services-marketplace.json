@@ -1,1 +1,181 @@
-﻿{}
+{
+  "common": {
+    "uzs": "UZS",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "providerUnknown": "Unknown provider",
+    "reviewsShort": "{{count}} reviews"
+  },
+  "actions": {
+    "back": "Back",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "next": "Next",
+    "previous": "Previous"
+  },
+  "errors": {
+    "generic": "Could not load data. Please try again."
+  },
+  "hero": {
+    "badge": "IMKON Services Marketplace",
+    "title": "Earn from your skills",
+    "subtitle": "A marketplace of professional services offered by people with disabilities. Fair commission and community support.",
+    "browseCta": "Browse services",
+    "providerCta": "Become a provider"
+  },
+  "stats": {
+    "heading": "Platform statistics",
+    "services": "Services",
+    "providers": "Providers",
+    "avgRating": "Average rating"
+  },
+  "categories": {
+    "heading": "Service categories",
+    "count": "{{count}} items",
+    "empty": "No categories available yet."
+  },
+  "top": {
+    "heading": "Top services",
+    "openAria": "Open {{title}} service",
+    "emptyTitle": "No services yet",
+    "emptySub": "Be the first to add a service.",
+    "browseAll": "Browse all services"
+  },
+  "browse": {
+    "heading": "Browse services",
+    "searchLabel": "Search services",
+    "searchPlaceholder": "Search services...",
+    "filterLabel": "Filter by category",
+    "all": "All",
+    "loading": "Loading...",
+    "resultCount": "{{count}} services found",
+    "emptyTitle": "Nothing found",
+    "emptySub": "Try a different word or category."
+  },
+  "detail": {
+    "loading": "Loading service details...",
+    "missingId": "No service selected.",
+    "notFound": "Service not found.",
+    "tabsLabel": "Service detail sections",
+    "tabOverview": "Service",
+    "tabPricing": "Pricing",
+    "tabReviews": "Reviews",
+    "descriptionHeading": "Service description",
+    "noDescription": "No description added yet.",
+    "tierBasic": "Basic",
+    "tierStandard": "Standard",
+    "tierPremium": "Premium",
+    "selectTier": "Select",
+    "placeOrder": "Place order",
+    "warranty": "{{count}}-month warranty",
+    "verified": "Verified",
+    "verifiedProvider": "Verified provider",
+    "reviewAnon": "Review",
+    "ratingAria": "{{rating}} out of 5",
+    "noReviews": "No reviews yet."
+  },
+  "order": {
+    "signInRequired": "Sign in to place an order.",
+    "confirmTitle": "Confirm order",
+    "confirmDescription": "Review the details and confirm your order.",
+    "paymentPendingTitle": "Payment later",
+    "paymentPendingBody": "No payment is taken now. The provider will contact you and arrange payment securely (Click/Payme).",
+    "confirmCta": "Confirm order",
+    "placing": "Submitting...",
+    "successToast": "Order received. The provider will contact you.",
+    "errorToast": "Could not place the order. Please try again."
+  },
+  "provider": {
+    "heading": "Become a provider",
+    "signInRequired": "Sign in to continue.",
+    "fixErrors": "Please fix the errors.",
+    "step": {
+      "qualify": "Qualify",
+      "profile": "Profile",
+      "service": "Contact",
+      "payout": "Payout",
+      "finish": "Finish"
+    },
+    "stepStatus": "Step {{current}} of {{total}}",
+    "qualifyHeading": "Qualification check",
+    "qualifyTitle": "Requirements",
+    "qualify1": "Verified IMKON account",
+    "qualify2": "Skills check (portfolio, certificates)",
+    "qualify3": "Background check (for personal services)",
+    "profileHeading": "Professional profile",
+    "businessName": "Organization or your professional name",
+    "businessNameError": "Name must be at least 2 characters.",
+    "businessType": "Activity type",
+    "typeIndividual": "Individual",
+    "typeCompany": "Company",
+    "typeCooperative": "Cooperative",
+    "typeNgo": "Non-profit",
+    "description": "Description",
+    "descriptionHelp": "Briefly describe your service.",
+    "descriptionError": "Description is too long.",
+    "serviceHeading": "Contact and specialties",
+    "contactPhone": "Phone number",
+    "contactPhoneError": "Invalid phone number.",
+    "contactEmail": "Email",
+    "contactEmailError": "Invalid email.",
+    "location": "Location (city/region)",
+    "locationError": "Invalid location.",
+    "specialties": "Specialties",
+    "specialty": {
+      "mobility": "Mobility",
+      "hearing": "Hearing",
+      "vision": "Vision",
+      "rehab": "Rehabilitation",
+      "handicraft": "Handicraft",
+      "communication": "Communication",
+      "digital": "Digital services",
+      "education": "Education",
+      "consulting": "Consulting"
+    },
+    "payoutHeading": "Payout settings",
+    "payoutNoticeTitle": "Payouts are handled securely",
+    "payoutNoticeBody": "We do not collect bank card numbers or tax data in the browser. Payouts are set up through tokenized Click/Payme onboarding.",
+    "payoutPending": "Payout integration is being configured — it will be enabled later.",
+    "submit": "Submit profile",
+    "submitting": "Submitting...",
+    "successToast": "Your profile has been created.",
+    "errorToast": "Could not submit the profile. Please try again.",
+    "finishHeading": "Congratulations!",
+    "finishBody": "Your profile has been received and will be reviewed.",
+    "pendingTitle": "Under review",
+    "pendingBody": "Your details have been received. Provider account activation is still being configured; once enabled, your profile will be activated.",
+    "goToMyServices": "Go to my services"
+  },
+  "myServices": {
+    "heading": "My services",
+    "signInRequired": "Sign in to see your services.",
+    "loading": "Loading...",
+    "becomeTitle": "Become a provider!",
+    "becomeSub": "Start earning from your skills.",
+    "becomeCta": "Get started",
+    "listingCount": "{{count}} services",
+    "noListingsTitle": "No services added yet",
+    "noListingsSub": "Add your first service."
+  },
+  "orders": {
+    "heading": "Orders",
+    "signInRequired": "Sign in to see your orders.",
+    "loading": "Loading...",
+    "emptyTitle": "No orders yet",
+    "emptySub": "Browse services and place your first order!",
+    "browseCta": "Browse services",
+    "untitled": "Order",
+    "pendingPaymentTitle": "Payment pending",
+    "pendingPaymentBody": "The provider will contact you and arrange payment.",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
+  }
+}

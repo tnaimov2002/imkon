@@ -1,1 +1,216 @@
-{ "dashboard": "Business Dashboard", "vacancies": "Vacancies", "audit": "Workplace Audit", "training": "Employee Training", "tax": "Tax Benefits", "certification": "Certification" }
+{
+  "nav": {
+    "dashboard": "Business Dashboard",
+    "vacancies": "Vacancies",
+    "audit": "Workplace Audit",
+    "training": "Employee Training",
+    "tax": "Tax Benefits",
+    "certification": "Certification"
+  },
+  "common": {
+    "back": "Back",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "errorTitle": "Something went wrong"
+  },
+  "landing": {
+    "badge": "IMKON Business Portal",
+    "heroTitle": "Become an inclusive employer",
+    "heroSub": "Hire professionals with disabilities, benefit from tax relief, and build an inclusive workplace.",
+    "factsTitle": "Legal facts",
+    "factQuota": "Legal quota",
+    "factTaxRelief": "Tax relief",
+    "factCertLevels": "Certificate levels",
+    "factsNote": "These figures are fixed constants in Uzbekistan law, not live platform statistics.",
+    "featuresTitle": "Portal capabilities",
+    "pricingTitle": "Plans",
+    "pricingNote": "Plans are informational only. Checkout is not wired yet."
+  },
+  "features": {
+    "dashboard": { "title": "Business Dashboard", "desc": "Inclusivity metrics, vacancies and applications" },
+    "vacancies": { "title": "Inclusive vacancies", "desc": "Write vacancies with inclusive language using AI" },
+    "audit": { "title": "Workplace Audit", "desc": "Assess physical, digital and policy accessibility" },
+    "training": { "title": "Employee Training", "desc": "Disability awareness and inclusive service" },
+    "tax": { "title": "Tax Benefits", "desc": "Tax-saving calculator for hiring people with disabilities" },
+    "certification": { "title": "Certification", "desc": "IMKON inclusive employer certificate — Bronze to Platinum" }
+  },
+  "pricing": {
+    "free": { "name": "Free", "price": "0", "features": "3 vacancies" },
+    "standard": { "name": "Standard", "price": "$100/mo", "features": "Unlimited + AI" },
+    "premium": { "name": "Premium", "price": "$500/mo", "features": "Audit + Training" },
+    "enterprise": { "name": "Enterprise", "price": "Custom", "features": "For large companies" }
+  },
+  "onboarding": {
+    "title": "Register your company",
+    "subtitle": "To use the portal, first create a company profile.",
+    "name": "Company name",
+    "namePlaceholder": "IMKON LLC",
+    "inn": "Tax ID (INN)",
+    "innPlaceholder": "123456789",
+    "sector": "Sector",
+    "sectorPlaceholder": "e.g. IT, Manufacturing",
+    "employeeCount": "Employee count",
+    "pwdEmployeeCount": "Employees with disabilities",
+    "website": "Website",
+    "address": "Address",
+    "submit": "Create company"
+  },
+  "dashboard": {
+    "title": "Business Dashboard",
+    "kpiLabel": "Key metrics",
+    "activeVacancies": "Active vacancies",
+    "totalApplications": "Total applications",
+    "accepted": "Accepted",
+    "inclusivityScore": "Inclusivity score",
+    "inclusivityNote": "The inclusivity score appears after vacancies are checked with AI.",
+    "applicationsCount": "{{count}} applications",
+    "noVacanciesTitle": "No active vacancies",
+    "noVacanciesDesc": "Post your first vacancy.",
+    "taxSavingTitle": "Tax saving",
+    "taxSavingMeta": "Based on the latest saved calculation",
+    "taxSavingEmpty": "No tax calculation has been run yet."
+  },
+  "status": {
+    "published": "Active",
+    "draft": "Draft",
+    "closed": "Closed"
+  },
+  "vacancy": {
+    "title": "Create an inclusive vacancy",
+    "subtitle": "Write the vacancy with inclusive language and set accessibility options.",
+    "fieldTitle": "Job title",
+    "fieldTitlePlaceholder": "e.g. Frontend developer",
+    "salaryMin": "Minimum salary (UZS)",
+    "salaryMax": "Maximum salary (UZS)",
+    "description": "Description",
+    "descriptionPlaceholder": "Responsibilities, requirements...",
+    "accommodationsTitle": "Accessibility options",
+    "aiTitle": "AI inclusive-language check",
+    "aiCheck": "Check language",
+    "aiChecking": "AI is analyzing...",
+    "aiUnavailable": "The AI service is currently unavailable. You can still post the vacancy.",
+    "submit": "Post vacancy",
+    "validationError": "Please fill in the fields correctly.",
+    "submitError": "Error saving the vacancy.",
+    "submitSuccess": "Vacancy posted successfully."
+  },
+  "accommodations": {
+    "remote_work": "Remote work",
+    "flexible_hours": "Flexible hours",
+    "accessible_entrance": "Accessible entrance",
+    "assistive_devices": "Assistive devices",
+    "screen_reader_compatible": "Screen-reader compatible"
+  },
+  "audit": {
+    "title": "Workplace Audit",
+    "methodology": "This is a self-assessment questionnaire. Scores are computed from your answers (yes=100, partial=50, no=0) and are not an official inspection.",
+    "overallScore": "Overall accessibility score",
+    "lastAudited": "Last audit: {{date}}",
+    "noAuditTitle": "No audit yet",
+    "noAuditDesc": "Complete the questionnaire to assess your workplace accessibility.",
+    "start": "Start audit",
+    "redo": "Redo audit",
+    "save": "Save audit",
+    "incomplete": "Please answer all questions.",
+    "saveError": "Error saving the audit.",
+    "saveSuccess": "Audit saved.",
+    "livePreview": "Current score",
+    "readyToSave": "Ready to save.",
+    "answerAll": "Answer all questions.",
+    "category": {
+      "physical": "Physical accessibility",
+      "digital": "Digital accessibility",
+      "policy": "Policy",
+      "culture": "Culture"
+    },
+    "answer": { "yes": "Yes", "partial": "Partial", "no": "No" },
+    "questions": {
+      "phys_ramp": "Is there a wheelchair ramp at the entrance?",
+      "phys_elevator": "Does the elevator reach all floors?",
+      "phys_restroom": "Is there an accessible restroom?",
+      "phys_parking": "Is there dedicated accessible parking?",
+      "dig_website": "Does your website meet accessibility standards?",
+      "dig_software": "Do internal applications work with assistive technologies?",
+      "dig_docs": "Are documents provided in accessible formats?",
+      "pol_accommodation": "Is an accommodation policy documented?",
+      "pol_antidiscrimination": "Is there an anti-discrimination policy?",
+      "pol_feedback": "Are there feedback channels for employees with disabilities?",
+      "cul_training": "Has leadership completed inclusivity training?",
+      "cul_awareness": "Are regular awareness events held?",
+      "cul_pwd_share": "Are there employees with disabilities on your team?"
+    }
+  },
+  "training": {
+    "title": "Employee Training",
+    "coursesStat": "Courses",
+    "enrolledStat": "Enrolled",
+    "completedStat": "Completed",
+    "noCoursesTitle": "No courses yet",
+    "noCoursesDesc": "Training courses will be added soon. No courses are available right now.",
+    "hours": "{{count}} h",
+    "enroll": "Enroll",
+    "enrolled": "Enrolled",
+    "enrollError": "Error enrolling.",
+    "enrollSuccess": "You have successfully enrolled in the course."
+  },
+  "tax": {
+    "title": "Tax benefits calculator",
+    "assumptions": "Assumption: tax saving equal to {{rate}}% of the annual wage bill paid to employees with disabilities. This is a planning estimate, not tax advice.",
+    "pwdCount": "Employees with disabilities",
+    "avgSalary": "Average annual salary (UZS)",
+    "avgSalaryHelp": "Average annual salary of one employee with a disability.",
+    "reliefRate": "Relief rate (0-1)",
+    "reliefRateHelp": "Default 0.5 (50%). You may enter your own assumption.",
+    "compute": "Calculate",
+    "annualSaving": "Annual tax saving",
+    "basis": "{{count}} employees with disabilities · {{rate}}% relief rate",
+    "projection": "Multi-year projection",
+    "projectionNote": "Projection is based on a linear accumulation of the current annual saving.",
+    "save": "Save calculation",
+    "saveError": "Error saving.",
+    "saveSuccess": "Calculation saved.",
+    "lastSaved": "Last saved calculation"
+  },
+  "cert": {
+    "title": "IMKON inclusive certification",
+    "current": "Your level",
+    "yourStatus": "Your status",
+    "notAssessed": "Not yet assessed. To determine your certificate level, first run a workplace audit.",
+    "startAudit": "Start audit",
+    "signalAudit": "Audit score: {{score}}/100",
+    "signalCourses": "Completed courses: {{count}}",
+    "signalPwd": "Employees with disabilities: {{count}}",
+    "nextTier": "Next level: {{level}}. Increase your audit score and complete training.",
+    "levels": { "bronze": "Bronze", "silver": "Silver", "gold": "Gold", "platinum": "Platinum" },
+    "req": {
+      "bronze": "Audit completed, basic accessibility",
+      "silver": "Audit score ≥60, ≥1 course completed",
+      "gold": "Audit score ≥75, ≥2 courses completed",
+      "platinum": "Audit score ≥90, ≥3 courses, ≥1 employee with a disability"
+    },
+    "benefitsTitle": "Certificate benefits",
+    "benefits": {
+      "badge": "Official badge for your website and marketing",
+      "directory": "Visibility in the IMKON partner directory",
+      "pr": "PR opportunities",
+      "network": "Network of certified companies",
+      "government": "Government recognition"
+    }
+  },
+  "errors": {
+    "name_too_short": "Name is too short",
+    "title_too_short": "Title is too short",
+    "inn_invalid": "Invalid tax ID",
+    "number_invalid": "Invalid number",
+    "number_required": "Enter a number",
+    "salary_range_invalid": "Maximum salary cannot be less than minimum salary",
+    "out_of_range": "Value is out of range",
+    "rate_invalid": "Rate must be between 0 and 1",
+    "no_user": "Please sign in first",
+    "no_company": "Please create a company first",
+    "create_failed": "Failed to create",
+    "update_failed": "Failed to update",
+    "save_failed": "Failed to save"
+  }
+}

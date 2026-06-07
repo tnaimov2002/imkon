@@ -1,1 +1,181 @@
-﻿{}
+{
+  "common": {
+    "uzs": "UZS",
+    "available": "Mavjud",
+    "unavailable": "Mavjud emas",
+    "providerUnknown": "Noma'lum xizmat ko'rsatuvchi",
+    "reviewsShort": "{{count}} sharh"
+  },
+  "actions": {
+    "back": "Orqaga",
+    "retry": "Qayta urinish",
+    "cancel": "Bekor qilish",
+    "continue": "Davom etish",
+    "next": "Keyingi",
+    "previous": "Oldingi"
+  },
+  "errors": {
+    "generic": "Ma'lumotlarni yuklab bo'lmadi. Qaytadan urinib ko'ring."
+  },
+  "hero": {
+    "badge": "IMKON Xizmatlar Bozori",
+    "title": "Ko'nikmalaringizdan daromad oling",
+    "subtitle": "Imkoniyati cheklangan shaxslar tomonidan taqdim etiladigan professional xizmatlar bozori. Adolatli komissiya va jamoaviy qo'llab-quvvatlash.",
+    "browseCta": "Xizmatlarni ko'rish",
+    "providerCta": "Xizmat ko'rsatuvchi bo'lish"
+  },
+  "stats": {
+    "heading": "Platforma ko'rsatkichlari",
+    "services": "Xizmatlar",
+    "providers": "Provayderlar",
+    "avgRating": "O'rtacha baho"
+  },
+  "categories": {
+    "heading": "Xizmat kategoriyalari",
+    "count": "{{count}} ta",
+    "empty": "Hozircha kategoriyalar mavjud emas."
+  },
+  "top": {
+    "heading": "Eng yaxshi xizmatlar",
+    "openAria": "{{title}} xizmatini ochish",
+    "emptyTitle": "Hozircha xizmatlar yo'q",
+    "emptySub": "Birinchi bo'lib xizmat qo'shing.",
+    "browseAll": "Barcha xizmatlarni ko'rish"
+  },
+  "browse": {
+    "heading": "Xizmatlarni ko'rish",
+    "searchLabel": "Xizmat qidirish",
+    "searchPlaceholder": "Xizmat qidirish...",
+    "filterLabel": "Kategoriya bo'yicha filtr",
+    "all": "Barchasi",
+    "loading": "Yuklanmoqda...",
+    "resultCount": "{{count}} ta xizmat topildi",
+    "emptyTitle": "Hech narsa topilmadi",
+    "emptySub": "Boshqa so'z yoki kategoriya bilan urinib ko'ring."
+  },
+  "detail": {
+    "loading": "Xizmat ma'lumotlari yuklanmoqda...",
+    "missingId": "Xizmat tanlanmagan.",
+    "notFound": "Xizmat topilmadi.",
+    "tabsLabel": "Xizmat ma'lumotlari bo'limlari",
+    "tabOverview": "Xizmat",
+    "tabPricing": "Narxlar",
+    "tabReviews": "Sharhlar",
+    "descriptionHeading": "Xizmat tavsifi",
+    "noDescription": "Tavsif hali kiritilmagan.",
+    "tierBasic": "Asosiy",
+    "tierStandard": "Standart",
+    "tierPremium": "Premium",
+    "selectTier": "Tanlash",
+    "placeOrder": "Buyurtma berish",
+    "warranty": "{{count}} oy kafolat",
+    "verified": "Tasdiqlangan",
+    "verifiedProvider": "Tasdiqlangan provayder",
+    "reviewAnon": "Sharh",
+    "ratingAria": "{{rating}} dan 5 ball",
+    "noReviews": "Hozircha sharhlar yo'q."
+  },
+  "order": {
+    "signInRequired": "Buyurtma berish uchun tizimga kiring.",
+    "confirmTitle": "Buyurtmani tasdiqlash",
+    "confirmDescription": "Quyidagi tafsilotlarni tekshiring va buyurtmani tasdiqlang.",
+    "paymentPendingTitle": "To'lov keyinroq",
+    "paymentPendingBody": "Hozircha to'lov olinmaydi. Provayder siz bilan bog'lanib, to'lovni xavfsiz tarzda (Click/Payme) rasmiylashtiradi.",
+    "confirmCta": "Buyurtmani tasdiqlash",
+    "placing": "Yuborilmoqda...",
+    "successToast": "Buyurtma qabul qilindi. Provayder siz bilan bog'lanadi.",
+    "errorToast": "Buyurtmani yuborib bo'lmadi. Qaytadan urinib ko'ring."
+  },
+  "provider": {
+    "heading": "Xizmat ko'rsatuvchi bo'lish",
+    "signInRequired": "Davom etish uchun tizimga kiring.",
+    "fixErrors": "Iltimos, xatolarni to'g'rilang.",
+    "step": {
+      "qualify": "Malaka",
+      "profile": "Profil",
+      "service": "Aloqa",
+      "payout": "To'lov",
+      "finish": "Yakun"
+    },
+    "stepStatus": "{{total}} dan {{current}}-qadam",
+    "qualifyHeading": "Malaka tekshiruvi",
+    "qualifyTitle": "Talablar",
+    "qualify1": "IMKON tasdiqlangan hisob",
+    "qualify2": "Ko'nikmalar tekshiruvi (portfolio, sertifikatlar)",
+    "qualify3": "Fon tekshiruvi (shaxsiy xizmatlar uchun)",
+    "profileHeading": "Professional profil",
+    "businessName": "Tashkilot yoki professional nomingiz",
+    "businessNameError": "Nom kamida 2 ta belgidan iborat bo'lishi kerak.",
+    "businessType": "Faoliyat turi",
+    "typeIndividual": "Yakka tartibdagi",
+    "typeCompany": "Kompaniya",
+    "typeCooperative": "Kooperativ",
+    "typeNgo": "Notijorat tashkilot",
+    "description": "Tavsif",
+    "descriptionHelp": "Xizmatingizni qisqacha tasvirlab bering.",
+    "descriptionError": "Tavsif juda uzun.",
+    "serviceHeading": "Aloqa va mutaxassislik",
+    "contactPhone": "Telefon raqami",
+    "contactPhoneError": "Telefon raqami noto'g'ri.",
+    "contactEmail": "Email manzil",
+    "contactEmailError": "Email manzil noto'g'ri.",
+    "location": "Manzil (shahar/viloyat)",
+    "locationError": "Manzil noto'g'ri.",
+    "specialties": "Mutaxassisliklar",
+    "specialty": {
+      "mobility": "Harakatlanish",
+      "hearing": "Eshitish",
+      "vision": "Ko'rish",
+      "rehab": "Reabilitatsiya",
+      "handicraft": "Hunarmandchilik",
+      "communication": "Muloqot",
+      "digital": "Raqamli xizmatlar",
+      "education": "Ta'lim",
+      "consulting": "Konsalting"
+    },
+    "payoutHeading": "To'lov sozlamalari",
+    "payoutNoticeTitle": "To'lovlar xavfsiz tarzda amalga oshiriladi",
+    "payoutNoticeBody": "Biz bank karta raqami yoki soliq ma'lumotlarini brauzerda to'plamaymiz. To'lovlar Click/Payme orqali tokenlangan, xavfsiz tarzda rasmiylashtiriladi.",
+    "payoutPending": "To'lov integratsiyasi sozlanmoqda — keyinroq faollashtiriladi.",
+    "submit": "Profilni yuborish",
+    "submitting": "Yuborilmoqda...",
+    "successToast": "Profilingiz yaratildi.",
+    "errorToast": "Profilni yuborib bo'lmadi. Qaytadan urinib ko'ring.",
+    "finishHeading": "Tabriklaymiz!",
+    "finishBody": "Profilingiz qabul qilindi va tekshiruvdan o'tadi.",
+    "pendingTitle": "Tekshiruvda",
+    "pendingBody": "Ma'lumotlaringiz qabul qilindi. Provayder hisobini faollashtirish hozircha sozlanmoqda; tasdiqlangach, profilingiz faollashtiriladi.",
+    "goToMyServices": "Mening xizmatlarimga o'tish"
+  },
+  "myServices": {
+    "heading": "Mening xizmatlarim",
+    "signInRequired": "Xizmatlaringizni ko'rish uchun tizimga kiring.",
+    "loading": "Yuklanmoqda...",
+    "becomeTitle": "Xizmat ko'rsatuvchi bo'ling!",
+    "becomeSub": "Ko'nikmalaringizdan daromad olishni boshlang.",
+    "becomeCta": "Boshlash",
+    "listingCount": "{{count}} ta xizmat",
+    "noListingsTitle": "Hali xizmat qo'shilmagan",
+    "noListingsSub": "Birinchi xizmatingizni qo'shing."
+  },
+  "orders": {
+    "heading": "Buyurtmalar",
+    "signInRequired": "Buyurtmalaringizni ko'rish uchun tizimga kiring.",
+    "loading": "Yuklanmoqda...",
+    "emptyTitle": "Hali buyurtmalar mavjud emas",
+    "emptySub": "Xizmatlarni ko'rib chiqing va birinchi buyurtmani bering!",
+    "browseCta": "Xizmatlarni ko'rish",
+    "untitled": "Buyurtma",
+    "pendingPaymentTitle": "To'lov kutilmoqda",
+    "pendingPaymentBody": "Provayder siz bilan bog'lanib, to'lovni rasmiylashtiradi.",
+    "status": {
+      "pending": "Kutilmoqda",
+      "confirmed": "Tasdiqlangan",
+      "processing": "Bajarilmoqda",
+      "shipped": "Yo'lda",
+      "delivered": "Yetkazildi",
+      "completed": "Yakunlangan",
+      "cancelled": "Bekor qilingan"
+    }
+  }
+}

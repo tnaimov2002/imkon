@@ -1,1 +1,216 @@
-{ "dashboard": "Biznes paneli", "vacancies": "Vakansiyalar", "audit": "Ish joyi auditi", "training": "Xodimlar treningi", "tax": "Soliq imtiyozlari", "certification": "Sertifikatsiya" }
+{
+  "nav": {
+    "dashboard": "Biznes paneli",
+    "vacancies": "Vakansiyalar",
+    "audit": "Ish joyi auditi",
+    "training": "Xodimlar treningi",
+    "tax": "Soliq imtiyozlari",
+    "certification": "Sertifikatsiya"
+  },
+  "common": {
+    "back": "Orqaga",
+    "loading": "Yuklanmoqda...",
+    "retry": "Qayta urinish",
+    "cancel": "Bekor qilish",
+    "errorTitle": "Xatolik yuz berdi"
+  },
+  "landing": {
+    "badge": "IMKON Business Portal",
+    "heroTitle": "Inklyuziv ish beruvchi bo'ling",
+    "heroSub": "Nogironligi bo'lgan mutaxassislarni yollang, soliq imtiyozlaridan foydalaning va inklyuziv ish muhitini yarating.",
+    "factsTitle": "Qonuniy faktlar",
+    "factQuota": "Qonuniy kvota",
+    "factTaxRelief": "Soliq imtiyozi",
+    "factCertLevels": "Sertifikat darajasi",
+    "factsNote": "Bu raqamlar O'zbekiston qonunchiligidagi doimiy ko'rsatkichlar bo'lib, jonli platforma statistikasi emas.",
+    "featuresTitle": "Portal imkoniyatlari",
+    "pricingTitle": "Tariflar",
+    "pricingNote": "Tariflar faqat ma'lumot uchun. To'lov tizimi hali ulanmagan."
+  },
+  "features": {
+    "dashboard": { "title": "Biznes paneli", "desc": "Inklyuzivlik ko'rsatkichlari, vakansiyalar va arizalar" },
+    "vacancies": { "title": "Inklyuziv vakansiyalar", "desc": "AI yordamida inklyuziv til bilan vakansiya yozing" },
+    "audit": { "title": "Ish joyi auditi", "desc": "Fizik, raqamli va siyosat qulayligini baholang" },
+    "training": { "title": "Xodimlar treningi", "desc": "Nogironlik xabardorligi va inklyuziv xizmat ko'rsatish" },
+    "tax": { "title": "Soliq imtiyozlari", "desc": "Nogiron yollash uchun soliq tejami kalkulyatori" },
+    "certification": { "title": "Sertifikatsiya", "desc": "IMKON inklyuziv ish beruvchi sertifikati — Bronzadan Platinagacha" }
+  },
+  "pricing": {
+    "free": { "name": "Bepul", "price": "0", "features": "3 vakansiya" },
+    "standard": { "name": "Standart", "price": "$100/oy", "features": "Cheksiz + AI" },
+    "premium": { "name": "Premium", "price": "$500/oy", "features": "Audit + Trening" },
+    "enterprise": { "name": "Enterprise", "price": "Maxsus", "features": "Katta korxonalar uchun" }
+  },
+  "onboarding": {
+    "title": "Kompaniyangizni ro'yxatdan o'tkazing",
+    "subtitle": "Portaldan foydalanish uchun avval kompaniya profilini yarating.",
+    "name": "Kompaniya nomi",
+    "namePlaceholder": "IMKON LLC",
+    "inn": "STIR (INN)",
+    "innPlaceholder": "123456789",
+    "sector": "Soha",
+    "sectorPlaceholder": "Masalan: IT, Ishlab chiqarish",
+    "employeeCount": "Xodimlar soni",
+    "pwdEmployeeCount": "Nogiron xodimlar soni",
+    "website": "Veb-sayt",
+    "address": "Manzil",
+    "submit": "Kompaniyani yaratish"
+  },
+  "dashboard": {
+    "title": "Biznes paneli",
+    "kpiLabel": "Asosiy ko'rsatkichlar",
+    "activeVacancies": "Faol vakansiyalar",
+    "totalApplications": "Jami arizalar",
+    "accepted": "Qabul qilingan",
+    "inclusivityScore": "Inklyuzivlik bali",
+    "inclusivityNote": "Inklyuzivlik bali vakansiyalarda AI tekshiruvi o'tkazilgandan so'ng ko'rinadi.",
+    "applicationsCount": "{{count}} ariza",
+    "noVacanciesTitle": "Faol vakansiyalar yo'q",
+    "noVacanciesDesc": "Birinchi vakansiyangizni joylang.",
+    "taxSavingTitle": "Soliq tejami",
+    "taxSavingMeta": "Oxirgi saqlangan hisob-kitobga asoslangan",
+    "taxSavingEmpty": "Hali soliq hisob-kitobi qilinmagan."
+  },
+  "status": {
+    "published": "Faol",
+    "draft": "Qoralama",
+    "closed": "Yopilgan"
+  },
+  "vacancy": {
+    "title": "Inklyuziv vakansiya yaratish",
+    "subtitle": "Inklyuziv til bilan vakansiya yozing va qulaylik sozlamalarini belgilang.",
+    "fieldTitle": "Lavozim nomi",
+    "fieldTitlePlaceholder": "Masalan: Frontend dasturchi",
+    "salaryMin": "Eng kam maosh (UZS)",
+    "salaryMax": "Eng yuqori maosh (UZS)",
+    "description": "Tavsif",
+    "descriptionPlaceholder": "Vazifalar, talablar...",
+    "accommodationsTitle": "Qulaylik sozlamalari",
+    "aiTitle": "AI inklyuziv til tekshiruvi",
+    "aiCheck": "Tilni tekshirish",
+    "aiChecking": "AI tahlil qilmoqda...",
+    "aiUnavailable": "AI xizmati hozircha mavjud emas. Vakansiyani baribir joylashingiz mumkin.",
+    "submit": "Vakansiya joylash",
+    "validationError": "Iltimos, maydonlarni to'g'ri to'ldiring.",
+    "submitError": "Vakansiyani saqlashda xatolik.",
+    "submitSuccess": "Vakansiya muvaffaqiyatli joylandi."
+  },
+  "accommodations": {
+    "remote_work": "Masofaviy ish",
+    "flexible_hours": "Moslashuvchan soatlar",
+    "accessible_entrance": "Qulay kirish",
+    "assistive_devices": "Yordamchi qurilmalar",
+    "screen_reader_compatible": "Ekran o'quvchiga moslik"
+  },
+  "audit": {
+    "title": "Ish joyi auditi",
+    "methodology": "Bu o'z-o'zini baholash so'rovnomasi. Ballar javoblaringizdan hisoblanadi (ha=100, qisman=50, yo'q=0) va rasmiy tekshiruv emas.",
+    "overallScore": "Umumiy qulaylik bali",
+    "lastAudited": "Oxirgi audit: {{date}}",
+    "noAuditTitle": "Hali audit o'tkazilmagan",
+    "noAuditDesc": "Ish joyingiz qulayligini baholash uchun so'rovnomani to'ldiring.",
+    "start": "Auditni boshlash",
+    "redo": "Auditni qayta o'tkazish",
+    "save": "Auditni saqlash",
+    "incomplete": "Iltimos, barcha savollarga javob bering.",
+    "saveError": "Auditni saqlashda xatolik.",
+    "saveSuccess": "Audit saqlandi.",
+    "livePreview": "Joriy ball",
+    "readyToSave": "Saqlashga tayyor.",
+    "answerAll": "Barcha savollarga javob bering.",
+    "category": {
+      "physical": "Fizik qulaylik",
+      "digital": "Raqamli qulaylik",
+      "policy": "Siyosat",
+      "culture": "Madaniyat"
+    },
+    "answer": { "yes": "Ha", "partial": "Qisman", "no": "Yo'q" },
+    "questions": {
+      "phys_ramp": "Kirish joyida nogironlar aravachasi uchun rampa bormi?",
+      "phys_elevator": "Lift barcha qavatlarga chiqadimi?",
+      "phys_restroom": "Qulay hojatxona mavjudmi?",
+      "phys_parking": "Nogironlar uchun maxsus to'xtash joyi bormi?",
+      "dig_website": "Veb-saytingiz qulaylik standartlariga mosmi?",
+      "dig_software": "Ichki dasturlar yordamchi texnologiyalar bilan ishlaydimi?",
+      "dig_docs": "Hujjatlar qulay formatlarda taqdim etiladimi?",
+      "pol_accommodation": "Moslashuv siyosati hujjatlashtirilganmi?",
+      "pol_antidiscrimination": "Anti-diskriminatsiya siyosati bormi?",
+      "pol_feedback": "PWD xodimlar uchun fikr-mulohaza kanallari bormi?",
+      "cul_training": "Rahbariyat inklyuzivlik bo'yicha trening o'tdimi?",
+      "cul_awareness": "Muntazam xabardorlik tadbirlari o'tkaziladimi?",
+      "cul_pwd_share": "Jamoangizda nogiron xodimlar bormi?"
+    }
+  },
+  "training": {
+    "title": "Xodimlar treningi",
+    "coursesStat": "Kurslar",
+    "enrolledStat": "Yozilganlar",
+    "completedStat": "Tugallangan",
+    "noCoursesTitle": "Hozircha kurslar yo'q",
+    "noCoursesDesc": "Trening kurslari tez orada qo'shiladi. Hozircha mavjud kurslar yo'q.",
+    "hours": "{{count}} soat",
+    "enroll": "Yozilish",
+    "enrolled": "Yozilgan",
+    "enrollError": "Yozilishda xatolik.",
+    "enrollSuccess": "Kursga muvaffaqiyatli yozildingiz."
+  },
+  "tax": {
+    "title": "Soliq imtiyozlari kalkulyatori",
+    "assumptions": "Taxmin: nogiron xodimlarga to'langan yillik ish haqining {{rate}}% miqdorida soliq tejami. Bu rejalashtirish uchun taxmin, soliq maslahati emas.",
+    "pwdCount": "Nogiron xodimlar soni",
+    "avgSalary": "O'rtacha yillik ish haqi (UZS)",
+    "avgSalaryHelp": "Bitta nogiron xodimning o'rtacha yillik ish haqi.",
+    "reliefRate": "Imtiyoz koeffitsienti (0-1)",
+    "reliefRateHelp": "Standart 0.5 (50%). O'z taxminingizni kiritishingiz mumkin.",
+    "compute": "Hisoblash",
+    "annualSaving": "Yillik soliq tejami",
+    "basis": "{{count}} nogiron xodim · {{rate}}% imtiyoz koeffitsienti",
+    "projection": "Ko'p yillik prognoz",
+    "projectionNote": "Prognoz hozirgi yillik tejamning chiziqli to'planishi asosida.",
+    "save": "Hisob-kitobni saqlash",
+    "saveError": "Saqlashda xatolik.",
+    "saveSuccess": "Hisob-kitob saqlandi.",
+    "lastSaved": "Oxirgi saqlangan hisob-kitob"
+  },
+  "cert": {
+    "title": "IMKON inklyuziv sertifikatsiya",
+    "current": "Sizning darajangiz",
+    "yourStatus": "Sizning holatingiz",
+    "notAssessed": "Hali baholanmagan. Sertifikat darajasini aniqlash uchun avval ish joyi auditini o'tkazing.",
+    "startAudit": "Auditni boshlash",
+    "signalAudit": "Audit bali: {{score}}/100",
+    "signalCourses": "Tugallangan kurslar: {{count}}",
+    "signalPwd": "Nogiron xodimlar: {{count}}",
+    "nextTier": "Keyingi daraja: {{level}}. Audit balini va treninglarni oshiring.",
+    "levels": { "bronze": "Bronza", "silver": "Kumush", "gold": "Oltin", "platinum": "Platina" },
+    "req": {
+      "bronze": "Audit o'tkazilgan, asosiy qulaylik",
+      "silver": "Audit bali ≥60, ≥1 kurs tugallangan",
+      "gold": "Audit bali ≥75, ≥2 kurs tugallangan",
+      "platinum": "Audit bali ≥90, ≥3 kurs, ≥1 nogiron xodim"
+    },
+    "benefitsTitle": "Sertifikat foydalari",
+    "benefits": {
+      "badge": "Veb-sayt va marketing uchun rasmiy badge",
+      "directory": "IMKON hamkorlar ro'yxatida ko'rinish",
+      "pr": "PR imkoniyatlari",
+      "network": "Sertifikatlangan kompaniyalar tarmog'i",
+      "government": "Hukumat tan olishi"
+    }
+  },
+  "errors": {
+    "name_too_short": "Nom juda qisqa",
+    "title_too_short": "Sarlavha juda qisqa",
+    "inn_invalid": "STIR noto'g'ri",
+    "number_invalid": "Raqam noto'g'ri",
+    "number_required": "Raqam kiriting",
+    "salary_range_invalid": "Eng yuqori maosh eng kam maoshdan kam bo'lmasligi kerak",
+    "out_of_range": "Qiymat diapazondan tashqarida",
+    "rate_invalid": "Koeffitsient 0 va 1 orasida bo'lishi kerak",
+    "no_user": "Avval tizimga kiring",
+    "no_company": "Avval kompaniya yarating",
+    "create_failed": "Yaratishda xatolik",
+    "update_failed": "Yangilashda xatolik",
+    "save_failed": "Saqlashda xatolik"
+  }
+}

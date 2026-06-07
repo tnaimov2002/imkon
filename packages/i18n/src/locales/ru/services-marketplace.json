@@ -1,1 +1,181 @@
-﻿{}
+{
+  "common": {
+    "uzs": "сум",
+    "available": "В наличии",
+    "unavailable": "Недоступно",
+    "providerUnknown": "Неизвестный исполнитель",
+    "reviewsShort": "{{count}} отзывов"
+  },
+  "actions": {
+    "back": "Назад",
+    "retry": "Повторить",
+    "cancel": "Отмена",
+    "continue": "Продолжить",
+    "next": "Далее",
+    "previous": "Назад"
+  },
+  "errors": {
+    "generic": "Не удалось загрузить данные. Попробуйте ещё раз."
+  },
+  "hero": {
+    "badge": "IMKON Маркетплейс услуг",
+    "title": "Зарабатывайте на своих навыках",
+    "subtitle": "Маркетплейс профессиональных услуг от людей с инвалидностью. Справедливая комиссия и поддержка сообщества.",
+    "browseCta": "Смотреть услуги",
+    "providerCta": "Стать исполнителем"
+  },
+  "stats": {
+    "heading": "Показатели платформы",
+    "services": "Услуги",
+    "providers": "Исполнители",
+    "avgRating": "Средняя оценка"
+  },
+  "categories": {
+    "heading": "Категории услуг",
+    "count": "{{count}} шт.",
+    "empty": "Категории пока недоступны."
+  },
+  "top": {
+    "heading": "Лучшие услуги",
+    "openAria": "Открыть услугу {{title}}",
+    "emptyTitle": "Пока нет услуг",
+    "emptySub": "Добавьте услугу первым.",
+    "browseAll": "Смотреть все услуги"
+  },
+  "browse": {
+    "heading": "Смотреть услуги",
+    "searchLabel": "Поиск услуги",
+    "searchPlaceholder": "Поиск услуги...",
+    "filterLabel": "Фильтр по категориям",
+    "all": "Все",
+    "loading": "Загрузка...",
+    "resultCount": "Найдено услуг: {{count}}",
+    "emptyTitle": "Ничего не найдено",
+    "emptySub": "Попробуйте другое слово или категорию."
+  },
+  "detail": {
+    "loading": "Загрузка данных услуги...",
+    "missingId": "Услуга не выбрана.",
+    "notFound": "Услуга не найдена.",
+    "tabsLabel": "Разделы информации об услуге",
+    "tabOverview": "Услуга",
+    "tabPricing": "Цены",
+    "tabReviews": "Отзывы",
+    "descriptionHeading": "Описание услуги",
+    "noDescription": "Описание ещё не добавлено.",
+    "tierBasic": "Базовый",
+    "tierStandard": "Стандарт",
+    "tierPremium": "Премиум",
+    "selectTier": "Выбрать",
+    "placeOrder": "Заказать",
+    "warranty": "Гарантия {{count}} мес.",
+    "verified": "Проверено",
+    "verifiedProvider": "Проверенный исполнитель",
+    "reviewAnon": "Отзыв",
+    "ratingAria": "{{rating}} из 5 баллов",
+    "noReviews": "Пока нет отзывов."
+  },
+  "order": {
+    "signInRequired": "Войдите в систему, чтобы оформить заказ.",
+    "confirmTitle": "Подтверждение заказа",
+    "confirmDescription": "Проверьте детали и подтвердите заказ.",
+    "paymentPendingTitle": "Оплата позже",
+    "paymentPendingBody": "Сейчас оплата не взимается. Исполнитель свяжется с вами и оформит оплату безопасно (Click/Payme).",
+    "confirmCta": "Подтвердить заказ",
+    "placing": "Отправка...",
+    "successToast": "Заказ принят. Исполнитель свяжется с вами.",
+    "errorToast": "Не удалось оформить заказ. Попробуйте ещё раз."
+  },
+  "provider": {
+    "heading": "Стать исполнителем",
+    "signInRequired": "Войдите в систему, чтобы продолжить.",
+    "fixErrors": "Пожалуйста, исправьте ошибки.",
+    "step": {
+      "qualify": "Квалификация",
+      "profile": "Профиль",
+      "service": "Контакты",
+      "payout": "Выплаты",
+      "finish": "Готово"
+    },
+    "stepStatus": "Шаг {{current}} из {{total}}",
+    "qualifyHeading": "Проверка квалификации",
+    "qualifyTitle": "Требования",
+    "qualify1": "Подтверждённый аккаунт IMKON",
+    "qualify2": "Проверка навыков (портфолио, сертификаты)",
+    "qualify3": "Проверка благонадёжности (для личных услуг)",
+    "profileHeading": "Профессиональный профиль",
+    "businessName": "Название организации или ваше имя",
+    "businessNameError": "Название должно содержать не менее 2 символов.",
+    "businessType": "Тип деятельности",
+    "typeIndividual": "Индивидуальный",
+    "typeCompany": "Компания",
+    "typeCooperative": "Кооператив",
+    "typeNgo": "НКО",
+    "description": "Описание",
+    "descriptionHelp": "Кратко опишите вашу услугу.",
+    "descriptionError": "Описание слишком длинное.",
+    "serviceHeading": "Контакты и специализация",
+    "contactPhone": "Номер телефона",
+    "contactPhoneError": "Неверный номер телефона.",
+    "contactEmail": "Email",
+    "contactEmailError": "Неверный email.",
+    "location": "Адрес (город/область)",
+    "locationError": "Неверный адрес.",
+    "specialties": "Специализации",
+    "specialty": {
+      "mobility": "Мобильность",
+      "hearing": "Слух",
+      "vision": "Зрение",
+      "rehab": "Реабилитация",
+      "handicraft": "Ремесло",
+      "communication": "Коммуникация",
+      "digital": "Цифровые услуги",
+      "education": "Образование",
+      "consulting": "Консалтинг"
+    },
+    "payoutHeading": "Настройки выплат",
+    "payoutNoticeTitle": "Выплаты обрабатываются безопасно",
+    "payoutNoticeBody": "Мы не собираем номера банковских карт или налоговые данные в браузере. Выплаты оформляются через токенизированную интеграцию Click/Payme.",
+    "payoutPending": "Интеграция выплат настраивается — будет активирована позже.",
+    "submit": "Отправить профиль",
+    "submitting": "Отправка...",
+    "successToast": "Ваш профиль создан.",
+    "errorToast": "Не удалось отправить профиль. Попробуйте ещё раз.",
+    "finishHeading": "Поздравляем!",
+    "finishBody": "Ваш профиль принят и будет проверен.",
+    "pendingTitle": "На проверке",
+    "pendingBody": "Ваши данные приняты. Активация аккаунта исполнителя пока настраивается; после подтверждения профиль будет активирован.",
+    "goToMyServices": "Перейти к моим услугам"
+  },
+  "myServices": {
+    "heading": "Мои услуги",
+    "signInRequired": "Войдите в систему, чтобы увидеть свои услуги.",
+    "loading": "Загрузка...",
+    "becomeTitle": "Станьте исполнителем!",
+    "becomeSub": "Начните зарабатывать на своих навыках.",
+    "becomeCta": "Начать",
+    "listingCount": "Услуг: {{count}}",
+    "noListingsTitle": "Услуги ещё не добавлены",
+    "noListingsSub": "Добавьте свою первую услугу."
+  },
+  "orders": {
+    "heading": "Заказы",
+    "signInRequired": "Войдите в систему, чтобы увидеть свои заказы.",
+    "loading": "Загрузка...",
+    "emptyTitle": "Пока нет заказов",
+    "emptySub": "Посмотрите услуги и оформите первый заказ!",
+    "browseCta": "Смотреть услуги",
+    "untitled": "Заказ",
+    "pendingPaymentTitle": "Ожидается оплата",
+    "pendingPaymentBody": "Исполнитель свяжется с вами и оформит оплату.",
+    "status": {
+      "pending": "Ожидание",
+      "confirmed": "Подтверждён",
+      "processing": "В работе",
+      "shipped": "В пути",
+      "delivered": "Доставлен",
+      "completed": "Завершён",
+      "cancelled": "Отменён"
+    }
+  }
+}

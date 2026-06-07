@@ -1,5 +1,200 @@
 {
-  "quick_actions": "Quick Actions",
+  "quick_actions": "Quick actions",
   "categories": "Categories",
-  "featured": "Popular Products"
+  "featured": "Popular products",
+  "currency": "so'm",
+  "back": "Back",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "view_all": "View all",
+  "no_reviews": "No reviews yet",
+  "no_reviews_short": "No reviews",
+  "product_count": "{{count}} products",
+  "hero": {
+    "badge": "IMKON Marketplace",
+    "title": "Adaptive equipment marketplace",
+    "subtitle": "Special equipment, technology and daily-life aids for people with disabilities — from verified sellers.",
+    "stat_products": "products",
+    "stat_sellers": "sellers",
+    "stat_verified": "verified",
+    "stat_verified_value": "100%"
+  },
+  "actions": {
+    "catalog": "Product catalog",
+    "sellers": "Sellers",
+    "custom_request": "Custom request",
+    "cart": "Cart",
+    "add_to_cart": "Add to cart",
+    "in_cart": "In cart ({{count}})",
+    "view_product": "View {{name}}",
+    "add_wishlist": "Add {{name}} to wishlist",
+    "remove_wishlist": "Remove {{name}} from wishlist"
+  },
+  "badges": {
+    "featured": "Recommended",
+    "out_of_stock": "Out of stock",
+    "medical": "Medical grade",
+    "prescription": "Prescription required",
+    "warranty": "Warranty: {{count}} mo"
+  },
+  "stock": {
+    "in": "Available",
+    "out": "Out of stock"
+  },
+  "trust": {
+    "heading": "Why shop with us",
+    "verified_title": "Verified sellers",
+    "verified_desc": "Every seller is vetted",
+    "return_title": "14-day returns",
+    "return_desc": "Return it if it does not fit",
+    "delivery_title": "Free delivery",
+    "delivery_desc": "On orders over 500,000 so'm",
+    "advice_title": "Expert advice",
+    "advice_desc": "We help you choose"
+  },
+  "catalog": {
+    "title": "Product catalog",
+    "subtitle": "{{count}} adaptive devices and technologies",
+    "search_placeholder": "Search products...",
+    "search_label": "Search products",
+    "all": "All"
+  },
+  "sellers": {
+    "title": "Verified sellers",
+    "subtitle": "All sellers are vetted and certified"
+  },
+  "seller": {
+    "verified": "Verified seller",
+    "delivery": "Delivery",
+    "warranty": "Warranty: {{count}} mo"
+  },
+  "detail": {
+    "loading": "Loading product...",
+    "specs": "Specifications",
+    "seller": "Seller"
+  },
+  "reviews": {
+    "heading": "Reviews",
+    "empty": "No reviews yet. Be the first to review.",
+    "write": "Write a review",
+    "submit": "Submit review",
+    "submitted": "Review submitted. Thank you!",
+    "count": "{{count}} reviews",
+    "rating_label": "Rating",
+    "rating_required": "Please select a rating",
+    "rating_value": "Rating: {{rating}} out of 5",
+    "stars": "{{count}} stars",
+    "title_label": "Title (optional)",
+    "body_label": "Your review (optional)",
+    "sign_in_to_review": "Sign in to write a review."
+  },
+  "cart": {
+    "title": "Your cart",
+    "loading": "Loading cart...",
+    "empty_title": "Your cart is empty",
+    "empty_msg": "Browse the catalog to add products.",
+    "subtotal": "Subtotal",
+    "delivery": "Delivery",
+    "free_delivery": "Free",
+    "delivery_calculated": "Calculated at checkout",
+    "quantity_for": "Quantity for {{name}}",
+    "decrease": "Decrease quantity",
+    "increase": "Increase quantity",
+    "remove": "Remove",
+    "remove_item": "Remove {{name}} from cart",
+    "remove_confirm_title": "Remove item?",
+    "remove_confirm_msg": "Remove {{name}} from your cart?",
+    "open_with_count": "Open cart, {{count}} items",
+    "count_status": "{{count}} items in cart"
+  },
+  "checkout": {
+    "place_order": "Place order",
+    "order_created": "Order created. We will contact you to confirm.",
+    "payment_pending": "Online payment is not yet available. Your order will be saved as pending and a seller will contact you to arrange payment and delivery."
+  },
+  "orders": {
+    "heading": "My orders",
+    "item_count": "{{count}} items",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled"
+    }
+  },
+  "requests": {
+    "title": "Custom orders",
+    "subtitle": "If standard products do not fit you, request a custom-made one",
+    "new": "Place a new request",
+    "product_name": "Product name",
+    "product_placeholder": "For example: Custom-size wheelchair",
+    "title_error": "Please enter at least 3 characters",
+    "category": "Category",
+    "category_placeholder": "Select a category",
+    "requirements": "Requirements and measurements",
+    "requirements_placeholder": "Describe your requirements in detail: measurements, materials, color and more...",
+    "submit": "Submit request",
+    "submitted": "Request submitted. A specialist will contact you.",
+    "attach_file": "Attach file",
+    "remove_file": "Remove attached file",
+    "file_attached": "File attached",
+    "file_too_large": "File is too large (max 10 MB)",
+    "upload_unavailable": "Attachment upload is currently unavailable. You can still submit the request without a file.",
+    "my_requests": "My requests",
+    "empty_title": "No requests yet",
+    "empty_msg": "Submit a custom request above to get started.",
+    "sign_in_to_view": "Sign in to view your requests.",
+    "process_title": "How it works",
+    "step1": "Fill in and submit the request form",
+    "step2": "A specialist contacts you within 24 hours",
+    "step3": "Measurements and requirements are agreed",
+    "step4": "Price and timeline are confirmed",
+    "step5": "The product is made and delivered",
+    "status": {
+      "pending": "Pending",
+      "reviewing": "Under review",
+      "in_progress": "In progress",
+      "approved": "Approved",
+      "delivered": "Delivered",
+      "rejected": "Declined"
+    }
+  },
+  "empty": {
+    "categories": "No categories available yet.",
+    "products": "No products available yet.",
+    "sellers": "No sellers available yet.",
+    "no_match_title": "No products found",
+    "no_match_msg": "Try a different category or search term.",
+    "clear_filters": "Clear filters"
+  },
+  "errors": {
+    "load_title": "Could not load",
+    "categories": "Failed to load categories.",
+    "products": "Failed to load products.",
+    "product_detail": "Failed to load this product.",
+    "sellers": "Failed to load sellers.",
+    "requests": "Failed to load your requests.",
+    "cart_load": "Failed to load your cart.",
+    "add_to_cart": "Could not add to cart.",
+    "update_cart": "Could not update the cart.",
+    "remove_cart": "Could not remove the item.",
+    "wishlist": "Could not update the wishlist.",
+    "checkout": "Could not place the order.",
+    "request": "Could not submit the request.",
+    "review": "Could not submit the review.",
+    "sign_in_required": "Please sign in to continue."
+  },
+  "toasts": {
+    "added_to_cart": "Added to cart",
+    "removed_from_cart": "Removed from cart",
+    "added_to_wishlist": "Added to wishlist",
+    "removed_from_wishlist": "Removed from wishlist"
+  },
+  "voice": {
+    "catalog": "Product catalog",
+    "sellers": "Sellers",
+    "cart": "Cart"
+  }
 }

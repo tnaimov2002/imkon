@@ -1,5 +1,200 @@
 {
   "quick_actions": "Tez harakatlar",
   "categories": "Kategoriyalar",
-  "featured": "Mashhur mahsulotlar"
+  "featured": "Mashhur mahsulotlar",
+  "currency": "so'm",
+  "back": "Orqaga",
+  "retry": "Qayta urinish",
+  "cancel": "Bekor qilish",
+  "view_all": "Barchasini ko'rish",
+  "no_reviews": "Hali sharhlar yo'q",
+  "no_reviews_short": "Sharh yo'q",
+  "product_count": "{{count}} ta mahsulot",
+  "hero": {
+    "badge": "IMKON Savdo Bozori",
+    "title": "Moslashtirilgan jihozlar bozori",
+    "subtitle": "Nogironlar uchun maxsus jihozlar, texnologiyalar va kundalik hayot yordamchilari — tasdiqlangan sotuvchilardan.",
+    "stat_products": "mahsulot",
+    "stat_sellers": "sotuvchi",
+    "stat_verified": "tasdiqlangan",
+    "stat_verified_value": "100%"
+  },
+  "actions": {
+    "catalog": "Mahsulotlar katalogi",
+    "sellers": "Sotuvchilar",
+    "custom_request": "Maxsus buyurtma",
+    "cart": "Savat",
+    "add_to_cart": "Savatga",
+    "in_cart": "Savatda ({{count}})",
+    "view_product": "{{name}} ni ko'rish",
+    "add_wishlist": "{{name}} ni saralanganlarga qo'shish",
+    "remove_wishlist": "{{name}} ni saralanganlardan olib tashlash"
+  },
+  "badges": {
+    "featured": "Tavsiya",
+    "out_of_stock": "Mavjud emas",
+    "medical": "Tibbiy daraja",
+    "prescription": "Retsept talab qilinadi",
+    "warranty": "Kafolat: {{count}} oy"
+  },
+  "stock": {
+    "in": "Mavjud",
+    "out": "Tugagan"
+  },
+  "trust": {
+    "heading": "Nega biz bilan xarid qilish kerak",
+    "verified_title": "Tasdiqlangan sotuvchilar",
+    "verified_desc": "Barcha sotuvchilar tekshirilgan",
+    "return_title": "14 kunlik qaytarish",
+    "return_desc": "Moslashmasa qaytarishingiz mumkin",
+    "delivery_title": "Bepul yetkazib berish",
+    "delivery_desc": "500 000 so'mdan ortiq buyurtmalarga",
+    "advice_title": "Mutaxassis maslahati",
+    "advice_desc": "Tanlashda yordam beramiz"
+  },
+  "catalog": {
+    "title": "Mahsulotlar katalogi",
+    "subtitle": "{{count}} ta moslashtirilgan jihoz va texnologiya",
+    "search_placeholder": "Mahsulot qidirish...",
+    "search_label": "Mahsulot qidirish",
+    "all": "Barchasi"
+  },
+  "sellers": {
+    "title": "Tasdiqlangan sotuvchilar",
+    "subtitle": "Barcha sotuvchilar tekshirilgan va sertifikatlangan"
+  },
+  "seller": {
+    "verified": "Tasdiqlangan sotuvchi",
+    "delivery": "Yetkazib berish",
+    "warranty": "Kafolat: {{count}} oy"
+  },
+  "detail": {
+    "loading": "Mahsulot yuklanmoqda...",
+    "specs": "Texnik xususiyatlar",
+    "seller": "Sotuvchi"
+  },
+  "reviews": {
+    "heading": "Sharhlar",
+    "empty": "Hali sharhlar yo'q. Birinchi bo'lib sharh qoldiring.",
+    "write": "Sharh yozish",
+    "submit": "Sharh yuborish",
+    "submitted": "Sharh yuborildi. Rahmat!",
+    "count": "{{count}} ta sharh",
+    "rating_label": "Baho",
+    "rating_required": "Iltimos, baho tanlang",
+    "rating_value": "Baho: 5 dan {{rating}}",
+    "stars": "{{count}} yulduz",
+    "title_label": "Sarlavha (ixtiyoriy)",
+    "body_label": "Sizning sharhingiz (ixtiyoriy)",
+    "sign_in_to_review": "Sharh yozish uchun tizimga kiring."
+  },
+  "cart": {
+    "title": "Sizning savatingiz",
+    "loading": "Savat yuklanmoqda...",
+    "empty_title": "Savat bo'sh",
+    "empty_msg": "Mahsulot qo'shish uchun katalogni ko'ring.",
+    "subtotal": "Jami",
+    "delivery": "Yetkazib berish",
+    "free_delivery": "Bepul",
+    "delivery_calculated": "Rasmiylashtirishda hisoblanadi",
+    "quantity_for": "{{name}} miqdori",
+    "decrease": "Miqdorni kamaytirish",
+    "increase": "Miqdorni oshirish",
+    "remove": "Olib tashlash",
+    "remove_item": "{{name}} ni savatdan olib tashlash",
+    "remove_confirm_title": "Mahsulot olib tashlansinmi?",
+    "remove_confirm_msg": "{{name}} savatdan olib tashlansinmi?",
+    "open_with_count": "Savatni ochish, {{count}} ta mahsulot",
+    "count_status": "Savatda {{count}} ta mahsulot"
+  },
+  "checkout": {
+    "place_order": "Buyurtma berish",
+    "order_created": "Buyurtma yaratildi. Tasdiqlash uchun siz bilan bog'lanamiz.",
+    "payment_pending": "Onlayn to'lov hali mavjud emas. Buyurtmangiz kutilmoqda holatida saqlanadi va sotuvchi to'lov hamda yetkazib berishni kelishish uchun siz bilan bog'lanadi."
+  },
+  "orders": {
+    "heading": "Mening buyurtmalarim",
+    "item_count": "{{count}} ta mahsulot",
+    "status": {
+      "pending": "Kutilmoqda",
+      "confirmed": "Tasdiqlangan",
+      "processing": "Tayyorlanmoqda",
+      "shipped": "Jo'natilgan",
+      "delivered": "Yetkazib berilgan",
+      "cancelled": "Bekor qilingan"
+    }
+  },
+  "requests": {
+    "title": "Maxsus buyurtmalar",
+    "subtitle": "Standart mahsulotlar sizga mos kelmasa, individual buyurtma bering",
+    "new": "Yangi buyurtma berish",
+    "product_name": "Mahsulot nomi",
+    "product_placeholder": "Masalan: Maxsus o'lchamli aravachasi",
+    "title_error": "Kamida 3 ta belgi kiriting",
+    "category": "Kategoriya",
+    "category_placeholder": "Kategoriya tanlang",
+    "requirements": "Maxsus talablar va o'lchamlar",
+    "requirements_placeholder": "Sizning maxsus talablaringizni batafsil yozing: o'lchamlar, materiallar, rangi va boshqa...",
+    "submit": "Buyurtma yuborish",
+    "submitted": "Buyurtma yuborildi. Mutaxassis siz bilan bog'lanadi.",
+    "attach_file": "Fayl biriktirish",
+    "remove_file": "Biriktirilgan faylni olib tashlash",
+    "file_attached": "Fayl biriktirildi",
+    "file_too_large": "Fayl juda katta (eng ko'pi 10 MB)",
+    "upload_unavailable": "Fayl yuklash hozircha mavjud emas. Buyurtmani faylsiz ham yuborishingiz mumkin.",
+    "my_requests": "Mening buyurtmalarim",
+    "empty_title": "Hali buyurtmalar yo'q",
+    "empty_msg": "Boshlash uchun yuqorida maxsus buyurtma bering.",
+    "sign_in_to_view": "Buyurtmalaringizni ko'rish uchun tizimga kiring.",
+    "process_title": "Buyurtma jarayoni",
+    "step1": "Buyurtma formasi to'ldiriladi va yuboriladi",
+    "step2": "Mutaxassis 24 soat ichida bog'lanadi",
+    "step3": "O'lchamlar va talablar kelishiladi",
+    "step4": "Narx va muddat tasdiqlanadi",
+    "step5": "Mahsulot tayyorlanadi va yetkazib beriladi",
+    "status": {
+      "pending": "Kutilmoqda",
+      "reviewing": "Ko'rib chiqilmoqda",
+      "in_progress": "Tayyorlanmoqda",
+      "approved": "Tasdiqlangan",
+      "delivered": "Yetkazib berilgan",
+      "rejected": "Rad etilgan"
+    }
+  },
+  "empty": {
+    "categories": "Hali kategoriyalar mavjud emas.",
+    "products": "Hali mahsulotlar mavjud emas.",
+    "sellers": "Hali sotuvchilar mavjud emas.",
+    "no_match_title": "Mahsulot topilmadi",
+    "no_match_msg": "Boshqa kategoriya yoki qidiruv so'zini sinab ko'ring.",
+    "clear_filters": "Filtrlarni tozalash"
+  },
+  "errors": {
+    "load_title": "Yuklab bo'lmadi",
+    "categories": "Kategoriyalarni yuklab bo'lmadi.",
+    "products": "Mahsulotlarni yuklab bo'lmadi.",
+    "product_detail": "Bu mahsulotni yuklab bo'lmadi.",
+    "sellers": "Sotuvchilarni yuklab bo'lmadi.",
+    "requests": "Buyurtmalaringizni yuklab bo'lmadi.",
+    "cart_load": "Savatni yuklab bo'lmadi.",
+    "add_to_cart": "Savatga qo'shib bo'lmadi.",
+    "update_cart": "Savatni yangilab bo'lmadi.",
+    "remove_cart": "Mahsulotni olib tashlab bo'lmadi.",
+    "wishlist": "Saralanganlarni yangilab bo'lmadi.",
+    "checkout": "Buyurtma berib bo'lmadi.",
+    "request": "Buyurtmani yuborib bo'lmadi.",
+    "review": "Sharhni yuborib bo'lmadi.",
+    "sign_in_required": "Davom etish uchun tizimga kiring."
+  },
+  "toasts": {
+    "added_to_cart": "Savatga qo'shildi",
+    "removed_from_cart": "Savatdan olib tashlandi",
+    "added_to_wishlist": "Saralanganlarga qo'shildi",
+    "removed_from_wishlist": "Saralanganlardan olib tashlandi"
+  },
+  "voice": {
+    "catalog": "Mahsulotlar katalogi",
+    "sellers": "Sotuvchilar",
+    "cart": "Savat"
+  }
 }

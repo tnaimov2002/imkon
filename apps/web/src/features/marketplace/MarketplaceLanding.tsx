@@ -1,128 +1,271 @@
 /**
- * MarketplaceLanding — Adaptive equipment marketplace landing
+ * MarketplaceLanding — Adaptive equipment marketplace landing.
+ * Categories, featured products and hero stats come from the live marketplace
+ * views (mk_categories / mk_products); nothing is hardcoded.
  */
-import { ShoppingCart, Store, Package, MessageSquare, ChevronRight, Star, TrendingUp, Shield } from 'lucide-react';
+import { useEffect, useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ShoppingCart, Store, Package, ChevronRight, Star, TrendingUp, Shield } from 'lucide-react';
+import * as api from './marketplaceApi';
+import type { Category, Product } from './marketplaceApi';
+import { localeFor, formatPrice, hasRating, productGlyph, gradientFor } from './format';
+import { ProductSkeletonGrid, MarketError, MarketEmpty } from './MarketState';
 
 interface Props {
   onGoCatalog: () => void;
   onGoSellers: () => void;
   onGoRequests: () => void;
+  onGoCart: () => void;
+  onOpenCategory: (categoryId: string) => void;
+  onOpenProduct: (productId: string) => void;
 }
 
-const CATEGORIES = [
-  { emoji: '🦽', name: "Aravachalar", count: 45 },
-  { emoji: '🦯', name: "Ko'rish yordamchilari", count: 28 },
-  { emoji: '🦻', name: "Eshitish jihozlari", count: 32 },
-  { emoji: '🦿', name: "Protezlar", count: 18 },
-  { emoji: '🏠', name: "Uy jihozlari", count: 56 },
-  { emoji: '🚗', name: "Transport moslamalari", count: 15 },
-  { emoji: '💻', name: "Texnologiya", count: 42 },
-  { emoji: '🎮', name: "O'yin va dam olish", count: 24 },
-  { emoji: '🏋️', name: "Sport jihozlari", count: 35 },
-  { emoji: '📱', name: "Mobil ilovalar", count: 20 },
-];
+export function MarketplaceLanding({
+  onGoCatalog,
+  onGoSellers,
+  onGoRequests,
+  onGoCart,
+  onOpenCategory,
+  onOpenProduct,
+}: Props) {
+  const { t, i18n } = useTranslation('marketplace');
+  const locale = localeFor(i18n.language);
 
-const FEATURED = [
-  { emoji: '🦽', name: "Elektr aravachasi — Freedom X1", price: "12 500 000", rating: 4.9, seller: "MedTech UZ", hot: true, gradient: 'linear-gradient(135deg, #b45309, #f59e0b)' },
-  { emoji: '🦻', name: "Bluetooth eshitish apparati", price: "3 200 000", rating: 4.7, seller: "AudioCare", hot: false, gradient: 'linear-gradient(135deg, #6366f1, #8b5cf6)' },
-  { emoji: '🦯', name: "Aqlli oq tayoq — SmartCane", price: "1 800 000", rating: 4.8, seller: "VisionTech", hot: true, gradient: 'linear-gradient(135deg, #059669, #10b981)' },
-  { emoji: '💺', name: "Ergonomik o'rindiq — ComfortPro", price: "4 500 000", rating: 4.6, seller: "Comfort Home", hot: false, gradient: 'linear-gradient(135deg, #dc2626, #f43f5e)' },
-];
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [featured, setFeatured] = useState<Product[]>([]);
+  const [sellerCount, setSellerCount] = useState<number | null>(null);
+  const [productTotal, setProductTotal] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-export function MarketplaceLanding({ onGoCatalog, onGoSellers, onGoRequests }: Props) {
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const [cats, feat, allProducts, sellers] = await Promise.all([
+        api.listCategories(),
+        api.listProducts({ featuredOnly: true, limit: 4 }),
+        api.listProducts({}),
+        api.listSellers(),
+      ]);
+      setCategories(cats);
+      setFeatured(feat.length > 0 ? feat : allProducts.slice(0, 4));
+      setProductTotal(allProducts.length);
+      setSellerCount(sellers.length);
+    } catch {
+      setError(true);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const catSlug = useCallback(
+    (categoryId: string | null): string | null => {
+      if (!categoryId) return null;
+      return categories.find((c) => c.id === categoryId)?.slug ?? null;
+    },
+    [categories],
+  );
+
+  const quickActions = [
+    { key: 'catalog', emoji: '🛒', label: t('actions.catalog'), handler: onGoCatalog },
+    { key: 'sellers', emoji: '🏪', label: t('actions.sellers'), handler: onGoSellers },
+    { key: 'requests', emoji: '📝', label: t('actions.custom_request'), handler: onGoRequests },
+    { key: 'cart', emoji: '🧺', label: t('actions.cart'), handler: onGoCart },
+  ];
+
   return (
     <div>
       {/* Hero */}
-      <div className="mk-hero" role="banner">
-        <div className="mk-hero-badge"><ShoppingCart size={14} /> IMKON Savdo Bozori</div>
-        <h1 className="mk-hero-title">Moslashtirilgan jihozlar bozori 🛒</h1>
-        <p className="mk-hero-sub">
-          Nogironlar uchun maxsus jihozlar, texnologiyalar va kundalik hayot yordamchilari — tasdiqlangan sotuvchilardan.
-        </p>
-        <div className="mk-hero-stats">
-          <div className="mk-hero-stat"><Package size={16} /> <div><strong>300+</strong> mahsulot</div></div>
-          <div className="mk-hero-stat"><Store size={16} /> <div><strong>25</strong> sotuvchi</div></div>
-          <div className="mk-hero-stat"><Shield size={16} /> <div><strong>100%</strong> tasdiqlangan</div></div>
+      <section className="mk-hero" aria-labelledby="mk-hero-title">
+        <div className="mk-hero-badge">
+          <ShoppingCart size={14} aria-hidden="true" /> {t('hero.badge')}
         </div>
-      </div>
+        <h1 className="mk-hero-title" id="mk-hero-title">
+          {t('hero.title')} 🛒
+        </h1>
+        <p className="mk-hero-sub">{t('hero.subtitle')}</p>
+        <div className="mk-hero-stats">
+          <div className="mk-hero-stat">
+            <Package size={16} aria-hidden="true" />{' '}
+            <div>
+              <strong>{productTotal ?? '—'}</strong> {t('hero.stat_products')}
+            </div>
+          </div>
+          <div className="mk-hero-stat">
+            <Store size={16} aria-hidden="true" />{' '}
+            <div>
+              <strong>{sellerCount ?? '—'}</strong> {t('hero.stat_sellers')}
+            </div>
+          </div>
+          <div className="mk-hero-stat">
+            <Shield size={16} aria-hidden="true" />{' '}
+            <div>
+              <strong>{t('hero.stat_verified_value')}</strong> {t('hero.stat_verified')}
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* Quick Actions */}
-      <div className="mk-section">
+      <section className="mk-section" aria-label={t('quick_actions')}>
         <div className="mk-cat-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))' }}>
-          {[
-            { key: 'catalog', emoji: '🛒', label: "Mahsulotlar katalogi", handler: onGoCatalog },
-            { key: 'sellers', emoji: '🏪', label: "Sotuvchilar", handler: onGoSellers },
-            { key: 'requests', emoji: '📝', label: "Maxsus buyurtma", handler: onGoRequests },
-          ].map(a => (
-            <button key={a.key} className="mk-cat-card" onClick={a.handler} aria-label={a.label}>
-              <div className="mk-cat-emoji">{a.emoji}</div>
+          {quickActions.map((a) => (
+            <button key={a.key} type="button" className="mk-cat-card" onClick={a.handler}>
+              <div className="mk-cat-emoji" aria-hidden="true">
+                {a.emoji}
+              </div>
               <div className="mk-cat-name">{a.label}</div>
-              <ChevronRight size={14} style={{ margin: '0.25rem auto 0', color: '#9ca3af' }} />
+              <ChevronRight size={14} aria-hidden="true" style={{ margin: '0.25rem auto 0', color: '#9ca3af' }} />
             </button>
           ))}
         </div>
-      </div>
+      </section>
 
       {/* Categories */}
-      <div className="mk-section">
+      <section className="mk-section" aria-labelledby="mk-cat-heading">
         <div className="mk-section-header">
-          <h2 className="mk-section-title">📂 Kategoriyalar</h2>
-          <button className="mk-section-link" onClick={onGoCatalog}>Barchasini ko'rish →</button>
+          <h2 className="mk-section-title" id="mk-cat-heading">
+            📂 {t('categories')}
+          </h2>
+          <button type="button" className="mk-section-link" onClick={onGoCatalog}>
+            {t('view_all')} →
+          </button>
         </div>
-        <div className="mk-cat-grid">
-          {CATEGORIES.map(c => (
-            <button key={c.name} className="mk-cat-card" onClick={onGoCatalog} aria-label={c.name}>
-              <div className="mk-cat-emoji">{c.emoji}</div>
-              <div className="mk-cat-name">{c.name}</div>
-              <div className="mk-cat-count">{c.count} mahsulot</div>
-            </button>
-          ))}
-        </div>
-      </div>
+        {loading ? (
+          <div className="mk-cat-grid" aria-hidden="true">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <div key={i} className="mk-cat-card mk-skel-card">
+                <div className="mk-skel mk-skel-line" style={{ width: '60%', margin: '0 auto' }} />
+              </div>
+            ))}
+          </div>
+        ) : error ? (
+          <MarketError
+            title={t('errors.load_title')}
+            message={t('errors.categories')}
+            retryLabel={t('retry')}
+            onRetry={load}
+          />
+        ) : categories.length === 0 ? (
+          <MarketEmpty title={t('empty.categories')} />
+        ) : (
+          <div className="mk-cat-grid">
+            {categories.map((c) => {
+              const name = api.localize(c.name, i18n.language);
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  className="mk-cat-card"
+                  onClick={() => onOpenCategory(c.id)}
+                >
+                  <div className="mk-cat-emoji" aria-hidden="true">
+                    {c.emoji ?? '📦'}
+                  </div>
+                  <div className="mk-cat-name">{name}</div>
+                  {typeof c.product_count === 'number' && (
+                    <div className="mk-cat-count">
+                      {t('product_count', { count: c.product_count })}
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {/* Featured Products */}
-      <div className="mk-section">
+      <section className="mk-section" aria-labelledby="mk-feat-heading">
         <div className="mk-section-header">
-          <h2 className="mk-section-title">
-            <TrendingUp size={18} style={{ display: 'inline', verticalAlign: '-3px', color: '#f59e0b', marginRight: '0.4rem' }} />
-            Mashhur mahsulotlar
+          <h2 className="mk-section-title" id="mk-feat-heading">
+            <TrendingUp
+              size={18}
+              aria-hidden="true"
+              style={{ display: 'inline', verticalAlign: '-3px', color: '#f59e0b', marginRight: '0.4rem' }}
+            />
+            {t('featured')}
           </h2>
         </div>
-        <div className="mk-product-grid">
-          {FEATURED.map(p => (
-            <div key={p.name} className="mk-product-card" tabIndex={0} role="article" aria-label={p.name}>
-              <div className="mk-product-img" style={{ background: p.gradient }}>
-                <span>{p.emoji}</span>
-                {p.hot && <span className="mk-price-tag">🔥 Mashhur</span>}
-              </div>
-              <div className="mk-product-body">
-                <div className="mk-product-title">{p.name}</div>
-                <div className="mk-product-seller">{p.seller}</div>
-                <div className="mk-product-meta">
-                  <span className="mk-product-price">{p.price} so'm</span>
-                  <span className="mk-product-rating"><Star size={13} fill="#f59e0b" /> {p.rating}</span>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+        {loading ? (
+          <ProductSkeletonGrid count={4} />
+        ) : error ? (
+          <MarketError
+            title={t('errors.load_title')}
+            message={t('errors.products')}
+            retryLabel={t('retry')}
+            onRetry={load}
+          />
+        ) : featured.length === 0 ? (
+          <MarketEmpty title={t('empty.products')} action={{ label: t('actions.catalog'), onClick: onGoCatalog }} />
+        ) : (
+          <div className="mk-product-grid">
+            {featured.map((p) => {
+              const name = api.localize(p.name, i18n.language);
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="mk-product-card mk-product-card-btn"
+                  onClick={() => onOpenProduct(p.id)}
+                  aria-label={t('actions.view_product', { name })}
+                >
+                  <div className="mk-product-img" style={{ background: gradientFor(p.slug) }}>
+                    <span aria-hidden="true">{productGlyph(catSlug(p.category_id))}</span>
+                    {p.featured && (
+                      <span className="mk-price-tag">⭐ {t('badges.featured')}</span>
+                    )}
+                  </div>
+                  <div className="mk-product-body">
+                    <div className="mk-product-title">{name}</div>
+                    <div className="mk-product-meta">
+                      <span className="mk-product-price">
+                        {formatPrice(p.price_discounted ?? p.price_uzs, locale)} {t('currency')}
+                      </span>
+                      {hasRating(p.rating) ? (
+                        <span className="mk-product-rating">
+                          <Star size={13} fill="#f59e0b" aria-hidden="true" /> {p.rating!.toFixed(1)}
+                        </span>
+                      ) : (
+                        <span className="mk-no-reviews">{t('no_reviews_short')}</span>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       {/* Trust Badges */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}>
+      <section
+        aria-label={t('trust.heading')}
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '2rem' }}
+      >
         {[
-          { emoji: '✅', title: 'Tasdiqlangan sotuvchilar', desc: "Barcha sotuvchilar tekshirilgan" },
-          { emoji: '🔄', title: "14 kunlik qaytarish", desc: "Moslashmasa qaytarishingiz mumkin" },
-          { emoji: '🚚', title: "Bepul yetkazib berish", desc: "500 000 so'mdan ortiq buyurtmalarga" },
-          { emoji: '💬', title: "Mutaxassis maslahati", desc: "Tanlashda yordam beramiz" },
-        ].map(b => (
-          <div key={b.title} style={{ background: 'white', borderRadius: '14px', padding: '1.25rem', border: '1.5px solid #f3f4f6', textAlign: 'center' }}>
-            <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{b.emoji}</div>
+          { emoji: '✅', title: t('trust.verified_title'), desc: t('trust.verified_desc') },
+          { emoji: '🔄', title: t('trust.return_title'), desc: t('trust.return_desc') },
+          { emoji: '🚚', title: t('trust.delivery_title'), desc: t('trust.delivery_desc') },
+          { emoji: '💬', title: t('trust.advice_title'), desc: t('trust.advice_desc') },
+        ].map((b) => (
+          <div
+            key={b.title}
+            style={{ background: 'white', borderRadius: '14px', padding: '1.25rem', border: '1.5px solid #f3f4f6', textAlign: 'center' }}
+          >
+            <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }} aria-hidden="true">
+              {b.emoji}
+            </div>
             <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#111827', marginBottom: '0.2rem' }}>{b.title}</div>
             <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{b.desc}</div>
           </div>
         ))}
-      </div>
+      </section>
     </div>
   );
 }

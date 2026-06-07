@@ -1,1 +1,225 @@
-{ "dashboard": "Панель Enterprise", "whitelabel": "Белая метка", "compliance": "Соответствие", "api": "Управление API" }
+{
+  "nav": {
+    "dashboard": "Корпоративная панель",
+    "whitelabel": "White-label",
+    "compliance": "Соответствие",
+    "api": "Управление API",
+    "back": "Назад"
+  },
+  "landing": {
+    "badge": "IMKON Enterprise",
+    "title": "Инклюзивность корпоративного уровня",
+    "subtitle": "Разверните платформу IMKON под своим брендом. White-label решение для государственных учреждений, университетов и крупных компаний.",
+    "openDashboard": "Корпоративная панель",
+    "openWhiteLabel": "White-label",
+    "featuresTitle": "Корпоративные возможности",
+    "features": {
+      "dashboard": "Управление пользователями, модулями и аналитикой",
+      "whitelabel": "Настройка брендинга, домена, логотипа и цветовой схемы",
+      "compliance": "Отслеживание соответствия требованиям доступности",
+      "api": "Ключи REST API, ограничение запросов и вебхуки"
+    },
+    "plansTitle": "Тарифы",
+    "plans": {
+      "government": { "name": "Государство", "desc": "Для государственных учреждений", "price": "Индивидуальная цена" },
+      "university": { "name": "Университеты", "desc": "Образовательные учреждения", "price": "$2,000/мес" },
+      "enterprise": { "name": "Корпорация", "desc": "1000+ сотрудников", "price": "$5,000/мес" }
+    },
+    "plansNote": "Цены ориентировочные; для точного предложения свяжитесь с отделом продаж."
+  },
+  "common": {
+    "loading": "Загрузка…",
+    "retry": "Повторить",
+    "cancel": "Отмена",
+    "save": "Сохранить",
+    "create": "Создать",
+    "delete": "Удалить",
+    "close": "Закрыть",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "active": "Активен",
+    "inactive": "Неактивен",
+    "errorTitle": "Произошла ошибка",
+    "backendMissing": "Данные этого раздела пока недоступны — подключение к серверу настраивается.",
+    "noTenantTitle": "Пока нет арендаторов",
+    "noTenantDesc": "Создайте своего первого арендатора, чтобы начать.",
+    "selectTenant": "Выберите арендатора",
+    "createFirstTenant": "Создать первого арендатора"
+  },
+  "dashboard": {
+    "title": "Корпоративная панель управления",
+    "stats": {
+      "users": "Пользователи",
+      "modules": "Активные модули",
+      "tenants": "Арендаторы",
+      "activeTenants": "Активные арендаторы"
+    },
+    "tenantsTitle": "Арендаторы",
+    "usersLabel": "пользователей",
+    "modulesLabel": "модулей",
+    "statusActive": "Активен",
+    "statusInactive": "Пробный",
+    "newTenant": "Новый арендатор",
+    "loadError": "Не удалось загрузить арендаторов.",
+    "announce": {
+      "loaded": "Панель управления загружена",
+      "empty": "Пока нет арендаторов"
+    }
+  },
+  "createTenant": {
+    "title": "Создать нового арендатора",
+    "description": "Введите основные данные для нового white-label арендатора.",
+    "name": "Название организации",
+    "namePlaceholder": "Например: Министерство труда",
+    "slug": "Slug (идентификатор адреса)",
+    "slugPlaceholder": "ministerstvo-truda",
+    "slugHelp": "Только строчные буквы, цифры и дефис.",
+    "domain": "Домен (необязательно)",
+    "domainPlaceholder": "inclusive.mehnat.uz",
+    "plan": "Тариф",
+    "plans": {
+      "standard": "Стандарт",
+      "government": "Государство",
+      "university": "Университет",
+      "enterprise": "Корпорация"
+    },
+    "submit": "Создать арендатора",
+    "creating": "Создание…",
+    "success": "Арендатор успешно создан.",
+    "error": "Не удалось создать арендатора."
+  },
+  "whitelabel": {
+    "title": "Настройка White-label",
+    "brandingTitle": "Брендинг",
+    "platformName": "Название платформы",
+    "domain": "Домен",
+    "logoUrl": "URL логотипа",
+    "colorsTitle": "Цветовая схема",
+    "colors": {
+      "primary": "Основной",
+      "secondary": "Вторичный",
+      "accent": "Акцент",
+      "background": "Фон"
+    },
+    "modulesTitle": "Выбор модулей",
+    "modulesHelp": "Отметьте модули, включённые для этого арендатора.",
+    "save": "Сохранить и развернуть",
+    "saving": "Сохранение…",
+    "success": "Настройки white-label сохранены.",
+    "error": "Не удалось сохранить настройки.",
+    "loadError": "Не удалось загрузить настройки арендатора.",
+    "announce": {
+      "loaded": "Настройки white-label загружены"
+    }
+  },
+  "modules": {
+    "education": "Образование",
+    "employment": "Работа",
+    "health": "Здоровье",
+    "sports": "Спорт",
+    "culture": "Культура",
+    "documents": "Помощник по документам",
+    "digital-twin": "Цифровой двойник",
+    "business": "Бизнес-портал"
+  },
+  "api": {
+    "title": "Управление API",
+    "keysTitle": "Ключи API",
+    "noKeys": "Пока нет ключей API.",
+    "newKey": "Создать новый ключ",
+    "created": "Создан",
+    "revoke": "Отозвать",
+    "revoked": "Отозван",
+    "delete": "Удалить",
+    "loadError": "Не удалось загрузить ключи API.",
+    "webhooksTitle": "Вебхуки",
+    "noWebhooks": "Пока нет вебхуков.",
+    "newWebhook": "Новый вебхук",
+    "webhooksLoadError": "Не удалось загрузить вебхуки.",
+    "usageTitle": "Статистика использования",
+    "usagePendingTitle": "Телеметрия ещё не подключена",
+    "usagePendingDesc": "Реальная статистика запросов появится после подключения телеметрии API-шлюза. Ложные показатели не отображаются.",
+    "create": {
+      "title": "Создать новый ключ API",
+      "description": "Укажите название и среду ключа. Полный секретный ключ будет показан только один раз.",
+      "name": "Название ключа",
+      "namePlaceholder": "Например: Production server",
+      "environment": "Среда",
+      "environments": {
+        "production": "Production",
+        "staging": "Staging",
+        "development": "Development"
+      },
+      "submit": "Создать ключ",
+      "creating": "Создание…",
+      "error": "Не удалось создать ключ."
+    },
+    "reveal": {
+      "title": "Ключ API создан",
+      "warning": "Скопируйте этот секретный ключ сейчас. Он показывается только один раз и больше не будет отображён.",
+      "copyButton": "Скопировать ключ",
+      "copied": "Ключ скопирован в буфер обмена",
+      "done": "Я сохранил — закрыть"
+    },
+    "revokeDialog": {
+      "title": "Отозвать ключ",
+      "description": "Ключ «{{name}}» будет отозван, и запросы с ним будут отклоняться. Это действие необратимо.",
+      "confirm": "Да, отозвать"
+    },
+    "deleteDialog": {
+      "title": "Удалить ключ",
+      "description": "Ключ «{{name}}» будет удалён навсегда. Это действие необратимо.",
+      "confirm": "Да, удалить"
+    },
+    "revokeSuccess": "Ключ отозван.",
+    "deleteSuccess": "Ключ удалён.",
+    "createWebhook": {
+      "title": "Добавить новый вебхук",
+      "description": "Укажите URL, на который будут отправляться события.",
+      "url": "URL вебхука",
+      "urlPlaceholder": "https://example.uz/api/webhook",
+      "events": "События",
+      "eventsHelp": "Выберите хотя бы одно событие.",
+      "submit": "Добавить вебхук",
+      "creating": "Добавление…",
+      "error": "Не удалось добавить вебхук.",
+      "success": "Вебхук добавлен."
+    },
+    "events": {
+      "user.created": "Пользователь создан",
+      "form.submitted": "Форма отправлена",
+      "training.completed": "Обучение завершено",
+      "application.updated": "Заявка обновлена"
+    },
+    "webhookToggleSuccess": "Состояние вебхука обновлено.",
+    "webhookDeleteDialog": {
+      "title": "Удалить вебхук",
+      "description": "Вебхук «{{url}}» будет удалён. Это действие необратимо.",
+      "confirm": "Да, удалить"
+    },
+    "webhookDeleteSuccess": "Вебхук удалён."
+  },
+  "compliance": {
+    "title": "Отчёт о соответствии",
+    "scoreLabel": "Балл соответствия",
+    "rating": {
+      "excellent": "Отлично",
+      "good": "Хорошо",
+      "fair": "Удовлетворительно",
+      "poor": "Низко"
+    },
+    "categoriesTitle": "Анализ по категориям",
+    "recommendationsTitle": "Рекомендации",
+    "noReportTitle": "Пока нет отчёта о соответствии",
+    "noReportDesc": "Для этого арендатора отчёт о соответствии ещё не создан. Ложные баллы не отображаются.",
+    "loadError": "Не удалось загрузить отчёт о соответствии.",
+    "reportDate": "Дата отчёта",
+    "download": "Скачать отчёт (PDF)",
+    "downloadDisabledReason": "Для скачивания нужен существующий отчёт.",
+    "downloadStarted": "Окно печати отчёта открыто.",
+    "printTitle": "Отчёт о соответствии",
+    "announce": {
+      "loaded": "Отчёт о соответствии загружен"
+    }
+  }
+}

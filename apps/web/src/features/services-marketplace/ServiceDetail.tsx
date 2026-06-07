@@ -1,67 +1,319 @@
-import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-interface Props { onBack: () => void; }
-export function ServiceDetail({ onBack }: Props) {
-  const [tab, setTab] = useState(0);
-  const tabs = ['Xizmat', 'Narxlar', 'Sharhlar', 'Portfolio', 'FAQ'];
-  return (<div><button className="mkt-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-    <div style={{ background: 'var(--mkt-gradient-hero)', borderRadius: '20px', padding: '2rem', color: 'white', marginBottom: '1.5rem' }}>
-      <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '0.75rem' }}>
-        <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem' }}>🎨</div>
-        <div><div style={{ fontWeight: 800, fontSize: '1.3rem' }}>Professional logo dizayn</div><div style={{ fontSize: '0.82rem', opacity: 0.9 }}>Kamola Davlatova · ⭐ Top Seller</div></div>
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { ArrowLeft, ShoppingCart, Star, CheckCircle2 } from 'lucide-react';
+import { Dialog, Tabs } from '@/components/ui';
+import { useAuth } from '@/features/auth/AuthProvider';
+import {
+  fetchListing,
+  fetchProvider,
+  fetchReviews,
+  placeOrder,
+  pickLocale,
+  type ServiceListing,
+  type ServiceProvider,
+  type ServiceReview,
+} from './servicesMarketplaceApi';
+import { formatRating, formatUzs } from './format';
+
+interface Props {
+  listingId: string | null;
+  onBack: () => void;
+  onGoOrders: () => void;
+}
+
+interface PendingTier {
+  label: string;
+  price: number;
+}
+
+export function ServiceDetail({ listingId, onBack, onGoOrders }: Props) {
+  const { t, i18n } = useTranslation('services-marketplace');
+  const lang = i18n.language;
+  const { user } = useAuth();
+
+  const [listing, setListing] = useState<ServiceListing | null>(null);
+  const [provider, setProvider] = useState<ServiceProvider | null>(null);
+  const [reviews, setReviews] = useState<ServiceReview[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [confirmTier, setConfirmTier] = useState<PendingTier | null>(null);
+  const [placing, setPlacing] = useState(false);
+
+  const load = useCallback(async () => {
+    if (!listingId) {
+      setError(t('detail.missingId'));
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const row = await fetchListing(listingId);
+      if (!row) {
+        setError(t('detail.notFound'));
+        setListing(null);
+        return;
+      }
+      setListing(row);
+      const [prov, revs] = await Promise.all([
+        row.seller_id ? fetchProvider(row.seller_id) : Promise.resolve(null),
+        fetchReviews(row.id),
+      ]);
+      setProvider(prov);
+      setReviews(revs);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('errors.generic'));
+    } finally {
+      setLoading(false);
+    }
+  }, [listingId, t]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const requestOrder = useCallback(
+    (tier: PendingTier) => {
+      if (!user) {
+        toast.error(t('order.signInRequired'));
+        return;
+      }
+      setConfirmTier(tier);
+    },
+    [user, t],
+  );
+
+  const confirmOrder = useCallback(async () => {
+    if (!user || !listing || !confirmTier) return;
+    setPlacing(true);
+    try {
+      await placeOrder(user.id, {
+        listing_id: listing.id,
+        seller_id: listing.seller_id ?? null,
+        title: `${pickLocale(listing.name, lang)} — ${confirmTier.label}`,
+        tier: confirmTier.label,
+        unit_price_uzs: confirmTier.price,
+        quantity: 1,
+      });
+      setConfirmTier(null);
+      toast.success(t('order.successToast'));
+      onGoOrders();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('order.errorToast'));
+    } finally {
+      setPlacing(false);
+    }
+  }, [user, listing, confirmTier, lang, t, onGoOrders]);
+
+  if (loading) {
+    return (
+      <div>
+        <button className="mkt-back" type="button" onClick={onBack}>
+          <ArrowLeft size={16} aria-hidden="true" /> {t('actions.back')}
+        </button>
+        <div className="mkt-skeleton" style={{ height: 170, marginBottom: '1rem' }} aria-hidden="true" />
+        <div className="mkt-skeleton" style={{ height: 220 }} aria-hidden="true" />
+        <span className="mkt-sr-only" role="status">{t('detail.loading')}</span>
       </div>
-      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', fontSize: '0.82rem', marginBottom: '0.75rem' }}>
-        <span>★ 4.9 (87 sharh)</span> · <span>📦 87 buyurtma</span> · <span>⏱ 3 kun</span> · <span>🔄 2 qayta ishlash</span>
+    );
+  }
+
+  if (error || !listing) {
+    return (
+      <div>
+        <button className="mkt-back" type="button" onClick={onBack}>
+          <ArrowLeft size={16} aria-hidden="true" /> {t('actions.back')}
+        </button>
+        <div className="mkt-error" role="alert">
+          <p className="mkt-error-msg">{error ?? t('detail.notFound')}</p>
+          {listingId && (
+            <button className="mkt-btn mkt-btn-primary" type="button" onClick={() => void load()}>
+              {t('actions.retry')}
+            </button>
+          )}
+        </div>
       </div>
-      <button className="mkt-btn" style={{ background: 'white', color: '#15803d' }}>🛒 Buyurtma berish — 150,000 UZS</button>
+    );
+  }
+
+  const title = pickLocale(listing.name, lang);
+  const description = pickLocale(listing.description, lang);
+  const basePrice = listing.price_uzs ?? 0;
+
+  // Pricing tiers are derived from the real base price (no hardcoded packages).
+  const tiers: PendingTier[] = [
+    { label: t('detail.tierBasic'), price: basePrice },
+    { label: t('detail.tierStandard'), price: Math.round(basePrice * 1.8) },
+    { label: t('detail.tierPremium'), price: Math.round(basePrice * 3) },
+  ];
+
+  const tabs = [
+    {
+      id: 'overview',
+      label: t('detail.tabOverview'),
+      content: (
+        <div>
+          <h3 style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '0.5rem' }}>
+            {t('detail.descriptionHeading')}
+          </h3>
+          {description ? (
+            <p style={{ fontSize: '0.85rem', color: '#374151', lineHeight: 1.6 }}>{description}</p>
+          ) : (
+            <p className="mkt-empty-sub">{t('detail.noDescription')}</p>
+          )}
+          {provider?.specialties && provider.specialties.length > 0 && (
+            <div className="mkt-specialties">
+              {provider.specialties.map((s) => (
+                <span key={s} className="mkt-badge mkt-badge-green">{s}</span>
+              ))}
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
+      id: 'pricing',
+      label: t('detail.tabPricing'),
+      content: (
+        <div className="mkt-grid mkt-grid-tiers">
+          {tiers.map((p) => (
+            <div key={p.label} className="mkt-tier">
+              <div className="mkt-tier-name">{p.label}</div>
+              <div className="mkt-tier-price">
+                {formatUzs(p.price, lang)} {t('common.uzs')}
+              </div>
+              <button
+                className="mkt-btn mkt-btn-primary"
+                type="button"
+                onClick={() => requestOrder(p)}
+                disabled={!listing.in_stock}
+              >
+                {t('detail.selectTier')}
+              </button>
+            </div>
+          ))}
+        </div>
+      ),
+    },
+    {
+      id: 'reviews',
+      label: t('detail.tabReviews'),
+      content:
+        reviews.length > 0 ? (
+          <div>
+            {reviews.map((r) => (
+              <div key={r.id} className="mkt-panel-card">
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
+                  <span style={{ fontWeight: 600, fontSize: '0.85rem' }}>
+                    {r.title ?? t('detail.reviewAnon')}
+                  </span>
+                  {r.verified_purchase && (
+                    <span className="mkt-badge mkt-badge-green">{t('detail.verified')}</span>
+                  )}
+                </div>
+                <div style={{ color: '#f59e0b', fontSize: '0.8rem' }} aria-label={t('detail.ratingAria', { rating: r.rating ?? 0 })}>
+                  {'★'.repeat(Math.max(0, Math.min(5, r.rating ?? 0)))}
+                  {'☆'.repeat(Math.max(0, 5 - (r.rating ?? 0)))}
+                </div>
+                {r.body && <p style={{ fontSize: '0.82rem', color: '#374151' }}>{r.body}</p>}
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="mkt-empty">
+            <div className="mkt-empty-emoji" aria-hidden="true">💬</div>
+            <div className="mkt-empty-sub">{t('detail.noReviews')}</div>
+          </div>
+        ),
+    },
+  ];
+
+  return (
+    <div>
+      <button className="mkt-back" type="button" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('actions.back')}
+      </button>
+
+      <div className="mkt-detail-hero">
+        <div className="mkt-detail-headrow">
+          <div className="mkt-detail-avatar" aria-hidden="true">🛠️</div>
+          <div>
+            <div className="mkt-detail-name">{title}</div>
+            <div className="mkt-detail-provider">
+              {provider?.business_name ?? t('common.providerUnknown')}
+              {provider?.verified && <> · {t('detail.verifiedProvider')}</>}
+            </div>
+          </div>
+        </div>
+        <div className="mkt-detail-stats">
+          <span>
+            <Star size={14} aria-hidden="true" style={{ verticalAlign: '-2px' }} /> {formatRating(listing.rating)}{' '}
+            ({t('common.reviewsShort', { count: listing.review_count ?? 0 })})
+          </span>
+          {listing.warranty_months != null && listing.warranty_months > 0 && (
+            <span>🛡 {t('detail.warranty', { count: listing.warranty_months })}</span>
+          )}
+          <span>{listing.in_stock ? t('common.available') : t('common.unavailable')}</span>
+        </div>
+        <button
+          className="mkt-btn"
+          type="button"
+          style={{ background: 'white', color: 'var(--mkt-700)' }}
+          onClick={() => requestOrder({ label: t('detail.tierBasic'), price: basePrice })}
+          disabled={!listing.in_stock}
+        >
+          <ShoppingCart size={16} aria-hidden="true" /> {t('detail.placeOrder')} — {formatUzs(basePrice, lang)}{' '}
+          {t('common.uzs')}
+        </button>
+      </div>
+
+      <Tabs items={tabs} ariaLabel={t('detail.tabsLabel')} defaultTab="overview" />
+
+      {/* Order confirmation dialog */}
+      <Dialog
+        isOpen={confirmTier !== null}
+        onClose={() => !placing && setConfirmTier(null)}
+        title={t('order.confirmTitle')}
+        description={t('order.confirmDescription')}
+        size="md"
+      >
+        {confirmTier && (
+          <div>
+            <div className="mkt-panel-card">
+              <div className="mkt-card-title">{title}</div>
+              <div className="mkt-card-provider">{confirmTier.label}</div>
+              <div className="mkt-tier-price">
+                {formatUzs(confirmTier.price, lang)} {t('common.uzs')}
+              </div>
+            </div>
+            <div className="mkt-notice mkt-notice-warn" role="note">
+              <div className="mkt-notice-title">⏳ {t('order.paymentPendingTitle')}</div>
+              {t('order.paymentPendingBody')}
+            </div>
+            <div className="mkt-wizard-actions">
+              <button
+                className="mkt-btn mkt-btn-primary"
+                type="button"
+                onClick={() => void confirmOrder()}
+                disabled={placing}
+              >
+                <CheckCircle2 size={16} aria-hidden="true" />
+                {placing ? t('order.placing') : t('order.confirmCta')}
+              </button>
+              <button
+                className="mkt-btn mkt-btn-outline"
+                type="button"
+                onClick={() => setConfirmTier(null)}
+                disabled={placing}
+              >
+                {t('actions.cancel')}
+              </button>
+            </div>
+          </div>
+        )}
+      </Dialog>
     </div>
-    <div style={{ display: 'flex', gap: '0.25rem', borderBottom: '2px solid #f3f4f6', marginBottom: '1rem', overflowX: 'auto' }}>
-      {tabs.map((t, i) => (<button key={t} onClick={() => setTab(i)} style={{ padding: '0.5rem 1rem', fontSize: '0.82rem', fontWeight: 600, color: tab === i ? '#15803d' : '#6b7280', borderBottom: tab === i ? '2px solid #22c55e' : '2px solid transparent', background: 'none', border: 'none', borderBottomWidth: 2, borderBottomStyle: 'solid', borderBottomColor: tab === i ? '#22c55e' : 'transparent', cursor: 'pointer', whiteSpace: 'nowrap', marginBottom: '-2px' }}>{t}</button>))}
-    </div>
-    {tab === 0 && (<div>
-      <h3 style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '0.5rem' }}>Xizmat tavsifi</h3>
-      <p style={{ fontSize: '0.82rem', color: '#374151', lineHeight: 1.5, marginBottom: '0.75rem' }}>Professional logo dizayn xizmati. Men 5 yillik tajribaga egaman va 200+ loyiha bilan ishlaganman. Har bir logo noyob, brend identifikatsiyasiga mos ravishda yaratiladi.</p>
-      <h4 style={{ fontWeight: 700, fontSize: '0.88rem', marginBottom: '0.3rem' }}>✅ Kiritilgan</h4>
-      {['3 ta logo varianti','AI va vektor fayllar','Brand guideline','2 ta qayta ishlash','Tijorat maqsadida foydalanish huquqi'].map(i => (
-        <div key={i} style={{ fontSize: '0.78rem', color: '#374151', marginBottom: '0.1rem' }}>✓ {i}</div>))}
-    </div>)}
-    {tab === 1 && (<div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.75rem' }}>
-        {[{ name: 'Asosiy', price: '150,000', features: ['1 logo', '1 qayta ishlash', '3 kun'] },
-          { name: 'Standart', price: '300,000', features: ['3 logo', '3 qayta ishlash', 'Brand guide', '5 kun'] },
-          { name: 'Premium', price: '500,000', features: ['5 logo', 'Cheksiz qayta ishlash', 'Brand guide', 'Ijtimoiy media kit', '7 kun'] },
-        ].map(p => (
-          <div key={p.name} style={{ background: 'white', borderRadius: '14px', padding: '0.85rem', border: '1.5px solid #f3f4f6', textAlign: 'center' }}>
-            <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{p.name}</div>
-            <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#15803d', margin: '0.3rem 0' }}>{p.price} UZS</div>
-            {p.features.map(f => <div key={f} style={{ fontSize: '0.72rem', color: '#6b7280' }}>✓ {f}</div>)}
-            <button className="mkt-btn mkt-btn-primary" style={{ width: '100%', marginTop: '0.5rem', fontSize: '0.75rem', padding: '0.3rem' }}>Tanlash</button>
-          </div>))}
-      </div>
-    </div>)}
-    {tab === 2 && (<div>
-      {[{ name: 'Aziz X.', text: 'Ajoyib ish! Logoimni juda yaxshi ko\'raman.', r: 5, date: '1 haft oldin' },
-        { name: 'Madina Y.', text: 'Professional va tez xizmat. Tavsiya etaman.', r: 5, date: '2 haft oldin' },
-        { name: 'Rustam B.', text: 'Yaxshi sifat, lekin biroz kechikdi.', r: 4, date: '1 oy oldin' },
-      ].map(r => (
-        <div key={r.name} style={{ background: 'white', borderRadius: '12px', padding: '0.75rem', border: '1.5px solid #f3f4f6', marginBottom: '0.4rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}><span style={{ fontWeight: 600, fontSize: '0.85rem' }}>{r.name}</span><span style={{ fontSize: '0.68rem', color: '#9ca3af' }}>{r.date}</span></div>
-          <div style={{ color: '#f59e0b', fontSize: '0.72rem' }}>{'★'.repeat(r.r)}{'☆'.repeat(5-r.r)}</div>
-          <div style={{ fontSize: '0.78rem', color: '#374151' }}>{r.text}</div>
-        </div>))}
-    </div>)}
-    {tab === 3 && (<div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem' }}>
-      {['🎨','🖼️','🏢','🏥','🎵','🏋️'].map((e, i) => (
-        <div key={i} style={{ height: 100, background: '#f0fdf4', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', border: '1.5px solid #dcfce7' }}>{e}</div>))}
-    </div>)}
-    {tab === 4 && (<div>
-      {[{ q: 'Qancha vaqt oladi?', a: 'Asosiy paketda 3 ish kuni.' },
-        { q: 'Source fayllarni olsam bo\'ladimi?', a: 'Ha, AI, EPS, SVG va PNG formatlarida.' },
-        { q: 'Qayta ishlash nechta?', a: 'Paketga qarab 1 dan cheksizgacha.' },
-      ].map(f => (
-        <div key={f.q} style={{ background: 'white', borderRadius: '12px', padding: '0.75rem', border: '1.5px solid #f3f4f6', marginBottom: '0.3rem' }}>
-          <div style={{ fontWeight: 700, fontSize: '0.85rem' }}>❓ {f.q}</div>
-          <div style={{ fontSize: '0.78rem', color: '#6b7280' }}>{f.a}</div></div>))}
-    </div>)}
-  </div>);
+  );
 }
