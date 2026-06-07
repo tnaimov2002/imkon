@@ -1,1 +1,126 @@
-﻿{}
+{
+  "page": {
+    "title": "MyGov.uz integration",
+    "subtitle": "Government services, official authentication and profile synchronization"
+  },
+  "benefits": {
+    "fast": "Fast sign-in",
+    "fast_desc": "One-tap authentication",
+    "verified": "Verified profile",
+    "verified_desc": "Official data",
+    "prefilled": "Pre-filled forms",
+    "prefilled_desc": "Forms filled automatically",
+    "secure": "Secure connection",
+    "secure_desc": "Tokens stay on the server"
+  },
+  "connection": {
+    "title": "MyGov.uz connection",
+    "linked_subtitle": "Your account is linked to the official government portal",
+    "pending_subtitle": "Linking is pending government accreditation",
+    "unlinked_subtitle": "Link to access government services",
+    "badge_linked": "Linked",
+    "badge_pending": "Pending",
+    "badge_unlinked": "Not linked",
+    "mygov_id": "MyGov ID",
+    "id_hidden": "Hidden",
+    "linked_at": "Linked on",
+    "last_sync": "Last synchronization",
+    "never_synced": "Not synced yet",
+    "consent": "Consent scope",
+    "no_consent": "No consent granted",
+    "load_error": "Could not load connection status."
+  },
+  "pending": {
+    "title": "Linking is pending government accreditation",
+    "body": "Your request has been recorded. Full linking with MyGov.uz becomes available once the government accreditation and official credentials are activated. For now your account is NOT officially linked."
+  },
+  "unlinked": {
+    "title": "Sign in with MyGov.uz",
+    "revoked_title": "Connection revoked",
+    "body": "Link to enable one-tap authentication and import your official data."
+  },
+  "actions": {
+    "link": "Link with MyGov",
+    "retry_link": "Retry linking",
+    "cancel_pending": "Cancel request",
+    "sync": "Synchronize",
+    "syncing": "Synchronizing...",
+    "unlink": "Unlink"
+  },
+  "status": {
+    "linking": "Linking...",
+    "redirecting": "Redirecting to the MyGov.uz portal...",
+    "pending_created": "Link request created and pending accreditation.",
+    "link_error": "An error occurred while linking.",
+    "syncing": "Synchronizing data...",
+    "synced": "Data synchronized.",
+    "sync_unconfigured": "Synchronization is not available yet — government accreditation is pending.",
+    "sync_error": "A synchronization error occurred.",
+    "unlinking": "Unlinking...",
+    "unlinked": "Connection unlinked.",
+    "unlink_error": "An error occurred while unlinking."
+  },
+  "link": {
+    "pending_toast": "Link request created — government accreditation is pending.",
+    "error": "Could not start linking."
+  },
+  "sync": {
+    "success": "Official profile data synchronized.",
+    "unconfigured": "Synchronization will be enabled after government accreditation.",
+    "error": "Could not perform synchronization."
+  },
+  "unlink": {
+    "dialog_title": "Unlink MyGov connection",
+    "dialog_desc": "This will sever the binding to your government identity.",
+    "warning": "If you unlink, official profile synchronization and pre-filling will stop. The record is kept for audit, but its status will change to \"revoked\".",
+    "type_to_confirm": "Type \"{{word}}\" to confirm",
+    "confirm_word": "UNLINK",
+    "cancel": "Cancel",
+    "confirm": "Confirm unlink",
+    "success": "MyGov connection unlinked.",
+    "error": "Could not unlink the connection."
+  },
+  "services": {
+    "title": "Government services",
+    "subtitle": "Official services for people with special needs — through IMKON",
+    "official": "Official",
+    "processing_time": "Processing time: ~{{days}} days",
+    "prefill_note": "Data from your profile is filled in automatically",
+    "start_application": "Start application",
+    "application_started": "Application draft created — continue in the Documents section.",
+    "application_error": "Could not start the application.",
+    "load_error": "Could not load the services list.",
+    "empty": "No services available yet."
+  },
+  "applications": {
+    "title": "Active applications",
+    "subtitle": "Your applications submitted for government services",
+    "count": "{{count}}",
+    "reference": "Reference:",
+    "submitted": "Submitted:",
+    "created": "Created:",
+    "untitled": "Untitled application",
+    "load_error": "Could not load applications.",
+    "empty": "No active applications yet.",
+    "go_documents": "Go to the Documents section",
+    "status": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "reviewing": "Under review",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "completed": "Completed"
+    }
+  },
+  "a11y_note": {
+    "title": "Accessibility support",
+    "body": "IMKON provides government services in a fully accessible interface — with voice control, screen reading, sign-language translation and simplified language. Even when government portals are not fully accessible, all services are available through IMKON."
+  },
+  "security_note": {
+    "title": "Security and privacy",
+    "body": "Government authorization tokens are stored only on the server and are never sent to the browser. National identifiers (PINFL) are shown only in masked form (last 4 digits)."
+  },
+  "common": {
+    "retry": "Retry"
+  }
+}

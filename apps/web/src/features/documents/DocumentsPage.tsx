@@ -29,7 +29,7 @@ export function DocumentsPage() {
   switch (screen) {
     case 'landing': return <DocumentsLanding onGoTemplates={go('templates')} onGoMyForms={go('my-forms')} onGoUpload={go('upload')} onGoCertificates={go('certificates')} onGoSignatures={go('signatures')} onSelectTemplate={handleSelectTemplate} />;
     case 'templates': return <FormTemplateLibrary onBack={go('landing')} onSelectTemplate={handleSelectTemplate} />;
-    case 'fill': return <FormFillFlow onBack={go('templates')} templateId={selectedTemplate} />;
+    case 'fill': return <FormFillFlow onBack={go('templates')} templateId={selectedTemplate} onViewForms={go('my-forms')} />;
     case 'my-forms': return <MyForms onBack={go('landing')} />;
     case 'upload': return <FormUploadAnalyze onBack={go('landing')} />;
     case 'certificates': return <CertificateLibrary onBack={go('landing')} />;

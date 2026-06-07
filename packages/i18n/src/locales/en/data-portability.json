@@ -1,1 +1,178 @@
-﻿{}
+{
+  "page": {
+    "title": "Data rights",
+    "subtitle": "Full control over your data — view, export, rectify, delete",
+    "legalTitle": "Legal basis",
+    "legalBody": "In accordance with the Law of the Republic of Uzbekistan \"On Personal Data\" and GDPR principles, your data is processed only with your consent. Questions: data@imkon.uz"
+  },
+  "rights": {
+    "view": { "label": "Right to access", "desc": "Know what is stored" },
+    "export": { "label": "Right to portability", "desc": "Download and transfer" },
+    "rectify": { "label": "Right to rectification", "desc": "Correct mistakes" },
+    "delete": { "label": "Right to erasure", "desc": "Right to be forgotten" },
+    "openProfile": "Open profile to edit",
+    "rectifyExplain": "To correct your stored personal data, edit it in your profile. Changes are saved directly to your account."
+  },
+  "inventory": {
+    "title": "Data transparency",
+    "subtitle": "What data IMKON stores about you",
+    "totalRecords": "Total records",
+    "categories": "Categories",
+    "available": "Available categories",
+    "loadError": "Could not load your data inventory.",
+    "retry": "Retry",
+    "unavailable": "Unavailable",
+    "records": "records",
+    "empty": "No records stored in this category yet.",
+    "emptyAll": "No data is currently stored about you."
+  },
+  "category": {
+    "identity": { "label": "Profile & identity", "desc": "Name, region, phone, profile details" },
+    "forms": { "label": "Government forms", "desc": "Applications and submitted forms" },
+    "certificates": { "label": "Certificates", "desc": "Issued certificates and verifications" },
+    "mood": { "label": "Mood entries", "desc": "Mental-health mood tracking" },
+    "assessments": { "label": "Assessments", "desc": "Mental-health assessment results" },
+    "vitals": { "label": "Vital records", "desc": "Physical-health vital measurements" },
+    "emergency": { "label": "Emergency info", "desc": "Emergency contacts and plans" },
+    "notifications": { "label": "Notifications", "desc": "Messages and alerts" },
+    "exports": { "label": "Export requests", "desc": "Your data export history" }
+  },
+  "export": {
+    "title": "Export your data",
+    "subtitle": "Download all of your data",
+    "step": "Step {{current}} of {{total}}",
+    "steps": { "scope": "Scope", "format": "Format", "result": "Result" },
+    "chooseScope": "Choose export scope",
+    "all": "All data",
+    "allDesc": "Every category stored about you",
+    "chooseFormat": "Choose a format",
+    "format": {
+      "json": "JSON",
+      "jsonDesc": "Complete machine-readable format for technical use",
+      "csv": "CSV",
+      "csvDesc": "Spreadsheets for Excel and Google Sheets",
+      "pdf": "PDF",
+      "pdfDesc": "For showing to a doctor, lawyer or family"
+    },
+    "next": "Next",
+    "back": "Back",
+    "submit": "Export",
+    "submitting": "Requesting export…",
+    "requested": "Export request submitted",
+    "processing": "Your data is being prepared. We will notify you when it is ready.",
+    "ready": "Your export is ready to download.",
+    "readyHint": "Available until {{date}}.",
+    "pendingService": "Your request was recorded. Preparation is pending — an operator or scheduled job will complete it, and you will be notified.",
+    "failed": "The export could not be prepared.",
+    "failedServiceUnconfigured": "Automated export is pending government accreditation. Your request was recorded and will be processed manually.",
+    "download": "Download",
+    "downloadError": "Could not generate a download link. The file may have expired.",
+    "newExport": "New export",
+    "expired": "Expired",
+    "selectAtLeastOne": "Select at least one category",
+    "pdfNote": "PDF rendering is not yet available; your data will be delivered as JSON."
+  },
+  "history": {
+    "title": "Previous exports",
+    "subtitle": "Prepared and downloaded exports",
+    "empty": "You have not requested any exports yet.",
+    "loadError": "Could not load your export history.",
+    "status": {
+      "pending": "Pending",
+      "processing": "Preparing",
+      "ready": "Ready",
+      "failed": "Failed",
+      "expired": "Expired"
+    }
+  },
+  "restrictions": {
+    "title": "Processing restrictions",
+    "subtitle": "Control how your data is used",
+    "loadError": "Could not load your restriction settings.",
+    "save": "Save restrictions",
+    "saving": "Saving…",
+    "saved": "Restrictions saved",
+    "saveError": "Could not save your restrictions. Please try again.",
+    "onLabel": "Restricted",
+    "offLabel": "Allowed",
+    "items": {
+      "ai_training": { "label": "AI training", "desc": "Do not use my data to train AI models" },
+      "research": { "label": "Research", "desc": "Do not include my data in aggregated research" },
+      "marketing": { "label": "Marketing", "desc": "Do not send me promotional messages" },
+      "personalization": { "label": "Personalization", "desc": "No AI recommendations or tailored content" },
+      "data_sharing": { "label": "Data sharing", "desc": "Do not share my data with partners" }
+    }
+  },
+  "deletion": {
+    "title": "Delete your data",
+    "subtitle": "Right to erasure — request deletion of your data",
+    "options": {
+      "category": { "label": "Delete a category", "desc": "All data in selected categories" },
+      "account": { "label": "Delete entire account", "desc": "All your data and your account" }
+    },
+    "chooseCategories": "Select categories to delete",
+    "reasonLabel": "Reason (optional)",
+    "reasonPlaceholder": "Tell us why you are requesting deletion",
+    "rules": {
+      "title": "Deletion rules",
+      "coolingOff": "A {{days}}-day cooling-off period applies; you can cancel before then",
+      "operator": "An operator processes the request within the legal window",
+      "retention": "Data required by law is retained",
+      "exportFirst": "We recommend exporting your data before deletion"
+    },
+    "start": "Request deletion",
+    "selectCategories": "Select at least one category to delete",
+    "loadError": "Could not load your deletion requests.",
+    "pendingTitle": "Pending deletion request",
+    "pendingBody": "Requested on {{requested}}. Cooling-off ends {{confirmBy}}. You can cancel until then.",
+    "scopeAccount": "Entire account",
+    "scopeCategory": "Selected categories",
+    "cancel": "Cancel request",
+    "cancelling": "Cancelling…",
+    "cancelled": "Deletion request cancelled",
+    "cancelError": "Could not cancel the request. Please try again.",
+    "submitted": "Deletion request submitted",
+    "submitError": "Could not submit the request. Please try again.",
+    "confirmTitle": "Confirm deletion request",
+    "confirmDescription": "This requests deletion of your data. An operator processes it after a cooling-off period. Type {{word}} to confirm.",
+    "confirmWord": "DELETE",
+    "confirmInputLabel": "Type {{word}} to confirm",
+    "confirmCta": "Submit request",
+    "confirmCancel": "Cancel"
+  },
+  "import": {
+    "title": "Import data",
+    "subtitle": "Bring a previously exported IMKON file back into your account",
+    "explain": "Select an IMKON export file (JSON). We validate it and let you review which profile fields to apply before saving anything.",
+    "choose": "Choose file",
+    "reading": "Reading file…",
+    "previewTitle": "Review fields to import",
+    "previewHint": "These profile fields will be saved to your account.",
+    "apply": "Apply to my profile",
+    "applying": "Applying…",
+    "applied": "Profile updated from import",
+    "applyError": "Could not apply the import. Please try again.",
+    "discard": "Discard",
+    "errors": {
+      "tooLarge": "File is too large (max 5 MB).",
+      "unreadable": "The file could not be read.",
+      "notJson": "This is not a valid JSON file.",
+      "notImkonExport": "This is not a valid IMKON export file.",
+      "noFields": "No importable profile fields were found in this file."
+    },
+    "field": {
+      "full_name": "Full name",
+      "bio": "Bio",
+      "region": "Region",
+      "city": "City",
+      "phone": "Phone",
+      "date_of_birth": "Date of birth",
+      "preferred_language": "Preferred language",
+      "disability_category": "Disability category"
+    }
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Retry"
+  }
+}

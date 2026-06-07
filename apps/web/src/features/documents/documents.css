@@ -58,4 +58,78 @@
 .doc-field-value { font-size: 0.9rem; font-weight: 600; color: #111827; }
 .doc-field-ai { font-size: 0.6rem; color: var(--doc-600); display: flex; align-items: center; gap: 0.2rem; margin-top: 0.15rem; }
 
+/* Keyboard focus — visible AAA focus ring on every interactive element */
+.doc-card:focus-visible,
+.doc-template:focus-visible,
+.doc-btn:focus-visible,
+.doc-back:focus-visible,
+.doc-row-btn:focus-visible,
+.doc-input:focus-visible,
+.doc-textarea:focus-visible,
+.doc-select:focus-visible,
+.doc-chip:focus-visible {
+  outline: 3px solid var(--doc-700);
+  outline-offset: 2px;
+}
+
+/* Row rendered as a real <button> — reset native button look, keep layout */
+.doc-row-btn {
+  width: 100%;
+  text-align: left;
+  background: white;
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  border: 1.5px solid #f3f4f6;
+  margin-bottom: 0.5rem;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  transition: all 0.2s;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+}
+.doc-row-btn:hover { border-color: var(--doc-300); box-shadow: var(--doc-shadow); }
+
+/* Form inputs */
+.doc-field-group { margin-bottom: 0.85rem; }
+.doc-field-group label { display: block; font-size: 0.78rem; font-weight: 600; color: #374151; margin-bottom: 0.3rem; }
+.doc-field-group .doc-req { color: #dc2626; margin-left: 0.15rem; }
+.doc-input, .doc-textarea, .doc-select {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border-radius: 12px;
+  border: 1.5px solid #e5e7eb;
+  font-size: 0.88rem;
+  font-family: inherit;
+  color: #111827;
+  background: white;
+  box-sizing: border-box;
+  min-height: 44px;
+}
+.doc-textarea { min-height: 88px; resize: vertical; }
+.doc-input[aria-invalid='true'], .doc-textarea[aria-invalid='true'], .doc-select[aria-invalid='true'] { border-color: #dc2626; }
+.doc-field-error { font-size: 0.72rem; color: #dc2626; margin-top: 0.25rem; }
+.doc-field-hint { font-size: 0.72rem; color: #6b7280; margin-top: 0.25rem; }
+.doc-prefill-tag { font-size: 0.62rem; color: var(--doc-700); font-weight: 600; }
+
+/* Skeleton loaders */
+.doc-skel { background: linear-gradient(90deg, #f3f4f6 25%, #e9ebef 37%, #f3f4f6 63%); background-size: 400% 100%; border-radius: 12px; }
+@media (prefers-reduced-motion: no-preference) { .doc-skel { animation: doc-shimmer 1.4s ease infinite; } }
+@keyframes doc-shimmer { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+/* Status / empty / error blocks */
+.doc-state { background: white; border-radius: 16px; padding: 2rem 1.25rem; border: 1.5px solid #f3f4f6; text-align: center; color: #6b7280; }
+.doc-state-icon { font-size: 2.2rem; margin-bottom: 0.5rem; }
+.doc-state-title { font-weight: 700; font-size: 0.95rem; color: #111827; margin-bottom: 0.25rem; }
+.doc-state-error { border-color: #fecaca; }
+
+/* Filter chips */
+.doc-chip { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.4rem 0.85rem; border-radius: 999px; border: 1.5px solid #e5e7eb; background: white; font-size: 0.78rem; font-weight: 600; color: #374151; cursor: pointer; min-height: 36px; }
+.doc-chip[aria-pressed='true'] { background: var(--doc-50); border-color: var(--doc-300); color: var(--doc-800); }
+
+/* Honest "integration pending" notice */
+.doc-notice { background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 12px; padding: 0.85rem 1rem; font-size: 0.8rem; color: #92400e; display: flex; gap: 0.5rem; align-items: flex-start; }
+
 @media (max-width: 768px) { .doc-hero-title { font-size: 1.4rem; } .doc-grid { grid-template-columns: 1fr; } }

@@ -1,1 +1,126 @@
-﻿{}
+{
+  "page": {
+    "title": "MyGov.uz integratsiyasi",
+    "subtitle": "Davlat xizmatlari, rasmiy autentifikatsiya va profil sinxronizatsiyasi"
+  },
+  "benefits": {
+    "fast": "Tez kirish",
+    "fast_desc": "Bir bosish autentifikatsiya",
+    "verified": "Tasdiqlangan profil",
+    "verified_desc": "Rasmiy ma'lumotlar",
+    "prefilled": "Oldindan to'ldirilgan",
+    "prefilled_desc": "Formalar avtomatik",
+    "secure": "Xavfsiz aloqa",
+    "secure_desc": "Tokenlar serverda saqlanadi"
+  },
+  "connection": {
+    "title": "MyGov.uz ulanishi",
+    "linked_subtitle": "Hisobingiz rasmiy davlat portaliga ulangan",
+    "pending_subtitle": "Ulanish davlat akkreditatsiyasini kutmoqda",
+    "unlinked_subtitle": "Davlat xizmatlari uchun ulaning",
+    "badge_linked": "Ulangan",
+    "badge_pending": "Kutilmoqda",
+    "badge_unlinked": "Ulanmagan",
+    "mygov_id": "MyGov ID",
+    "id_hidden": "Yashirilgan",
+    "linked_at": "Ulangan sana",
+    "last_sync": "Oxirgi sinxronizatsiya",
+    "never_synced": "Hali sinxronlanmagan",
+    "consent": "Rozilik doirasi",
+    "no_consent": "Rozilik berilmagan",
+    "load_error": "Ulanish holatini yuklab bo'lmadi."
+  },
+  "pending": {
+    "title": "Ulanish davlat akkreditatsiyasini kutmoqda",
+    "body": "So'rovingiz qabul qilindi. MyGov.uz bilan to'liq ulanish davlat tomonidan akkreditatsiya va rasmiy hisob ma'lumotlari faollashtirilgandan so'ng amalga oshiriladi. Hozircha hisobingiz RASMIY ravishda ulanmagan."
+  },
+  "unlinked": {
+    "title": "MyGov.uz bilan kirish",
+    "revoked_title": "Ulanish bekor qilingan",
+    "body": "Bir bosish bilan autentifikatsiya va rasmiy ma'lumotlarni import qilish uchun ulaning."
+  },
+  "actions": {
+    "link": "MyGov bilan ulash",
+    "retry_link": "Qayta ulashga urinish",
+    "cancel_pending": "So'rovni bekor qilish",
+    "sync": "Sinxronlash",
+    "syncing": "Sinxronlanmoqda...",
+    "unlink": "Uzish"
+  },
+  "status": {
+    "linking": "Ulanmoqda...",
+    "redirecting": "MyGov.uz portaliga yo'naltirilmoqda...",
+    "pending_created": "Ulanish so'rovi yaratildi va akkreditatsiyani kutmoqda.",
+    "link_error": "Ulanishda xatolik yuz berdi.",
+    "syncing": "Ma'lumotlar sinxronlanmoqda...",
+    "synced": "Ma'lumotlar sinxronlandi.",
+    "sync_unconfigured": "Sinxronizatsiya hozircha mavjud emas — davlat akkreditatsiyasi kutilmoqda.",
+    "sync_error": "Sinxronizatsiyada xatolik yuz berdi.",
+    "unlinking": "Ulanish uzilmoqda...",
+    "unlinked": "Ulanish uzildi.",
+    "unlink_error": "Uzishda xatolik yuz berdi."
+  },
+  "link": {
+    "pending_toast": "Ulanish so'rovi yaratildi — davlat akkreditatsiyasi kutilmoqda.",
+    "error": "Ulanishni boshlab bo'lmadi."
+  },
+  "sync": {
+    "success": "Rasmiy profil ma'lumotlari sinxronlandi.",
+    "unconfigured": "Sinxronizatsiya davlat akkreditatsiyasidan keyin faollashadi.",
+    "error": "Sinxronizatsiyani bajarib bo'lmadi."
+  },
+  "unlink": {
+    "dialog_title": "MyGov ulanishini uzish",
+    "dialog_desc": "Bu davlat identifikatori bilan bog'lanishni uzadi.",
+    "warning": "Ulanishni uzsangiz, rasmiy profil sinxronizatsiyasi va oldindan to'ldirish to'xtatiladi. Yozuv audit uchun saqlanadi, lekin holati \"bekor qilingan\" ga o'zgaradi.",
+    "type_to_confirm": "Tasdiqlash uchun \"{{word}}\" so'zini kiriting",
+    "confirm_word": "UZISH",
+    "cancel": "Bekor qilish",
+    "confirm": "Uzishni tasdiqlash",
+    "success": "MyGov ulanishi uzildi.",
+    "error": "Ulanishni uzib bo'lmadi."
+  },
+  "services": {
+    "title": "Davlat xizmatlari",
+    "subtitle": "Maxsus ehtiyojlarga oid rasmiy xizmatlar — IMKON orqali",
+    "official": "Rasmiy",
+    "processing_time": "Ko'rib chiqish muddati: ~{{days}} kun",
+    "prefill_note": "Profilingizdan ma'lumotlar avtomatik to'ldiriladi",
+    "start_application": "Ariza boshlash",
+    "application_started": "Ariza qoralamasi yaratildi — Hujjatlar bo'limida davom eting.",
+    "application_error": "Arizani boshlab bo'lmadi.",
+    "load_error": "Xizmatlar ro'yxatini yuklab bo'lmadi.",
+    "empty": "Hozircha xizmatlar mavjud emas."
+  },
+  "applications": {
+    "title": "Faol arizalar",
+    "subtitle": "Davlat xizmatlariga yuborilgan arizalaringiz",
+    "count": "{{count}} ta",
+    "reference": "Referens:",
+    "submitted": "Yuborildi:",
+    "created": "Yaratildi:",
+    "untitled": "Nomsiz ariza",
+    "load_error": "Arizalarni yuklab bo'lmadi.",
+    "empty": "Hali faol ariza yo'q.",
+    "go_documents": "Hujjatlar bo'limiga o'tish",
+    "status": {
+      "draft": "Qoralama",
+      "submitted": "Yuborilgan",
+      "reviewing": "Ko'rib chiqilmoqda",
+      "approved": "Tasdiqlangan",
+      "rejected": "Rad etilgan",
+      "completed": "Yakunlangan"
+    }
+  },
+  "a11y_note": {
+    "title": "Maxsus imkoniyatlar qo'llab-quvvatlashi",
+    "body": "IMKON davlat xizmatlarini to'liq qulay interfeysda taqdim etadi — ovozli nazorat, ekran o'qish, ishora tili tarjimasi va soddalashtirilgan til bilan. Davlat portallari to'liq qulay bo'lmasa ham, IMKON orqali barcha xizmatlar mavjud."
+  },
+  "security_note": {
+    "title": "Xavfsizlik va maxfiylik",
+    "body": "Davlat avtorizatsiya tokenlari faqat serverda saqlanadi va hech qachon brauzerga uzatilmaydi. Milliy identifikatorlar (JSHSHIR) faqat niqoblangan holda (oxirgi 4 raqam) ko'rsatiladi."
+  },
+  "common": {
+    "retry": "Qayta urinish"
+  }
+}

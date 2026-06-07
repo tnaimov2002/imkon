@@ -1,1 +1,178 @@
-﻿{}
+﻿{
+  "page": {
+    "title": "Ma'lumotlar huquqlari",
+    "subtitle": "Ma'lumotlaringiz ustidan to'liq nazorat — ko'rish, eksport, tuzatish, o'chirish",
+    "legalTitle": "Qonuniy asoslar",
+    "legalBody": "O'zbekiston Respublikasi \"Shaxsga doir ma'lumotlar to'g'risida\"gi qonuni va GDPR tamoyillariga muvofiq, sizning ma'lumotlaringiz faqat sizning roziligingiz bilan qayta ishlanadi. Savollar uchun: data@imkon.uz"
+  },
+  "rights": {
+    "view": { "label": "Ko'rish huquqi", "desc": "Nima saqlanganini bilish" },
+    "export": { "label": "Eksport huquqi", "desc": "Yuklab olish va ko'chirish" },
+    "rectify": { "label": "Tuzatish huquqi", "desc": "Xatolarni to'g'rilash" },
+    "delete": { "label": "O'chirish huquqi", "desc": "Unutilish huquqi" },
+    "openProfile": "Tahrirlash uchun profilni ochish",
+    "rectifyExplain": "Saqlangan shaxsiy ma'lumotlaringizni tuzatish uchun ularni profilingizda tahrirlang. O'zgarishlar to'g'ridan-to'g'ri hisobingizga saqlanadi."
+  },
+  "inventory": {
+    "title": "Ma'lumotlar shaffofligi",
+    "subtitle": "IMKON siz haqingizda qanday ma'lumotlarni saqlaydi",
+    "totalRecords": "Jami yozuvlar",
+    "categories": "Toifalar",
+    "available": "Mavjud toifalar",
+    "loadError": "Ma'lumotlar ro'yxatini yuklab bo'lmadi.",
+    "retry": "Qayta urinish",
+    "unavailable": "Mavjud emas",
+    "records": "yozuv",
+    "empty": "Bu toifada hali yozuvlar yo'q.",
+    "emptyAll": "Hozircha siz haqingizda hech qanday ma'lumot saqlanmagan."
+  },
+  "category": {
+    "identity": { "label": "Profil va shaxs", "desc": "Ism, hudud, telefon, profil ma'lumotlari" },
+    "forms": { "label": "Davlat shakllari", "desc": "Arizalar va yuborilgan shakllar" },
+    "certificates": { "label": "Sertifikatlar", "desc": "Berilgan sertifikatlar va tasdiqlar" },
+    "mood": { "label": "Kayfiyat yozuvlari", "desc": "Ruhiy salomatlik kayfiyat kuzatuvi" },
+    "assessments": { "label": "Baholashlar", "desc": "Ruhiy salomatlik baholash natijalari" },
+    "vitals": { "label": "Hayotiy ko'rsatkichlar", "desc": "Jismoniy salomatlik o'lchovlari" },
+    "emergency": { "label": "Favqulodda ma'lumot", "desc": "Favqulodda kontaktlar va rejalar" },
+    "notifications": { "label": "Bildirishnomalar", "desc": "Xabarlar va ogohlantirishlar" },
+    "exports": { "label": "Eksport so'rovlari", "desc": "Ma'lumotlar eksporti tarixi" }
+  },
+  "export": {
+    "title": "Ma'lumotlarni eksport qilish",
+    "subtitle": "Barcha ma'lumotlaringizni yuklab oling",
+    "step": "{{total}} dan {{current}}-qadam",
+    "steps": { "scope": "Doira", "format": "Format", "result": "Natija" },
+    "chooseScope": "Eksport doirasini tanlang",
+    "all": "Barcha ma'lumotlar",
+    "allDesc": "Siz haqingizda saqlanadigan barcha toifalar",
+    "chooseFormat": "Formatni tanlang",
+    "format": {
+      "json": "JSON",
+      "jsonDesc": "Texnik foydalanish uchun to'liq mashinada o'qiladigan format",
+      "csv": "CSV",
+      "csvDesc": "Excel va Google Sheets uchun jadvallar",
+      "pdf": "PDF",
+      "pdfDesc": "Shifokor, advokat yoki oilaga ko'rsatish uchun"
+    },
+    "next": "Keyingi",
+    "back": "Orqaga",
+    "submit": "Eksport qilish",
+    "submitting": "Eksport so'ralmoqda…",
+    "requested": "Eksport so'rovi yuborildi",
+    "processing": "Ma'lumotlaringiz tayyorlanmoqda. Tayyor bo'lganda xabar beramiz.",
+    "ready": "Eksportingiz yuklab olishga tayyor.",
+    "readyHint": "{{date}} gacha mavjud.",
+    "pendingService": "So'rovingiz qayd etildi. Tayyorlash kutilmoqda — operator yoki rejalashtirilgan vazifa uni yakunlaydi va sizga xabar beriladi.",
+    "failed": "Eksportni tayyorlab bo'lmadi.",
+    "failedServiceUnconfigured": "Avtomatik eksport davlat akkreditatsiyasini kutmoqda. So'rovingiz qayd etildi va qo'lda qayta ishlanadi.",
+    "download": "Yuklab olish",
+    "downloadError": "Yuklab olish havolasini yaratib bo'lmadi. Fayl muddati o'tgan bo'lishi mumkin.",
+    "newExport": "Yangi eksport",
+    "expired": "Muddati o'tgan",
+    "selectAtLeastOne": "Kamida bitta toifani tanlang",
+    "pdfNote": "PDF yaratish hozircha mavjud emas; ma'lumotlaringiz JSON formatida beriladi."
+  },
+  "history": {
+    "title": "Avvalgi eksportlar",
+    "subtitle": "Tayyorlangan va yuklab olingan eksportlar",
+    "empty": "Siz hali eksport so'ramagansiz.",
+    "loadError": "Eksport tarixini yuklab bo'lmadi.",
+    "status": {
+      "pending": "Kutilmoqda",
+      "processing": "Tayyorlanmoqda",
+      "ready": "Tayyor",
+      "failed": "Xatolik",
+      "expired": "Muddati o'tgan"
+    }
+  },
+  "restrictions": {
+    "title": "Qayta ishlash cheklovlari",
+    "subtitle": "Ma'lumotlaringiz qanday ishlatilishini nazorat qiling",
+    "loadError": "Cheklov sozlamalarini yuklab bo'lmadi.",
+    "save": "Cheklovlarni saqlash",
+    "saving": "Saqlanmoqda…",
+    "saved": "Cheklovlar saqlandi",
+    "saveError": "Cheklovlarni saqlab bo'lmadi. Qayta urinib ko'ring.",
+    "onLabel": "Cheklangan",
+    "offLabel": "Ruxsat etilgan",
+    "items": {
+      "ai_training": { "label": "AI o'qitish", "desc": "Ma'lumotlarim AI modellarini o'qitish uchun ishlatilmasin" },
+      "research": { "label": "Tadqiqot", "desc": "Ma'lumotlarim umumlashtirilgan tadqiqotlarga kiritilmasin" },
+      "marketing": { "label": "Marketing", "desc": "Menga reklama xabarlari yuborilmasin" },
+      "personalization": { "label": "Shaxsiylashtirish", "desc": "AI tavsiyalari va moslashtirilgan kontent bo'lmasin" },
+      "data_sharing": { "label": "Ma'lumot almashish", "desc": "Ma'lumotlarim hamkorlar bilan ulashilmasin" }
+    }
+  },
+  "deletion": {
+    "title": "Ma'lumotlarni o'chirish",
+    "subtitle": "Unutilish huquqi — ma'lumotlaringizni o'chirishni so'rang",
+    "options": {
+      "category": { "label": "Toifani o'chirish", "desc": "Tanlangan toifalardagi barcha ma'lumotlar" },
+      "account": { "label": "Hisobni butunlay o'chirish", "desc": "Barcha ma'lumotlaringiz va hisobingiz" }
+    },
+    "chooseCategories": "O'chirish uchun toifalarni tanlang",
+    "reasonLabel": "Sabab (ixtiyoriy)",
+    "reasonPlaceholder": "Nega o'chirishni so'rayotganingizni yozing",
+    "rules": {
+      "title": "O'chirish qoidalari",
+      "coolingOff": "{{days}} kunlik kutish muddati amal qiladi; undan oldin bekor qilish mumkin",
+      "operator": "Operator so'rovni qonuniy muddat ichida qayta ishlaydi",
+      "retention": "Qonun talab qiladigan ma'lumotlar saqlanadi",
+      "exportFirst": "O'chirishdan oldin ma'lumotlaringizni eksport qilishni tavsiya etamiz"
+    },
+    "start": "O'chirishni so'rash",
+    "selectCategories": "O'chirish uchun kamida bitta toifani tanlang",
+    "loadError": "O'chirish so'rovlaringizni yuklab bo'lmadi.",
+    "pendingTitle": "Kutilayotgan o'chirish so'rovi",
+    "pendingBody": "{{requested}} da so'ralgan. Kutish muddati {{confirmBy}} da tugaydi. Shu vaqtgacha bekor qilishingiz mumkin.",
+    "scopeAccount": "Butun hisob",
+    "scopeCategory": "Tanlangan toifalar",
+    "cancel": "So'rovni bekor qilish",
+    "cancelling": "Bekor qilinmoqda…",
+    "cancelled": "O'chirish so'rovi bekor qilindi",
+    "cancelError": "So'rovni bekor qilib bo'lmadi. Qayta urinib ko'ring.",
+    "submitted": "O'chirish so'rovi yuborildi",
+    "submitError": "So'rovni yuborib bo'lmadi. Qayta urinib ko'ring.",
+    "confirmTitle": "O'chirish so'rovini tasdiqlang",
+    "confirmDescription": "Bu ma'lumotlaringizni o'chirishni so'raydi. Operator uni kutish muddatidan keyin qayta ishlaydi. Tasdiqlash uchun {{word}} deb yozing.",
+    "confirmWord": "O'CHIRISH",
+    "confirmInputLabel": "Tasdiqlash uchun {{word}} deb yozing",
+    "confirmCta": "So'rovni yuborish",
+    "confirmCancel": "Bekor qilish"
+  },
+  "import": {
+    "title": "Ma'lumot import qilish",
+    "subtitle": "Avval eksport qilingan IMKON faylini hisobingizga qaytaring",
+    "explain": "IMKON eksport faylini (JSON) tanlang. Biz uni tekshiramiz va hech narsani saqlashdan oldin qaysi profil maydonlarini qo'llashni ko'rib chiqishga ruxsat beramiz.",
+    "choose": "Fayl tanlash",
+    "reading": "Fayl o'qilmoqda…",
+    "previewTitle": "Import qilinadigan maydonlarni ko'rib chiqing",
+    "previewHint": "Ushbu profil maydonlari hisobingizga saqlanadi.",
+    "apply": "Profilimga qo'llash",
+    "applying": "Qo'llanmoqda…",
+    "applied": "Profil importdan yangilandi",
+    "applyError": "Importni qo'llab bo'lmadi. Qayta urinib ko'ring.",
+    "discard": "Bekor qilish",
+    "errors": {
+      "tooLarge": "Fayl juda katta (maks 5 MB).",
+      "unreadable": "Faylni o'qib bo'lmadi.",
+      "notJson": "Bu yaroqli JSON fayl emas.",
+      "notImkonExport": "Bu yaroqli IMKON eksport fayli emas.",
+      "noFields": "Bu faylda import qilinadigan profil maydonlari topilmadi."
+    },
+    "field": {
+      "full_name": "To'liq ism",
+      "bio": "O'zingiz haqingizda",
+      "region": "Hudud",
+      "city": "Shahar",
+      "phone": "Telefon",
+      "date_of_birth": "Tug'ilgan sana",
+      "preferred_language": "Afzal til",
+      "disability_category": "Nogironlik toifasi"
+    }
+  },
+  "common": {
+    "loading": "Yuklanmoqda…",
+    "retry": "Qayta urinish"
+  }
+}

@@ -1,1 +1,166 @@
-﻿{}
+{
+  "page": {
+    "title": "E-Imzo raqamli imzo",
+    "subtitle": "O'zbekiston rasmiy raqamli imzo tizimi — huquqiy kuchga ega elektron imzo"
+  },
+  "useCases": {
+    "title": "Foydalanish yo'nalishlari",
+    "gov": { "label": "Davlat hujjatlari", "desc": "Ariza, guvohnoma, huquqiy hujjatlar" },
+    "contracts": { "label": "Shartnomalar", "desc": "Mehnat, xizmat, ijara shartnomalari" },
+    "medical": { "label": "Tibbiy rozilik", "desc": "Tibbiy protsedura va dori rozinomalari" },
+    "education": { "label": "Ta'lim hujjatlari", "desc": "Sertifikat va diplom tasdiqlash" },
+    "business": { "label": "Biznes hujjatlari", "desc": "Korxona shartnoma va kelishuvlari" },
+    "personal": { "label": "Shaxsiy hujjatlar", "desc": "Ishonchnoma, vasiyatnoma, ruxsatnoma" }
+  },
+  "certificates": {
+    "title": "E-Imzo sertifikatlar",
+    "subtitle": "Raqamli imzo sertifikatlaringiz",
+    "add": "Qo'shish",
+    "addLong": "Sertifikat qo'shish",
+    "loading": "Sertifikatlar yuklanmoqda",
+    "errorTitle": "Sertifikatlarni yuklab bo'lmadi",
+    "retry": "Qayta urinish",
+    "empty": "Hali sertifikat ulanmagan.",
+    "emptyHint": "Boshlash uchun E-Imzo sertifikatingiz ma'lumotlarini qo'shing.",
+    "validityLabel": "Amal qiladi",
+    "fingerprintLabel": "Barmoq izi",
+    "issuerLabel": "Bergan tashkilot",
+    "typeLabel": "Turi",
+    "status": {
+      "verified": "Tasdiqlangan",
+      "unverified": "Tasdiqlanmagan",
+      "expired": "Muddati o'tgan"
+    },
+    "unverifiedNote": "Bu sertifikat hali davlat PKI orqali tasdiqlanmagan. Tasdiqlash davlat akkreditatsiyasidan keyin amalga oshiriladi.",
+    "type": {
+      "eimzo": "E-Imzo",
+      "cloud": "Bulutli E-Imzo",
+      "token": "USB token"
+    },
+    "remove": "O'chirish",
+    "removeConfirmTitle": "Sertifikatni o'chirish",
+    "removeConfirmBody": "“{{name}}” sertifikatini ro'yxatdan o'chirmoqchimisiz? Bu amalni qaytarib bo'lmaydi.",
+    "removeConfirmInput": "Tasdiqlash uchun O'CHIRISH deb yozing",
+    "removeConfirmWord": "O'CHIRISH",
+    "removed": "Sertifikat o'chirildi",
+    "removeError": "Sertifikatni o'chirib bo'lmadi"
+  },
+  "addCert": {
+    "title": "E-Imzo sertifikati qo'shish",
+    "description": "Sertifikat ma'lumotlarini kiriting. Ma'lumotlar faqat sizning hisobingizga bog'lanadi va davlat PKI orqali tasdiqlanguncha “tasdiqlanmagan” deb belgilanadi.",
+    "nameLabel": "Sertifikat nomi",
+    "namePlaceholder": "Masalan: Bulutli E-Imzo",
+    "issuerLabel": "Bergan tashkilot",
+    "issuerPlaceholder": "Masalan: E-Gov DSHI",
+    "typeLabel": "Sertifikat turi",
+    "issuedAtLabel": "Berilgan sana",
+    "fingerprintLabel": "Barmoq izi (ixtiyoriy)",
+    "fingerprintPlaceholder": "AB:CD:12:34:...",
+    "submit": "Saqlash",
+    "cancel": "Bekor qilish",
+    "saving": "Saqlanmoqda...",
+    "saved": "Sertifikat qo'shildi (tasdiqlanmagan)",
+    "saveError": "Sertifikatni saqlab bo'lmadi",
+    "validation": {
+      "nameRequired": "Sertifikat nomi majburiy",
+      "nameTooLong": "Nom juda uzun",
+      "issuerRequired": "Bergan tashkilot majburiy",
+      "issuedAtInvalid": "To'g'ri sana kiriting"
+    }
+  },
+  "signing": {
+    "title": "Hujjat imzolash",
+    "subtitle": "E-Imzo bilan rasmiy hujjat imzolang",
+    "steps": {
+      "document": "Hujjat",
+      "certificate": "Sertifikat",
+      "signing": "Imzolash",
+      "result": "Tasdiqlash"
+    },
+    "stepIndicator": "{{current}}-bosqich, jami {{total}}",
+    "upload": {
+      "prompt": "Hujjatni yuklang yoki tanlang",
+      "hint": "PDF, DOCX, XML • Maks 25 MB",
+      "choose": "Fayl tanlash",
+      "selected": "Tanlangan: {{name}} ({{size}})",
+      "uploading": "Yuklanmoqda...",
+      "uploaded": "Hujjat yuklandi",
+      "errType": "Qo'llab-quvvatlanmaydigan fayl turi",
+      "errTooLarge": "Fayl 25 MB dan oshmasligi kerak",
+      "errEmpty": "Fayl bo'sh",
+      "errUpload": "Faylni yuklab bo'lmadi"
+    },
+    "next": "Keyingi",
+    "back": "Orqaga",
+    "selectCertTitle": "Sertifikatni tanlang",
+    "noCertsForSigning": "Imzolash uchun avval E-Imzo sertifikati qo'shing.",
+    "sign": "Imzolash",
+    "computingHash": "Hujjat xeshi (SHA-256) hisoblanmoqda...",
+    "submitting": "Imzo so'rovi yuborilmoqda...",
+    "hashLabel": "Hujjat xeshi (SHA-256)",
+    "timeLabel": "Vaqt",
+    "newDocument": "Yangi hujjat",
+    "download": "Yuklab olish",
+    "downloading": "Yuklab olinmoqda...",
+    "downloadError": "Hujjatni yuklab bo'lmadi",
+    "pendingTitle": "Imzo davlat akkreditatsiyasini kutmoqda",
+    "pendingBody": "Hujjatingizning SHA-256 xeshi hisoblandi va imzo so'rovingiz xavfsiz saqlandi. Yakuniy huquqiy imzo davlat E-Imzo xizmati ulangandan so'ng yakunlanadi. Hech qanday soxta imzo yaratilmaydi.",
+    "recordedHash": "Saqlangan xesh",
+    "statusLabel": "Holat",
+    "status": {
+      "pending_accreditation": "Akkreditatsiya kutilmoqda",
+      "signed": "Imzolangan",
+      "failed": "Xatolik"
+    },
+    "signError": "Imzo so'rovini yuborib bo'lmadi",
+    "persistError": "Imzo so'rovini saqlab bo'lmadi"
+  },
+  "vault": {
+    "title": "Hujjat xazinasi",
+    "subtitle": "Barcha imzolangan hujjatlaringiz xavfsiz saqlanadi",
+    "count": "{{count}} hujjat",
+    "loading": "Hujjatlar yuklanmoqda",
+    "errorTitle": "Hujjatlarni yuklab bo'lmadi",
+    "empty": "Hali imzolangan hujjat yo'q.",
+    "emptyHint": "Yuqoridagi imzolash oqimi orqali birinchi hujjatingizni imzolang.",
+    "filterAll": "Barchasi",
+    "signatoriesLabel": "Tomonlar",
+    "viewHash": "Xeshni ko'rsatish",
+    "download": "Yuklab olish",
+    "qr": "QR kodni ko'rish",
+    "status": {
+      "pending_accreditation": "Akkreditatsiya kutilmoqda",
+      "signed": "Imzolangan",
+      "fully_signed": "To'liq imzolangan",
+      "pending_signatures": "Imzolar kutilmoqda",
+      "failed": "Xatolik"
+    }
+  },
+  "verify": {
+    "title": "Ommaviy tekshirish",
+    "subtitle": "Har kim imzolangan hujjatning haqiqiyligini tekshirishi mumkin",
+    "qrTitle": "QR kod orqali",
+    "qrDesc": "Hujjatdagi QR kodni skanerlang — imzolovchilar, vaqt va haqiqiyligi ko'rsatiladi",
+    "qrComing": "QR skaner tez orada",
+    "hashTitle": "Xesh orqali",
+    "hashDesc": "Hujjat SHA-256 xeshini kiriting — tomonlar, imzo holati va saqlangan yozuvni tekshiring",
+    "hashInputLabel": "Hujjat SHA-256 xeshi",
+    "hashInputPlaceholder": "Masalan: 9f86d081884c7d65...",
+    "check": "Tekshirish",
+    "checking": "Tekshirilmoqda...",
+    "inputRequired": "Tekshirish uchun xesh kiriting",
+    "resultFoundTitle": "Yozuv topildi",
+    "resultNotFoundTitle": "Mos yozuv topilmadi",
+    "resultNotFound": "Ushbu xeshga mos hech qanday imzo yozuvi topilmadi. Hujjat ushbu platformada imzolanmagan yoki xesh noto'g'ri bo'lishi mumkin.",
+    "resultError": "Tekshirishda xatolik yuz berdi",
+    "signedAtLabel": "Imzolangan vaqt",
+    "statusLabel": "Holat"
+  },
+  "legal": {
+    "title": "Huquqiy asos",
+    "body": "O'zbekiston Respublikasi \"Elektron raqamli imzo to'g'risida\"gi qonuniga muvofiq, E-Imzo bilan imzolangan hujjatlar qo'lyozma imzo bilan bir xil huquqiy kuchga ega. Barcha imzo so'rovlari audit jurnalida saqlanadi."
+  },
+  "common": {
+    "loginRequired": "Davom etish uchun tizimga kiring."
+  }
+}

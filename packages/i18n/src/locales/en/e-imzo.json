@@ -1,1 +1,166 @@
-﻿{}
+{
+  "page": {
+    "title": "E-Imzo Digital Signature",
+    "subtitle": "Uzbekistan's official digital signature system — an electronic signature with legal force"
+  },
+  "useCases": {
+    "title": "Use cases",
+    "gov": { "label": "Government documents", "desc": "Applications, certificates, legal documents" },
+    "contracts": { "label": "Contracts", "desc": "Employment, service, lease agreements" },
+    "medical": { "label": "Medical consent", "desc": "Procedure and medication consents" },
+    "education": { "label": "Education documents", "desc": "Certificate and diploma verification" },
+    "business": { "label": "Business documents", "desc": "Enterprise contracts and agreements" },
+    "personal": { "label": "Personal documents", "desc": "Power of attorney, will, permits" }
+  },
+  "certificates": {
+    "title": "E-Imzo certificates",
+    "subtitle": "Your digital signature certificates",
+    "add": "Add",
+    "addLong": "Add certificate",
+    "loading": "Loading certificates",
+    "errorTitle": "Could not load certificates",
+    "retry": "Try again",
+    "empty": "No certificates linked yet.",
+    "emptyHint": "Add your E-Imzo certificate details to get started.",
+    "validityLabel": "Valid",
+    "fingerprintLabel": "Fingerprint",
+    "issuerLabel": "Issuer",
+    "typeLabel": "Type",
+    "status": {
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "expired": "Expired"
+    },
+    "unverifiedNote": "This certificate has not yet been verified through the government PKI. Verification will be performed after government accreditation.",
+    "type": {
+      "eimzo": "E-Imzo",
+      "cloud": "Cloud E-Imzo",
+      "token": "USB token"
+    },
+    "remove": "Remove",
+    "removeConfirmTitle": "Remove certificate",
+    "removeConfirmBody": "Remove the certificate “{{name}}” from your list? This action cannot be undone.",
+    "removeConfirmInput": "Type DELETE to confirm",
+    "removeConfirmWord": "DELETE",
+    "removed": "Certificate removed",
+    "removeError": "Could not remove certificate"
+  },
+  "addCert": {
+    "title": "Add E-Imzo certificate",
+    "description": "Enter the certificate details. The data is linked only to your account and is marked as “unverified” until it is validated through the government PKI.",
+    "nameLabel": "Certificate name",
+    "namePlaceholder": "e.g. Cloud E-Imzo",
+    "issuerLabel": "Issuer",
+    "issuerPlaceholder": "e.g. E-Gov DSHI",
+    "typeLabel": "Certificate type",
+    "issuedAtLabel": "Issue date",
+    "fingerprintLabel": "Fingerprint (optional)",
+    "fingerprintPlaceholder": "AB:CD:12:34:...",
+    "submit": "Save",
+    "cancel": "Cancel",
+    "saving": "Saving...",
+    "saved": "Certificate added (unverified)",
+    "saveError": "Could not save certificate",
+    "validation": {
+      "nameRequired": "Certificate name is required",
+      "nameTooLong": "Name is too long",
+      "issuerRequired": "Issuer is required",
+      "issuedAtInvalid": "Enter a valid date"
+    }
+  },
+  "signing": {
+    "title": "Sign a document",
+    "subtitle": "Sign an official document with E-Imzo",
+    "steps": {
+      "document": "Document",
+      "certificate": "Certificate",
+      "signing": "Signing",
+      "result": "Confirmation"
+    },
+    "stepIndicator": "Step {{current}} of {{total}}",
+    "upload": {
+      "prompt": "Upload or choose a document",
+      "hint": "PDF, DOCX, XML • Max 25 MB",
+      "choose": "Choose file",
+      "selected": "Selected: {{name}} ({{size}})",
+      "uploading": "Uploading...",
+      "uploaded": "Document uploaded",
+      "errType": "Unsupported file type",
+      "errTooLarge": "File must not exceed 25 MB",
+      "errEmpty": "File is empty",
+      "errUpload": "Could not upload the file"
+    },
+    "next": "Next",
+    "back": "Back",
+    "selectCertTitle": "Select a certificate",
+    "noCertsForSigning": "To sign, first add an E-Imzo certificate.",
+    "sign": "Sign",
+    "computingHash": "Computing document hash (SHA-256)...",
+    "submitting": "Submitting signing request...",
+    "hashLabel": "Document hash (SHA-256)",
+    "timeLabel": "Time",
+    "newDocument": "New document",
+    "download": "Download",
+    "downloading": "Downloading...",
+    "downloadError": "Could not download the document",
+    "pendingTitle": "Signature pending government accreditation",
+    "pendingBody": "Your document's SHA-256 hash has been computed and your signing request has been securely recorded. The final legally-binding signature will be completed once the government E-Imzo service is connected. No fake signature is produced.",
+    "recordedHash": "Recorded hash",
+    "statusLabel": "Status",
+    "status": {
+      "pending_accreditation": "Pending accreditation",
+      "signed": "Signed",
+      "failed": "Failed"
+    },
+    "signError": "Could not submit the signing request",
+    "persistError": "Could not save the signing request"
+  },
+  "vault": {
+    "title": "Document vault",
+    "subtitle": "All your signed documents are stored securely",
+    "count": "{{count}} document(s)",
+    "loading": "Loading documents",
+    "errorTitle": "Could not load documents",
+    "empty": "No signed documents yet.",
+    "emptyHint": "Sign your first document through the signing flow above.",
+    "filterAll": "All",
+    "signatoriesLabel": "Parties",
+    "viewHash": "Show hash",
+    "download": "Download",
+    "qr": "Show QR code",
+    "status": {
+      "pending_accreditation": "Pending accreditation",
+      "signed": "Signed",
+      "fully_signed": "Fully signed",
+      "pending_signatures": "Pending signatures",
+      "failed": "Failed"
+    }
+  },
+  "verify": {
+    "title": "Public verification",
+    "subtitle": "Anyone can verify the authenticity of a signed document",
+    "qrTitle": "By QR code",
+    "qrDesc": "Scan the QR code on the document — signatories, time and authenticity are shown",
+    "qrComing": "QR scanner coming soon",
+    "hashTitle": "By hash",
+    "hashDesc": "Enter the document's SHA-256 hash — check the parties, signature status and the stored record",
+    "hashInputLabel": "Document SHA-256 hash",
+    "hashInputPlaceholder": "e.g. 9f86d081884c7d65...",
+    "check": "Verify",
+    "checking": "Verifying...",
+    "inputRequired": "Enter a hash to verify",
+    "resultFoundTitle": "Record found",
+    "resultNotFoundTitle": "No matching record",
+    "resultNotFound": "No signature record matches this hash. The document may not have been signed on this platform, or the hash may be incorrect.",
+    "resultError": "An error occurred during verification",
+    "signedAtLabel": "Signed at",
+    "statusLabel": "Status"
+  },
+  "legal": {
+    "title": "Legal basis",
+    "body": "Under the Republic of Uzbekistan law “On Electronic Digital Signature”, documents signed with E-Imzo carry the same legal force as a handwritten signature. All signing requests are recorded in the audit log."
+  },
+  "common": {
+    "loginRequired": "Sign in to continue."
+  }
+}
