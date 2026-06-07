@@ -1,10 +1,11 @@
-import { useState, useCallback, type ReactNode } from 'react';
+import { useState, useCallback, useEffect, useRef, type ReactNode, type ChangeEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import {
   User, Shield, Briefcase, Award, Link2, Heart,
   Camera, Save, CheckCircle, AlertTriangle,
   ChevronRight, Download, Trash2, Key,
-  Smartphone, Globe,
+  Smartphone, Globe, Loader2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -13,145 +14,246 @@ import { Textarea } from '@/components/ui/Textarea';
 import { Tabs } from '@/components/ui/Tabs';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
+import { Dialog } from '@/components/ui/Dialog';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { supabase } from '@/lib/supabase';
+import {
+  fetchMyProfile, upsertMyProfile, uploadAvatar, updatePassword,
+  requestAccountDeletion, fetchConnections,
+  AVATAR_ACCEPTED_TYPES, AVATAR_MAX_BYTES, DELETION_COOLING_OFF_DAYS,
+  type FederatedConnection,
+} from '../dashboardApi';
 
-/* ── Uzbekistan regions ── */
-const UZ_REGIONS = [
-  { value: 'tashkent_city', label: 'Toshkent shahri' },
-  { value: 'tashkent', label: 'Toshkent viloyati' },
-  { value: 'andijan', label: 'Andijon viloyati' },
-  { value: 'bukhara', label: "Buxoro viloyati" },
-  { value: 'fergana', label: "Farg'ona viloyati" },
-  { value: 'jizzakh', label: 'Jizzax viloyati' },
-  { value: 'khorezm', label: 'Xorazm viloyati' },
-  { value: 'namangan', label: 'Namangan viloyati' },
-  { value: 'navoi', label: 'Navoiy viloyati' },
-  { value: 'kashkadarya', label: 'Qashqadaryo viloyati' },
-  { value: 'samarkand', label: 'Samarqand viloyati' },
-  { value: 'sirdarya', label: 'Sirdaryo viloyati' },
-  { value: 'surkhandarya', label: 'Surxondaryo viloyati' },
-  { value: 'karakalpakstan', label: "Qoraqalpog'iston Respublikasi" },
-];
+/* ── Uzbekistan region value keys (labels via i18n regions.*) ── */
+const UZ_REGION_KEYS = [
+  'tashkent_city', 'tashkent', 'andijan', 'bukhara', 'fergana', 'jizzakh',
+  'khorezm', 'namangan', 'navoi', 'kashkadarya', 'samarkand', 'sirdarya',
+  'surkhandarya', 'karakalpakstan',
+] as const;
 
-const DISABILITY_CATEGORIES = [
-  { id: 'visual', label: "Ko'rish" },
-  { id: 'hearing', label: "Eshitish" },
-  { id: 'motor', label: "Harakat" },
-  { id: 'cognitive', label: "Kognitiv" },
-  { id: 'speech', label: "Nutq" },
-  { id: 'chronic', label: "Surunkali kasallik" },
-];
-
-const DISABILITY_GROUPS = [
-  { value: 'I', label: "I guruh" },
-  { value: 'II', label: "II guruh" },
-  { value: 'III', label: "III guruh" },
-  { value: 'child', label: "Nogironligi bo'lgan bola" },
-];
-
-const MOBILITY_AIDS = [
-  'Nogironlar aravachasi', 'Tayoqcha', "Qo'ltiqtayoq", 'Yurgizgich',
-  'Protez', 'Eshitish apparati', 'Braille displeyi', "Ekran o'quvchi",
-];
+const DISABILITY_CATEGORY_KEYS = ['visual', 'hearing', 'motor', 'cognitive', 'speech', 'chronic'] as const;
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
+type PwState = 'idle' | 'saving';
+
+const DELETE_CONFIRM_WORD_KEY = 'profile.security.deleteConfirmWord';
 
 export function ProfilePage() {
-  const { t } = useTranslation();
+  const { t } = useTranslation('dashboard');
   const { user } = useAuth();
+  const userId = user?.id ?? null;
+
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<SaveState>('idle');
 
   // Personal info state
-  const [fullName, setFullName] = useState(user?.user_metadata?.full_name ?? '');
-  const [phone, setPhone] = useState(user?.user_metadata?.phone ?? '');
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
   const [bio, setBio] = useState('');
   const [region, setRegion] = useState('');
-  const [gender, setGender] = useState('');
+  const [city, setCity] = useState('');
   const [dob, setDob] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
-  // Disability state
-  const [disabilityCategories, setDisabilityCategories] = useState<string[]>([]);
-  const [disabilityGroup, setDisabilityGroup] = useState('');
-  const [mobilityAids, setMobilityAids] = useState<string[]>([]);
+  // Disability state (single category — matches user_profiles.disability_category)
+  const [disabilityCategory, setDisabilityCategory] = useState('');
 
-  // Career state
-  const [headline, setHeadline] = useState('');
-  const [summary, setSummary] = useState('');
-  const [skills, setSkills] = useState('');
+  // Avatar upload
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
 
+  // Password change
+  const [currentPw, setCurrentPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [pwState, setPwState] = useState<PwState>('idle');
+
+  // Delete account dialog
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteConfirm, setDeleteConfirm] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
+  // Connections
+  const [connections, setConnections] = useState<FederatedConnection[] | null>(null);
+  const [connError, setConnError] = useState<string | null>(null);
+
+  /* ── Hydrate profile on mount ── */
+  const loadProfile = useCallback(async () => {
+    if (!userId) return;
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const profile = await fetchMyProfile(userId);
+      if (profile) {
+        setFullName(profile.full_name ?? (user?.user_metadata?.full_name as string) ?? '');
+        setPhone(profile.phone ?? '');
+        setBio(profile.bio ?? '');
+        setRegion(profile.region ?? '');
+        setCity(profile.city ?? '');
+        setDob(profile.date_of_birth ?? '');
+        setDisabilityCategory(profile.disability_category ?? '');
+        setAvatarUrl(profile.avatar_url ?? null);
+      } else {
+        setFullName((user?.user_metadata?.full_name as string) ?? '');
+      }
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : t('states.error'));
+    } finally {
+      setLoading(false);
+    }
+  }, [userId, user, t]);
+
+  useEffect(() => { void loadProfile(); }, [loadProfile]);
+
+  /* ── Connections load on mount ── */
+  useEffect(() => {
+    let active = true;
+    fetchConnections()
+      .then((rows) => { if (active) setConnections(rows); })
+      .catch((err: unknown) => { if (active) setConnError(err instanceof Error ? err.message : t('states.error')); });
+    return () => { active = false; };
+  }, [t]);
+
+  /* ── Save profile (upsert to user_profiles) ── */
   const handleSave = useCallback(async () => {
+    if (!userId) return;
     setSaveState('saving');
     try {
-      const { error } = await supabase.auth.updateUser({
-        data: {
-          full_name: fullName,
-          phone,
-          bio,
-          region,
-          gender,
-          date_of_birth: dob,
-          disability_categories: disabilityCategories,
-          disability_group: disabilityGroup,
-          mobility_aids: mobilityAids,
-          cv_headline: headline,
-          cv_summary: summary,
-          cv_skills: skills,
-        },
+      await upsertMyProfile(userId, {
+        full_name: fullName || null,
+        phone: phone || null,
+        bio: bio || null,
+        region: region || null,
+        city: city || null,
+        date_of_birth: dob || null,
+        disability_category: disabilityCategory || null,
       });
-      if (error) throw error;
+      // Keep auth metadata name in sync so greetings stay consistent.
+      if (fullName) {
+        await import('@/lib/supabase').then(({ supabase }) =>
+          supabase.auth.updateUser({ data: { full_name: fullName } }),
+        );
+      }
       setSaveState('saved');
+      toast.success(t('profile.saved'));
       setTimeout(() => setSaveState('idle'), 3000);
-    } catch (err) {
-      console.error('Failed to save profile:', err);
+    } catch {
       setSaveState('error');
+      toast.error(t('profile.saveError'));
       setTimeout(() => setSaveState('idle'), 5000);
     }
-  }, [fullName, phone, bio, region, gender, dob, disabilityCategories, disabilityGroup, mobilityAids, headline, summary, skills]);
+  }, [userId, fullName, phone, bio, region, city, dob, disabilityCategory, t]);
 
-  const toggleCategory = (id: string) => {
-    setDisabilityCategories((prev) =>
-      prev.includes(id) ? prev.filter((c) => c !== id) : [...prev, id]
-    );
-  };
+  /* ── Avatar upload ── */
+  const handleAvatarSelect = useCallback(async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = ''; // allow re-selecting the same file
+    if (!file || !userId) return;
+    if (!AVATAR_ACCEPTED_TYPES.includes(file.type)) {
+      toast.error(t('profile.avatarTypeError'));
+      return;
+    }
+    if (file.size > AVATAR_MAX_BYTES) {
+      toast.error(t('profile.avatarSizeError'));
+      return;
+    }
+    setAvatarUploading(true);
+    try {
+      const { publicUrl } = await uploadAvatar(userId, file);
+      setAvatarUrl(publicUrl);
+      toast.success(t('profile.avatarUploaded'));
+    } catch {
+      toast.error(t('profile.avatarError'));
+    } finally {
+      setAvatarUploading(false);
+    }
+  }, [userId, t]);
 
-  const toggleAid = (aid: string) => {
-    setMobilityAids((prev) =>
-      prev.includes(aid) ? prev.filter((a) => a !== aid) : [...prev, aid]
-    );
-  };
+  /* ── Password change ── */
+  const handlePasswordChange = useCallback(async () => {
+    setPwError(null);
+    if (newPw.length < 8) {
+      setPwError(t('profile.security.pwTooShort'));
+      return;
+    }
+    if (newPw !== confirmPw) {
+      setPwError(t('profile.security.pwMismatch'));
+      return;
+    }
+    setPwState('saving');
+    try {
+      await updatePassword(newPw);
+      toast.success(t('profile.security.pwUpdated'));
+      setCurrentPw(''); setNewPw(''); setConfirmPw('');
+    } catch {
+      toast.error(t('profile.security.pwError'));
+    } finally {
+      setPwState('idle');
+    }
+  }, [newPw, confirmPw, t]);
 
-  /* ── Tab content builders ── */
+  /* ── Account deletion ── */
+  const confirmWord = t(DELETE_CONFIRM_WORD_KEY);
+  const handleDeleteAccount = useCallback(async () => {
+    if (!userId || deleteConfirm.trim().toUpperCase() !== confirmWord.toUpperCase()) return;
+    setDeleting(true);
+    try {
+      await requestAccountDeletion({ userId });
+      toast.success(t('profile.security.deleteRequested'));
+      setDeleteOpen(false);
+      setDeleteConfirm('');
+    } catch {
+      toast.error(t('profile.security.deleteError'));
+    } finally {
+      setDeleting(false);
+    }
+  }, [userId, deleteConfirm, confirmWord, t]);
+
+  /* ── Tab content ── */
   const personalTab: ReactNode = (
     <Card>
       <CardContent className="pt-6 space-y-6">
         {/* Avatar */}
         <div className="flex items-center gap-4">
-          <div className="w-20 h-20 rounded-full bg-[#0050b3]/10 flex items-center justify-center text-[#0050b3] text-2xl font-bold">
-            {fullName ? fullName.charAt(0).toUpperCase() : 'U'}
-          </div>
+          {avatarUrl ? (
+            <img src={avatarUrl} alt="" className="w-20 h-20 rounded-full object-cover" />
+          ) : (
+            <div className="w-20 h-20 rounded-full bg-[#0050b3]/10 flex items-center justify-center text-[#0050b3] text-2xl font-bold" aria-hidden="true">
+              {fullName ? fullName.charAt(0).toUpperCase() : 'U'}
+            </div>
+          )}
           <div>
-            <Button variant="outline" size="sm">
-              <Camera className="h-4 w-4" aria-hidden="true" />
-              Rasm yuklash
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={AVATAR_ACCEPTED_TYPES.join(',')}
+              onChange={handleAvatarSelect}
+              className="sr-only"
+              aria-label={t('profile.uploadAvatar')}
+            />
+            <Button variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} isLoading={avatarUploading} disabled={avatarUploading}>
+              {!avatarUploading && <Camera className="h-4 w-4" aria-hidden="true" />}
+              {t('profile.uploadAvatar')}
             </Button>
-            <p className="text-xs text-gray-400 mt-1">JPG, PNG · Max 5MB</p>
+            <p className="text-xs text-gray-400 mt-1">{t('profile.avatarHelp')}</p>
           </div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input label="To'liq ism" value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Ism va familiya" />
-          <Input label="Email" value={user?.email ?? ''} disabled />
+          <Input label={t('profile.fullName')} value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder={t('profile.fullNamePlaceholder')} />
+          <Input label={t('profile.email')} value={user?.email ?? ''} disabled />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input label="Tug'ilgan sana" type="date" value={dob} onChange={(e) => setDob(e.target.value)} />
-          <Select label="Jins" value={gender} onChange={(e) => setGender(e.target.value)} options={[{ value: '', label: "Tanlang" }, { value: 'male', label: "Erkak" }, { value: 'female', label: "Ayol" }, { value: 'other', label: "Boshqa" }, { value: 'prefer_not', label: "Aytishni istamamayman" }]} />
+          <Input label={t('profile.dob')} type="date" value={dob} onChange={(e) => setDob(e.target.value)} />
+          <Input label={t('profile.city')} value={city} onChange={(e) => setCity(e.target.value)} placeholder={t('profile.cityPlaceholder')} />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input label="Telefon" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+998 XX XXX XX XX" />
-          <Select label="Viloyat" value={region} onChange={(e) => setRegion(e.target.value)} options={[{ value: '', label: "Viloyatni tanlang" }, ...UZ_REGIONS]} />
+          <Input label={t('profile.phone')} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="+998 XX XXX XX XX" />
+          <Select label={t('profile.region')} value={region} onChange={(e) => setRegion(e.target.value)}
+            options={[{ value: '', label: t('profile.regionPlaceholder') }, ...UZ_REGION_KEYS.map((k) => ({ value: k, label: t(`regions.${k}`) }))]} />
         </div>
-        <Textarea label="O'zim haqimda" value={bio} onChange={(e) => setBio(e.target.value)} rows={4} placeholder="Qisqacha o'zingiz haqingizda yozing..." helperText={`${bio.length}/500`} />
-        <Select label="Interfeys tili" options={[{ value: 'uz', label: "O'zbekcha (lotin)" }, { value: 'uz-cyrl', label: "Ўзбекча (кирилл)" }, { value: 'ru', label: "Русский" }, { value: 'en', label: "English" }]} />
+        <Textarea label={t('profile.bio')} value={bio} onChange={(e) => setBio(e.target.value)} rows={4} placeholder={t('profile.bioPlaceholder')} helperText={`${bio.length}/500`} maxLength={500} />
       </CardContent>
     </Card>
   );
@@ -159,45 +261,41 @@ export function ProfilePage() {
   const disabilityTab: ReactNode = (
     <Card>
       <CardContent className="pt-6 space-y-6">
-        <div>
-          <p className="text-sm font-medium text-gray-700 mb-3">Nogironlik toifalari</p>
-          <div className="flex flex-wrap gap-2">
-            {DISABILITY_CATEGORIES.map(({ id, label }) => (
-              <button key={id} type="button" onClick={() => toggleCategory(id)} className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors min-h-[44px] ${disabilityCategories.includes(id) ? 'bg-[#0050b3] text-white border-[#0050b3]' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'}`} aria-pressed={disabilityCategories.includes(id)}>
-                {label}
-              </button>
-            ))}
+        <fieldset>
+          <legend className="text-sm font-medium text-gray-700 mb-3">{t('profile.disability.category')}</legend>
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('profile.disability.category')}>
+            {DISABILITY_CATEGORY_KEYS.map((key) => {
+              const selected = disabilityCategory === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setDisabilityCategory(selected ? '' : key)}
+                  className={`px-4 py-2 rounded-lg text-sm font-medium border transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b00] ${selected ? 'bg-[#0050b3] text-white border-[#0050b3]' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'}`}
+                >
+                  {t(`profile.disability.categories.${key}`)}
+                </button>
+              );
+            })}
           </div>
-        </div>
-        <Select label="Nogironlik guruhi" value={disabilityGroup} onChange={(e) => setDisabilityGroup(e.target.value)} options={[{ value: '', label: "Guruhni tanlang" }, ...DISABILITY_GROUPS]} />
-        <div>
-          <p className="text-sm font-medium text-gray-700 mb-3">Harakatlanish vositalari</p>
-          <div className="flex flex-wrap gap-2">
-            {MOBILITY_AIDS.map((aid) => (
-              <button key={aid} type="button" onClick={() => toggleAid(aid)} className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors min-h-[36px] ${mobilityAids.includes(aid) ? 'bg-purple-600 text-white border-purple-600' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'}`} aria-pressed={mobilityAids.includes(aid)}>
-                {aid}
-              </button>
-            ))}
-          </div>
-        </div>
-        <Input label="VITEK guvohnoma raqami" placeholder="Guvohnoma raqamini kiriting" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input label="Berilgan sana" type="date" />
-          <Input label="Amal qilish muddati" type="date" />
-        </div>
+          <p className="text-xs text-gray-400 mt-2">{t('profile.disability.note')}</p>
+        </fieldset>
       </CardContent>
     </Card>
   );
 
   const careerTab: ReactNode = (
     <Card>
-      <CardContent className="pt-6 space-y-6">
-        <Input label="Sarlavha" value={headline} onChange={(e) => setHeadline(e.target.value)} placeholder="masalan: Frontend dasturchisi · 3 yillik tajriba" />
-        <Textarea label="Qisqacha ma'lumot" value={summary} onChange={(e) => setSummary(e.target.value)} rows={4} placeholder="Professional tajribangiz haqida qisqacha yozing..." />
-        <Input label="Ko'nikmalar" value={skills} onChange={(e) => setSkills(e.target.value)} placeholder="JavaScript, Figma, Ingliz tili... (vergul bilan ajrating)" helperText="Vergul bilan ajratib yozing" />
-        <div className="flex gap-3">
-          <Button variant="outline"><Download className="h-4 w-4" aria-hidden="true" /> PDF yuklab olish</Button>
-          <Button variant="outline">✨ AI bilan yaxshilash</Button>
+      <CardContent className="pt-6">
+        <div className="text-center py-12 text-gray-400">
+          <Briefcase className="h-12 w-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
+          <p className="text-lg font-medium">{t('profile.career.emptyTitle')}</p>
+          <p className="text-sm mt-1">{t('profile.career.emptyDesc')}</p>
+          <Link to="/dashboard/employment" className="inline-flex items-center gap-1 mt-4 text-sm font-medium text-[#0050b3] underline underline-offset-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b00] rounded">
+            {t('profile.career.openModule')} <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </CardContent>
     </Card>
@@ -208,9 +306,11 @@ export function ProfilePage() {
       <CardContent className="pt-6">
         <div className="text-center py-12 text-gray-400">
           <Award className="h-12 w-12 mx-auto mb-3 opacity-30" aria-hidden="true" />
-          <p className="text-lg font-medium">Hali yutuqlar yo'q</p>
-          <p className="text-sm mt-1">Kurslarni tamomlab sertifikatlar to'plang</p>
-          <Button variant="outline" className="mt-4">Kurslarni ko'rish <ChevronRight className="h-4 w-4" aria-hidden="true" /></Button>
+          <p className="text-lg font-medium">{t('profile.achievements.emptyTitle')}</p>
+          <p className="text-sm mt-1">{t('profile.achievements.emptyDesc')}</p>
+          <Link to="/dashboard/education" className="inline-flex items-center gap-1 mt-4 text-sm font-medium text-[#0050b3] underline underline-offset-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b00] rounded">
+            {t('profile.achievements.viewCourses')} <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </CardContent>
     </Card>
@@ -220,32 +320,39 @@ export function ProfilePage() {
     <div className="space-y-4">
       <Card>
         <CardContent className="pt-6 space-y-4">
-          <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Key className="h-5 w-5" aria-hidden="true" /> Parolni o'zgartirish</h3>
-          <Input label="Joriy parol" type="password" placeholder="••••••••" />
-          <Input label="Yangi parol" type="password" placeholder="Kamida 8 ta belgi" />
-          <Input label="Yangi parolni tasdiqlash" type="password" placeholder="Qayta kiriting" />
-          <Button size="sm">Parolni yangilash</Button>
+          <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Key className="h-5 w-5" aria-hidden="true" /> {t('profile.security.changePassword')}</h3>
+          <p className="text-xs text-gray-500">{t('profile.security.sessionNote')}</p>
+          <Input label={t('profile.security.currentPassword')} type="password" autoComplete="current-password" value={currentPw} onChange={(e) => setCurrentPw(e.target.value)} placeholder="••••••••" />
+          <Input label={t('profile.security.newPassword')} type="password" autoComplete="new-password" value={newPw} onChange={(e) => setNewPw(e.target.value)} placeholder={t('profile.security.minChars')} />
+          <Input label={t('profile.security.confirmPassword')} type="password" autoComplete="new-password" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} placeholder={t('profile.security.repeat')} error={pwError ?? undefined} />
+          <Button size="sm" onClick={handlePasswordChange} isLoading={pwState === 'saving'} disabled={pwState === 'saving' || !newPw || !confirmPw}>
+            {t('profile.security.updatePassword')}
+          </Button>
         </CardContent>
       </Card>
       <Card>
         <CardContent className="pt-6 space-y-4">
-          <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Smartphone className="h-5 w-5" aria-hidden="true" /> Faol seanslar</h3>
+          <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Smartphone className="h-5 w-5" aria-hidden="true" /> {t('profile.security.activeSessions')}</h3>
           <div className="bg-green-50 border border-green-200 rounded-lg p-3 flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-green-800">Joriy qurilma</p>
-              <p className="text-xs text-green-600">Chrome · Windows · Toshkent</p>
+              <p className="text-sm font-medium text-green-800">{t('profile.security.currentDevice')}</p>
+              <p className="text-xs text-green-600">{t('profile.security.thisBrowser')}</p>
             </div>
-            <Badge variant="success">Faol</Badge>
+            <Badge variant="success">{t('profile.security.active')}</Badge>
           </div>
         </CardContent>
       </Card>
       <Card>
         <CardContent className="pt-6 space-y-4">
-          <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Download className="h-5 w-5" aria-hidden="true" /> Ma'lumotlarni boshqarish</h3>
-          <Button variant="outline" size="sm"><Download className="h-4 w-4" aria-hidden="true" /> Ma'lumotlarimni yuklab olish</Button>
+          <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Download className="h-5 w-5" aria-hidden="true" /> {t('profile.security.dataManagement')}</h3>
+          <Link to="/dashboard/data-portability" className="inline-flex items-center gap-2 text-sm font-medium text-[#0050b3] underline underline-offset-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b00] rounded">
+            <Download className="h-4 w-4" aria-hidden="true" /> {t('profile.security.exportData')}
+          </Link>
           <div className="border-t pt-4">
-            <Button variant="outline" size="sm" className="text-red-600 border-red-200 hover:bg-red-50"><Trash2 className="h-4 w-4" aria-hidden="true" /> Hisobimni o'chirish</Button>
-            <p className="text-xs text-gray-400 mt-1">30 kunlik kutish muddati. O'chirish qaytarib bo'lmaydi.</p>
+            <Button variant="outline" size="sm" className="text-red-600 border-red-200 hover:bg-red-50" onClick={() => setDeleteOpen(true)}>
+              <Trash2 className="h-4 w-4" aria-hidden="true" /> {t('profile.security.deleteAccount')}
+            </Button>
+            <p className="text-xs text-gray-400 mt-1">{t('profile.security.deleteNote', { days: DELETION_COOLING_OFF_DAYS })}</p>
           </div>
         </CardContent>
       </Card>
@@ -255,28 +362,51 @@ export function ProfilePage() {
   const connectionsTab: ReactNode = (
     <Card>
       <CardContent className="pt-6 space-y-4">
-        <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Globe className="h-5 w-5" aria-hidden="true" /> Ijtimoiy tarmoqlar</h3>
-        {[
-          { name: 'Telegram', connected: false },
-          { name: 'Google', connected: true },
-        ].map(({ name, connected }) => (
-          <div key={name} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-            <span className="text-sm font-medium">{name}</span>
-            {connected ? <Badge variant="success">Ulangan</Badge> : <Button variant="outline" size="sm">Ulash</Button>}
-          </div>
-        ))}
+        <h3 className="font-semibold text-gray-900 flex items-center gap-2"><Globe className="h-5 w-5" aria-hidden="true" /> {t('profile.connections.title')}</h3>
+        {connError ? (
+          <p className="text-sm text-[#b00020]" role="alert">{t('states.error')}</p>
+        ) : connections === null ? (
+          <p className="text-sm text-gray-500" aria-live="polite">{t('states.loading')}</p>
+        ) : connections.length === 0 ? (
+          <p className="text-sm text-gray-500">{t('profile.connections.empty')}</p>
+        ) : (
+          <ul className="space-y-3">
+            {connections.map((c) => (
+              <li key={c.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div>
+                  <span className="text-sm font-medium capitalize">{c.display_name ?? c.provider}</span>
+                  {c.display_name && <span className="text-xs text-gray-400 block capitalize">{c.provider}</span>}
+                </div>
+                <Badge variant={c.status === 'active' || c.status === 'linked' ? 'success' : 'warning'}>
+                  {c.status === 'active' || c.status === 'linked' ? t('profile.connections.connected') : t('profile.connections.pending')}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        )}
       </CardContent>
     </Card>
   );
 
   const tabItems = [
-    { id: 'personal', label: 'Shaxsiy', icon: <User className="h-4 w-4" aria-hidden="true" />, content: personalTab },
-    { id: 'disability', label: 'Nogironlik', icon: <Heart className="h-4 w-4" aria-hidden="true" />, content: disabilityTab },
-    { id: 'career', label: 'Kasb', icon: <Briefcase className="h-4 w-4" aria-hidden="true" />, content: careerTab },
-    { id: 'achievements', label: 'Yutuqlar', icon: <Award className="h-4 w-4" aria-hidden="true" />, content: achievementsTab },
-    { id: 'security', label: 'Xavfsizlik', icon: <Shield className="h-4 w-4" aria-hidden="true" />, content: securityTab },
-    { id: 'connections', label: 'Ulanishlar', icon: <Link2 className="h-4 w-4" aria-hidden="true" />, content: connectionsTab },
+    { id: 'personal', label: t('profile.tabs.personal'), icon: <User className="h-4 w-4" aria-hidden="true" />, content: personalTab },
+    { id: 'disability', label: t('profile.tabs.disability'), icon: <Heart className="h-4 w-4" aria-hidden="true" />, content: disabilityTab },
+    { id: 'career', label: t('profile.tabs.career'), icon: <Briefcase className="h-4 w-4" aria-hidden="true" />, content: careerTab },
+    { id: 'achievements', label: t('profile.tabs.achievements'), icon: <Award className="h-4 w-4" aria-hidden="true" />, content: achievementsTab },
+    { id: 'security', label: t('profile.tabs.security'), icon: <Shield className="h-4 w-4" aria-hidden="true" />, content: securityTab },
+    { id: 'connections', label: t('profile.tabs.connections'), icon: <Link2 className="h-4 w-4" aria-hidden="true" />, content: connectionsTab },
   ];
+
+  if (loading) {
+    return (
+      <div className="space-y-6 max-w-4xl">
+        <div className="flex items-center gap-3" aria-live="polite">
+          <Loader2 className="h-6 w-6 animate-spin text-[#0050b3]" aria-hidden="true" />
+          <span className="text-gray-500">{t('states.loading')}</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-4xl">
@@ -285,23 +415,62 @@ export function ProfilePage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
             <User className="h-7 w-7 text-[#0050b3]" aria-hidden="true" />
-            {t('nav.profile', { defaultValue: 'Profil' })}
+            {t('profile.title')}
           </h1>
-          <p className="text-gray-500 mt-1">Shaxsiy ma'lumotlaringizni boshqaring</p>
+          <p className="text-gray-500 mt-1">{t('profile.subtitleManage')}</p>
         </div>
         <Button onClick={handleSave} isLoading={saveState === 'saving'} disabled={saveState === 'saving'}>
           {saveState === 'saved' ? (
-            <><CheckCircle className="h-4 w-4" aria-hidden="true" /> Saqlandi</>
+            <><CheckCircle className="h-4 w-4" aria-hidden="true" /> {t('profile.savedLabel')}</>
           ) : saveState === 'error' ? (
-            <><AlertTriangle className="h-4 w-4" aria-hidden="true" /> Xatolik</>
+            <><AlertTriangle className="h-4 w-4" aria-hidden="true" /> {t('profile.errorLabel')}</>
           ) : (
-            <><Save className="h-4 w-4" aria-hidden="true" /> Saqlash</>
+            <><Save className="h-4 w-4" aria-hidden="true" /> {t('profile.save')}</>
           )}
         </Button>
       </div>
 
+      {loadError && (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-3" role="alert">
+          <span className="text-sm text-red-700">{loadError}</span>
+          <Button variant="outline" size="sm" onClick={() => void loadProfile()}>{t('states.retry')}</Button>
+        </div>
+      )}
+
       {/* Tabs */}
-      <Tabs items={tabItems} ariaLabel="Profil bo'limlari" defaultTab="personal" />
+      <Tabs items={tabItems} ariaLabel={t('profile.sectionsLabel')} defaultTab="personal" />
+
+      {/* Account deletion dialog */}
+      <Dialog
+        isOpen={deleteOpen}
+        onClose={() => { setDeleteOpen(false); setDeleteConfirm(''); }}
+        title={t('profile.security.deleteAccount')}
+        description={t('profile.security.deleteDialogDesc', { days: DELETION_COOLING_OFF_DAYS, word: confirmWord })}
+        size="md"
+      >
+        <div className="space-y-4">
+          <Input
+            label={t('profile.security.deleteConfirmLabel', { word: confirmWord })}
+            value={deleteConfirm}
+            onChange={(e) => setDeleteConfirm(e.target.value)}
+            placeholder={confirmWord}
+            autoComplete="off"
+          />
+          <div className="flex justify-end gap-3">
+            <Button variant="outline" onClick={() => { setDeleteOpen(false); setDeleteConfirm(''); }}>
+              {t('profile.security.cancel')}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={handleDeleteAccount}
+              isLoading={deleting}
+              disabled={deleting || deleteConfirm.trim().toUpperCase() !== confirmWord.toUpperCase()}
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" /> {t('profile.security.confirmDelete')}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }

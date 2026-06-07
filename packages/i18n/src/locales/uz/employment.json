@@ -20,11 +20,13 @@
     "total_apps": "Jami arizalar",
     "browse_vacancies": "Vakansiyalarni ko'rib chiqish",
     "reassess": "Qaytadan baholash",
-    "update_cv": "Rezyumeni yangilash"
+    "update_cv": "Rezyumeni yangilash",
+    "status_error": "Ma'lumotlaringizni yuklab bo'lmadi. Qaytadan urinib ko'ring.",
+    "retry": "Qaytadan urinish"
   },
   "chat": {
     "aria_label": "AI suhbat",
-    "greeting": "Salom! Men sizga mos ish topishda yordam beraman. Keling, birinchi savol — qo'lingizdan qanday ish keladi?",
+    "greeting": "Salom! Men sizga mos ish topishda yordam beraman. Keling, birinchi savol — qo'lingizdan qanday ish keladi? Qaysi sohalarda tajribangiz bor?",
     "question_count": "Savol {{count}}/8",
     "exit_btn": "Tashlab, ishlarga o'tish",
     "placeholder": "Javobingizni yozing...",
@@ -32,7 +34,10 @@
     "send": "Yuborish",
     "typing": "AI yozmoqda...",
     "complete": "Rahmat! Endi sizga mos ish o'rinlarini topaman...",
-    "error": "Kechirasiz, xatolik yuz berdi. Qaytadan urinib ko'ring."
+    "error": "Kechirasiz, xatolik yuz berdi. Qaytadan urinib ko'ring.",
+    "unavailable": "AI yordamchisi hozir ishlamayapti. Buning o'rniga vakansiyalarni to'g'ridan-to'g'ri ko'rib chiqishingiz mumkin.",
+    "unavailable_action": "Vakansiyalarni ko'rish",
+    "crisis_notice": "Yordam ma'lumoti"
   },
   "exit_modal": {
     "title": "Suhbatni to'xtatmoqchimisiz?",
@@ -51,6 +56,89 @@
     "filters": "Filtrlar",
     "pwd_only": "Nogironlar uchun mos",
     "clear_filters": "Tozalash",
-    "no_results": "Hech qanday vakansiya topilmadi. Filtrlarni o'zgartirib ko'ring."
+    "no_results": "Hech qanday vakansiya topilmadi. Filtrlarni o'zgartirib ko'ring.",
+    "load_error": "Vakansiyalarni yuklab bo'lmadi. Qaytadan urinib ko'ring.",
+    "retry": "Qaytadan urinish",
+    "salary_unit": "so'm",
+    "save": "Saqlash",
+    "unsave": "Saqlanganlardan olib tashlash",
+    "saved_toast": "Vakansiya saqlandi",
+    "unsaved_toast": "Saqlanganlardan olib tashlandi",
+    "save_error": "Saqlangan vakansiyalarni yangilab bo'lmadi",
+    "open_vacancy": "Vakansiyani ochish: {{title}}, {{org}}"
+  },
+  "detail": {
+    "not_found_title": "Vakansiya topilmadi",
+    "back_to_vacancies": "Vakansiyalarga qaytish",
+    "breadcrumb": "Vakansiyalar",
+    "verified": "Tasdiqlangan",
+    "applied": "Ariza yuborildi!",
+    "apply": "Ariza berish",
+    "application_count": "{{count}} ta ariza yuborilgan",
+    "application_count_plural": "{{count}} ta ariza yuborilgan",
+    "about": "Vakansiya haqida",
+    "responsibilities": "Vazifalar",
+    "requirements": "Talablar",
+    "accessibility": "Maxsus imkoniyatlar",
+    "suitable_disabilities": "Mos nogironlik turlari",
+    "workplace_adaptations": "Ish joyi moslashtirilishi",
+    "no_accessibility_info": "Ish beruvchi ushbu vakansiya uchun maxsus imkoniyatlar haqida ma'lumot ko'rsatmagan.",
+    "benefits": "Imtiyozlar",
+    "pwd_score": "PWD ball",
+    "website": "Sayt",
+    "dialog_title": "Ariza berish",
+    "cover_letter_label": "Motivatsion xat (ixtiyoriy)",
+    "cover_letter_placeholder": "Nega bu lavozimga qiziqasiz? Tajribangiz haqida qisqa yozing...",
+    "submit": "Yuborish",
+    "cancel": "Bekor qilish",
+    "apply_success": "Arizangiz muvaffaqiyatli yuborildi",
+    "apply_already": "Siz bu vakansiyaga allaqachon ariza bergansiz",
+    "apply_error": "Arizangizni yuborib bo'lmadi. Qaytadan urinib ko'ring.",
+    "loading": "Yuklanmoqda"
+  },
+  "cv": {
+    "dialog_title": "Rezyumeni yangilash",
+    "full_name": "To'liq ism",
+    "headline": "Kasbiy sarlavha",
+    "headline_placeholder": "masalan: 3 yillik tajribaga ega Frontend dasturchi",
+    "summary": "Qisqacha ma'lumot",
+    "summary_placeholder": "O'zingiz va maqsadlaringiz haqida qisqa yozing...",
+    "skills": "Ko'nikmalar (vergul bilan ajrating)",
+    "skills_placeholder": "React, TypeScript, Muloqot",
+    "file_label": "Rezyume fayli (PDF)",
+    "file_hint": "Ixtiyoriy. PDF, DOC yoki DOCX, 10 MB gacha.",
+    "uploading": "Yuklanmoqda...",
+    "current_file": "Joriy rezyume fayli",
+    "view_file": "Faylni ko'rish",
+    "save": "Rezyumeni saqlash",
+    "cancel": "Bekor qilish",
+    "save_success": "Rezyume saqlandi",
+    "save_error": "Rezyumeni saqlab bo'lmadi. Qaytadan urinib ko'ring.",
+    "upload_error": "Faylni yuklab bo'lmadi. Qaytadan urinib ko'ring.",
+    "file_too_large": "Fayl juda katta (eng ko'pi 10 MB)",
+    "load_error": "Rezyumengizni yuklab bo'lmadi."
+  },
+  "work_arrangement": {
+    "remote": "Masofaviy",
+    "hybrid": "Aralash",
+    "onsite": "Ofisda"
+  },
+  "employment_type": {
+    "full_time": "To'liq",
+    "part_time": "Yarim",
+    "contract": "Shartnoma",
+    "freelance": "Frilanser",
+    "internship": "Amaliyot"
+  },
+  "disability": {
+    "visual": "Ko'rish",
+    "hearing": "Eshitish",
+    "motor": "Harakat",
+    "cognitive": "Bilish",
+    "speech": "So'zlash"
+  },
+  "salary": {
+    "negotiable": "Kelishiladi",
+    "unit": "so'm"
   }
 }

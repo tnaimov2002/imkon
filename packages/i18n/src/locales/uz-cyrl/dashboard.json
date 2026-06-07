@@ -1,107 +1,318 @@
 {
   "greeting": {
-    "morning": "Xayrli tong",
-    "afternoon": "Xayrli kun",
-    "evening": "Xayrli kech",
-    "question": "Bugun nima qilmoqchisiz?"
+    "morning": "Хайрли тонг",
+    "afternoon": "Хайрли кун",
+    "evening": "Хайрли кеч",
+    "question": "Бугун нима қилмоқчисиз?"
   },
-  "platform": "IMKON Platformasi",
+  "platform": "IMKON Платформаси",
+  "states": {
+    "loading": "Юкланмоқда…",
+    "error": "Маълумотларни юклаб бўлмади",
+    "retry": "Қайта уриниш"
+  },
+  "time": {
+    "minutesAgo": "{{count}} дақиқа олдин",
+    "hoursAgo": "{{count}} соат олдин",
+    "yesterday": "кеча",
+    "daysAgo": "{{count}} кун олдин"
+  },
   "widgets": {
-    "customize": "Sozlash",
-    "addWidget": "Widget qo'shish",
-    "presets": "Shablonlar",
-    "reset": "Qaytarish",
-    "availableWidgets": "Mavjud widgetlar",
-    "allAdded": "Barcha widgetlar qo'shilgan ✓",
-    "profile": "Profil",
-    "courses": "Kurslar",
-    "jobs": "Ish joylari",
-    "health": "Sog'liq",
-    "mood": "Kayfiyat",
-    "events": "Tadbirlar",
-    "stats": "Statistika",
-    "quickActions": "Tez amallar",
-    "mentor": "Murshid",
-    "sports": "Sport",
-    "notifications": "Bildirishnomalar",
-    "weather": "Ob-havo",
-    "buddy": "Buddy"
+    "customize": "Созлаш",
+    "done": "Тайёр",
+    "addWidget": "Виджет қўшиш",
+    "presets": "Шаблонлар",
+    "reset": "Қайтариш",
+    "availableWidgets": "Мавжуд виджетлар",
+    "allAdded": "Барча виджетлар қўшилган ✓",
+    "moveUp": "{{name}} ни юқорига кўтариш",
+    "moveDown": "{{name}} ни пастга тушириш",
+    "removeWidget": "{{name}} ни олиб ташлаш",
+    "profile": "Профил",
+    "courses": "Курслар",
+    "jobs": "Иш жойлари",
+    "health": "Соғлиқ",
+    "mood": "Кайфият",
+    "events": "Тадбирлар",
+    "stats": "Статистика",
+    "quickActions": "Тез амаллар",
+    "mentor": "Муршид",
+    "sports": "Спорт",
+    "notifications": "Билдиришномалар",
+    "weather": "Об-ҳаво",
+    "buddy": "Бадди"
   },
   "presets": {
-    "default": "Standart",
-    "health": "Sog'liq",
-    "career": "Karera",
-    "community": "Jamiyat",
-    "minimal": "Minimal",
-    "everything": "Hammasi"
+    "default": "Стандарт",
+    "health": "Соғлиқ",
+    "career": "Карера",
+    "community": "Жамият",
+    "minimal": "Минимал",
+    "everything": "Ҳаммаси"
   },
   "profile": {
-    "user": "Foydalanuvchi",
-    "subtitle": "IMKON foydalanuvchisi"
+    "user": "Фойдаланувчи",
+    "subtitle": "IMKON фойдаланувчиси",
+    "title": "Профил",
+    "subtitleManage": "Шахсий маълумотларингизни бошқаринг",
+    "sectionsLabel": "Профил бўлимлари",
+    "save": "Сақлаш",
+    "saved": "Профил сақланди",
+    "savedLabel": "Сақланди",
+    "errorLabel": "Хатолик",
+    "saveError": "Профилни сақлаб бўлмади",
+    "uploadAvatar": "Расм юклаш",
+    "avatarHelp": "JPG, PNG, WebP · Макс. 5MB",
+    "avatarUploaded": "Расм янгиланди",
+    "avatarError": "Расмни юклаб бўлмади",
+    "avatarTypeError": "Қўллаб-қувватланмайдиган файл тури",
+    "avatarSizeError": "Файл жуда катта (макс. 5MB)",
+    "fullName": "Тўлиқ исм",
+    "fullNamePlaceholder": "Исм ва фамилия",
+    "email": "Email",
+    "dob": "Туғилган сана",
+    "city": "Шаҳар",
+    "cityPlaceholder": "Шаҳрингиз",
+    "phone": "Телефон",
+    "region": "Вилоят",
+    "regionPlaceholder": "Вилоятни танланг",
+    "bio": "Ўзим ҳақимда",
+    "bioPlaceholder": "Қисқача ўзингиз ҳақингизда ёзинг…",
+    "tabs": {
+      "personal": "Шахсий",
+      "disability": "Ногиронлик",
+      "career": "Касб",
+      "achievements": "Ютуқлар",
+      "security": "Хавфсизлик",
+      "connections": "Уланишлар"
+    },
+    "disability": {
+      "category": "Ногиронлик тоифаси",
+      "note": "Фақат битта асосий тоифа сақланади. Батафсил ёрдамчи эҳтиёжлар Махсус имкониятлар созламаларида бошқарилади.",
+      "categories": {
+        "visual": "Кўриш",
+        "hearing": "Эшитиш",
+        "motor": "Ҳаракат",
+        "cognitive": "Когнитив",
+        "speech": "Нутқ",
+        "chronic": "Сурункали касаллик"
+      }
+    },
+    "career": {
+      "emptyTitle": "CV Бандлик бўлимида бошқарилади",
+      "emptyDesc": "CV ни Бандлик модулида яратинг ва юклаб олинг",
+      "openModule": "Бандлик бўлимини очиш"
+    },
+    "achievements": {
+      "emptyTitle": "Ҳали ютуқлар йўқ",
+      "emptyDesc": "Курсларни тамомлаб сертификатлар тўпланг",
+      "viewCourses": "Курсларни кўриш"
+    },
+    "connections": {
+      "title": "Уланган ҳисоблар",
+      "empty": "Ҳали уланган ҳисоблар йўқ",
+      "connected": "Уланган",
+      "pending": "Кутилмоқда"
+    },
+    "security": {
+      "changePassword": "Паролни ўзгартириш",
+      "sessionNote": "Паролни ўзгартиргандан сўнг ушбу қурилмада тизимда қоласиз.",
+      "currentPassword": "Жорий парол",
+      "newPassword": "Янги парол",
+      "confirmPassword": "Янги паролни тасдиқлаш",
+      "minChars": "Камида 8 та белги",
+      "repeat": "Паролни қайта киритинг",
+      "updatePassword": "Паролни янгилаш",
+      "pwUpdated": "Парол янгиланди",
+      "pwError": "Паролни янгилаб бўлмади",
+      "pwTooShort": "Парол камида 8 та белгидан иборат бўлиши керак",
+      "pwMismatch": "Параллар мос келмади",
+      "activeSessions": "Фаол сеанслар",
+      "currentDevice": "Жорий қурилма",
+      "thisBrowser": "Ушбу браузер",
+      "active": "Фаол",
+      "dataManagement": "Маълумотларни бошқариш",
+      "exportData": "Маълумотларимни юклаб олиш",
+      "deleteAccount": "Ҳисобимни ўчириш",
+      "deleteNote": "{{days}} кунлик кутиш муддати. Сўровни шу муддат ичида бекор қилиш мумкин.",
+      "deleteDialogDesc": "Бу ҳисобни ўчириш сўровини {{days}} кунлик кутиш муддати билан юборади — ҳисоб дарҳол ўчирилмайди. Тасдиқлаш учун {{word}} сўзини киритинг.",
+      "deleteConfirmWord": "ЎЧИРИШ",
+      "deleteConfirmLabel": "Тасдиқлаш учун {{word}} деб ёзинг",
+      "cancel": "Бекор қилиш",
+      "confirmDelete": "Ўчиришни сўраш",
+      "deleteRequested": "Ўчириш сўралди. Кутиш муддати ичида бекор қилишингиз мумкин.",
+      "deleteError": "Ўчириш сўровини юбориб бўлмади"
+    }
   },
   "coursesWidget": {
-    "frontend": "Frontend asoslari",
-    "python": "Python ML",
-    "ux": "UX Design"
+    "empty": "Сиз ҳали ҳеч қайси курсга ёзилмагансиз",
+    "browse": "Курсларни кўриш",
+    "untitled": "Номсиз курс",
+    "progressLabel": "{{pct}}% бажарилди"
   },
   "jobsWidget": {
-    "newJobs": "Yangi ishlar",
-    "applications": "Arizalar",
-    "interviews": "Suhbatlar"
+    "newJobs": "Очиқ вакансиялар",
+    "applications": "Менинг аризаларим",
+    "interviews": "Суҳбатлар"
   },
   "healthWidget": {
-    "nextAppointment": "Keyingi uchrashuv",
-    "doctor": "Dr. Karimov — 28 apr",
-    "specialty": "Kardiolog, 10:00"
+    "nextAppointment": "Кейинги учрашув",
+    "empty": "Яқин учрашувлар йўқ",
+    "open": "Соғлиқ бўлимини очиш"
   },
   "moodWidget": {
-    "thisWeek": "Bu hafta kayfiyat"
+    "thisWeek": "Бу ҳафта кайфият",
+    "empty": "Бу ҳафта кайфият ёзувлари йўқ",
+    "track": "Кайфиятингизни кузатинг",
+    "entry": "Кайфият ёзуви",
+    "scoreLabel": "Кайфият баҳоси 5 дан {{score}}"
+  },
+  "eventsWidget": {
+    "empty": "Яқин тадбирлар йўқ"
   },
   "statsWidget": {
-    "courses": "Kurslar",
-    "employed": "Ishga joylashgan",
-    "users": "Foydalanuvchilar",
-    "events": "Tadbirlar"
+    "courses": "Курслар",
+    "employed": "Аризалар",
+    "users": "Кўнгиллилар",
+    "events": "Кампаниялар"
   },
   "quickActions": {
-    "aiHelp": "AI Yordam",
-    "course": "Kurs",
-    "forum": "Forum",
-    "events": "Tadbirlar"
+    "aiHelp": "AI Ёрдам",
+    "course": "Курс",
+    "forum": "Форум",
+    "events": "Тадбирлар"
   },
   "mentorWidget": {
-    "dailyThought": "Bugungi fikr",
-    "quote": "\"Har qanday yo'l birinchi qadamdan boshlanadi.\"",
-    "author": "— Lao Tzu"
+    "dailyThought": "Бугунги фикр",
+    "quote": "\"Ҳар қандай йўл биринчи қадамдан бошланади.\"",
+    "author": "— Лао Цзи"
   },
   "sportsWidget": {
-    "thisWeek": "Bu hafta"
+    "thisWeek": "Бу ҳафта",
+    "days": "{{count}}/{{goal}} кун",
+    "progressLabel": "Ҳафталик мақсаднинг {{pct}}%"
   },
   "notificationsWidget": {
-    "newCourse": "Yangi kurs qo'shildi",
-    "appAccepted": "Ariza qabul qilindi",
-    "hoursAgo": "2 soat oldin",
-    "yesterday": "kecha"
+    "empty": "Янги билдиришномалар йўқ",
+    "untitled": "Билдиришнома"
   },
   "weatherWidget": {
-    "city": "Toshkent, ochiq"
+    "unavailableTitle": "Об-ҳаво мавжуд эмас",
+    "unavailableDesc": "Жонли об-ҳаво манбаи уланмаган"
   },
   "buddyWidget": {
-    "yourBuddy": "Sizning buddy",
-    "online": "Onlayn"
+    "yourBuddy": "Сизнинг бадди",
+    "empty": "Сизда ҳали бадди йўқ",
+    "find": "Бадди топиш"
   },
   "sections": {
-    "modules": "Modullar"
+    "modules": "Модуллар"
   },
   "categories": {
-    "personal": "Shaxsiy",
-    "education": "Ta'lim",
-    "career": "Karera",
-    "health": "Sog'liq",
-    "mental": "Ruhiy",
-    "community": "Jamiyat",
-    "general": "Umumiy",
-    "mentor": "Murshid",
-    "sport": "Sport"
+    "personal": "Шахсий",
+    "education": "Таълим",
+    "career": "Карера",
+    "health": "Соғлиқ",
+    "mental": "Руҳий",
+    "community": "Жамият",
+    "general": "Умумий",
+    "mentor": "Муршид",
+    "sport": "Спорт"
+  },
+  "regions": {
+    "tashkent_city": "Тошкент шаҳри",
+    "tashkent": "Тошкент вилояти",
+    "andijan": "Андижон вилояти",
+    "bukhara": "Бухоро вилояти",
+    "fergana": "Фарғона вилояти",
+    "jizzakh": "Жиззах вилояти",
+    "khorezm": "Хоразм вилояти",
+    "namangan": "Наманган вилояти",
+    "navoi": "Навоий вилояти",
+    "kashkadarya": "Қашқадарё вилояти",
+    "samarkand": "Самарқанд вилояти",
+    "sirdarya": "Сирдарё вилояти",
+    "surkhandarya": "Сурхондарё вилояти",
+    "karakalpakstan": "Қорақалпоғистон Республикаси"
+  },
+  "settings": {
+    "title": "Созламалар",
+    "subtitle": "Платформа созламаларини бошқаринг",
+    "save": "Сақлаш",
+    "saved": "Созламалар сақланди",
+    "savedLabel": "Сақланди",
+    "errorLabel": "Хатолик",
+    "saveError": "Созламаларни сақлаб бўлмади",
+    "notifications": {
+      "title": "Билдиришномалар",
+      "email": "Email билдиришномалар",
+      "emailDesc": "Муҳим янгиликларни email да олинг",
+      "sms": "SMS билдиришномалар",
+      "smsDesc": "Телефон рақамингизга SMS",
+      "push": "Push билдиришномалар",
+      "pushDesc": "Браузер push хабарномалари",
+      "telegram": "Telegram билдиришномалар",
+      "telegramDesc": "Telegram ботимиз орқали",
+      "byType": "Тури бўйича",
+      "newCourses": "Янги курслар",
+      "jobMatch": "Мос вакансиялар",
+      "appointments": "Учрашувлар",
+      "community": "Жамият янгиликлари"
+    },
+    "privacy": {
+      "title": "Махфийлик",
+      "profileVisibility": "Профил кўриниши",
+      "visPrivate": "Шахсий (фақат сиз)",
+      "visVolunteers": "Фақат кўнгиллилар кўради",
+      "visPublic": "Оммавий",
+      "showActivity": "Фаолиятимни кўрсатиш",
+      "showActivityDesc": "Жамият бўлимида фаолиятингиз кўринади",
+      "analytics": "Аналитика",
+      "analyticsDesc": "Платформани яхшилаш учун маълумотлар тўпланади",
+      "aiMemory": "AI хотираси",
+      "aiMemoryDesc": "AI олдинги суҳбатларни эслаб қолади"
+    },
+    "interface": {
+      "title": "Интерфейс",
+      "theme": "Мавзу",
+      "themeLight": "Ёруғ",
+      "themeDark": "Қоронғу",
+      "themeSystem": "Тизим",
+      "fontSize": "Шрифт ўлчами",
+      "fontDefault": "100% (стандарт)",
+      "defaultPage": "Кирганингизда очиладиган саҳифа",
+      "pageOverview": "Умумий кўриниш",
+      "density": "Жойлашув зичлиги",
+      "densityCompact": "Ихчам",
+      "densityComfortable": "Қулай",
+      "densitySpacious": "Кенг"
+    },
+    "language": {
+      "title": "Тил ва минтақа",
+      "interface": "Интерфейс тили",
+      "uz": "O'zbekcha (лотин)",
+      "uz-cyrl": "Ўзбекча (кирилл)",
+      "ru": "Русский",
+      "en": "English",
+      "dateFormat": "Сана формати",
+      "dateDmy": "КК.ОО.ЙЙЙЙ (01.04.2026)",
+      "dateYmd": "ЙЙЙЙ-ОО-КК (2026-04-01)",
+      "dateMdy": "ОО/КК/ЙЙЙЙ (04/01/2026)"
+    },
+    "assistive": {
+      "title": "Ёрдамчи технологиялар",
+      "desc": "Батафсил созламалар учун Махсус имкониятлар модулига ўтинг",
+      "open": "Махсус имкониятлар созламаларига ўтиш"
+    },
+    "data": {
+      "title": "Маълумотларни бошқариш",
+      "export": "Маълумотларимни экспорт қилиш (JSON)",
+      "clearAi": "AI суҳбат тарихини тозалаш",
+      "clearAiUnavailable": "Ҳозирча мавжуд эмас — AI тарихини тозалаш backend уланишини кутмоқда.",
+      "clearCache": "Кеш ва офлайн маълумотларни тозалаш",
+      "clearCacheDesc": "Кешланган файллар ва сақланган бошқарув панелини тозалайди. Тизимда қоласиз.",
+      "cacheCleared": "Кеш тозаланди",
+      "cacheError": "Кешни тозалаб бўлмади"
+    }
   }
 }

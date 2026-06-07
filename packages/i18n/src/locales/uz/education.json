@@ -19,7 +19,11 @@
     "recommended": "Sizga tavsiya etilgan",
     "last_assessed": "Oxirgi baholash",
     "enrolled_courses": "Yozilgan kurslaringiz",
-    "my_learning": "O'quv jarayonim"
+    "my_learning": "O'quv jarayonim",
+    "loading": "Yuklanmoqda",
+    "view_course": "Kursni ochish",
+    "in_progress": "{{percent}}% bajarildi",
+    "completed_label": "Yakunlangan"
   },
   "exit_modal": {
     "title": "Suhbatni to'xtatmoqchimisiz?",
@@ -29,7 +33,8 @@
     "skip_to_catalog": "Tashlab, kurslarga o'tish",
     "quiz_title": "Testni to'xtatmoqchimisiz?",
     "quiz_body": "Javoblaringiz saqlanadi. Keyinroq shu joydan davom ettirishingiz mumkin.",
-    "almost_done": "Deyarli tayyorsiz — tahlil natijasini olishingizga bir-ikki savol qoldi. Davom ettirasizmi?"
+    "almost_done": "Deyarli tayyorsiz — tahlil natijasini olishingizga bir-ikki savol qoldi. Davom ettirasizmi?",
+    "close": "Yopish"
   },
   "resume_card": {
     "title": "Siz oldin suhbatni boshlagansiz",
@@ -39,7 +44,8 @@
   },
   "hint_card": {
     "text": "AI yordamida aniqroq tavsiyalar olmoqchimisiz?",
-    "action": "Tahlilni boshlash"
+    "action": "Tahlilni boshlash",
+    "dismiss": "Yopish"
   },
   "catalog": {
     "popular_title": "Eng mashhurlar",
@@ -56,8 +62,13 @@
     "save_exit": "Saqlab chiqish",
     "progress": "Savol {{current}}/{{total}}",
     "typing": "AI yozmoqda...",
+    "sending": "Yuborilmoqda",
     "continue_to_quiz": "Testni boshlash",
-    "greeting": "Salom! Men IMKON AI yordamchisiman. Sizga eng mos ta'lim yo'nalishini topishda yordam beraman. Keling, siz haqingizda biroz bilib olaylik."
+    "greeting": "Salom! Men IMKON AI yordamchisiman. Sizga eng mos ta'lim yo'nalishini topishda yordam beraman. Keling, siz haqingizda biroz bilib olaylik.",
+    "complete_message": "Rahmat! Sizning qiziqishlaringiz aniqlandi. Endi qisqa testga o'tamiz.",
+    "error_message": "Kechirasiz, xatolik yuz berdi. Iltimos qayta urinib ko'ring.",
+    "ai_unavailable": "AI yordamchisi hozircha mavjud emas. Keyinroq qayta urinib ko'ring yoki to'g'ridan-to'g'ri kurslarni ko'rib chiqing.",
+    "retry": "Qayta urinish"
   },
   "quiz": {
     "title": "Qiziqish tahlili testi",
@@ -67,7 +78,11 @@
     "submit": "Yakunlash",
     "progress": "{{current}}/{{total}} savol",
     "skip": "Ikkilanayapman",
-    "analyzing": "Javoblaringizni tahlil qilmoqda..."
+    "analyzing": "Javoblaringizni tahlil qilmoqda...",
+    "ai_unavailable_title": "AI yordamchisi mavjud emas",
+    "ai_unavailable_body": "Test savollarini hozir yaratib bo'lmadi. Keyinroq qayta urinib ko'ring yoki to'g'ridan-to'g'ri kurslarni ko'rib chiqing.",
+    "retry": "Qayta urinish",
+    "save_error": "Javobni saqlashda xatolik yuz berdi"
   },
   "results": {
     "title": "Tahlil natijalari",
@@ -84,8 +99,14 @@
     "fits_me": "Bu yo'l menga mos",
     "not_fits": "Bu yo'l menga mos emas",
     "start_learning": "Kurslarni boshlash",
+    "browse_institutions": "Maskanlarni ko'rish",
     "retake": "Qaytadan baholash",
-    "consult": "Maslahatchi bilan gaplashish"
+    "consult": "Maslahatchi bilan gaplashish",
+    "empty_institutions": "Hozircha tavsiya etiladigan maskan yo'q",
+    "error_institutions": "Maskanlarni yuklab bo'lmadi",
+    "retry": "Qayta urinish",
+    "unavailable_title": "Natijalarni hozir ko'rsatib bo'lmadi",
+    "unavailable_body": "Tahlil natijalarini yuklab bo'lmadi. Keyinroq qayta urinib ko'ring."
   },
   "institutions": {
     "title": "Ta'lim maskanlari",
@@ -107,7 +128,13 @@
     "founded": "Tashkil etilgan",
     "view_detail": "Batafsil",
     "verified": "Tasdiqlangan",
-    "no_results": "Hech qanday maskan topilmadi"
+    "no_results": "Hech qanday maskan topilmadi",
+    "error": "Maskanlarni yuklab bo'lmadi",
+    "retry": "Qayta urinish",
+    "free_for_pwd": "PWD uchun bepul",
+    "no_rating": "Hali baho yo'q",
+    "rating_label": "Reyting: 5 dan {{rating}}",
+    "reviews_count": "{{count}} sharh"
   },
   "institution_detail": {
     "overview": "Umumiy ma'lumot",
@@ -125,7 +152,14 @@
     "accreditation": "Akkreditatsiya",
     "specializations": "Ixtisosliklar",
     "formats": "Ta'lim shakllari",
+    "format_in_person": "Akademik",
+    "format_online": "Onlayn",
+    "format_hybrid": "Aralash",
     "languages": "O'qitish tillari",
+    "lang_uz": "O'zbekcha",
+    "lang_ru": "Русский",
+    "lang_en": "English",
+    "lang_ko": "한국어",
     "contact": "Bog'lanish",
     "website": "Veb sayt",
     "phone": "Telefon",
@@ -133,6 +167,7 @@
     "working_hours": "Ish vaqti",
     "get_directions": "Yo'nalishni olish",
     "call": "Qo'ng'iroq qilish",
+    "not_found": "Maskan topilmadi",
     "no_courses": "Hozircha kurslar mavjud emas",
     "no_instructors": "O'qituvchilar ma'lumoti mavjud emas",
     "no_reviews": "Hali sharhlar yo'q",
@@ -160,11 +195,99 @@
     "on_request": "So'rov bo'yicha",
     "always": "Doim",
     "not_applicable": "Tegishli emas",
+    "not_assessed": "Baholanmagan",
+    "status_label": "Holat: {{status}}",
     "tuition": "O'qish to'lovlari",
     "financial_aid": "Moliyaviy yordam",
     "free_for_pwd": "PWD uchun bepul",
     "deadlines": "Qabul muddatlari",
-    "required_docs": "Zarur hujjatlar"
+    "required_docs": "Zarur hujjatlar",
+    "audit_empty": "Accessibility audit ma'lumotlari hali kiritilmagan",
+    "score_title": "Moslashuvchanlik bali",
+    "score_scale": "100 ballik shkala bo'yicha",
+    "review_student": "Talaba",
+    "review_alumni": "Bitiruvchi",
+    "review_applicant": "Abituriyent",
+    "review_stars": "5 dan {{rating}} yulduz"
+  },
+  "courses": {
+    "title": "Kurslar",
+    "subtitle": "Bepul va qulay kurslar — har bir inson uchun",
+    "search": "Kurs qidirish...",
+    "search_label": "Kurs qidirish",
+    "filter": "Filtr",
+    "category": "Kategoriya",
+    "level": "Daraja",
+    "all_categories": "Barcha kategoriyalar",
+    "all_levels": "Barcha darajalar",
+    "cat_it": "IT va dasturlash",
+    "cat_design": "Dizayn",
+    "cat_business": "Biznes",
+    "cat_languages": "Tillar",
+    "cat_crafts": "Hunarmandchilik",
+    "cat_career": "Karera",
+    "level_beginner": "Boshlang'ich",
+    "level_intermediate": "O'rta",
+    "level_advanced": "Ilg'or",
+    "stat_total": "Jami kurslar",
+    "stat_free_pwd": "PWD uchun bepul",
+    "stat_avg_duration": "O'rtacha davomiylik",
+    "stat_sign_language": "Imo-ishora bilan",
+    "hours": "soat",
+    "hours_short": "{{count}} soat",
+    "no_results": "Hech qanday kurs topilmadi",
+    "error": "Kurslarni yuklab bo'lmadi",
+    "retry": "Qayta urinish",
+    "free_pwd_badge": "Bepul (PWD)",
+    "learners": "o'quvchi",
+    "learners_count": "{{count}} o'quvchi",
+    "default_instructor": "IMKON jamoasi",
+    "rating_label": "Reyting: 5 dan {{rating}}",
+    "no_rating": "Hali baho yo'q",
+    "loading": "Yuklanmoqda",
+    "acc_sign_language": "Imo-ishora",
+    "acc_audio_description": "Audio tavsif",
+    "acc_transcript": "Transkript",
+    "acc_high_contrast": "Yuqori kontrast",
+    "acc_simple_language": "Sodda til"
+  },
+  "course_detail": {
+    "breadcrumb": "Kurslar ro'yxati",
+    "back_to_list": "Kurslar ro'yxatiga qaytish",
+    "not_found_title": "Kurs topilmadi",
+    "not_found_body": "Bu kurs mavjud emas yoki o'chirilgan",
+    "error_title": "Kursni yuklab bo'lmadi",
+    "retry": "Qayta urinish",
+    "enroll": "Kursga yozilish",
+    "enroll_confirm": "Yozilish",
+    "enrolled": "Yozildingiz!",
+    "cancel": "Bekor qilish",
+    "free_for_pwd_badge": "PWD uchun bepul",
+    "free_for_pwd_note": "Nogironligi bo'lgan shaxslar uchun bepul",
+    "free_for_you": "Bu kurs siz uchun bepul",
+    "price_som": "{{price}} so'm",
+    "instructor": "O'qituvchi",
+    "duration": "Davomiylik",
+    "students": "o'quvchi",
+    "lessons": "dars",
+    "lessons_title": "Darslar",
+    "lessons_total": "Jami: {{minutes}} daqiqa",
+    "lesson_minutes": "{{minutes}} daq",
+    "special_features": "Maxsus imkoniyatlar",
+    "certificate_title": "Sertifikat beriladi",
+    "certificate_by": "{{authority}} tomonidan tasdiqlangan",
+    "sign_in_required": "Yozilish uchun tizimga kiring",
+    "enroll_error": "Yozilishda xatolik yuz berdi. Iltimos qayta urinib ko'ring.",
+    "enroll_success": "Siz kursga muvaffaqiyatli yozildingiz",
+    "already_enrolled": "Siz bu kursga allaqachon yozilgansiz",
+    "level_beginner": "Boshlang'ich",
+    "level_intermediate": "O'rta",
+    "level_advanced": "Ilg'or",
+    "acc_sign_language": "Imo-ishora tarjimasi",
+    "acc_audio_description": "Audio tavsif",
+    "acc_transcript": "Transkript",
+    "acc_high_contrast": "Yuqori kontrast",
+    "acc_simple_language": "Sodda til"
   },
   "enrollment": {
     "title": "Kursga yozilish",
@@ -188,6 +311,15 @@
     "total_hours": "Jami soatlar",
     "streak": "Ketma-ket kunlar",
     "no_courses": "Siz hali hech qanday kursga yozilmagansiz",
-    "browse_courses": "Kurslarni ko'rish"
+    "browse_courses": "Kurslarni ko'rish",
+    "error": "Kurslarni yuklab bo'lmadi",
+    "retry": "Qayta urinish"
+  },
+  "bookmark": {
+    "add": "Saqlash",
+    "remove": "Saqlanganlardan olib tashlash",
+    "saved": "Saqlanganlarga qo'shildi",
+    "unsaved": "Saqlanganlardan olib tashlandi",
+    "error": "Saqlashda xatolik yuz berdi"
   }
 }

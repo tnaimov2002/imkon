@@ -6,13 +6,28 @@
     "question": "What would you like to do today?"
   },
   "platform": "IMKON Platform",
+  "states": {
+    "loading": "Loading…",
+    "error": "Couldn't load data",
+    "retry": "Retry"
+  },
+  "time": {
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo": "{{count}} h ago",
+    "yesterday": "yesterday",
+    "daysAgo": "{{count}} days ago"
+  },
   "widgets": {
     "customize": "Customize",
+    "done": "Done",
     "addWidget": "Add Widget",
     "presets": "Presets",
     "reset": "Reset",
     "availableWidgets": "Available Widgets",
     "allAdded": "All widgets added ✓",
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "removeWidget": "Remove {{name}}",
     "profile": "Profile",
     "courses": "Courses",
     "jobs": "Jobs",
@@ -37,31 +52,129 @@
   },
   "profile": {
     "user": "User",
-    "subtitle": "IMKON user"
+    "subtitle": "IMKON user",
+    "title": "Profile",
+    "subtitleManage": "Manage your personal information",
+    "sectionsLabel": "Profile sections",
+    "save": "Save",
+    "saved": "Profile saved",
+    "savedLabel": "Saved",
+    "errorLabel": "Error",
+    "saveError": "Could not save profile",
+    "uploadAvatar": "Upload photo",
+    "avatarHelp": "JPG, PNG, WebP · Max 5MB",
+    "avatarUploaded": "Photo updated",
+    "avatarError": "Could not upload photo",
+    "avatarTypeError": "Unsupported file type",
+    "avatarSizeError": "File is too large (max 5MB)",
+    "fullName": "Full name",
+    "fullNamePlaceholder": "First and last name",
+    "email": "Email",
+    "dob": "Date of birth",
+    "city": "City",
+    "cityPlaceholder": "Your city",
+    "phone": "Phone",
+    "region": "Region",
+    "regionPlaceholder": "Select region",
+    "bio": "About me",
+    "bioPlaceholder": "Write a short bio about yourself…",
+    "tabs": {
+      "personal": "Personal",
+      "disability": "Disability",
+      "career": "Career",
+      "achievements": "Achievements",
+      "security": "Security",
+      "connections": "Connections"
+    },
+    "disability": {
+      "category": "Disability category",
+      "note": "Only one primary category is stored. Detailed assistive needs are managed in Accessibility settings.",
+      "categories": {
+        "visual": "Vision",
+        "hearing": "Hearing",
+        "motor": "Mobility",
+        "cognitive": "Cognitive",
+        "speech": "Speech",
+        "chronic": "Chronic illness"
+      }
+    },
+    "career": {
+      "emptyTitle": "CV is managed in Employment",
+      "emptyDesc": "Build and export your CV in the Employment module",
+      "openModule": "Open Employment"
+    },
+    "achievements": {
+      "emptyTitle": "No achievements yet",
+      "emptyDesc": "Complete courses to collect certificates",
+      "viewCourses": "View courses"
+    },
+    "connections": {
+      "title": "Linked accounts",
+      "empty": "No linked accounts yet",
+      "connected": "Connected",
+      "pending": "Pending"
+    },
+    "security": {
+      "changePassword": "Change password",
+      "sessionNote": "You will stay signed in on this device after changing your password.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "minChars": "At least 8 characters",
+      "repeat": "Re-enter password",
+      "updatePassword": "Update password",
+      "pwUpdated": "Password updated",
+      "pwError": "Could not update password",
+      "pwTooShort": "Password must be at least 8 characters",
+      "pwMismatch": "Passwords do not match",
+      "activeSessions": "Active sessions",
+      "currentDevice": "Current device",
+      "thisBrowser": "This browser",
+      "active": "Active",
+      "dataManagement": "Data management",
+      "exportData": "Export my data",
+      "deleteAccount": "Delete account",
+      "deleteNote": "{{days}}-day cooling-off period. Your request can be cancelled before then.",
+      "deleteDialogDesc": "This requests account deletion with a {{days}}-day cooling-off period — your account is not deleted immediately. Type {{word}} to confirm.",
+      "deleteConfirmWord": "DELETE",
+      "deleteConfirmLabel": "Type {{word}} to confirm",
+      "cancel": "Cancel",
+      "confirmDelete": "Request deletion",
+      "deleteRequested": "Deletion requested. You can cancel within the cooling-off period.",
+      "deleteError": "Could not submit deletion request"
+    }
   },
   "coursesWidget": {
-    "frontend": "Frontend Basics",
-    "python": "Python ML",
-    "ux": "UX Design"
+    "empty": "You're not enrolled in any courses yet",
+    "browse": "Browse courses",
+    "untitled": "Untitled course",
+    "progressLabel": "{{pct}}% complete"
   },
   "jobsWidget": {
-    "newJobs": "New Jobs",
-    "applications": "Applications",
+    "newJobs": "Open vacancies",
+    "applications": "My applications",
     "interviews": "Interviews"
   },
   "healthWidget": {
-    "nextAppointment": "Next Appointment",
-    "doctor": "Dr. Karimov — Apr 28",
-    "specialty": "Cardiologist, 10:00"
+    "nextAppointment": "Next appointment",
+    "empty": "No upcoming appointments",
+    "open": "Open Health"
   },
   "moodWidget": {
-    "thisWeek": "This week's mood"
+    "thisWeek": "This week's mood",
+    "empty": "No mood entries this week",
+    "track": "Track your mood",
+    "entry": "Mood entry",
+    "scoreLabel": "Mood score {{score}} of 5"
+  },
+  "eventsWidget": {
+    "empty": "No upcoming events"
   },
   "statsWidget": {
     "courses": "Courses",
-    "employed": "Employed",
-    "users": "Users",
-    "events": "Events"
+    "employed": "Applications",
+    "users": "Volunteers",
+    "events": "Campaigns"
   },
   "quickActions": {
     "aiHelp": "AI Help",
@@ -75,20 +188,22 @@
     "author": "— Lao Tzu"
   },
   "sportsWidget": {
-    "thisWeek": "This week"
+    "thisWeek": "This week",
+    "days": "{{count}}/{{goal}} days",
+    "progressLabel": "{{pct}}% of weekly goal"
   },
   "notificationsWidget": {
-    "newCourse": "New course added",
-    "appAccepted": "Application accepted",
-    "hoursAgo": "2 hours ago",
-    "yesterday": "yesterday"
+    "empty": "No recent notifications",
+    "untitled": "Notification"
   },
   "weatherWidget": {
-    "city": "Tashkent, clear"
+    "unavailableTitle": "Weather unavailable",
+    "unavailableDesc": "No live weather provider is connected"
   },
   "buddyWidget": {
     "yourBuddy": "Your buddy",
-    "online": "Online"
+    "empty": "You don't have a buddy yet",
+    "find": "Find a buddy"
   },
   "sections": {
     "modules": "Modules"
@@ -103,5 +218,101 @@
     "general": "General",
     "mentor": "Mentor",
     "sport": "Sport"
+  },
+  "regions": {
+    "tashkent_city": "Tashkent city",
+    "tashkent": "Tashkent region",
+    "andijan": "Andijan region",
+    "bukhara": "Bukhara region",
+    "fergana": "Fergana region",
+    "jizzakh": "Jizzakh region",
+    "khorezm": "Khorezm region",
+    "namangan": "Namangan region",
+    "navoi": "Navoi region",
+    "kashkadarya": "Kashkadarya region",
+    "samarkand": "Samarkand region",
+    "sirdarya": "Sirdarya region",
+    "surkhandarya": "Surkhandarya region",
+    "karakalpakstan": "Republic of Karakalpakstan"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your platform settings",
+    "save": "Save",
+    "saved": "Settings saved",
+    "savedLabel": "Saved",
+    "errorLabel": "Error",
+    "saveError": "Could not save settings",
+    "notifications": {
+      "title": "Notifications",
+      "email": "Email notifications",
+      "emailDesc": "Get important updates by email",
+      "sms": "SMS notifications",
+      "smsDesc": "SMS to your phone number",
+      "push": "Push notifications",
+      "pushDesc": "Browser push notifications",
+      "telegram": "Telegram notifications",
+      "telegramDesc": "Through our Telegram bot",
+      "byType": "By type",
+      "newCourses": "New courses",
+      "jobMatch": "Matching vacancies",
+      "appointments": "Appointments",
+      "community": "Community updates"
+    },
+    "privacy": {
+      "title": "Privacy",
+      "profileVisibility": "Profile visibility",
+      "visPrivate": "Private (only you)",
+      "visVolunteers": "Volunteers only",
+      "visPublic": "Public",
+      "showActivity": "Show my activity",
+      "showActivityDesc": "Your activity appears in the community section",
+      "analytics": "Analytics",
+      "analyticsDesc": "Data is collected to improve the platform",
+      "aiMemory": "AI memory",
+      "aiMemoryDesc": "The AI remembers previous conversations"
+    },
+    "interface": {
+      "title": "Interface",
+      "theme": "Theme",
+      "themeLight": "Light",
+      "themeDark": "Dark",
+      "themeSystem": "System",
+      "fontSize": "Font size",
+      "fontDefault": "100% (default)",
+      "defaultPage": "Page to open on sign-in",
+      "pageOverview": "Overview",
+      "density": "Layout density",
+      "densityCompact": "Compact",
+      "densityComfortable": "Comfortable",
+      "densitySpacious": "Spacious"
+    },
+    "language": {
+      "title": "Language & region",
+      "interface": "Interface language",
+      "uz": "O'zbekcha (Latin)",
+      "uz-cyrl": "Ўзбекча (Cyrillic)",
+      "ru": "Русский",
+      "en": "English",
+      "dateFormat": "Date format",
+      "dateDmy": "DD.MM.YYYY (01.04.2026)",
+      "dateYmd": "YYYY-MM-DD (2026-04-01)",
+      "dateMdy": "MM/DD/YYYY (04/01/2026)"
+    },
+    "assistive": {
+      "title": "Assistive technologies",
+      "desc": "For detailed settings, go to the Accessibility module",
+      "open": "Open accessibility settings"
+    },
+    "data": {
+      "title": "Data management",
+      "export": "Export my data (JSON)",
+      "clearAi": "Clear AI chat history",
+      "clearAiUnavailable": "Not available yet — AI history clearing is pending a backend connection.",
+      "clearCache": "Clear cache and offline data",
+      "clearCacheDesc": "Clears cached files and the saved dashboard layout. You stay signed in.",
+      "cacheCleared": "Cache cleared",
+      "cacheError": "Could not clear cache"
+    }
   }
 }

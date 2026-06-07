@@ -103,6 +103,7 @@ export function EducationPage() {
           onSkipToInstitutions={goToInstitutionsSkip}
           onBrowseCourses={goToCourses}
           onViewInstitution={goToInstitutionDetail}
+          onViewCourse={goToCourseDetail}
           onViewResults={goToResults}
         />
       );
@@ -135,7 +136,8 @@ export function EducationPage() {
             career_paths: [],
           }}
           onRetake={goToDiscovery}
-          onBrowse={goToInstitutions}
+          onStartLearning={goToCourses}
+          onBrowseInstitutions={goToInstitutions}
           onViewInstitution={goToInstitutionDetail}
         />
       );
@@ -170,6 +172,7 @@ export function EducationPage() {
         onSkipToInstitutions={goToInstitutionsSkip}
         onBrowseCourses={goToCourses}
         onViewInstitution={goToInstitutionDetail}
+        onViewCourse={goToCourseDetail}
         onViewResults={goToResults}
       />;
   }

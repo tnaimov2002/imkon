@@ -371,6 +371,40 @@
   30% { transform: translateY(-8px); }
 }
 
+.emp-chat__unavailable {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  padding: 0.875rem 1.5rem;
+  background: #fff7ed;
+  border: 1px solid #fdba74;
+  border-top: 0;
+  color: #9a3412;
+  font-size: 0.875rem;
+}
+
+.emp-chat__unavailable-action {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 1rem;
+  border-radius: 10px;
+  border: 1px solid #0050b3;
+  background: #fff;
+  color: #0050b3;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.emp-chat__unavailable-action:hover {
+  background: #eff6ff;
+}
+
+.emp-chat__unavailable-action:focus-visible {
+  outline: 3px solid #ff6b00;
+  outline-offset: 2px;
+}
+
 .emp-chat__input-bar {
   display: flex;
   gap: 0.75rem;
@@ -740,16 +774,45 @@
   background: #fff;
   border: 1px solid #e5e7eb;
   border-radius: 14px;
-  padding: 1.25rem;
-  transition: all 0.25s;
-  cursor: pointer;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
   position: relative;
+  list-style: none;
 }
 
 .emp-vcard:hover {
   border-color: #93c5fd;
   box-shadow: 0 4px 20px rgba(0, 80, 179, 0.08);
   transform: translateY(-2px);
+}
+
+/* The whole card body is a single semantic button (Enter + Space for free). */
+.emp-vcard__main {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 14px;
+  padding: 1.25rem;
+  /* Leave room for the absolutely-positioned save button (44px). */
+  padding-right: 3.75rem;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.emp-vcard__main:focus-visible {
+  outline: 3px solid #ff6b00;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emp-vcard,
+  .emp-vcard:hover {
+    transition: none;
+    transform: none;
+  }
 }
 
 .emp-vcard__top {
@@ -786,6 +849,7 @@
 }
 
 .emp-vcard__org-name {
+  display: block;
   font-size: 0.8125rem;
   color: #6b7280;
   white-space: nowrap;
@@ -807,6 +871,7 @@
 }
 
 .emp-vcard__title {
+  display: block;
   font-size: 1.0625rem;
   font-weight: 600;
   color: #111827;
@@ -884,16 +949,20 @@
 }
 
 .emp-vcard__save-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   border: 1px solid #e5e7eb;
   background: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background 0.2s, border-color 0.2s;
+  z-index: 1;
 }
 
 .emp-vcard__save-btn:hover {
@@ -901,15 +970,45 @@
   border-color: #fca5a5;
 }
 
+.emp-vcard__save-btn:focus-visible {
+  outline: 3px solid #ff6b00;
+  outline-offset: 2px;
+}
+
 .emp-vcard__save-btn--saved {
   background: #fef2f2;
   border-color: #f87171;
-  color: #ef4444;
+  color: #b00020;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emp-vcard__save-btn {
+    transition: none;
+  }
+}
+
+/* Screen-reader-only utility (scoped fallback if global is absent) */
+.emp-catalog .sr-only,
+.emp-loading .sr-only,
+.emp-empty .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* ─── Empty State ──────────────────────────────── */
 .emp-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
+  gap: 1rem;
   padding: 4rem 2rem;
 }
 
@@ -944,6 +1043,15 @@
 
 @keyframes empSpin {
   to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emp-chat__send:hover:not(:disabled) {
+    transform: none;
+  }
+  .emp-loading__spinner {
+    animation-duration: 1.6s;
+  }
 }
 
 /* ─── Responsive ──────────────────────────────── */

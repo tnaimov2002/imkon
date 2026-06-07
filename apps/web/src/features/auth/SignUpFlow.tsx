@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, ArrowLeft, UserPlus, Check } from 'lucide-react';
+import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -50,6 +51,7 @@ export function SignUpFlow() {
   const [currentStep, setCurrentStep] = useState<Step>('account');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
   const [accountData, setAccountData] = useState<AccountFormData | null>(null);
 
@@ -80,6 +82,23 @@ export function SignUpFlow() {
     { value: 'prefer_not_to_say', label: t('auth:gender_prefer_not') },
   ];
 
+  const regionOptions: SelectOption[] = [
+    { value: 'tashkent_city', label: t('auth:regions.tashkent_city') },
+    { value: 'tashkent_region', label: t('auth:regions.tashkent_region') },
+    { value: 'andijan', label: t('auth:regions.andijan') },
+    { value: 'bukhara', label: t('auth:regions.bukhara') },
+    { value: 'fergana', label: t('auth:regions.fergana') },
+    { value: 'jizzakh', label: t('auth:regions.jizzakh') },
+    { value: 'khorezm', label: t('auth:regions.khorezm') },
+    { value: 'namangan', label: t('auth:regions.namangan') },
+    { value: 'navoiy', label: t('auth:regions.navoiy') },
+    { value: 'kashkadarya', label: t('auth:regions.kashkadarya') },
+    { value: 'samarkand', label: t('auth:regions.samarkand') },
+    { value: 'syrdarya', label: t('auth:regions.syrdarya') },
+    { value: 'surkhandarya', label: t('auth:regions.surkhandarya') },
+    { value: 'karakalpakstan', label: t('auth:regions.karakalpakstan') },
+  ];
+
   const handleAccountSubmit = (data: AccountFormData) => {
     setAccountData(data);
     setCurrentStep('profile');
@@ -93,6 +112,7 @@ export function SignUpFlow() {
     if (!consent || !accountData || isLoading) return;
     setIsLoading(true);
     setError(null);
+    setStatus(null);
 
     try {
       const profileData = profileForm.getValues();
@@ -153,6 +173,10 @@ export function SignUpFlow() {
         console.log('[SignUp] Success, navigating to dashboard');
       }
 
+      // Announce success to assistive tech and surface a confirmation toast.
+      setStatus(t('auth:errors.signup_success'));
+      toast.success(t('auth:errors.signup_success'));
+
       // Navigate immediately to dashboard
       navigate('/dashboard', { replace: true });
     } catch (err) {
@@ -181,7 +205,7 @@ export function SignUpFlow() {
         </div>
 
         {/* Step indicator */}
-        <nav aria-label="Sign up steps" className="mb-8">
+        <nav aria-label={t('auth:sign_up_steps')} className="mb-8">
           <ol className="flex items-center justify-center gap-2">
             {STEPS.map((step, i) => {
               const isActive = i === stepIndex;
@@ -252,6 +276,11 @@ export function SignUpFlow() {
             <span>{error}</span>
           </div>
         )}
+
+        {/* Polite status announcements for assistive technology */}
+        <div role="status" aria-live="polite" className="sr-only">
+          {status}
+        </div>
 
         {/* Step 1: Account */}
         {currentStep === 'account' && (
@@ -345,6 +374,13 @@ export function SignUpFlow() {
               options={genderOptions}
               placeholder="—"
               {...profileForm.register('gender')}
+            />
+            <Select
+              label={t('auth:region')}
+              options={regionOptions}
+              placeholder={t('auth:region_placeholder')}
+              defaultValue=""
+              {...profileForm.register('region')}
             />
             <div className="flex gap-3">
               <Button

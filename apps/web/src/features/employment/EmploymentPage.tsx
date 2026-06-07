@@ -36,10 +36,6 @@ export function EmploymentPage() {
     setScreen('catalog');
   }, []);
 
-  const goToCatalogSkip = useCallback(() => {
-    setScreen('catalog');
-  }, []);
-
   const handleDiscoveryComplete = useCallback((_data: Record<string, unknown>) => {
     setHasAssessment(true);
     setScreen('catalog');
@@ -62,7 +58,7 @@ export function EmploymentPage() {
       return (
         <EmploymentWelcomeScreen
           onStartAI={goToChat}
-          onSkipToCatalog={goToCatalogSkip}
+          onSkipToCatalog={goToCatalog}
         />
       );
 
@@ -70,7 +66,7 @@ export function EmploymentPage() {
       return (
         <SkillsDiscoveryChat
           onComplete={handleDiscoveryComplete}
-          onSkipToCatalog={goToCatalogSkip}
+          onSkipToCatalog={goToCatalog}
           onBack={goToWelcome}
         />
       );

@@ -51,9 +51,11 @@ export function InstitutionCatalog({
   const [pwdOnly, setPwdOnly] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [hintDismissed, setHintDismissed] = useState(isHintDismissed());
+  const [error, setError] = useState(false);
 
   const loadInstitutions = useCallback(async () => {
     setLoading(true);
+    setError(false);
     try {
       const params: Parameters<typeof api.listInstitutions>[0] = { limit: 50 };
       if (typeFilter) params!.type = typeFilter;
@@ -62,8 +64,9 @@ export function InstitutionCatalog({
       if (search) params!.search = search;
       const data = await api.listInstitutions(params);
       setInstitutions(data);
-    } catch (err) {
-      console.error('Failed to load institutions:', err);
+    } catch {
+      setError(true);
+      setInstitutions([]);
     } finally {
       setLoading(false);
     }
@@ -116,9 +119,9 @@ export function InstitutionCatalog({
           <button
             className="edu-hint-card__dismiss"
             onClick={dismissHint}
-            aria-label="Yopish"
+            aria-label={t('hint_card.dismiss')}
           >
-            <X size={14} />
+            <X size={14} aria-hidden="true" />
           </button>
         </div>
       )}
@@ -188,13 +191,22 @@ export function InstitutionCatalog({
       )}
 
       {/* Results */}
+      <div aria-live="polite" aria-busy={loading}>
       {loading ? (
         <div className="edu-loading" style={{ minHeight: 300 }}>
-          <Loader2 className="edu-loading__spinner" />
+          <Loader2 className="edu-loading__spinner" aria-label={t('courses.loading')} />
+        </div>
+      ) : error ? (
+        <div className="edu-catalog__empty">
+          <GraduationCap size={48} style={{ color: '#cbd5e1' }} aria-hidden="true" />
+          <p>{t('institutions.error')}</p>
+          <button className="edu-btn edu-btn--outline" onClick={loadInstitutions}>
+            {t('institutions.retry')}
+          </button>
         </div>
       ) : institutions.length === 0 ? (
         <div className="edu-catalog__empty">
-          <GraduationCap size={48} style={{ color: '#cbd5e1' }} />
+          <GraduationCap size={48} style={{ color: '#cbd5e1' }} aria-hidden="true" />
           <p>{t('institutions.no_results')}</p>
         </div>
       ) : (
@@ -222,14 +234,23 @@ export function InstitutionCatalog({
               )}
               <div className="edu-inst-card__meta">
                 <span className="edu-inst-card__city">
-                  <MapPin size={12} /> {inst.city}
+                  <MapPin size={12} aria-hidden="true" /> {inst.city}
                 </span>
-                <span className="edu-inst-card__rating">
-                  <Star size={12} /> {Number(inst.rating).toFixed(1)} ({inst.review_count})
-                </span>
+                {inst.rating != null ? (
+                  <span
+                    className="edu-inst-card__rating"
+                    aria-label={`${t('institutions.rating_label', { rating: Number(inst.rating).toFixed(1) })} · ${t('institutions.reviews_count', { count: inst.review_count })}`}
+                  >
+                    <Star size={12} aria-hidden="true" /> {Number(inst.rating).toFixed(1)} ({inst.review_count})
+                  </span>
+                ) : (
+                  <span className="edu-inst-card__rating" style={{ color: '#94a3b8' }}>
+                    {t('institutions.no_rating')}
+                  </span>
+                )}
                 {inst.student_count && (
                   <span className="edu-inst-card__students">
-                    <Users size={12} />
+                    <Users size={12} aria-hidden="true" />
                     {inst.student_count > 1000 ? `${Math.round(inst.student_count / 1000)}K` : inst.student_count}
                   </span>
                 )}
@@ -242,18 +263,19 @@ export function InstitutionCatalog({
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 }}>
                 {inst.free_for_pwd && (
                   <span className="edu-inst-card__free-badge">
-                    <CheckCircle size={10} style={{ marginRight: 2 }} />
-                    PWD uchun bepul
+                    <CheckCircle size={10} style={{ marginRight: 2 }} aria-hidden="true" />
+                    {t('institutions.free_for_pwd')}
                   </span>
                 )}
                 <span style={{ fontSize: '.75rem', color: 'var(--edu-primary)', fontWeight: 600, marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 2 }}>
-                  {t('institutions.view_detail')} <ChevronRight size={14} />
+                  {t('institutions.view_detail')} <ChevronRight size={14} aria-hidden="true" />
                 </span>
               </div>
             </button>
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

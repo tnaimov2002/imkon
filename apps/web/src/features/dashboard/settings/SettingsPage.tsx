@@ -1,27 +1,44 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, type ElementType, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import {
   Settings, Bell, Lock, Palette, Globe, Accessibility,
   Database, Save, CheckCircle, AlertTriangle, Sun, Moon, Monitor,
+  Loader2, Download, Trash2, HardDrive,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Card, CardContent } from '@/components/ui/Card';
-import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/features/auth/AuthProvider';
+import {
+  fetchSettingsPrefs, saveSettingsPrefs, isAiMemoryAvailable,
+  type AllSettingsPrefs,
+} from '../dashboardApi';
 
 type SaveState = 'idle' | 'saving' | 'saved' | 'error';
 
+/* ── Defaults (used only until a saved row hydrates) ── */
+const DEFAULT_PREFS: AllSettingsPrefs = {
+  notifications: {
+    email: true, sms: false, push: true, telegram: false,
+    new_course: true, job_match: true, appointment: true, community: false,
+  },
+  privacy: {
+    profile_visibility: 'private', activity_visible: false,
+    analytics_opt_in: true, ai_memory_opt_in: true,
+  },
+  interface: {
+    theme: 'system', font_size: '100', default_module: 'overview',
+    layout_density: 'comfortable', language: 'uz', date_format: 'dd.mm.yyyy',
+  },
+};
+
+const LANGUAGES = ['uz', 'uz-cyrl', 'ru', 'en'] as const;
+
 /* ── Toggle component ── */
-function Toggle({
-  label,
-  checked,
-  onChange,
-  description,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (val: boolean) => void;
-  description?: string;
+function Toggle({ label, checked, onChange, description }: {
+  label: string; checked: boolean; onChange: (val: boolean) => void; description?: string;
 }) {
   return (
     <label className="flex items-center justify-between gap-4 py-2 cursor-pointer min-h-[44px]">
@@ -33,30 +50,19 @@ function Toggle({
         type="button"
         role="switch"
         aria-checked={checked}
+        aria-label={label}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 ${
-          checked ? 'bg-[#0050b3]' : 'bg-gray-200'
-        }`}
+        className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b00] focus-visible:ring-offset-2 ${checked ? 'bg-[#0050b3]' : 'bg-gray-300'}`}
       >
-        <span
-          className={`inline-block h-4 w-4 rounded-full bg-white transition-transform shadow-sm ${
-            checked ? 'translate-x-6' : 'translate-x-1'
-          }`}
-        />
+        <span className={`inline-block h-4 w-4 rounded-full bg-white transition-transform shadow-sm ${checked ? 'translate-x-6' : 'translate-x-1'}`} />
       </button>
     </label>
   );
 }
 
 /* ── Section wrapper ── */
-function SettingsSection({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: React.ElementType;
-  title: string;
-  children: React.ReactNode;
+function SettingsSection({ icon: Icon, title, children }: {
+  icon: ElementType; title: string; children: ReactNode;
 }) {
   return (
     <Card>
@@ -72,69 +78,108 @@ function SettingsSection({
 }
 
 export function SettingsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation('dashboard');
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+
+  const [loading, setLoading] = useState(true);
   const [saveState, setSaveState] = useState<SaveState>('idle');
+  const [prefs, setPrefs] = useState<AllSettingsPrefs>({
+    ...DEFAULT_PREFS,
+    interface: { ...DEFAULT_PREFS.interface, language: i18n.language },
+  });
+  const [aiMemoryAvailable, setAiMemoryAvailable] = useState<boolean | null>(null);
+  const [clearingCache, setClearingCache] = useState(false);
 
-  // Notification toggles
-  const [emailNotif, setEmailNotif] = useState(true);
-  const [smsNotif, setSmsNotif] = useState(false);
-  const [pushNotif, setPushNotif] = useState(true);
-  const [telegramNotif, setTelegramNotif] = useState(false);
-  const [notifNewCourse, setNotifNewCourse] = useState(true);
-  const [notifJobMatch, setNotifJobMatch] = useState(true);
-  const [notifAppointment, setNotifAppointment] = useState(true);
-  const [notifCommunity, setNotifCommunity] = useState(false);
+  /* ── Hydrate prefs on mount ── */
+  useEffect(() => {
+    let active = true;
+    if (!userId) { setLoading(false); return; }
+    fetchSettingsPrefs(userId)
+      .then((saved) => {
+        if (!active) return;
+        if (saved) {
+          setPrefs((prev) => ({
+            notifications: { ...prev.notifications, ...saved.notifications },
+            privacy: { ...prev.privacy, ...saved.privacy },
+            interface: { ...prev.interface, ...saved.interface },
+          }));
+        }
+      })
+      .catch(() => { /* defaults remain; non-fatal */ })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [userId]);
 
-  // Privacy
-  const [profileVisibility, setProfileVisibility] = useState('private');
-  const [activityVisible, setActivityVisible] = useState(false);
-  const [analyticsOptIn, setAnalyticsOptIn] = useState(true);
-  const [aiMemoryOptIn, setAiMemoryOptIn] = useState(true);
+  /* ── AI memory feature detection ── */
+  useEffect(() => {
+    let active = true;
+    isAiMemoryAvailable().then((v) => { if (active) setAiMemoryAvailable(v); });
+    return () => { active = false; };
+  }, []);
 
-  // Interface
-  const [theme, setTheme] = useState('system');
-  const [fontSize, setFontSize] = useState('100');
-  const [defaultModule, setDefaultModule] = useState('overview');
-  const [layoutDensity, setLayoutDensity] = useState('comfortable');
+  /* ── Field setters ── */
+  const setNotif = useCallback(<K extends keyof AllSettingsPrefs['notifications']>(key: K, val: boolean) => {
+    setPrefs((p) => ({ ...p, notifications: { ...p.notifications, [key]: val } }));
+  }, []);
+  const setPriv = useCallback(<K extends keyof AllSettingsPrefs['privacy']>(key: K, val: AllSettingsPrefs['privacy'][K]) => {
+    setPrefs((p) => ({ ...p, privacy: { ...p.privacy, [key]: val } }));
+  }, []);
+  const setIface = useCallback(<K extends keyof AllSettingsPrefs['interface']>(key: K, val: AllSettingsPrefs['interface'][K]) => {
+    setPrefs((p) => ({ ...p, interface: { ...p.interface, [key]: val } }));
+  }, []);
 
+  /* ── Language: apply live immediately + persist on save ── */
+  const handleLanguageChange = useCallback((lang: string) => {
+    setIface('language', lang);
+    void i18n.changeLanguage(lang);
+  }, [i18n, setIface]);
+
+  /* ── Save ── */
   const handleSave = useCallback(async () => {
+    if (!userId) return;
     setSaveState('saving');
     try {
-      const { error } = await supabase.auth.updateUser({
-        data: {
-          settings_notifications: {
-            email: emailNotif,
-            sms: smsNotif,
-            push: pushNotif,
-            telegram: telegramNotif,
-            new_course: notifNewCourse,
-            job_match: notifJobMatch,
-            appointment: notifAppointment,
-            community: notifCommunity,
-          },
-          settings_privacy: {
-            profile_visibility: profileVisibility,
-            activity_visible: activityVisible,
-            analytics_opt_in: analyticsOptIn,
-            ai_memory_opt_in: aiMemoryOptIn,
-          },
-          settings_interface: {
-            theme,
-            font_size: fontSize,
-            default_module: defaultModule,
-            layout_density: layoutDensity,
-          },
-        },
-      });
-      if (error) throw error;
+      await saveSettingsPrefs(userId, prefs);
       setSaveState('saved');
+      toast.success(t('settings.saved'));
       setTimeout(() => setSaveState('idle'), 3000);
-    } catch (err) {
-      console.error('Failed to save settings:', err);
+    } catch {
       setSaveState('error');
+      toast.error(t('settings.saveError'));
       setTimeout(() => setSaveState('idle'), 5000);
     }
-  }, [emailNotif, smsNotif, pushNotif, telegramNotif, notifNewCourse, notifJobMatch, notifAppointment, notifCommunity, profileVisibility, activityVisible, analyticsOptIn, aiMemoryOptIn, theme, fontSize, defaultModule, layoutDensity]);
+  }, [userId, prefs, t]);
+
+  /* ── Clear cache (real: clears Cache Storage + non-auth localStorage) ── */
+  const handleClearCache = useCallback(async () => {
+    setClearingCache(true);
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      // Remove the dashboard layout cache; preserve auth/session keys.
+      try { localStorage.removeItem('imkon_dashboard_layout'); } catch { /* ignore */ }
+      toast.success(t('settings.data.cacheCleared'));
+    } catch {
+      toast.error(t('settings.data.cacheError'));
+    } finally {
+      setClearingCache(false);
+    }
+  }, [t]);
+
+  if (loading) {
+    return (
+      <div className="space-y-6 max-w-3xl">
+        <div className="flex items-center gap-3" aria-live="polite">
+          <Loader2 className="h-6 w-6 animate-spin text-[#0050b3]" aria-hidden="true" />
+          <span className="text-gray-500">{t('states.loading')}</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 max-w-3xl">
@@ -143,78 +188,73 @@ export function SettingsPage() {
         <div>
           <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
             <Settings className="h-7 w-7 text-[#0050b3]" aria-hidden="true" />
-            {t('nav.settings', { defaultValue: 'Sozlamalar' })}
+            {t('settings.title')}
           </h1>
-          <p className="text-gray-500 mt-1">
-            Platform sozlamalarini boshqaring
-          </p>
+          <p className="text-gray-500 mt-1">{t('settings.subtitle')}</p>
         </div>
         <Button onClick={handleSave} isLoading={saveState === 'saving'} disabled={saveState === 'saving'}>
           {saveState === 'saved' ? (
-            <><CheckCircle className="h-4 w-4" aria-hidden="true" /> Saqlandi</>
+            <><CheckCircle className="h-4 w-4" aria-hidden="true" /> {t('settings.savedLabel')}</>
           ) : saveState === 'error' ? (
-            <><AlertTriangle className="h-4 w-4" aria-hidden="true" /> Xatolik</>
+            <><AlertTriangle className="h-4 w-4" aria-hidden="true" /> {t('settings.errorLabel')}</>
           ) : (
-            <><Save className="h-4 w-4" aria-hidden="true" /> Saqlash</>
+            <><Save className="h-4 w-4" aria-hidden="true" /> {t('settings.save')}</>
           )}
         </Button>
       </div>
 
       {/* §1 — Notifications */}
-      <SettingsSection icon={Bell} title="Bildirishnomalar">
-        <Toggle label="Email bildirishnomalar" checked={emailNotif} onChange={setEmailNotif} description="Muhim yangiliklarni emailda oling" />
-        <Toggle label="SMS bildirishnomalar" checked={smsNotif} onChange={setSmsNotif} description="Telefon raqamingizga SMS" />
-        <Toggle label="Push bildirishnomalar" checked={pushNotif} onChange={setPushNotif} description="Brauzer push xabarnomalari" />
-        <Toggle label="Telegram bildirishnomalar" checked={telegramNotif} onChange={setTelegramNotif} description="Telegram botimiz orqali" />
+      <SettingsSection icon={Bell} title={t('settings.notifications.title')}>
+        <Toggle label={t('settings.notifications.email')} checked={prefs.notifications.email} onChange={(v) => setNotif('email', v)} description={t('settings.notifications.emailDesc')} />
+        <Toggle label={t('settings.notifications.sms')} checked={prefs.notifications.sms} onChange={(v) => setNotif('sms', v)} description={t('settings.notifications.smsDesc')} />
+        <Toggle label={t('settings.notifications.push')} checked={prefs.notifications.push} onChange={(v) => setNotif('push', v)} description={t('settings.notifications.pushDesc')} />
+        <Toggle label={t('settings.notifications.telegram')} checked={prefs.notifications.telegram} onChange={(v) => setNotif('telegram', v)} description={t('settings.notifications.telegramDesc')} />
         <div className="pt-3 mt-3 border-t border-gray-100">
-          <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">Turi bo'yicha</p>
-          <Toggle label="Yangi kurslar" checked={notifNewCourse} onChange={setNotifNewCourse} />
-          <Toggle label="Mos vakansiyalar" checked={notifJobMatch} onChange={setNotifJobMatch} />
-          <Toggle label="Uchrashuvlar" checked={notifAppointment} onChange={setNotifAppointment} />
-          <Toggle label="Jamiyat yangiliklari" checked={notifCommunity} onChange={setNotifCommunity} />
+          <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-2">{t('settings.notifications.byType')}</p>
+          <Toggle label={t('settings.notifications.newCourses')} checked={prefs.notifications.new_course} onChange={(v) => setNotif('new_course', v)} />
+          <Toggle label={t('settings.notifications.jobMatch')} checked={prefs.notifications.job_match} onChange={(v) => setNotif('job_match', v)} />
+          <Toggle label={t('settings.notifications.appointments')} checked={prefs.notifications.appointment} onChange={(v) => setNotif('appointment', v)} />
+          <Toggle label={t('settings.notifications.community')} checked={prefs.notifications.community} onChange={(v) => setNotif('community', v)} />
         </div>
       </SettingsSection>
 
       {/* §2 — Privacy */}
-      <SettingsSection icon={Lock} title="Maxfiylik">
+      <SettingsSection icon={Lock} title={t('settings.privacy.title')}>
         <Select
-          label="Profil ko'rinishi"
-          value={profileVisibility}
-          onChange={(e) => setProfileVisibility(e.target.value)}
+          label={t('settings.privacy.profileVisibility')}
+          value={prefs.privacy.profile_visibility}
+          onChange={(e) => setPriv('profile_visibility', e.target.value as AllSettingsPrefs['privacy']['profile_visibility'])}
           options={[
-            { value: 'private', label: 'Shaxsiy (faqat siz)' },
-            { value: 'volunteers', label: "Faqat ko'ngillilar ko'radi" },
-            { value: 'public', label: 'Ommaviy' },
+            { value: 'private', label: t('settings.privacy.visPrivate') },
+            { value: 'volunteers', label: t('settings.privacy.visVolunteers') },
+            { value: 'public', label: t('settings.privacy.visPublic') },
           ]}
         />
         <div className="pt-2">
-          <Toggle label="Faoliyatimni ko'rsatish" checked={activityVisible} onChange={setActivityVisible} description="Jamiyat bo'limida faoliyatingiz ko'rinadi" />
-          <Toggle label="Analitika" checked={analyticsOptIn} onChange={setAnalyticsOptIn} description="Platformani yaxshilash uchun ma'lumotlar to'planadi" />
-          <Toggle label="AI xotirasi" checked={aiMemoryOptIn} onChange={setAiMemoryOptIn} description="AI oldingi suhbatlarni eslab qoladi" />
+          <Toggle label={t('settings.privacy.showActivity')} checked={prefs.privacy.activity_visible} onChange={(v) => setPriv('activity_visible', v)} description={t('settings.privacy.showActivityDesc')} />
+          <Toggle label={t('settings.privacy.analytics')} checked={prefs.privacy.analytics_opt_in} onChange={(v) => setPriv('analytics_opt_in', v)} description={t('settings.privacy.analyticsDesc')} />
+          <Toggle label={t('settings.privacy.aiMemory')} checked={prefs.privacy.ai_memory_opt_in} onChange={(v) => setPriv('ai_memory_opt_in', v)} description={t('settings.privacy.aiMemoryDesc')} />
         </div>
       </SettingsSection>
 
       {/* §3 — Interface */}
-      <SettingsSection icon={Palette} title="Interfeys">
+      <SettingsSection icon={Palette} title={t('settings.interface.title')}>
         <div className="space-y-4 pt-2">
           <div>
-            <p className="text-sm font-medium text-gray-700 mb-2">Mavzu</p>
-            <div className="flex gap-2">
-              {[
-                { value: 'light', icon: Sun, label: 'Yorug\'' },
-                { value: 'dark', icon: Moon, label: 'Qorong\'u' },
-                { value: 'system', icon: Monitor, label: 'Tizim' },
-              ].map(({ value, icon: Icon, label }) => (
+            <p className="text-sm font-medium text-gray-700 mb-2" id="theme-label">{t('settings.interface.theme')}</p>
+            <div className="flex gap-2" role="radiogroup" aria-labelledby="theme-label">
+              {([
+                { value: 'light', icon: Sun, label: t('settings.interface.themeLight') },
+                { value: 'dark', icon: Moon, label: t('settings.interface.themeDark') },
+                { value: 'system', icon: Monitor, label: t('settings.interface.themeSystem') },
+              ] as const).map(({ value, icon: Icon, label }) => (
                 <button
                   key={value}
                   type="button"
-                  onClick={() => setTheme(value)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition-colors min-h-[44px] ${
-                    theme === value
-                      ? 'bg-[#0050b3] text-white border-[#0050b3]'
-                      : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'
-                  }`}
-                  aria-pressed={theme === value}
+                  role="radio"
+                  aria-checked={prefs.interface.theme === value}
+                  onClick={() => setIface('theme', value)}
+                  className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b00] ${prefs.interface.theme === value ? 'bg-[#0050b3] text-white border-[#0050b3]' : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'}`}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" />
                   {label}
@@ -224,11 +264,11 @@ export function SettingsPage() {
           </div>
 
           <Select
-            label="Shrift o'lchami"
-            value={fontSize}
-            onChange={(e) => setFontSize(e.target.value)}
+            label={t('settings.interface.fontSize')}
+            value={prefs.interface.font_size}
+            onChange={(e) => setIface('font_size', e.target.value)}
             options={[
-              { value: '100', label: '100% (standart)' },
+              { value: '100', label: t('settings.interface.fontDefault') },
               { value: '125', label: '125%' },
               { value: '150', label: '150%' },
               { value: '200', label: '200%' },
@@ -238,79 +278,93 @@ export function SettingsPage() {
           />
 
           <Select
-            label="Kirganingizda ochilishi kerak bo'lgan sahifa"
-            value={defaultModule}
-            onChange={(e) => setDefaultModule(e.target.value)}
+            label={t('settings.interface.defaultPage')}
+            value={prefs.interface.default_module}
+            onChange={(e) => setIface('default_module', e.target.value)}
             options={[
-              { value: 'overview', label: 'Umumiy ko\'rinish' },
-              { value: 'education', label: "Ta'lim" },
-              { value: 'employment', label: 'Ish joylari' },
-              { value: 'health', label: "Sog'liq" },
-              { value: 'social', label: 'Ijtimoiy yordam' },
+              { value: 'overview', label: t('settings.interface.pageOverview') },
+              { value: 'education', label: t('modules.education', { ns: 'common' }) },
+              { value: 'employment', label: t('modules.employment', { ns: 'common' }) },
+              { value: 'health', label: t('modules.health', { ns: 'common' }) },
+              { value: 'social', label: t('modules.social', { ns: 'common' }) },
             ]}
           />
 
           <Select
-            label="Joylashuv zichligi"
-            value={layoutDensity}
-            onChange={(e) => setLayoutDensity(e.target.value)}
+            label={t('settings.interface.density')}
+            value={prefs.interface.layout_density}
+            onChange={(e) => setIface('layout_density', e.target.value as AllSettingsPrefs['interface']['layout_density'])}
             options={[
-              { value: 'compact', label: 'Ixcham' },
-              { value: 'comfortable', label: 'Qulay' },
-              { value: 'spacious', label: 'Keng' },
+              { value: 'compact', label: t('settings.interface.densityCompact') },
+              { value: 'comfortable', label: t('settings.interface.densityComfortable') },
+              { value: 'spacious', label: t('settings.interface.densitySpacious') },
             ]}
           />
         </div>
       </SettingsSection>
 
-      {/* §4 — Language */}
-      <SettingsSection icon={Globe} title="Til va mintaqa">
+      {/* §4 — Language & region */}
+      <SettingsSection icon={Globe} title={t('settings.language.title')}>
         <div className="space-y-4 pt-2">
           <Select
-            label="Interfeys tili"
-            options={[
-              { value: 'uz', label: "O'zbekcha (lotin)" },
-              { value: 'uz-cyrl', label: 'Ўзбекча (кирилл)' },
-              { value: 'ru', label: 'Русский' },
-              { value: 'en', label: 'English' },
-            ]}
+            label={t('settings.language.interface')}
+            value={prefs.interface.language ?? i18n.language}
+            onChange={(e) => handleLanguageChange(e.target.value)}
+            options={LANGUAGES.map((l) => ({ value: l, label: t(`settings.language.${l}`) }))}
           />
           <Select
-            label="Sana formati"
+            label={t('settings.language.dateFormat')}
+            value={prefs.interface.date_format ?? 'dd.mm.yyyy'}
+            onChange={(e) => setIface('date_format', e.target.value)}
             options={[
-              { value: 'dd.mm.yyyy', label: 'KK.OO.YYYY (01.04.2026)' },
-              { value: 'yyyy-mm-dd', label: 'YYYY-OO-KK (2026-04-01)' },
-              { value: 'mm/dd/yyyy', label: 'OO/KK/YYYY (04/01/2026)' },
+              { value: 'dd.mm.yyyy', label: t('settings.language.dateDmy') },
+              { value: 'yyyy-mm-dd', label: t('settings.language.dateYmd') },
+              { value: 'mm/dd/yyyy', label: t('settings.language.dateMdy') },
             ]}
           />
         </div>
       </SettingsSection>
 
       {/* §5 — Assistive Tech */}
-      <SettingsSection icon={Accessibility} title="Yordamchi texnologiyalar">
+      <SettingsSection icon={Accessibility} title={t('settings.assistive.title')}>
         <div className="py-2">
-          <p className="text-sm text-gray-500 mb-3">
-            Batafsil sozlamalar uchun <strong>Maxsus imkoniyatlar</strong> moduliga o'ting
-          </p>
-          <Button variant="outline" size="sm" onClick={() => window.location.href = '/dashboard/accessibility'}>
+          <p className="text-sm text-gray-500 mb-3">{t('settings.assistive.desc')}</p>
+          <Button variant="outline" size="sm" onClick={() => navigate('/dashboard/accessibility')}>
             <Accessibility className="h-4 w-4" aria-hidden="true" />
-            Maxsus imkoniyatlar sozlamalariga o'tish
+            {t('settings.assistive.open')}
           </Button>
         </div>
       </SettingsSection>
 
       {/* §6 — Data */}
-      <SettingsSection icon={Database} title="Ma'lumotlarni boshqarish">
+      <SettingsSection icon={Database} title={t('settings.data.title')}>
         <div className="space-y-3 pt-2">
-          <Button variant="outline" size="sm">
-            Ma'lumotlarimni eksport qilish (JSON)
-          </Button>
-          <Button variant="outline" size="sm">
-            AI suhbat tarixini tozalash
-          </Button>
-          <Button variant="outline" size="sm">
-            Kesh va oflayn ma'lumotlarni tozalash
-          </Button>
+          <Link to="/dashboard/data-portability" className="inline-flex items-center gap-2 text-sm font-medium text-[#0050b3] underline underline-offset-2 min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b00] rounded">
+            <Download className="h-4 w-4" aria-hidden="true" /> {t('settings.data.export')}
+          </Link>
+
+          {/* Clear AI history — honest disabled state until a backend bridge exists */}
+          <div>
+            <Button
+              variant="outline"
+              size="sm"
+              className="text-red-600 border-red-200 hover:bg-red-50"
+              disabled={aiMemoryAvailable !== true}
+              aria-disabled={aiMemoryAvailable !== true}
+            >
+              <Trash2 className="h-4 w-4" aria-hidden="true" /> {t('settings.data.clearAi')}
+            </Button>
+            {aiMemoryAvailable !== true && (
+              <p className="text-xs text-gray-400 mt-1">{t('settings.data.clearAiUnavailable')}</p>
+            )}
+          </div>
+
+          <div>
+            <Button variant="outline" size="sm" onClick={handleClearCache} isLoading={clearingCache} disabled={clearingCache}>
+              {!clearingCache && <HardDrive className="h-4 w-4" aria-hidden="true" />} {t('settings.data.clearCache')}
+            </Button>
+            <p className="text-xs text-gray-400 mt-1">{t('settings.data.clearCacheDesc')}</p>
+          </div>
         </div>
       </SettingsSection>
     </div>

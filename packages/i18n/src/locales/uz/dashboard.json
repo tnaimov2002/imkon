@@ -6,13 +6,28 @@
     "question": "Bugun nima qilmoqchisiz?"
   },
   "platform": "IMKON Platformasi",
+  "states": {
+    "loading": "Yuklanmoqda…",
+    "error": "Ma'lumotlarni yuklab bo'lmadi",
+    "retry": "Qayta urinish"
+  },
+  "time": {
+    "minutesAgo": "{{count}} daqiqa oldin",
+    "hoursAgo": "{{count}} soat oldin",
+    "yesterday": "kecha",
+    "daysAgo": "{{count}} kun oldin"
+  },
   "widgets": {
     "customize": "Sozlash",
+    "done": "Tayyor",
     "addWidget": "Widget qo'shish",
     "presets": "Shablonlar",
     "reset": "Qaytarish",
     "availableWidgets": "Mavjud widgetlar",
     "allAdded": "Barcha widgetlar qo'shilgan ✓",
+    "moveUp": "{{name}} yuqoriga ko'tarish",
+    "moveDown": "{{name}} pastga tushirish",
+    "removeWidget": "{{name}} ni olib tashlash",
     "profile": "Profil",
     "courses": "Kurslar",
     "jobs": "Ish joylari",
@@ -37,31 +52,129 @@
   },
   "profile": {
     "user": "Foydalanuvchi",
-    "subtitle": "IMKON foydalanuvchisi"
+    "subtitle": "IMKON foydalanuvchisi",
+    "title": "Profil",
+    "subtitleManage": "Shaxsiy ma'lumotlaringizni boshqaring",
+    "sectionsLabel": "Profil bo'limlari",
+    "save": "Saqlash",
+    "saved": "Profil saqlandi",
+    "savedLabel": "Saqlandi",
+    "errorLabel": "Xatolik",
+    "saveError": "Profilni saqlab bo'lmadi",
+    "uploadAvatar": "Rasm yuklash",
+    "avatarHelp": "JPG, PNG, WebP · Maks. 5MB",
+    "avatarUploaded": "Rasm yangilandi",
+    "avatarError": "Rasmni yuklab bo'lmadi",
+    "avatarTypeError": "Qo'llab-quvvatlanmaydigan fayl turi",
+    "avatarSizeError": "Fayl juda katta (maks. 5MB)",
+    "fullName": "To'liq ism",
+    "fullNamePlaceholder": "Ism va familiya",
+    "email": "Email",
+    "dob": "Tug'ilgan sana",
+    "city": "Shahar",
+    "cityPlaceholder": "Shahringiz",
+    "phone": "Telefon",
+    "region": "Viloyat",
+    "regionPlaceholder": "Viloyatni tanlang",
+    "bio": "O'zim haqimda",
+    "bioPlaceholder": "Qisqacha o'zingiz haqingizda yozing…",
+    "tabs": {
+      "personal": "Shaxsiy",
+      "disability": "Nogironlik",
+      "career": "Kasb",
+      "achievements": "Yutuqlar",
+      "security": "Xavfsizlik",
+      "connections": "Ulanishlar"
+    },
+    "disability": {
+      "category": "Nogironlik toifasi",
+      "note": "Faqat bitta asosiy toifa saqlanadi. Batafsil yordamchi ehtiyojlar Maxsus imkoniyatlar sozlamalarida boshqariladi.",
+      "categories": {
+        "visual": "Ko'rish",
+        "hearing": "Eshitish",
+        "motor": "Harakat",
+        "cognitive": "Kognitiv",
+        "speech": "Nutq",
+        "chronic": "Surunkali kasallik"
+      }
+    },
+    "career": {
+      "emptyTitle": "CV Bandlik bo'limida boshqariladi",
+      "emptyDesc": "CV ni Bandlik modulida yarating va yuklab oling",
+      "openModule": "Bandlik bo'limini ochish"
+    },
+    "achievements": {
+      "emptyTitle": "Hali yutuqlar yo'q",
+      "emptyDesc": "Kurslarni tamomlab sertifikatlar to'plang",
+      "viewCourses": "Kurslarni ko'rish"
+    },
+    "connections": {
+      "title": "Ulangan hisoblar",
+      "empty": "Hali ulangan hisoblar yo'q",
+      "connected": "Ulangan",
+      "pending": "Kutilmoqda"
+    },
+    "security": {
+      "changePassword": "Parolni o'zgartirish",
+      "sessionNote": "Parolni o'zgartirgandan so'ng ushbu qurilmada tizimda qolasiz.",
+      "currentPassword": "Joriy parol",
+      "newPassword": "Yangi parol",
+      "confirmPassword": "Yangi parolni tasdiqlash",
+      "minChars": "Kamida 8 ta belgi",
+      "repeat": "Parolni qayta kiriting",
+      "updatePassword": "Parolni yangilash",
+      "pwUpdated": "Parol yangilandi",
+      "pwError": "Parolni yangilab bo'lmadi",
+      "pwTooShort": "Parol kamida 8 ta belgidan iborat bo'lishi kerak",
+      "pwMismatch": "Parollar mos kelmadi",
+      "activeSessions": "Faol seanslar",
+      "currentDevice": "Joriy qurilma",
+      "thisBrowser": "Ushbu brauzer",
+      "active": "Faol",
+      "dataManagement": "Ma'lumotlarni boshqarish",
+      "exportData": "Ma'lumotlarimni yuklab olish",
+      "deleteAccount": "Hisobimni o'chirish",
+      "deleteNote": "{{days}} kunlik kutish muddati. So'rovni shu muddat ichida bekor qilish mumkin.",
+      "deleteDialogDesc": "Bu hisobni o'chirish so'rovini {{days}} kunlik kutish muddati bilan yuboradi — hisob darhol o'chirilmaydi. Tasdiqlash uchun {{word}} so'zini kiriting.",
+      "deleteConfirmWord": "O'CHIRISH",
+      "deleteConfirmLabel": "Tasdiqlash uchun {{word}} deb yozing",
+      "cancel": "Bekor qilish",
+      "confirmDelete": "O'chirishni so'rash",
+      "deleteRequested": "O'chirish so'raldi. Kutish muddati ichida bekor qilishingiz mumkin.",
+      "deleteError": "O'chirish so'rovini yuborib bo'lmadi"
+    }
   },
   "coursesWidget": {
-    "frontend": "Frontend asoslari",
-    "python": "Python ML",
-    "ux": "UX Design"
+    "empty": "Siz hali hech qaysi kursga yozilmagansiz",
+    "browse": "Kurslarni ko'rish",
+    "untitled": "Nomsiz kurs",
+    "progressLabel": "{{pct}}% bajarildi"
   },
   "jobsWidget": {
-    "newJobs": "Yangi ishlar",
-    "applications": "Arizalar",
+    "newJobs": "Ochiq vakansiyalar",
+    "applications": "Mening arizalarim",
     "interviews": "Suhbatlar"
   },
   "healthWidget": {
     "nextAppointment": "Keyingi uchrashuv",
-    "doctor": "Dr. Karimov — 28 apr",
-    "specialty": "Kardiolog, 10:00"
+    "empty": "Yaqin uchrashuvlar yo'q",
+    "open": "Sog'liq bo'limini ochish"
   },
   "moodWidget": {
-    "thisWeek": "Bu hafta kayfiyat"
+    "thisWeek": "Bu hafta kayfiyat",
+    "empty": "Bu hafta kayfiyat yozuvlari yo'q",
+    "track": "Kayfiyatingizni kuzating",
+    "entry": "Kayfiyat yozuvi",
+    "scoreLabel": "Kayfiyat bahosi 5 dan {{score}}"
+  },
+  "eventsWidget": {
+    "empty": "Yaqin tadbirlar yo'q"
   },
   "statsWidget": {
     "courses": "Kurslar",
-    "employed": "Ishga joylashgan",
-    "users": "Foydalanuvchilar",
-    "events": "Tadbirlar"
+    "employed": "Arizalar",
+    "users": "Ko'ngillilar",
+    "events": "Kampaniyalar"
   },
   "quickActions": {
     "aiHelp": "AI Yordam",
@@ -75,20 +188,22 @@
     "author": "— Lao Tzu"
   },
   "sportsWidget": {
-    "thisWeek": "Bu hafta"
+    "thisWeek": "Bu hafta",
+    "days": "{{count}}/{{goal}} kun",
+    "progressLabel": "Haftalik maqsadning {{pct}}%"
   },
   "notificationsWidget": {
-    "newCourse": "Yangi kurs qo'shildi",
-    "appAccepted": "Ariza qabul qilindi",
-    "hoursAgo": "2 soat oldin",
-    "yesterday": "kecha"
+    "empty": "Yangi bildirishnomalar yo'q",
+    "untitled": "Bildirishnoma"
   },
   "weatherWidget": {
-    "city": "Toshkent, ochiq"
+    "unavailableTitle": "Ob-havo mavjud emas",
+    "unavailableDesc": "Jonli ob-havo manbai ulanmagan"
   },
   "buddyWidget": {
     "yourBuddy": "Sizning buddy",
-    "online": "Onlayn"
+    "empty": "Sizda hali buddy yo'q",
+    "find": "Buddy topish"
   },
   "sections": {
     "modules": "Modullar"
@@ -103,5 +218,101 @@
     "general": "Umumiy",
     "mentor": "Murshid",
     "sport": "Sport"
+  },
+  "regions": {
+    "tashkent_city": "Toshkent shahri",
+    "tashkent": "Toshkent viloyati",
+    "andijan": "Andijon viloyati",
+    "bukhara": "Buxoro viloyati",
+    "fergana": "Farg'ona viloyati",
+    "jizzakh": "Jizzax viloyati",
+    "khorezm": "Xorazm viloyati",
+    "namangan": "Namangan viloyati",
+    "navoi": "Navoiy viloyati",
+    "kashkadarya": "Qashqadaryo viloyati",
+    "samarkand": "Samarqand viloyati",
+    "sirdarya": "Sirdaryo viloyati",
+    "surkhandarya": "Surxondaryo viloyati",
+    "karakalpakstan": "Qoraqalpog'iston Respublikasi"
+  },
+  "settings": {
+    "title": "Sozlamalar",
+    "subtitle": "Platform sozlamalarini boshqaring",
+    "save": "Saqlash",
+    "saved": "Sozlamalar saqlandi",
+    "savedLabel": "Saqlandi",
+    "errorLabel": "Xatolik",
+    "saveError": "Sozlamalarni saqlab bo'lmadi",
+    "notifications": {
+      "title": "Bildirishnomalar",
+      "email": "Email bildirishnomalar",
+      "emailDesc": "Muhim yangiliklarni emailda oling",
+      "sms": "SMS bildirishnomalar",
+      "smsDesc": "Telefon raqamingizga SMS",
+      "push": "Push bildirishnomalar",
+      "pushDesc": "Brauzer push xabarnomalari",
+      "telegram": "Telegram bildirishnomalar",
+      "telegramDesc": "Telegram botimiz orqali",
+      "byType": "Turi bo'yicha",
+      "newCourses": "Yangi kurslar",
+      "jobMatch": "Mos vakansiyalar",
+      "appointments": "Uchrashuvlar",
+      "community": "Jamiyat yangiliklari"
+    },
+    "privacy": {
+      "title": "Maxfiylik",
+      "profileVisibility": "Profil ko'rinishi",
+      "visPrivate": "Shaxsiy (faqat siz)",
+      "visVolunteers": "Faqat ko'ngillilar ko'radi",
+      "visPublic": "Ommaviy",
+      "showActivity": "Faoliyatimni ko'rsatish",
+      "showActivityDesc": "Jamiyat bo'limida faoliyatingiz ko'rinadi",
+      "analytics": "Analitika",
+      "analyticsDesc": "Platformani yaxshilash uchun ma'lumotlar to'planadi",
+      "aiMemory": "AI xotirasi",
+      "aiMemoryDesc": "AI oldingi suhbatlarni eslab qoladi"
+    },
+    "interface": {
+      "title": "Interfeys",
+      "theme": "Mavzu",
+      "themeLight": "Yorug'",
+      "themeDark": "Qorong'u",
+      "themeSystem": "Tizim",
+      "fontSize": "Shrift o'lchami",
+      "fontDefault": "100% (standart)",
+      "defaultPage": "Kirganingizda ochiladigan sahifa",
+      "pageOverview": "Umumiy ko'rinish",
+      "density": "Joylashuv zichligi",
+      "densityCompact": "Ixcham",
+      "densityComfortable": "Qulay",
+      "densitySpacious": "Keng"
+    },
+    "language": {
+      "title": "Til va mintaqa",
+      "interface": "Interfeys tili",
+      "uz": "O'zbekcha (lotin)",
+      "uz-cyrl": "Ўзбекча (кирилл)",
+      "ru": "Русский",
+      "en": "English",
+      "dateFormat": "Sana formati",
+      "dateDmy": "KK.OO.YYYY (01.04.2026)",
+      "dateYmd": "YYYY-OO-KK (2026-04-01)",
+      "dateMdy": "OO/KK/YYYY (04/01/2026)"
+    },
+    "assistive": {
+      "title": "Yordamchi texnologiyalar",
+      "desc": "Batafsil sozlamalar uchun Maxsus imkoniyatlar moduliga o'ting",
+      "open": "Maxsus imkoniyatlar sozlamalariga o'tish"
+    },
+    "data": {
+      "title": "Ma'lumotlarni boshqarish",
+      "export": "Ma'lumotlarimni eksport qilish (JSON)",
+      "clearAi": "AI suhbat tarixini tozalash",
+      "clearAiUnavailable": "Hozircha mavjud emas — AI tarixini tozalash backend ulanishini kutmoqda.",
+      "clearCache": "Kesh va oflayn ma'lumotlarni tozalash",
+      "clearCacheDesc": "Keshlangan fayllar va saqlangan boshqaruv panelini tozalaydi. Tizimda qolasiz.",
+      "cacheCleared": "Kesh tozalandi",
+      "cacheError": "Keshni tozalab bo'lmadi"
+    }
   }
 }

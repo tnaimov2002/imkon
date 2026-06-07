@@ -6,13 +6,28 @@
     "question": "Чем займёмся сегодня?"
   },
   "platform": "Платформа IMKON",
+  "states": {
+    "loading": "Загрузка…",
+    "error": "Не удалось загрузить данные",
+    "retry": "Повторить"
+  },
+  "time": {
+    "minutesAgo": "{{count}} мин назад",
+    "hoursAgo": "{{count}} ч назад",
+    "yesterday": "вчера",
+    "daysAgo": "{{count}} дн назад"
+  },
   "widgets": {
     "customize": "Настроить",
+    "done": "Готово",
     "addWidget": "Добавить виджет",
     "presets": "Шаблоны",
     "reset": "Сбросить",
     "availableWidgets": "Доступные виджеты",
     "allAdded": "Все виджеты добавлены ✓",
+    "moveUp": "Переместить {{name}} вверх",
+    "moveDown": "Переместить {{name}} вниз",
+    "removeWidget": "Удалить {{name}}",
     "profile": "Профиль",
     "courses": "Курсы",
     "jobs": "Вакансии",
@@ -37,31 +52,129 @@
   },
   "profile": {
     "user": "Пользователь",
-    "subtitle": "Пользователь IMKON"
+    "subtitle": "Пользователь IMKON",
+    "title": "Профиль",
+    "subtitleManage": "Управляйте личными данными",
+    "sectionsLabel": "Разделы профиля",
+    "save": "Сохранить",
+    "saved": "Профиль сохранён",
+    "savedLabel": "Сохранено",
+    "errorLabel": "Ошибка",
+    "saveError": "Не удалось сохранить профиль",
+    "uploadAvatar": "Загрузить фото",
+    "avatarHelp": "JPG, PNG, WebP · Макс. 5МБ",
+    "avatarUploaded": "Фото обновлено",
+    "avatarError": "Не удалось загрузить фото",
+    "avatarTypeError": "Неподдерживаемый тип файла",
+    "avatarSizeError": "Файл слишком большой (макс. 5МБ)",
+    "fullName": "Полное имя",
+    "fullNamePlaceholder": "Имя и фамилия",
+    "email": "Email",
+    "dob": "Дата рождения",
+    "city": "Город",
+    "cityPlaceholder": "Ваш город",
+    "phone": "Телефон",
+    "region": "Регион",
+    "regionPlaceholder": "Выберите регион",
+    "bio": "О себе",
+    "bioPlaceholder": "Кратко напишите о себе…",
+    "tabs": {
+      "personal": "Личное",
+      "disability": "Инвалидность",
+      "career": "Карьера",
+      "achievements": "Достижения",
+      "security": "Безопасность",
+      "connections": "Подключения"
+    },
+    "disability": {
+      "category": "Категория инвалидности",
+      "note": "Сохраняется только одна основная категория. Подробные потребности в специальных возможностях настраиваются в разделе «Спецвозможности».",
+      "categories": {
+        "visual": "Зрение",
+        "hearing": "Слух",
+        "motor": "Движение",
+        "cognitive": "Когнитивная",
+        "speech": "Речь",
+        "chronic": "Хроническое заболевание"
+      }
+    },
+    "career": {
+      "emptyTitle": "Резюме управляется в разделе «Занятость»",
+      "emptyDesc": "Создавайте и экспортируйте резюме в модуле «Занятость»",
+      "openModule": "Открыть «Занятость»"
+    },
+    "achievements": {
+      "emptyTitle": "Пока нет достижений",
+      "emptyDesc": "Завершайте курсы и собирайте сертификаты",
+      "viewCourses": "Смотреть курсы"
+    },
+    "connections": {
+      "title": "Связанные аккаунты",
+      "empty": "Пока нет связанных аккаунтов",
+      "connected": "Подключено",
+      "pending": "Ожидание"
+    },
+    "security": {
+      "changePassword": "Сменить пароль",
+      "sessionNote": "После смены пароля вы останетесь в системе на этом устройстве.",
+      "currentPassword": "Текущий пароль",
+      "newPassword": "Новый пароль",
+      "confirmPassword": "Подтвердите новый пароль",
+      "minChars": "Минимум 8 символов",
+      "repeat": "Введите пароль ещё раз",
+      "updatePassword": "Обновить пароль",
+      "pwUpdated": "Пароль обновлён",
+      "pwError": "Не удалось обновить пароль",
+      "pwTooShort": "Пароль должен быть не короче 8 символов",
+      "pwMismatch": "Пароли не совпадают",
+      "activeSessions": "Активные сеансы",
+      "currentDevice": "Текущее устройство",
+      "thisBrowser": "Этот браузер",
+      "active": "Активен",
+      "dataManagement": "Управление данными",
+      "exportData": "Экспортировать мои данные",
+      "deleteAccount": "Удалить аккаунт",
+      "deleteNote": "Период ожидания {{days}} дней. Запрос можно отменить до его окончания.",
+      "deleteDialogDesc": "Это отправит запрос на удаление аккаунта с периодом ожидания {{days}} дней — аккаунт не удаляется сразу. Введите {{word}} для подтверждения.",
+      "deleteConfirmWord": "УДАЛИТЬ",
+      "deleteConfirmLabel": "Введите {{word}} для подтверждения",
+      "cancel": "Отмена",
+      "confirmDelete": "Запросить удаление",
+      "deleteRequested": "Запрос на удаление отправлен. Вы можете отменить его в период ожидания.",
+      "deleteError": "Не удалось отправить запрос на удаление"
+    }
   },
   "coursesWidget": {
-    "frontend": "Основы Frontend",
-    "python": "Python ML",
-    "ux": "UX Дизайн"
+    "empty": "Вы пока не записаны ни на один курс",
+    "browse": "Смотреть курсы",
+    "untitled": "Курс без названия",
+    "progressLabel": "{{pct}}% завершено"
   },
   "jobsWidget": {
-    "newJobs": "Новые вакансии",
-    "applications": "Заявки",
+    "newJobs": "Открытые вакансии",
+    "applications": "Мои заявки",
     "interviews": "Собеседования"
   },
   "healthWidget": {
     "nextAppointment": "Следующий приём",
-    "doctor": "Др. Каримов — 28 апр",
-    "specialty": "Кардиолог, 10:00"
+    "empty": "Нет предстоящих приёмов",
+    "open": "Открыть «Здоровье»"
   },
   "moodWidget": {
-    "thisWeek": "Настроение за неделю"
+    "thisWeek": "Настроение за неделю",
+    "empty": "На этой неделе нет записей о настроении",
+    "track": "Отслеживать настроение",
+    "entry": "Запись настроения",
+    "scoreLabel": "Оценка настроения {{score}} из 5"
+  },
+  "eventsWidget": {
+    "empty": "Нет предстоящих мероприятий"
   },
   "statsWidget": {
     "courses": "Курсы",
-    "employed": "Трудоустроены",
-    "users": "Пользователи",
-    "events": "Мероприятия"
+    "employed": "Заявки",
+    "users": "Волонтёры",
+    "events": "Кампании"
   },
   "quickActions": {
     "aiHelp": "AI Помощь",
@@ -75,20 +188,22 @@
     "author": "— Лао-цзы"
   },
   "sportsWidget": {
-    "thisWeek": "Эта неделя"
+    "thisWeek": "Эта неделя",
+    "days": "{{count}}/{{goal}} дней",
+    "progressLabel": "{{pct}}% недельной цели"
   },
   "notificationsWidget": {
-    "newCourse": "Добавлен новый курс",
-    "appAccepted": "Заявка принята",
-    "hoursAgo": "2 часа назад",
-    "yesterday": "вчера"
+    "empty": "Нет новых уведомлений",
+    "untitled": "Уведомление"
   },
   "weatherWidget": {
-    "city": "Ташкент, ясно"
+    "unavailableTitle": "Погода недоступна",
+    "unavailableDesc": "Источник данных о погоде не подключён"
   },
   "buddyWidget": {
     "yourBuddy": "Ваш бадди",
-    "online": "Онлайн"
+    "empty": "У вас пока нет бадди",
+    "find": "Найти бадди"
   },
   "sections": {
     "modules": "Модули"
@@ -103,5 +218,101 @@
     "general": "Общее",
     "mentor": "Наставник",
     "sport": "Спорт"
+  },
+  "regions": {
+    "tashkent_city": "город Ташкент",
+    "tashkent": "Ташкентская область",
+    "andijan": "Андижанская область",
+    "bukhara": "Бухарская область",
+    "fergana": "Ферганская область",
+    "jizzakh": "Джизакская область",
+    "khorezm": "Хорезмская область",
+    "namangan": "Наманганская область",
+    "navoi": "Навоийская область",
+    "kashkadarya": "Кашкадарьинская область",
+    "samarkand": "Самаркандская область",
+    "sirdarya": "Сырдарьинская область",
+    "surkhandarya": "Сурхандарьинская область",
+    "karakalpakstan": "Республика Каракалпакстан"
+  },
+  "settings": {
+    "title": "Настройки",
+    "subtitle": "Управляйте настройками платформы",
+    "save": "Сохранить",
+    "saved": "Настройки сохранены",
+    "savedLabel": "Сохранено",
+    "errorLabel": "Ошибка",
+    "saveError": "Не удалось сохранить настройки",
+    "notifications": {
+      "title": "Уведомления",
+      "email": "Email-уведомления",
+      "emailDesc": "Получайте важные новости на почту",
+      "sms": "SMS-уведомления",
+      "smsDesc": "SMS на ваш номер телефона",
+      "push": "Push-уведомления",
+      "pushDesc": "Push-уведомления браузера",
+      "telegram": "Telegram-уведомления",
+      "telegramDesc": "Через нашего Telegram-бота",
+      "byType": "По типу",
+      "newCourses": "Новые курсы",
+      "jobMatch": "Подходящие вакансии",
+      "appointments": "Приёмы",
+      "community": "Новости сообщества"
+    },
+    "privacy": {
+      "title": "Конфиденциальность",
+      "profileVisibility": "Видимость профиля",
+      "visPrivate": "Личный (только вы)",
+      "visVolunteers": "Только волонтёры",
+      "visPublic": "Публичный",
+      "showActivity": "Показывать мою активность",
+      "showActivityDesc": "Ваша активность отображается в разделе сообщества",
+      "analytics": "Аналитика",
+      "analyticsDesc": "Данные собираются для улучшения платформы",
+      "aiMemory": "Память AI",
+      "aiMemoryDesc": "AI запоминает предыдущие беседы"
+    },
+    "interface": {
+      "title": "Интерфейс",
+      "theme": "Тема",
+      "themeLight": "Светлая",
+      "themeDark": "Тёмная",
+      "themeSystem": "Системная",
+      "fontSize": "Размер шрифта",
+      "fontDefault": "100% (по умолчанию)",
+      "defaultPage": "Страница при входе",
+      "pageOverview": "Обзор",
+      "density": "Плотность интерфейса",
+      "densityCompact": "Компактно",
+      "densityComfortable": "Удобно",
+      "densitySpacious": "Просторно"
+    },
+    "language": {
+      "title": "Язык и регион",
+      "interface": "Язык интерфейса",
+      "uz": "O'zbekcha (латиница)",
+      "uz-cyrl": "Ўзбекча (кирилл)",
+      "ru": "Русский",
+      "en": "English",
+      "dateFormat": "Формат даты",
+      "dateDmy": "ДД.ММ.ГГГГ (01.04.2026)",
+      "dateYmd": "ГГГГ-ММ-ДД (2026-04-01)",
+      "dateMdy": "ММ/ДД/ГГГГ (04/01/2026)"
+    },
+    "assistive": {
+      "title": "Вспомогательные технологии",
+      "desc": "Для подробных настроек перейдите в модуль «Спецвозможности»",
+      "open": "Открыть настройки спецвозможностей"
+    },
+    "data": {
+      "title": "Управление данными",
+      "export": "Экспортировать мои данные (JSON)",
+      "clearAi": "Очистить историю чата AI",
+      "clearAiUnavailable": "Пока недоступно — очистка истории AI ожидает подключения к серверу.",
+      "clearCache": "Очистить кэш и офлайн-данные",
+      "clearCacheDesc": "Очищает кэшированные файлы и сохранённый макет панели. Вы останетесь в системе.",
+      "cacheCleared": "Кэш очищен",
+      "cacheError": "Не удалось очистить кэш"
+    }
   }
 }

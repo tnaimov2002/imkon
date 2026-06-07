@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -33,6 +33,15 @@ export function SignInForm() {
   const [error, setError] = useState<string | null>(null);
   const [otpSent, setOtpSent] = useState(false);
   const [otpValue, setOtpValue] = useState('');
+  const otpInputRef = useRef<HTMLInputElement>(null);
+
+  // Move focus to the OTP input once the code has been dispatched so
+  // keyboard and screen-reader users land on the next required field.
+  useEffect(() => {
+    if (otpSent) {
+      otpInputRef.current?.focus();
+    }
+  }, [otpSent]);
 
   const emailForm = useForm<EmailFormData>({
     resolver: zodResolver(emailSchema),
@@ -284,10 +293,15 @@ export function SignInForm() {
         {/* OTP verification */}
         {authMethod === 'phone' && otpSent && (
           <div className="space-y-4">
-            <p className="text-sm text-gray-600 text-center">
+            <p
+              className="text-sm text-gray-600 text-center"
+              role="status"
+              aria-live="polite"
+            >
               {t('auth:otp_sent', { phone: phoneForm.getValues('phone') })}
             </p>
             <Input
+              ref={otpInputRef}
               label={t('auth:enter_otp')}
               type="text"
               inputMode="numeric"

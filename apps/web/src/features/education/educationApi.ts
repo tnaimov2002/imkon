@@ -1,8 +1,22 @@
 /**
  * educationApi.ts — Centralized API service for the Education module.
- * Wraps all Supabase RPC calls for the education feature.
+ *
+ * Every function maps to a deployed, runtime-tested Supabase RPC (public schema)
+ * or the deployed `ai-chat` edge function. RPCs are reached via `supabaseAny.rpc`
+ * (the established untyped escape hatch) and errors are thrown so callers can
+ * surface honest toast / retry UI. Nothing here fabricates data: when the AI
+ * service is unreachable the helpers report it honestly instead of returning
+ * canned "personalized" results.
  */
-import { supabase, supabaseAny } from '@/lib/supabase';
+import { supabaseAny } from '@/lib/supabase';
+
+// ─── Dev-only logger (no console.* in production) ───────
+const isDev = Boolean(import.meta.env?.DEV);
+function logError(scope: string, err: unknown): void {
+  if (isDev) {
+    console.error(`[education:${scope}]`, err);
+  }
+}
 
 // ─── Types ──────────────────────────────────────────────
 
@@ -16,13 +30,13 @@ export interface Institution {
   description_uz?: string;
   city: string;
   region?: string;
-  rating: number;
+  rating: number | null;
   review_count: number;
   student_count?: number;
   founded_year?: number;
   formats?: string[];
   free_for_pwd: boolean;
-  accessibility_score?: number;
+  accessibility_score?: number | null;
   logo_url?: string;
   hero_image_url?: string;
   specializations?: string[];
@@ -85,7 +99,7 @@ export interface CourseCard {
   is_free_for_pwd: boolean;
   instructor_name?: string;
   enrolled_count: number;
-  rating: number;
+  rating: number | null;
   accessibility_features?: string[];
   description_uz?: string;
   thumbnail_url?: string;
@@ -112,6 +126,21 @@ export interface ReviewCard {
   helpful_votes: number;
   institution_response?: string;
   created_at: string;
+}
+
+export interface EnrollmentCard {
+  enrollment_id: string;
+  course_id: string;
+  title_uz: string;
+  slug: string;
+  category: string;
+  level: string;
+  duration_hours: number;
+  thumbnail_url?: string | null;
+  instructor_name?: string | null;
+  progress_percentage?: number | null;
+  enrolled_at: string;
+  completed_at?: string | null;
 }
 
 export interface EducationStatus {
@@ -155,19 +184,106 @@ export interface QuizOption {
   icon?: string;
 }
 
-// ─── API Functions ──────────────────────────────────────
-
-/** Check user's education module status */
-export async function getEducationStatus(): Promise<EducationStatus> {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data, error } = await (supabase.rpc as any)('get_education_status');
-    if (!error && data) return data as EducationStatus;
-  } catch { /* RPC not available */ }
-  return { has_assessment: false, enrolled_count: 0 };
+/** Raised when the AI service (ai-chat) is unreachable or unconfigured. */
+export class AiUnavailableError extends Error {
+  constructor(message = 'AI service unavailable') {
+    super(message);
+    this.name = 'AiUnavailableError';
+  }
 }
 
-/** Save or update interest assessment */
+// ─── Course RPCs ────────────────────────────────────────
+
+/** List courses with optional filters (RPC: public.list_courses). */
+export async function listCourses(params?: {
+  category?: string;
+  level?: string;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<CourseCard[]> {
+  const { data, error } = await supabaseAny.rpc('list_courses', {
+    p_category: params?.category ?? null,
+    p_level: params?.level ?? null,
+    p_search: params?.search ?? null,
+    p_limit: params?.limit ?? 50,
+    p_offset: params?.offset ?? 0,
+  });
+  if (error) throw error;
+  return (Array.isArray(data) ? data : []) as CourseCard[];
+}
+
+/** Get full course detail by slug (RPC: public.get_course_by_slug). */
+export async function getCourseBySlug(slug: string): Promise<unknown | null> {
+  const { data, error } = await supabaseAny.rpc('get_course_by_slug', { p_slug: slug });
+  if (error) throw error;
+  return data ?? null;
+}
+
+/** Enroll the current user in a course (RPC: public.enroll_in_course). */
+export async function enrollInCourse(
+  courseId: string,
+): Promise<{ status: 'enrolled' | 'already_enrolled'; enrollment_id?: string }> {
+  const { data, error } = await supabaseAny.rpc('enroll_in_course', { p_course_id: courseId });
+  if (error) throw error;
+  return data as { status: 'enrolled' | 'already_enrolled'; enrollment_id?: string };
+}
+
+/** Get the current user's enrollments (RPC: public.get_my_enrollments). */
+export async function getMyEnrollments(): Promise<EnrollmentCard[]> {
+  const { data, error } = await supabaseAny.rpc('get_my_enrollments');
+  if (error) throw error;
+  return (Array.isArray(data) ? data : []) as EnrollmentCard[];
+}
+
+// ─── Institution RPCs ───────────────────────────────────
+
+/** List institutions with filters (RPC: public.list_institutions). */
+export async function listInstitutions(params?: {
+  type?: string;
+  city?: string;
+  freeForPwd?: boolean;
+  search?: string;
+  limit?: number;
+  offset?: number;
+}): Promise<Institution[]> {
+  const { data, error } = await supabaseAny.rpc('list_institutions', {
+    p_type: params?.type ?? null,
+    p_city: params?.city ?? null,
+    p_free_for_pwd: params?.freeForPwd ?? null,
+    p_search: params?.search ?? null,
+    p_limit: params?.limit ?? 20,
+    p_offset: params?.offset ?? 0,
+  });
+  if (error) throw error;
+  return (Array.isArray(data) ? data : []) as Institution[];
+}
+
+/** Get full institution detail by slug (RPC: public.get_institution_by_slug). */
+export async function getInstitutionBySlug(slug: string): Promise<InstitutionDetail | null> {
+  const { data, error } = await supabaseAny.rpc('get_institution_by_slug', { p_slug: slug });
+  if (error) throw error;
+  return (data as InstitutionDetail | null) ?? null;
+}
+
+/** Get recommended institutions by IDs (RPC: public.get_recommended_institutions). */
+export async function getRecommendedInstitutions(ids: string[]): Promise<Institution[]> {
+  if (!ids.length) return [];
+  const { data, error } = await supabaseAny.rpc('get_recommended_institutions', { p_ids: ids });
+  if (error) throw error;
+  return (Array.isArray(data) ? data : []) as Institution[];
+}
+
+// ─── Assessment RPCs ────────────────────────────────────
+
+/** Check the user's education-module status (RPC: public.get_education_status). */
+export async function getEducationStatus(): Promise<EducationStatus> {
+  const { data, error } = await supabaseAny.rpc('get_education_status');
+  if (error) throw error;
+  return (data as EducationStatus) ?? { has_assessment: false, enrolled_count: 0 };
+}
+
+/** Save / update the interest assessment (RPC: public.save_interest_assessment). */
 export async function saveAssessment(params: {
   assessmentId?: string;
   discoveryData?: Record<string, unknown>;
@@ -177,8 +293,7 @@ export async function saveAssessment(params: {
   recommendedCourseIds?: string[];
   status?: string;
 }): Promise<{ id: string; status: string }> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (supabase.rpc as any)('save_interest_assessment', {
+  const { data, error } = await supabaseAny.rpc('save_interest_assessment', {
     p_assessment_id: params.assessmentId ?? null,
     p_discovery_data: params.discoveryData ?? null,
     p_quiz_data: params.quizData ?? null,
@@ -188,140 +303,87 @@ export async function saveAssessment(params: {
     p_status: params.status ?? 'in_progress',
   });
   if (error) throw error;
-  return data;
+  return data as { id: string; status: string };
 }
 
-/** List institutions with filters */
-export async function listInstitutions(params?: {
-  type?: string;
-  city?: string;
-  freeForPwd?: boolean;
-  search?: string;
-  limit?: number;
-  offset?: number;
-}): Promise<Institution[]> {
-  // Try RPC first (rich response with computed fields)
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const { data, error } = await (supabase.rpc as any)('list_institutions', {
-      p_type: params?.type ?? null,
-      p_city: params?.city ?? null,
-      p_free_for_pwd: params?.freeForPwd ?? null,
-      p_search: params?.search ?? null,
-      p_limit: params?.limit ?? 20,
-      p_offset: params?.offset ?? 0,
-    });
-    if (!error && data && data.length > 0) return data as Institution[];
-  } catch { /* RPC doesn't exist, fall through */ }
-
-  // Fallback: query the public.institutions table directly
-  console.info('[Education] Falling back to public.institutions table');
-  let query = supabaseAny.from('institutions').select('*')
-    .order('rating', { ascending: false })
-    .limit(params?.limit ?? 20);
-
-  if (params?.type) query = query.eq('type', params.type);
-  if (params?.city) query = query.eq('city', params.city);
-  if (params?.freeForPwd) query = query.eq('is_accessible', true);
-  if (params?.search) query = query.ilike('name', `%${params.search}%`);
-
-  const { data: fallbackData, error: fallbackError } = await query;
-  if (fallbackError) { console.error('listInstitutions error:', fallbackError); return []; }
-
-  // Map to Institution interface
-  return (fallbackData ?? []).map((inst: Record<string, unknown>) => ({
-    id: inst.id as string,
-    name_uz: inst.name as string,
-    slug: (inst.id as string).slice(0, 8),
-    type: inst.type as string ?? 'center',
-    city: inst.city as string,
-    region: inst.region as string,
-    rating: inst.rating as number ?? 0,
-    review_count: 0,
-    free_for_pwd: inst.is_accessible as boolean ?? false,
-    accessibility_score: (inst.is_accessible as boolean) ? 80 : 0,
-    website: inst.website as string,
-    specializations: [],
-    formats: [],
-  })) as Institution[];
-}
-
-/** Get full institution detail by slug */
-export async function getInstitutionBySlug(slug: string): Promise<InstitutionDetail | null> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (supabase.rpc as any)('get_institution_by_slug', { p_slug: slug });
-  if (error) throw error;
-  return data as InstitutionDetail | null;
-}
-
-/** Save a quiz response */
+/** Save a single quiz response (RPC: public.save_quiz_response). */
 export async function saveQuizResponse(params: {
   assessmentId: string;
   questionId: string;
   questionText: Record<string, unknown>;
   answerValue: Record<string, unknown>;
 }): Promise<{ id: string }> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (supabase.rpc as any)('save_quiz_response', {
+  const { data, error } = await supabaseAny.rpc('save_quiz_response', {
     p_assessment_id: params.assessmentId,
     p_question_id: params.questionId,
     p_question_text: params.questionText,
     p_answer_value: params.answerValue,
   });
   if (error) throw error;
-  return data;
+  return data as { id: string };
 }
 
-/** Toggle bookmark */
-export async function toggleBookmark(itemType: string, itemId: string): Promise<{ saved: boolean }> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (supabase.rpc as any)('toggle_education_bookmark', {
+/** Toggle a bookmark (RPC: public.toggle_education_bookmark). */
+export async function toggleBookmark(
+  itemType: string,
+  itemId: string,
+): Promise<{ saved: boolean }> {
+  const { data, error } = await supabaseAny.rpc('toggle_education_bookmark', {
     p_item_type: itemType,
     p_item_id: itemId,
   });
   if (error) throw error;
-  return data;
+  return data as { saved: boolean };
 }
 
-/** Get recommended institutions by IDs */
-export async function getRecommendedInstitutions(ids: string[]): Promise<Institution[]> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { data, error } = await (supabase.rpc as any)('get_recommended_institutions', { p_ids: ids });
-  if (error) throw error;
-  return (data ?? []) as Institution[];
+// ─── AI (ai-chat edge function) ─────────────────────────
+
+interface AiChatResponse {
+  content: string;
+  provider: string;
+  tokens_used?: number;
 }
 
-/** Call AI chat for education discovery */
+/**
+ * Call the deployed `ai-chat` edge function for education discovery.
+ * Throws AiUnavailableError when the model is unreachable / returns a fallback
+ * provider, so callers can show an honest "AI unavailable" state.
+ */
 export async function callDiscoveryChat(
   messages: Array<{ role: string; content: string }>,
-  userId?: string
 ): Promise<{ content: string; provider: string }> {
-  const { data: { session } } = await supabase.auth.getSession();
-  const token = session?.access_token;
+  let data: AiChatResponse | null = null;
+  let invokeError: unknown = null;
+  try {
+    const res = await supabaseAny.functions.invoke('ai-chat', {
+      body: { messages, context: 'education' },
+    });
+    data = res.data as AiChatResponse | null;
+    invokeError = res.error;
+  } catch (err) {
+    invokeError = err;
+  }
 
-  const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-chat`;
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
-    body: JSON.stringify({
-      messages,
-      context: 'education',
-      max_tokens: 1024,
-      temperature: 0.7,
-      user_id: userId,
-    }),
-  });
-
-  if (!response.ok) throw new Error(`AI chat failed: ${response.status}`);
-  return response.json();
+  if (invokeError) {
+    logError('ai-chat', invokeError);
+    throw new AiUnavailableError();
+  }
+  const content = (data?.content ?? '').toString();
+  const provider = (data?.provider ?? '').toString();
+  if (!content || provider === 'fallback') {
+    throw new AiUnavailableError();
+  }
+  return { content, provider };
 }
 
-/** Call AI to generate quiz questions */
+/**
+ * Ask the AI to generate the quiz. Returns the parsed questions on success.
+ * Throws AiUnavailableError if the AI is unreachable or the response is not
+ * parseable — callers must surface an honest error/retry rather than presenting
+ * fabricated questions as if they were AI-generated.
+ */
 export async function generateQuiz(
-  discoveryData: Record<string, unknown>
+  discoveryData: Record<string, unknown>,
 ): Promise<QuizQuestion[]> {
   const systemPrompt = `Sen IMKON AI — ta'lim yo'nalishini aniqlash uchun test savollari yaratuvchisi.
 Foydalanuvchi haqidagi quyidagi ma'lumotlar asosida 8-10 ta savoldan iborat test yaratib ber.
@@ -334,25 +396,28 @@ Har bir savol 3-5 javob variantiga ega bo'lsin.
 Javobni quyidagi JSON formatida qaytaring:
 [{"id":"q1","type":"scenario","text":"Savol matni","options":[{"id":"q1a","text":"Javob varinti"},...]},...]
 
-Faqat JSON qaytaring, boshqa hech narsa yoq.`;
+Faqat JSON qaytaring, boshqa hech narsa yo'q.`;
 
   const result = await callDiscoveryChat([
     { role: 'system', content: systemPrompt },
     { role: 'user', content: 'Test savollarini yarating' },
   ]);
 
-  try {
-    const parsed = JSON.parse(result.content);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return getDefaultQuizQuestions();
+  const parsed = parseJsonBlock(result.content);
+  if (!Array.isArray(parsed) || parsed.length === 0) {
+    throw new AiUnavailableError('Quiz generation returned no parseable questions');
   }
+  return parsed as QuizQuestion[];
 }
 
-/** Call AI to analyze assessment and generate career paths */
+/**
+ * Ask the AI to analyze the assessment and produce career paths. Throws
+ * AiUnavailableError if the AI is unreachable or the response is unparseable —
+ * never returns canned career results disguised as a personalized analysis.
+ */
 export async function analyzeAssessment(
   discoveryData: Record<string, unknown>,
-  quizData: Record<string, unknown>
+  quizData: Record<string, unknown>,
 ): Promise<AssessmentResults> {
   const systemPrompt = `Sen IMKON AI — ta'lim yo'nalishi tahlilchisi.
 Foydalanuvchi haqidagi ma'lumotlar va test javoblari asosida eng mos 3-5 ta
@@ -384,107 +449,26 @@ Faqat JSON qaytaring.`;
     { role: 'user', content: 'Tahlil natijalarini bering' },
   ]);
 
-  try {
-    return JSON.parse(result.content) as AssessmentResults;
-  } catch {
-    return getDefaultAssessmentResults();
+  const parsed = parseJsonBlock(result.content) as AssessmentResults | null;
+  if (!parsed || !Array.isArray(parsed.career_paths) || parsed.career_paths.length === 0) {
+    throw new AiUnavailableError('Assessment analysis returned no parseable result');
   }
+  return parsed;
 }
 
-// ─── Fallback Data ──────────────────────────────────────
-
-function getDefaultQuizQuestions(): QuizQuestion[] {
-  return [
-    { id: 'q1', type: 'scenario', text: 'Sizga 3 ta vazifa beriladi. Qaysi birini birinchi qilgan bo\'lar edingiz?',
-      options: [
-        { id: 'q1a', text: 'Yangi vosita o\'rganish va uni sinash' },
-        { id: 'q1b', text: 'Boshqalarga yordam berish' },
-        { id: 'q1c', text: 'Go\'zal narsa yaratish' },
-        { id: 'q1d', text: 'Muammo yechish' },
-      ]},
-    { id: 'q2', type: 'preference', text: 'Sizga qaysi ish muhiti yoqadi?',
-      options: [
-        { id: 'q2a', text: 'Uyda, o\'z vaqtim bo\'yicha' },
-        { id: 'q2b', text: 'Kichik qulay ofisda' },
-        { id: 'q2c', text: 'Ijodiy muhitda, turli odamlar bilan' },
-        { id: 'q2d', text: 'Onlayn, butun dunyo bilan' },
-      ]},
-    { id: 'q3', type: 'scenario', text: 'Bo\'sh vaqtingizda nimani qilishni yoqtirasiz?',
-      options: [
-        { id: 'q3a', text: 'Kitob o\'qish yoki videolar ko\'rish' },
-        { id: 'q3b', text: 'Do\'stlar bilan muloqot' },
-        { id: 'q3c', text: 'Biror yangi narsa yaratish' },
-        { id: 'q3d', text: 'O\'yin o\'ynash yoki sport bilan shug\'ullanish' },
-      ]},
-    { id: 'q4', type: 'preference', text: 'Quyidagi kasblardan qaysi biri sizga yoqadi?',
-      options: [
-        { id: 'q4a', text: 'Dasturchi — veb sayt va ilovalar yaratish' },
-        { id: 'q4b', text: 'Dizayner — chiroyli narsalar yaratish' },
-        { id: 'q4c', text: 'O\'qituvchi — boshqalarga o\'rgatish' },
-        { id: 'q4d', text: 'Tadbirkor — o\'z biznesini yuritish' },
-      ]},
-    { id: 'q5', type: 'skill_interest', text: 'Quyidagilardan qaysi biri sizni qiziqtiradi?',
-      options: [
-        { id: 'q5a', text: 'Kompyuter va texnologiyalar' },
-        { id: 'q5b', text: 'San\'at va dizayn' },
-        { id: 'q5c', text: 'Tillar va muloqot' },
-        { id: 'q5d', text: 'Biznes va moliya' },
-        { id: 'q5e', text: 'Hunarmandchilik va qo\'l mehnati' },
-      ]},
-    { id: 'q6', type: 'preference', text: 'O\'rganishda qaysi usulni afzal ko\'rasiz?',
-      options: [
-        { id: 'q6a', text: 'Video darslar ko\'rib o\'rganish' },
-        { id: 'q6b', text: 'Amaliy mashqlar bilan o\'rganish' },
-        { id: 'q6c', text: 'Kitob va matnlar o\'qib o\'rganish' },
-        { id: 'q6d', text: 'Ustoz bilan individual mashg\'ulot' },
-      ]},
-    { id: 'q7', type: 'scenario', text: 'Sizga eng muhim nima?',
-      options: [
-        { id: 'q7a', text: 'Moliyaviy barqarorlik va yaxshi maosh' },
-        { id: 'q7b', text: 'Ijtimoiy ta\'sir va boshqalarga yordam' },
-        { id: 'q7c', text: 'Ijodiy erkinlik va o\'z-o\'zini ifodalash' },
-        { id: 'q7d', text: 'O\'rganish va professional o\'sish' },
-      ]},
-    { id: 'q8', type: 'preference', text: 'Ta\'lim shakli:',
-      options: [
-        { id: 'q8a', text: 'Onlayn — uydan o\'rganish' },
-        { id: 'q8b', text: 'Offline — o\'quv maskanida' },
-        { id: 'q8c', text: 'Aralash — ikkalasi ham' },
-      ]},
-  ];
-}
-
-function getDefaultAssessmentResults(): AssessmentResults {
-  return {
-    summary: 'Siz texnologiya va ijodiy ishlarni yaxshi ko\'radigan, mustaqil va maqsadli insonsiz. Onlayn ta\'lim orqali yangi ko\'nikmalarni o\'zlashtirishga tayyor ekanligingiz ko\'rinadi.',
-    career_paths: [
-      {
-        title: 'Veb-dasturchi (Frontend)',
-        match_percentage: 85,
-        explanation: 'Siz texnologiya va ijodiy ishlarni birlashtirishni yaxshi ko\'rasiz. Frontend dasturlash sizga mos keladi, chunki u vizual natijalarni tezda ko\'rish imkonini beradi.',
-        required_skills: ['HTML/CSS', 'JavaScript', 'React', 'Git', 'Responsive dizayn'],
-        salary_range: '5-15 mln so\'m/oy',
-        remote_friendly: true,
-        growth_prospects: 'IT sohasida tallab juda yuqori va doimiy o\'sib bormoqda',
-      },
-      {
-        title: 'Grafik dizayner',
-        match_percentage: 78,
-        explanation: 'Ijodiy qobiliyatingiz va vizual fikrlashingiz grafik dizayn sohasida katta imkoniyatlar ochadi.',
-        required_skills: ['Figma', 'Adobe Photoshop', 'Rang nazariyasi', 'Tipografiya', 'Brending'],
-        salary_range: '3-10 mln so\'m/oy',
-        remote_friendly: true,
-        growth_prospects: 'Raqamli marketing o\'sishi bilan dizayn talabi kuchaymoqda',
-      },
-      {
-        title: 'SMM mutaxassisi',
-        match_percentage: 72,
-        explanation: 'Muloqot qobiliyatingiz va ijodiy yondashuvingiz ijtimoiy tarmoqlar marketingida samarali bo\'ladi.',
-        required_skills: ['Kontnt yaratish', 'Analitika', 'Kopiraytning', 'Canva', 'Reklama boshqaruvi'],
-        salary_range: '3-8 mln so\'m/oy',
-        remote_friendly: true,
-        growth_prospects: 'Har bir biznesga SMM kerak — tallab barqaror o\'sishda',
-      },
-    ],
-  };
+/** Extract and parse the first JSON value from a model response. */
+function parseJsonBlock(content: string): unknown {
+  // Try a direct parse first.
+  try {
+    return JSON.parse(content);
+  } catch {
+    // Fall through to extracting an embedded array/object.
+  }
+  const match = content.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
+  if (!match) return null;
+  try {
+    return JSON.parse(match[0]);
+  } catch {
+    return null;
+  }
 }

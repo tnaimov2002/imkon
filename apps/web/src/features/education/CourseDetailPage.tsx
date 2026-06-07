@@ -1,16 +1,20 @@
+/**
+ * CourseDetailPage — Full course detail with lessons, accessibility, enrollment.
+ * Data + enrollment go through the deployed public RPCs via educationApi.
+ */
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import {
   BookOpen, Clock, Award, ArrowLeft, Users, Play, CheckCircle,
-  FileText, Star, Volume2, Eye, Shield, Loader2,
+  Shield, Loader2, RefreshCw, Bookmark,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Badge } from '@/components/ui/Badge';
-import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { Dialog, useDialog } from '@/components/ui/Dialog';
+import { Card, CardContent, CardHeader } from '@/components/ui/Card';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { supabase } from '@/lib/supabase';
+import * as api from './educationApi';
 
 interface CourseDetail {
   id: string;
@@ -39,18 +43,13 @@ interface CourseDetail {
   }> | null;
 }
 
-const ACCESSIBILITY_LABELS: Record<string, { label: string; icon: React.ElementType }> = {
-  sign_language: { label: '🤟 Imo-ishora tarjimasi', icon: Eye },
-  audio_description: { label: '🔊 Audio tavsif', icon: Volume2 },
-  transcript: { label: '📄 Transkript', icon: FileText },
-  high_contrast: { label: '🎨 Yuqori kontrast', icon: Eye },
-  simple_language: { label: '📖 Sodda til', icon: BookOpen },
-};
-
-const LEVEL_LABEL: Record<string, string> = {
-  beginner: "Boshlang'ich",
-  intermediate: "O'rta",
-  advanced: "Ilg'or",
+/** Emoji is decorative; the translated label carries meaning. */
+const ACCESSIBILITY_EMOJI: Record<string, string> = {
+  sign_language: '🤟',
+  audio_description: '🔊',
+  transcript: '📄',
+  high_contrast: '🎨',
+  simple_language: '📖',
 };
 
 const LEVEL_COLOR: Record<string, string> = {
@@ -61,60 +60,141 @@ const LEVEL_COLOR: Record<string, string> = {
 
 export function CourseDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { t } = useTranslation();
+  const { t } = useTranslation('education');
   const { session } = useAuth();
   const enrollDialog = useDialog();
 
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [enrolling, setEnrolling] = useState(false);
   const [enrolled, setEnrolled] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
+  const [bookmarkBusy, setBookmarkBusy] = useState(false);
 
-  // Fetch course
-  useEffect(() => {
+  const levelLabel = (level: string): string => {
+    const map: Record<string, string> = {
+      beginner: t('course_detail.level_beginner'),
+      intermediate: t('course_detail.level_intermediate'),
+      advanced: t('course_detail.level_advanced'),
+    };
+    return map[level] ?? level;
+  };
+
+  const accessibilityLabel = (feat: string): string => {
+    const map: Record<string, string> = {
+      sign_language: t('course_detail.acc_sign_language'),
+      audio_description: t('course_detail.acc_audio_description'),
+      transcript: t('course_detail.acc_transcript'),
+      high_contrast: t('course_detail.acc_high_contrast'),
+      simple_language: t('course_detail.acc_simple_language'),
+    };
+    return map[feat] ?? feat;
+  };
+
+  const load = useCallback(async () => {
     if (!slug) return;
-    let cancelled = false;
+    setLoading(true);
+    setError(false);
+    try {
+      const data = await api.getCourseBySlug(slug);
+      setCourse((data as CourseDetail) ?? null);
+    } catch {
+      setError(true);
+      setCourse(null);
+    } finally {
+      setLoading(false);
+    }
+  }, [slug]);
 
-    async function load() {
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      if (!slug) return;
       setLoading(true);
+      setError(false);
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const { data, error } = await (supabase.rpc as any)('get_course_by_slug', { p_slug: slug });
-        if (!cancelled && !error && data) {
-          setCourse(data as CourseDetail);
-        }
-      } catch (err) {
-        console.error('Failed to load course:', err);
+        const data = await api.getCourseBySlug(slug);
+        if (!cancelled) setCourse((data as CourseDetail) ?? null);
+      } catch {
+        if (!cancelled) { setError(true); setCourse(null); }
       } finally {
         if (!cancelled) setLoading(false);
       }
-    }
-
-    load();
+    })();
     return () => { cancelled = true; };
   }, [slug]);
 
+  const handleToggleBookmark = useCallback(async () => {
+    if (!course) return;
+    if (!session) {
+      toast.error(t('course_detail.sign_in_required'));
+      return;
+    }
+    // Optimistic update with rollback on failure.
+    const previous = bookmarked;
+    setBookmarked(!previous);
+    setBookmarkBusy(true);
+    try {
+      const result = await api.toggleBookmark('course', course.id);
+      setBookmarked(result.saved);
+      toast.success(result.saved ? t('bookmark.saved') : t('bookmark.unsaved'));
+    } catch {
+      setBookmarked(previous); // rollback
+      toast.error(t('bookmark.error'));
+    } finally {
+      setBookmarkBusy(false);
+    }
+  }, [course, session, bookmarked, t]);
+
   const handleEnroll = useCallback(async () => {
-    if (!course || !session) return;
+    if (!course) return;
+    if (!session) {
+      toast.error(t('course_detail.sign_in_required'));
+      return;
+    }
     setEnrolling(true);
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error } = await (supabase.rpc as any)('enroll_in_course', { p_course_id: course.id });
-      if (!error && data) {
-        setEnrolled(true);
-        enrollDialog.close();
+      const result = await api.enrollInCourse(course.id);
+      setEnrolled(true);
+      enrollDialog.close();
+      if (result.status === 'already_enrolled') {
+        toast.info(t('course_detail.already_enrolled'));
+      } else {
+        toast.success(t('course_detail.enroll_success'));
       }
-    } catch (err) {
-      console.error('Enrollment failed:', err);
+    } catch {
+      toast.error(t('course_detail.enroll_error'));
     } finally {
       setEnrolling(false);
     }
-  }, [course, session, enrollDialog]);
+  }, [course, session, enrollDialog, t]);
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <Loader2 className="h-8 w-8 text-[#0050b3] animate-spin" aria-label="Yuklanmoqda" />
+      <div className="flex items-center justify-center py-20" aria-busy="true">
+        <Loader2 className="h-8 w-8 text-[#0050b3] animate-spin" aria-label={t('courses.loading')} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="text-center py-20">
+        <BookOpen className="h-12 w-12 mx-auto text-gray-300 mb-4" aria-hidden="true" />
+        <h2 className="text-lg font-semibold text-gray-900">{t('course_detail.error_title')}</h2>
+        <div className="flex items-center justify-center gap-3 mt-4">
+          <Button variant="outline" onClick={load}>
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            {t('course_detail.retry')}
+          </Button>
+          <Link to="/dashboard/education">
+            <Button variant="ghost">
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              {t('course_detail.back_to_list')}
+            </Button>
+          </Link>
+        </div>
       </div>
     );
   }
@@ -123,12 +203,12 @@ export function CourseDetailPage() {
     return (
       <div className="text-center py-20">
         <BookOpen className="h-12 w-12 mx-auto text-gray-300 mb-4" aria-hidden="true" />
-        <h2 className="text-lg font-semibold text-gray-900">Kurs topilmadi</h2>
-        <p className="text-gray-500 mt-1">Bu kurs mavjud emas yoki o'chirilgan</p>
+        <h2 className="text-lg font-semibold text-gray-900">{t('course_detail.not_found_title')}</h2>
+        <p className="text-gray-500 mt-1">{t('course_detail.not_found_body')}</p>
         <Link to="/dashboard/education">
           <Button variant="outline" className="mt-4">
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            Kurslar ro'yxatiga qaytish
+            {t('course_detail.back_to_list')}
           </Button>
         </Link>
       </div>
@@ -139,6 +219,11 @@ export function CourseDetailPage() {
 
   return (
     <div className="space-y-6 max-w-4xl">
+      {/* Polite announcement for enroll success */}
+      {enrolled && (
+        <p className="sr-only" role="status">{t('course_detail.enroll_success')}</p>
+      )}
+
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb">
         <Link
@@ -146,7 +231,7 @@ export function CourseDetailPage() {
           className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-[#0050b3] transition-colors"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Kurslar ro'yxati
+          {t('course_detail.breadcrumb')}
         </Link>
       </nav>
 
@@ -156,14 +241,14 @@ export function CourseDetailPage() {
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-3">
               <span className={`px-3 py-1 rounded-full text-xs font-medium ${LEVEL_COLOR[course.level] ?? 'bg-gray-100 text-gray-800'}`}>
-                {LEVEL_LABEL[course.level] ?? course.level}
+                {levelLabel(course.level)}
               </span>
               <span className="px-3 py-1 rounded-full text-xs font-medium bg-white/20 text-white">
                 {course.category}
               </span>
               {course.is_free_for_pwd && (
                 <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-400/30 text-green-100">
-                  ✓ PWD uchun bepul
+                  ✓ {t('course_detail.free_for_pwd_badge')}
                 </span>
               )}
             </div>
@@ -185,16 +270,16 @@ export function CourseDetailPage() {
               )}
               <span className="flex items-center gap-1">
                 <Clock className="h-4 w-4" aria-hidden="true" />
-                {course.duration_hours} soat
+                {t('course_detail.duration')}: {t('courses.hours_short', { count: course.duration_hours })}
               </span>
               <span className="flex items-center gap-1">
                 <Users className="h-4 w-4" aria-hidden="true" />
-                {course.enrolled_count} o'quvchi
+                {t('courses.learners_count', { count: course.enrolled_count })}
               </span>
               {course.lessons && (
                 <span className="flex items-center gap-1">
                   <Play className="h-4 w-4" aria-hidden="true" />
-                  {course.lessons.length} dars
+                  {course.lessons.length} {t('course_detail.lessons')}
                 </span>
               )}
             </div>
@@ -203,9 +288,9 @@ export function CourseDetailPage() {
           {/* CTA */}
           <div className="flex flex-col items-center justify-center gap-3 shrink-0 lg:min-w-[200px]">
             {enrolled ? (
-              <Button size="lg" className="bg-green-500 hover:bg-green-600 w-full">
+              <Button size="lg" className="bg-green-500 hover:bg-green-600 w-full" disabled>
                 <CheckCircle className="h-5 w-5" aria-hidden="true" />
-                Yozildingiz!
+                {t('course_detail.enrolled')}
               </Button>
             ) : (
               <Button
@@ -214,13 +299,23 @@ export function CourseDetailPage() {
                 onClick={enrollDialog.open}
               >
                 <BookOpen className="h-5 w-5" aria-hidden="true" />
-                Kursga yozilish
+                {t('course_detail.enroll')}
               </Button>
             )}
+            <button
+              type="button"
+              onClick={handleToggleBookmark}
+              disabled={bookmarkBusy}
+              aria-pressed={bookmarked}
+              className="inline-flex items-center justify-center gap-2 w-full rounded-lg border border-white/40 px-3 py-2 text-sm font-medium text-white hover:bg-white/10 transition-colors disabled:opacity-60"
+            >
+              <Bookmark className="h-4 w-4" aria-hidden="true" fill={bookmarked ? 'currentColor' : 'none'} />
+              {bookmarked ? t('bookmark.remove') : t('bookmark.add')}
+            </button>
             {course.is_free_for_pwd ? (
-              <p className="text-xs text-blue-200">Nogironligi bo'lgan shaxslar uchun bepul</p>
+              <p className="text-xs text-blue-200">{t('course_detail.free_for_pwd_note')}</p>
             ) : course.price_uzs ? (
-              <p className="text-lg font-bold">{Number(course.price_uzs).toLocaleString()} so'm</p>
+              <p className="text-lg font-bold">{t('course_detail.price_som', { price: Number(course.price_uzs).toLocaleString() })}</p>
             ) : null}
           </div>
         </div>
@@ -232,22 +327,19 @@ export function CourseDetailPage() {
           <CardHeader>
             <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
               <Shield className="h-5 w-5 text-purple-600" aria-hidden="true" />
-              Maxsus imkoniyatlar
+              {t('course_detail.special_features')}
             </h2>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {course.accessibility_features.map((feat) => {
-                const info = ACCESSIBILITY_LABELS[feat];
-                return (
-                  <div key={feat} className="flex items-center gap-3 p-3 bg-purple-50 rounded-lg">
-                    <span className="text-lg">{info?.label.charAt(0) ?? '♿'}</span>
-                    <span className="text-sm font-medium text-purple-900">
-                      {info?.label ?? feat}
-                    </span>
-                  </div>
-                );
-              })}
+              {course.accessibility_features.map((feat) => (
+                <div key={feat} className="flex items-center gap-3 p-3 bg-purple-50 rounded-lg">
+                  <span className="text-lg" aria-hidden="true">{ACCESSIBILITY_EMOJI[feat] ?? '♿'}</span>
+                  <span className="text-sm font-medium text-purple-900">
+                    {accessibilityLabel(feat)}
+                  </span>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
@@ -260,10 +352,10 @@ export function CourseDetailPage() {
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                 <Play className="h-5 w-5 text-[#0050b3]" aria-hidden="true" />
-                Darslar ({course.lessons.length})
+                {t('course_detail.lessons_title')} ({course.lessons.length})
               </h2>
               <span className="text-sm text-gray-500">
-                Jami: {totalLessonMinutes} daqiqa
+                {t('course_detail.lessons_total', { minutes: totalLessonMinutes })}
               </span>
             </div>
           </CardHeader>
@@ -282,7 +374,7 @@ export function CourseDetailPage() {
                   </div>
                   {lesson.duration_minutes && (
                     <span className="text-xs text-gray-400 shrink-0">
-                      {lesson.duration_minutes} daq
+                      {t('course_detail.lesson_minutes', { minutes: lesson.duration_minutes })}
                     </span>
                   )}
                 </li>
@@ -301,9 +393,9 @@ export function CourseDetailPage() {
                 <Award className="h-8 w-8 text-amber-600" aria-hidden="true" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-gray-900">Sertifikat beriladi</p>
+                <p className="text-sm font-semibold text-gray-900">{t('course_detail.certificate_title')}</p>
                 <p className="text-sm text-gray-500">
-                  {course.certification_authority} tomonidan tasdiqlangan
+                  {t('course_detail.certificate_by', { authority: course.certification_authority })}
                 </p>
               </div>
             </div>
@@ -315,31 +407,37 @@ export function CourseDetailPage() {
       <Dialog
         isOpen={enrollDialog.isOpen}
         onClose={enrollDialog.close}
-        title="Kursga yozilish"
+        title={t('course_detail.enroll')}
         size="md"
       >
         <div className="space-y-4">
           <div className="bg-blue-50 rounded-xl p-4">
             <h3 className="font-semibold text-gray-900">{course.title_uz}</h3>
             <p className="text-sm text-gray-500 mt-1">
-              {course.instructor_name} · {course.duration_hours} soat · {course.lessons?.length ?? 0} dars
+              {course.instructor_name ?? t('courses.default_instructor')} · {t('courses.hours_short', { count: course.duration_hours })} · {course.lessons?.length ?? 0} {t('course_detail.lessons')}
             </p>
           </div>
 
           {course.is_free_for_pwd && (
             <div className="flex items-center gap-2 text-green-700 bg-green-50 rounded-lg p-3">
               <CheckCircle className="h-5 w-5" aria-hidden="true" />
-              <span className="text-sm font-medium">Bu kurs siz uchun bepul</span>
+              <span className="text-sm font-medium">{t('course_detail.free_for_you')}</span>
+            </div>
+          )}
+
+          {!session && (
+            <div className="flex items-center gap-2 text-amber-800 bg-amber-50 rounded-lg p-3">
+              <span className="text-sm font-medium">{t('course_detail.sign_in_required')}</span>
             </div>
           )}
 
           <div className="flex gap-3">
-            <Button onClick={handleEnroll} isLoading={enrolling} disabled={enrolling} className="flex-1">
+            <Button onClick={handleEnroll} isLoading={enrolling} disabled={enrolling || !session} className="flex-1">
               <BookOpen className="h-4 w-4" aria-hidden="true" />
-              Yozilish
+              {t('course_detail.enroll_confirm')}
             </Button>
             <Button variant="outline" onClick={enrollDialog.close} className="flex-1">
-              Bekor qilish
+              {t('course_detail.cancel')}
             </Button>
           </div>
         </div>

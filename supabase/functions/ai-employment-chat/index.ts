@@ -9,6 +9,9 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
  *
  * Request:  { message: string, history?: { role: string, content: string }[], filters?: { disability_type?: string, city?: string } }
  * Response: { reply: string, vacancies?: { id: string, title: string, company: string, salary_range: string }[], provider: string }
+ *
+ * Note: public.vacancies columns are `company_name` and `city`
+ * (NOT `company`/`location`). The queries below use the real column names.
  */
 
 import { createClient } from "jsr:@supabase/supabase-js@2";
@@ -111,13 +114,13 @@ Deno.serve(async (req: Request) => {
 
     let vacancyQuery = supabase
       .from("vacancies")
-      .select("id, title, company, location, employment_type, salary_min, salary_max, description, requirements, is_remote")
+      .select("id, title, company_name, city, employment_type, salary_min, salary_max, description, requirements, is_remote")
       .eq("status", "active")
       .order("created_at", { ascending: false })
       .limit(10);
 
     if (filters.city) {
-      vacancyQuery = vacancyQuery.ilike("location", `%${filters.city}%`);
+      vacancyQuery = vacancyQuery.ilike("city", `%${filters.city}%`);
     }
 
     const { data: vacancies } = await vacancyQuery;
@@ -125,7 +128,7 @@ Deno.serve(async (req: Request) => {
     // Build context with available vacancies
     const vacancyContext = vacancies && vacancies.length > 0
       ? `\nMavjud vakansiyalar:\n${vacancies.map((v, i) =>
-          `${i + 1}. ${v.title} — ${v.company} (${v.location}${v.is_remote ? ', Masofaviy' : ''}) [${v.salary_min ? v.salary_min + '-' : ''}${v.salary_max ? v.salary_max + ' so\'m' : 'Kelishiladi'}]`
+          `${i + 1}. ${v.title} — ${v.company_name} (${v.city}${v.is_remote ? ', Masofaviy' : ''}) [${v.salary_min ? v.salary_min + '-' : ''}${v.salary_max ? v.salary_max + ' so\'m' : 'Kelishiladi'}]`
         ).join('\n')}`
       : '\nHozircha vakansiyalar bazasi bo\'sh.';
 
@@ -212,7 +215,7 @@ Deno.serve(async (req: Request) => {
             .slice(0, 5)
             .map(
               (v, i) =>
-                `${i + 1}. ${v.title} — ${v.company}\n   📍 ${v.location}${v.is_remote ? " (Masofaviy)" : ""}\n   💰 ${v.salary_min ? v.salary_min + "-" : ""}${v.salary_max ? v.salary_max + " so'm" : "Kelishiladi"}`
+                `${i + 1}. ${v.title} — ${v.company_name}\n   📍 ${v.city}${v.is_remote ? " (Masofaviy)" : ""}\n   💰 ${v.salary_min ? v.salary_min + "-" : ""}${v.salary_max ? v.salary_max + " so'm" : "Kelishiladi"}`
             )
             .join("\n\n") +
           `\n\nQaysi vakansiya sizga qiziq? Sizning ko'nikmalaringiz va ehtiyojlaringiz haqida ko'proq ayting, men sizga eng mos variantlarni tavsiya qilaman.`;
@@ -226,11 +229,11 @@ Deno.serve(async (req: Request) => {
 
     // Extract mentioned vacancy IDs for frontend highlighting
     const mentionedVacancies = vacancies
-      ?.filter((v) => reply.includes(v.title) || reply.includes(v.company))
+      ?.filter((v) => reply.includes(v.title) || (v.company_name && reply.includes(v.company_name)))
       .map((v) => ({
         id: v.id,
         title: v.title,
-        company: v.company,
+        company: v.company_name,
         salary_range: `${v.salary_min ?? ""}${v.salary_min && v.salary_max ? "-" : ""}${v.salary_max ?? ""} so'm`,
       }));
 

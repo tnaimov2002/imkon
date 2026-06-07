@@ -1,6 +1,7 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sparkles, ArrowLeft, LogOut, Send, X, MessageSquare, Bookmark, ArrowRight } from 'lucide-react';
+import { toast } from 'sonner';
+import { Sparkles, ArrowLeft, LogOut, Send, X, MessageSquare, Bookmark, ArrowRight, AlertTriangle } from 'lucide-react';
 import { callSkillsDiscoveryChat, saveSkillsAssessment } from './employmentApi';
 import './employment.css';
 
@@ -20,6 +21,7 @@ export function SkillsDiscoveryChat({ onComplete, onSkipToCatalog, onBack }: Pro
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
   const [assessmentId, setAssessmentId] = useState<string | null>(null);
   const messagesEnd = useRef<HTMLDivElement>(null);
@@ -29,7 +31,7 @@ export function SkillsDiscoveryChat({ onComplete, onSkipToCatalog, onBack }: Pro
     messagesEnd.current?.scrollIntoView({ behavior: 'smooth' });
   }, []);
 
-  // Send initial greeting
+  // Send initial greeting + create assessment record (real persistence)
   useEffect(() => {
     const greeting: ChatMessage = {
       role: 'assistant',
@@ -39,10 +41,9 @@ export function SkillsDiscoveryChat({ onComplete, onSkipToCatalog, onBack }: Pro
     };
     setMessages([greeting]);
 
-    // Create assessment record
-    saveSkillsAssessment({ status: 'discovery_in_progress' })
-      .then(({ id }) => setAssessmentId(id))
-      .catch(console.error);
+    saveSkillsAssessment({ status: 'discovery_in_progress' }).then(({ data }) => {
+      if (data) setAssessmentId(data.id);
+    });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { scrollToBottom(); }, [messages, scrollToBottom]);
@@ -57,50 +58,63 @@ export function SkillsDiscoveryChat({ onComplete, onSkipToCatalog, onBack }: Pro
     setInput('');
     setIsSending(true);
 
-    try {
-      const { content } = await callSkillsDiscoveryChat(
-        newMsgs.map(m => ({ role: m.role, content: m.content }))
-      );
+    const reply = await callSkillsDiscoveryChat(
+      newMsgs.map(m => ({ role: m.role, content: m.content })),
+    );
 
-      // Check for discovery completion
-      if (content.includes('DISCOVERY_COMPLETE')) {
-        const jsonMatch = content.match(/DISCOVERY_COMPLETE\s*(\{[\s\S]*\})/);
-        const displayContent = (content.split('DISCOVERY_COMPLETE')[0] ?? '').trim();
-        setMessages(prev => [...prev, { role: 'assistant', content: displayContent || t('chat.complete', { defaultValue: "Rahmat! Endi sizga mos ish o'rinlarini topaman..." }) }]);
+    setIsSending(false);
 
-        let discoveryData = {};
-        if (jsonMatch?.[1]) {
-          try { discoveryData = JSON.parse(jsonMatch[1]); } catch { /* ignore */ }
-        }
-
-        // Save completed assessment
-        if (assessmentId) {
-          await saveSkillsAssessment({
-            assessmentId,
-            discoveryData,
-            status: 'analysis_complete',
-            specialization: (discoveryData as Record<string, unknown>).specialization as string,
-          });
-        }
-
-        setTimeout(() => onComplete(discoveryData), 2000);
-        return;
-      }
-
-      setMessages(prev => [...prev, { role: 'assistant', content }]);
-    } catch (err) {
-      console.error(err);
+    // Honest unavailable state — no scripted fabrication.
+    if (!reply.available || !reply.content) {
+      setUnavailable(true);
       setMessages(prev => [...prev, {
         role: 'assistant',
-        content: t('chat.error', { defaultValue: "Kechirasiz, xatolik yuz berdi. Qaytadan urinib ko'ring." }),
+        content: t('chat.unavailable', {
+          defaultValue: 'The AI assistant is unavailable right now. You can browse vacancies directly instead.',
+        }),
       }]);
-    } finally {
-      setIsSending(false);
-      setTimeout(() => inputRef.current?.focus(), 100);
+      return;
     }
+
+    const content = reply.content;
+
+    // Completion is gated to GENUINE model output that explicitly emits the
+    // DISCOVERY_COMPLETE marker. The data layer never synthesizes this.
+    if (content.includes('DISCOVERY_COMPLETE')) {
+      const jsonMatch = content.match(/DISCOVERY_COMPLETE\s*(\{[\s\S]*\})/);
+      const displayContent = (content.split('DISCOVERY_COMPLETE')[0] ?? '').trim();
+      setMessages(prev => [...prev, {
+        role: 'assistant',
+        content: displayContent || t('chat.complete', { defaultValue: "Rahmat! Endi sizga mos ish o'rinlarini topaman..." }),
+      }]);
+
+      let discoveryData: Record<string, unknown> = {};
+      if (jsonMatch?.[1]) {
+        try { discoveryData = JSON.parse(jsonMatch[1]); } catch { /* ignore malformed model output */ }
+      }
+
+      if (assessmentId) {
+        const { error } = await saveSkillsAssessment({
+          assessmentId,
+          discoveryData,
+          status: 'analysis_complete',
+          specialization: discoveryData.specialization as string | undefined,
+        });
+        if (error) {
+          toast.error(t('chat.error', { defaultValue: 'Sorry, an error occurred. Please try again.' }));
+        }
+      }
+
+      setTimeout(() => onComplete(discoveryData), 2000);
+      setTimeout(() => inputRef.current?.focus(), 100);
+      return;
+    }
+
+    setMessages(prev => [...prev, { role: 'assistant', content }]);
+    setTimeout(() => inputRef.current?.focus(), 100);
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
@@ -163,6 +177,17 @@ export function SkillsDiscoveryChat({ onComplete, onSkipToCatalog, onBack }: Pro
           <div ref={messagesEnd} />
         </div>
 
+        {/* Honest unavailable banner with a real fallback action */}
+        {unavailable && (
+          <div className="emp-chat__unavailable" role="alert">
+            <AlertTriangle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+            <span>{t('chat.unavailable', { defaultValue: 'The AI assistant is unavailable right now.' })}</span>
+            <button className="emp-chat__unavailable-action" onClick={onSkipToCatalog}>
+              {t('chat.unavailable_action', { defaultValue: 'Browse vacancies' })}
+            </button>
+          </div>
+        )}
+
         {/* Input */}
         <div className="emp-chat__input-bar">
           <input
@@ -172,13 +197,13 @@ export function SkillsDiscoveryChat({ onComplete, onSkipToCatalog, onBack }: Pro
             value={input}
             onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            disabled={isSending}
+            disabled={isSending || unavailable}
             aria-label={t('chat.input_label', { defaultValue: 'Xabar yozing' })}
           />
           <button
             className="emp-chat__send"
             onClick={handleSend}
-            disabled={!input.trim() || isSending}
+            disabled={!input.trim() || isSending || unavailable}
             aria-label={t('chat.send', { defaultValue: 'Yuborish' })}
           >
             <Send aria-hidden="true" />
@@ -188,12 +213,12 @@ export function SkillsDiscoveryChat({ onComplete, onSkipToCatalog, onBack }: Pro
 
       {/* Exit Modal */}
       {showExitModal && (
-        <div className="emp-exit-modal__overlay" onClick={() => setShowExitModal(false)} role="dialog" aria-modal="true" aria-label={t('exit_modal.title', { defaultValue: "Suhbatni to'xtatmoqchimisiz?" })}>
-          <div className="emp-exit-modal" onClick={e => e.stopPropagation()}>
+        <div className="emp-exit-modal__overlay" onClick={() => setShowExitModal(false)} role="presentation">
+          <div className="emp-exit-modal" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="emp-exit-title">
             <button className="emp-exit-modal__close" onClick={() => setShowExitModal(false)} aria-label={t('close', { ns: 'common', defaultValue: 'Yopish' })}>
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
-            <h2 className="emp-exit-modal__title">
+            <h2 className="emp-exit-modal__title" id="emp-exit-title">
               {t('exit_modal.title', { defaultValue: "Suhbatni to'xtatmoqchimisiz?" })}
             </h2>
             <p className="emp-exit-modal__body">

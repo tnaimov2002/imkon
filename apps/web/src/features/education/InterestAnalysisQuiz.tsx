@@ -1,11 +1,14 @@
 /**
- * InterestAnalysisQuiz — Structured quiz to validate discovery chat insights.
- * Includes persistent exit option and save-draft support.
+ * InterestAnalysisQuiz — Structured quiz that validates the discovery insights.
+ * Questions + analysis come from the real ai-chat edge function; if the AI is
+ * unreachable an honest "unavailable" state is shown — never canned questions.
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, Loader2, LogOut } from 'lucide-react';
+import { toast } from 'sonner';
+import { ChevronLeft, ChevronRight, Loader2, LogOut, AlertCircle } from 'lucide-react';
 import * as api from './educationApi';
+import { AiUnavailableError } from './educationApi';
 import type { QuizQuestion } from './educationApi';
 import { AssessmentExitModal } from './AssessmentExitModal';
 
@@ -29,46 +32,48 @@ export function InterestAnalysisQuiz({
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
+  const [generateFailed, setGenerateFailed] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [showExitModal, setShowExitModal] = useState(false);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  // Generate quiz questions
-  useEffect(() => {
-    async function loadQuiz() {
-      try {
-        const q = await api.generateQuiz(discoveryData);
-        setQuestions(q.length > 0 ? q : []);
-      } catch {
-        setQuestions([]);
-      } finally {
-        setLoading(false);
-      }
+  const loadQuiz = useCallback(async () => {
+    setLoading(true);
+    setGenerateFailed(false);
+    try {
+      const q = await api.generateQuiz(discoveryData);
+      setQuestions(q);
+    } catch {
+      // AiUnavailableError or parse failure — surface honestly, no canned bank.
+      setQuestions([]);
+      setGenerateFailed(true);
+    } finally {
+      setLoading(false);
     }
-    loadQuiz();
   }, [discoveryData]);
+
+  useEffect(() => {
+    loadQuiz();
+  }, [loadQuiz]);
 
   const selectAnswer = (questionId: string, optionId: string) => {
     setAnswers(prev => ({ ...prev, [questionId]: optionId }));
     const q = questions[currentIdx];
-    if (!q) return;
+    if (!q || !assessmentId) return;
     api.saveQuizResponse({
       assessmentId,
       questionId,
       questionText: { text: q.text },
       answerValue: { optionId, optionText: q.options.find(o => o.id === optionId)?.text ?? '' },
-    }).catch(err => console.error('Failed to save quiz response:', err));
+    }).catch(() => toast.error(t('quiz.save_error')));
   };
 
   const goNext = () => {
-    if (currentIdx < questions.length - 1) {
-      setCurrentIdx(prev => prev + 1);
-    }
+    if (currentIdx < questions.length - 1) setCurrentIdx(prev => prev + 1);
   };
 
   const goPrev = () => {
-    if (currentIdx > 0) {
-      setCurrentIdx(prev => prev - 1);
-    }
+    if (currentIdx > 0) setCurrentIdx(prev => prev - 1);
   };
 
   const submitQuiz = async () => {
@@ -80,29 +85,60 @@ export function InterestAnalysisQuiz({
         completed_at: new Date().toISOString(),
       };
 
-      await api.saveAssessment({
-        assessmentId,
-        quizData,
-        status: 'quiz_completed',
-      });
+      try {
+        await api.saveAssessment({ assessmentId, quizData, status: 'quiz_completed' });
+      } catch {
+        toast.error(t('quiz.save_error'));
+      }
 
       const results = await api.analyzeAssessment(discoveryData, quizData);
 
-      await api.saveAssessment({
-        assessmentId,
-        assessmentResults: results as unknown as Record<string, unknown>,
-        status: 'results_generated',
-      });
+      try {
+        await api.saveAssessment({
+          assessmentId,
+          assessmentResults: results as unknown as Record<string, unknown>,
+          status: 'results_generated',
+        });
+      } catch {
+        toast.error(t('quiz.save_error'));
+      }
 
       onComplete(results as unknown as Record<string, unknown>);
     } catch (err) {
-      console.error('Assessment analysis failed:', err);
+      // Analysis unavailable — pass an honest error marker; Results shows it.
+      if (err instanceof AiUnavailableError) {
+        toast.error(t('results.unavailable_body'));
+      }
       onComplete({ error: true });
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  // ── Roving-tabindex radiogroup keyboard handling ──
+  const onOptionKeyDown = (e: KeyboardEvent, idx: number, count: number) => {
+    let next = idx;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      next = (idx + 1) % count;
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      next = (idx - 1 + count) % count;
+    } else if (e.key === 'Home') {
+      next = 0;
+    } else if (e.key === 'End') {
+      next = count - 1;
+    } else {
+      return;
+    }
+    e.preventDefault();
+    const q = questions[currentIdx];
+    const opt = q?.options[next];
+    if (q && opt) {
+      selectAnswer(q.id, opt.id);
+      optionRefs.current[next]?.focus();
     }
   };
 
   // ── Exit handlers ──────────────────────────
-
   const handleExitContinue = () => setShowExitModal(false);
 
   const handleExitSaveResume = async () => {
@@ -112,8 +148,8 @@ export function InterestAnalysisQuiz({
         quizData: { partial_answers: answers, current_question: currentIdx },
         status: 'abandoned',
       });
-    } catch (err) {
-      console.error('Failed to save quiz draft:', err);
+    } catch {
+      toast.error(t('quiz.save_error'));
     }
     setShowExitModal(false);
     onBack();
@@ -121,32 +157,42 @@ export function InterestAnalysisQuiz({
 
   const handleExitSkipToCatalog = async () => {
     try {
-      await api.saveAssessment({
-        assessmentId,
-        status: 'skipped',
-      });
-    } catch (err) {
-      console.error('Failed to save skip status:', err);
+      await api.saveAssessment({ assessmentId, status: 'skipped' });
+    } catch {
+      /* best-effort */
     }
     setShowExitModal(false);
     onSkipToCatalog();
   };
 
-  // Is user near the end? (for "almost done" message)
   const isAlmostDone = questions.length > 0 && currentIdx >= questions.length - 2;
 
   if (loading) {
     return (
-      <div className="edu-loading">
-        <Loader2 className="edu-loading__spinner" />
+      <div className="edu-loading" aria-busy="true">
+        <Loader2 className="edu-loading__spinner" aria-label={t('courses.loading')} />
+      </div>
+    );
+  }
+
+  if (generateFailed) {
+    return (
+      <div className="edu-catalog__empty" role="alert" style={{ minHeight: 320 }}>
+        <AlertCircle size={48} style={{ color: '#d97706' }} aria-hidden="true" />
+        <h2 style={{ margin: '8px 0 4px', fontWeight: 700 }}>{t('quiz.ai_unavailable_title')}</h2>
+        <p>{t('quiz.ai_unavailable_body')}</p>
+        <div style={{ display: 'flex', gap: 12, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+          <button className="edu-btn edu-btn--primary" onClick={loadQuiz}>{t('quiz.retry')}</button>
+          <button className="edu-btn edu-btn--outline" onClick={onSkipToCatalog}>{t('exit_modal.skip_to_catalog')}</button>
+        </div>
       </div>
     );
   }
 
   if (analyzing) {
     return (
-      <div className="edu-quiz__analyzing">
-        <Loader2 className="edu-quiz__analyzing-spinner" />
+      <div className="edu-quiz__analyzing" role="status" aria-live="polite">
+        <Loader2 className="edu-quiz__analyzing-spinner" aria-hidden="true" />
         <p className="edu-quiz__analyzing-text">{t('quiz.analyzing')}</p>
       </div>
     );
@@ -172,15 +218,19 @@ export function InterestAnalysisQuiz({
               title={t('exit_modal.skip_to_catalog')}
               aria-label={t('exit_modal.skip_to_catalog')}
             >
-              <LogOut size={16} />
+              <LogOut size={16} aria-hidden="true" />
               <span className="edu-chat__exit-text">{t('exit_modal.skip_to_catalog')}</span>
             </button>
           </div>
-          <div className="edu-quiz__progress-bar">
-            <div
-              className="edu-quiz__progress-fill"
-              style={{ width: `${progress}%` }}
-            />
+          <div
+            className="edu-quiz__progress-bar"
+            role="progressbar"
+            aria-valuenow={currentIdx + 1}
+            aria-valuemin={1}
+            aria-valuemax={questions.length}
+            aria-label={t('quiz.progress', { current: currentIdx + 1, total: questions.length })}
+          >
+            <div className="edu-quiz__progress-fill" style={{ width: `${progress}%` }} />
           </div>
           <p className="edu-quiz__progress-text">
             {t('quiz.progress', { current: currentIdx + 1, total: questions.length })}
@@ -189,21 +239,29 @@ export function InterestAnalysisQuiz({
 
         {/* Question */}
         <div className="edu-quiz__question" key={question.id}>
-          <p className="edu-quiz__question-text">{question.text}</p>
-          <div className="edu-quiz__options" role="radiogroup" aria-label={question.text}>
-            {question.options.map(option => (
-              <button
-                key={option.id}
-                className={`edu-quiz__option ${answers[question.id] === option.id ? 'edu-quiz__option--selected' : ''}`}
-                onClick={() => selectAnswer(question.id, option.id)}
-                role="radio"
-                aria-checked={answers[question.id] === option.id}
-                data-testid="quiz-option"
-              >
-                <div className="edu-quiz__option-radio" />
-                <span>{option.text}</span>
-              </button>
-            ))}
+          <p className="edu-quiz__question-text" id={`q-${question.id}`}>{question.text}</p>
+          <div className="edu-quiz__options" role="radiogroup" aria-labelledby={`q-${question.id}`}>
+            {question.options.map((option, idx) => {
+              const selected = answers[question.id] === option.id;
+              // Roving tabindex: selected option (or first when none) is tabbable.
+              const tabbable = selected || (!answers[question.id] && idx === 0);
+              return (
+                <button
+                  key={option.id}
+                  ref={el => { optionRefs.current[idx] = el; }}
+                  className={`edu-quiz__option ${selected ? 'edu-quiz__option--selected' : ''}`}
+                  onClick={() => selectAnswer(question.id, option.id)}
+                  onKeyDown={e => onOptionKeyDown(e, idx, question.options.length)}
+                  role="radio"
+                  aria-checked={selected}
+                  tabIndex={tabbable ? 0 : -1}
+                  data-testid="quiz-option"
+                >
+                  <div className="edu-quiz__option-radio" aria-hidden="true" />
+                  <span>{option.text}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -213,7 +271,7 @@ export function InterestAnalysisQuiz({
             className="edu-btn edu-btn--outline"
             onClick={currentIdx === 0 ? onBack : goPrev}
           >
-            <ChevronLeft size={16} />
+            <ChevronLeft size={16} aria-hidden="true" />
             {currentIdx === 0 ? t('discovery.back') : t('quiz.prev')}
           </button>
 
@@ -232,7 +290,7 @@ export function InterestAnalysisQuiz({
               disabled={!answers[question.id]}
             >
               {t('quiz.next')}
-              <ChevronRight size={16} />
+              <ChevronRight size={16} aria-hidden="true" />
             </button>
           )}
         </div>

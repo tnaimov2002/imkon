@@ -29,10 +29,13 @@ export function AssessmentExitModal({
   const { t } = useTranslation('education');
   const modalRef = useRef<HTMLDivElement>(null);
   const firstBtnRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
 
-  // Focus trap + ESC
+  // Focus trap + ESC + focus restore
   useEffect(() => {
     if (!open) return;
+    // Remember what was focused before the dialog opened, restore it on close.
+    triggerRef.current = document.activeElement as HTMLElement | null;
     firstBtnRef.current?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -54,7 +57,11 @@ export function AssessmentExitModal({
       }
     };
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      // Restore focus to the element that opened the dialog.
+      triggerRef.current?.focus?.();
+    };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -67,7 +74,14 @@ export function AssessmentExitModal({
       : t('exit_modal.body');
 
   return (
-    <div className="edu-modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={title}>
+    <div
+      className="edu-modal-overlay"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="edu-exit-modal-title"
+      aria-describedby="edu-exit-modal-body"
+    >
       <div
         className="edu-modal"
         ref={modalRef}
@@ -77,13 +91,13 @@ export function AssessmentExitModal({
         <button
           className="edu-modal__close"
           onClick={onClose}
-          aria-label="Yopish"
+          aria-label={t('exit_modal.close')}
         >
-          <X size={18} />
+          <X size={18} aria-hidden="true" />
         </button>
 
-        <h2 className="edu-modal__title">{title}</h2>
-        <p className="edu-modal__body">{body}</p>
+        <h2 className="edu-modal__title" id="edu-exit-modal-title">{title}</h2>
+        <p className="edu-modal__body" id="edu-exit-modal-body">{body}</p>
 
         <div className="edu-modal__actions">
           {/* Continue — secondary, but visually clear */}
@@ -92,7 +106,7 @@ export function AssessmentExitModal({
             className="edu-modal__btn edu-modal__btn--outline"
             onClick={onContinue}
           >
-            <MessageSquare size={16} />
+            <MessageSquare size={16} aria-hidden="true" />
             {t('exit_modal.continue')}
           </button>
 
@@ -101,7 +115,7 @@ export function AssessmentExitModal({
             className="edu-modal__btn edu-modal__btn--primary"
             onClick={onSaveResume}
           >
-            <Save size={16} />
+            <Save size={16} aria-hidden="true" />
             {t('exit_modal.save_resume')}
           </button>
 
@@ -110,7 +124,7 @@ export function AssessmentExitModal({
             className="edu-modal__btn edu-modal__btn--primary"
             onClick={onSkipToCatalog}
           >
-            <ArrowRight size={16} />
+            <ArrowRight size={16} aria-hidden="true" />
             {t('exit_modal.skip_to_catalog')}
           </button>
         </div>

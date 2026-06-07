@@ -2,16 +2,16 @@
  * EducationWelcomeScreen — First screen of the education module.
  * State A: First-time / skipped visitor → dual-CTA (AI vs Browse)
  * State B: Returning visitor with results → show results + recommendations
- * State C: Abandoned mid-assessment → resume card
  */
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import {
   BookOpen, Sparkles, Brain, ListChecks, GraduationCap,
   ArrowRight, RefreshCw, ChevronRight, Star, Users,
   MapPin, Loader2, Trophy, Clock, Compass, Search,
 } from 'lucide-react';
-import type { EducationStatus, Institution, CareerPath } from './educationApi';
+import type { EducationStatus, Institution, CareerPath, EnrollmentCard } from './educationApi';
 import * as api from './educationApi';
 
 interface EducationWelcomeScreenProps {
@@ -19,6 +19,7 @@ interface EducationWelcomeScreenProps {
   onSkipToInstitutions: () => void;
   onBrowseCourses: () => void;
   onViewInstitution: (slug: string) => void;
+  onViewCourse: (slug: string) => void;
   onViewResults: () => void;
 }
 
@@ -27,27 +28,36 @@ export function EducationWelcomeScreen({
   onSkipToInstitutions,
   onBrowseCourses,
   onViewInstitution,
+  onViewCourse,
   onViewResults,
 }: EducationWelcomeScreenProps) {
   const { t } = useTranslation('education');
   const [status, setStatus] = useState<EducationStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [recommendedInstitutions, setRecommendedInstitutions] = useState<Institution[]>([]);
+  const [enrollments, setEnrollments] = useState<EnrollmentCard[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       try {
-        const s = await api.getEducationStatus();
+        const s = await api.getEducationStatus().catch(() => null);
         if (cancelled) return;
-        setStatus(s);
+        const safeStatus = s ?? { has_assessment: false, enrolled_count: 0 };
+        setStatus(safeStatus);
 
-        if (s.has_assessment && s.recommended_institution_ids?.length) {
-          const insts = await api.getRecommendedInstitutions(s.recommended_institution_ids.slice(0, 6));
+        if (safeStatus.has_assessment && safeStatus.recommended_institution_ids?.length) {
+          const insts = await api
+            .getRecommendedInstitutions(safeStatus.recommended_institution_ids.slice(0, 6))
+            .catch(() => [] as Institution[]);
           if (!cancelled) setRecommendedInstitutions(insts);
         }
-      } catch (err) {
-        console.error('Failed to load education status:', err);
+
+        if (safeStatus.enrolled_count > 0) {
+          const enr = await api.getMyEnrollments().catch(() => [] as EnrollmentCard[]);
+          if (!cancelled) setEnrollments(enr);
+        }
+      } catch {
         if (!cancelled) setStatus({ has_assessment: false, enrolled_count: 0 });
       } finally {
         if (!cancelled) setLoading(false);
@@ -59,8 +69,8 @@ export function EducationWelcomeScreen({
 
   if (loading) {
     return (
-      <div className="edu-loading">
-        <Loader2 className="edu-loading__spinner" aria-label="Yuklanmoqda" />
+      <div className="edu-loading" aria-busy="true">
+        <Loader2 className="edu-loading__spinner" aria-label={t('welcome.loading')} />
       </div>
     );
   }
@@ -70,10 +80,12 @@ export function EducationWelcomeScreen({
     return <ReturningState
       status={status}
       institutions={recommendedInstitutions}
+      enrollments={enrollments}
       onRetake={onStartDiscovery}
       onBrowse={onBrowseCourses}
       onBrowseInstitutions={onSkipToInstitutions}
       onViewInstitution={onViewInstitution}
+      onViewCourse={onViewCourse}
       onViewResults={onViewResults}
       t={t}
     />;
@@ -87,82 +99,53 @@ export function EducationWelcomeScreen({
   />;
 }
 
+type TFn = TFunction<'education'>;
+
 /* ─── State A: First-Time / Skipped Visitor — Dual CTA ──────────────── */
 
-function FirstTimeState({
-  onStart,
-  onSkip,
-  t,
-}: {
-  onStart: () => void;
-  onSkip: () => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  t: any;
-}) {
+function FirstTimeState({ onStart, onSkip, t }: { onStart: () => void; onSkip: () => void; t: TFn }) {
   return (
     <div className="edu-welcome">
-      {/* Hero card with updated title */}
+      {/* Hero card */}
       <div className="edu-welcome__hero">
         <div className="edu-welcome__hero-glow" />
         <div className="edu-welcome__hero-content">
           <div className="edu-welcome__hero-icon">
-            <Sparkles size={32} />
+            <Sparkles size={32} aria-hidden="true" />
           </div>
           <h1 className="edu-welcome__title">{t('welcome.title')}</h1>
           <p className="edu-welcome__sub">{t('welcome.sub')}</p>
         </div>
 
-        {/* Floating decorative icons */}
-        <div className="edu-welcome__float edu-welcome__float--1">
-          <BookOpen size={24} />
-        </div>
-        <div className="edu-welcome__float edu-welcome__float--2">
-          <GraduationCap size={24} />
-        </div>
-        <div className="edu-welcome__float edu-welcome__float--3">
-          <Trophy size={20} />
-        </div>
+        <div className="edu-welcome__float edu-welcome__float--1"><BookOpen size={24} aria-hidden="true" /></div>
+        <div className="edu-welcome__float edu-welcome__float--2"><GraduationCap size={24} aria-hidden="true" /></div>
+        <div className="edu-welcome__float edu-welcome__float--3"><Trophy size={20} aria-hidden="true" /></div>
       </div>
 
-      {/* ── Dual CTA — Equal Prominence ──────────────── */}
+      {/* Dual CTA — Equal Prominence */}
       <div className="edu-welcome__dual-cta">
-        {/* Option A: AI Assessment */}
-        <button
-          className="edu-welcome__option edu-welcome__option--ai"
-          onClick={onStart}
-          data-testid="education-ai-option"
-        >
+        <button className="edu-welcome__option edu-welcome__option--ai" onClick={onStart} data-testid="education-ai-option">
           <div className="edu-welcome__option-icon edu-welcome__option-icon--ai">
-            <Sparkles size={28} />
+            <Sparkles size={28} aria-hidden="true" />
           </div>
           <h2 className="edu-welcome__option-title">{t('welcome.ai_option_title')}</h2>
           <p className="edu-welcome__option-sub">{t('welcome.ai_option_sub')}</p>
-          <span className="edu-welcome__option-arrow">
-            <ArrowRight size={18} />
-          </span>
+          <span className="edu-welcome__option-arrow"><ArrowRight size={18} aria-hidden="true" /></span>
         </button>
 
-        {/* Option B: Skip / Self-Browse — EQUAL prominence */}
-        <button
-          className="edu-welcome__option edu-welcome__option--skip"
-          onClick={onSkip}
-          data-testid="education-skip-option"
-        >
+        <button className="edu-welcome__option edu-welcome__option--skip" onClick={onSkip} data-testid="education-skip-option">
           <div className="edu-welcome__option-icon edu-welcome__option-icon--skip">
-            <Compass size={28} />
+            <Compass size={28} aria-hidden="true" />
           </div>
           <h2 className="edu-welcome__option-title">{t('welcome.skip_option_title')}</h2>
           <p className="edu-welcome__option-sub">{t('welcome.skip_option_sub')}</p>
-          <span className="edu-welcome__option-arrow">
-            <ArrowRight size={18} />
-          </span>
+          <span className="edu-welcome__option-arrow"><ArrowRight size={18} aria-hidden="true" /></span>
         </button>
       </div>
 
-      {/* Helper text */}
       <p className="edu-welcome__helper">{t('welcome.helper_text')}</p>
 
-      {/* How AI works — collapsible section */}
+      {/* How AI works */}
       <div className="edu-welcome__steps">
         <h2 className="edu-welcome__steps-title">{t('welcome.how_it_works')}</h2>
         <div className="edu-welcome__steps-grid">
@@ -172,9 +155,7 @@ function FirstTimeState({
             { icon: GraduationCap, label: t('welcome.step3'), num: '03', color: '#059669' },
           ].map(({ icon: Icon, label, num, color }) => (
             <div key={num} className="edu-welcome__step">
-              <div className="edu-welcome__step-num" style={{ background: `${color}15`, color }}>
-                {num}
-              </div>
+              <div className="edu-welcome__step-num" style={{ background: `${color}15`, color }}>{num}</div>
               <div className="edu-welcome__step-icon" style={{ color }}>
                 <Icon size={28} aria-hidden="true" />
               </div>
@@ -190,24 +171,19 @@ function FirstTimeState({
 /* ─── State B: Returning Visitor ──────────────────────────── */
 
 function ReturningState({
-  status,
-  institutions,
-  onRetake,
-  onBrowse,
-  onBrowseInstitutions,
-  onViewInstitution,
-  onViewResults,
-  t,
+  status, institutions, enrollments, onRetake, onBrowse, onBrowseInstitutions,
+  onViewInstitution, onViewCourse, onViewResults, t,
 }: {
   status: EducationStatus;
   institutions: Institution[];
+  enrollments: EnrollmentCard[];
   onRetake: () => void;
   onBrowse: () => void;
   onBrowseInstitutions: () => void;
   onViewInstitution: (slug: string) => void;
+  onViewCourse: (slug: string) => void;
   onViewResults: () => void;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  t: any;
+  t: TFn;
 }) {
   const results = status.assessment_results;
   const careerPaths = results?.career_paths ?? [];
@@ -233,7 +209,6 @@ function ReturningState({
           <p className="edu-returning__summary-text">{results.summary}</p>
         )}
 
-        {/* Career paths */}
         {careerPaths.length > 0 && (
           <div className="edu-returning__paths">
             {careerPaths.slice(0, 3).map((path, i) => (
@@ -282,11 +257,7 @@ function ReturningState({
               >
                 <div className="edu-inst-card__header">
                   <div className="edu-inst-card__logo">
-                    {inst.logo_url ? (
-                      <img src={inst.logo_url} alt="" />
-                    ) : (
-                      <GraduationCap size={24} />
-                    )}
+                    {inst.logo_url ? <img src={inst.logo_url} alt="" /> : <GraduationCap size={24} aria-hidden="true" />}
                   </div>
                   <span className="edu-inst-card__type">{t(`institutions.${inst.type}`)}</span>
                 </div>
@@ -296,21 +267,23 @@ function ReturningState({
                     <MapPin size={12} aria-hidden="true" />
                     {inst.city}
                   </span>
-                  <span className="edu-inst-card__rating">
-                    <Star size={12} aria-hidden="true" />
-                    {Number(inst.rating).toFixed(1)}
-                  </span>
+                  {inst.rating != null ? (
+                    <span className="edu-inst-card__rating" aria-label={t('institutions.rating_label', { rating: Number(inst.rating).toFixed(1) })}>
+                      <Star size={12} aria-hidden="true" />
+                      {Number(inst.rating).toFixed(1)}
+                    </span>
+                  ) : (
+                    <span className="edu-inst-card__rating" style={{ color: '#94a3b8' }}>{t('institutions.no_rating')}</span>
+                  )}
                   {inst.student_count && (
                     <span className="edu-inst-card__students">
                       <Users size={12} aria-hidden="true" />
-                      {inst.student_count > 1000
-                        ? `${Math.round(inst.student_count / 1000)}K`
-                        : inst.student_count}
+                      {inst.student_count > 1000 ? `${Math.round(inst.student_count / 1000)}K` : inst.student_count}
                     </span>
                   )}
                 </div>
                 {inst.free_for_pwd && (
-                  <span className="edu-inst-card__free-badge">PWD uchun bepul</span>
+                  <span className="edu-inst-card__free-badge">{t('institutions.free_for_pwd')}</span>
                 )}
               </button>
             ))}
@@ -318,13 +291,50 @@ function ReturningState({
         </div>
       )}
 
-      {/* Enrolled courses placeholder */}
-      {status.enrolled_count > 0 && (
+      {/* Enrolled courses — real list */}
+      {enrollments.length > 0 && (
         <div className="edu-returning__enrolled">
-          <h3 className="edu-returning__section-title">
+          <h2 className="edu-returning__section-title">
             <BookOpen size={18} aria-hidden="true" />
-            {t('welcome.enrolled_courses')} ({status.enrolled_count})
-          </h3>
+            {t('welcome.enrolled_courses')} ({enrollments.length})
+          </h2>
+          <div className="edu-returning__inst-grid" style={{ marginTop: 12 }}>
+            {enrollments.map(enr => {
+              const percent = enr.progress_percentage ?? 0;
+              const isComplete = Boolean(enr.completed_at);
+              return (
+                <button
+                  key={enr.enrollment_id}
+                  className="edu-inst-card"
+                  onClick={() => onViewCourse(enr.slug)}
+                  aria-label={`${enr.title_uz} — ${t('welcome.view_course')}`}
+                >
+                  <div className="edu-inst-card__header">
+                    <div className="edu-inst-card__logo">
+                      {enr.thumbnail_url ? <img src={enr.thumbnail_url} alt="" /> : <BookOpen size={24} aria-hidden="true" />}
+                    </div>
+                    <span className="edu-inst-card__type">
+                      {isComplete ? t('welcome.completed_label') : t('welcome.in_progress', { percent })}
+                    </span>
+                  </div>
+                  <h3 className="edu-inst-card__name">{enr.title_uz}</h3>
+                  <div className="edu-inst-card__meta">
+                    {enr.instructor_name && (
+                      <span className="edu-inst-card__city">
+                        <Users size={12} aria-hidden="true" /> {enr.instructor_name}
+                      </span>
+                    )}
+                    <span className="edu-inst-card__city">
+                      <Clock size={12} aria-hidden="true" /> {t('courses.hours_short', { count: enr.duration_hours })}
+                    </span>
+                  </div>
+                  <span style={{ fontSize: '.75rem', color: 'var(--edu-primary)', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 2, marginTop: 6 }}>
+                    {t('welcome.view_course')} <ChevronRight size={14} aria-hidden="true" />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>
@@ -333,14 +343,7 @@ function ReturningState({
 
 /* ─── Career Path Card ──────────────────────────── */
 
-function CareerPathCard({
-  path, rank, t,
-}: {
-  path: CareerPath;
-  rank: number;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  t: any;
-}) {
+function CareerPathCard({ path, rank, t }: { path: CareerPath; rank: number; t: TFn }) {
   const matchColor = path.match_percentage >= 80 ? '#059669'
     : path.match_percentage >= 60 ? '#0ea5e9' : '#d97706';
 

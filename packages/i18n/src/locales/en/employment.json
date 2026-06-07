@@ -20,7 +20,9 @@
     "total_apps": "Total applications",
     "browse_vacancies": "Browse vacancies",
     "reassess": "Retake assessment",
-    "update_cv": "Update resume"
+    "update_cv": "Update resume",
+    "status_error": "Could not load your data. Please try again.",
+    "retry": "Try again"
   },
   "chat": {
     "aria_label": "AI chat",
@@ -32,7 +34,10 @@
     "send": "Send",
     "typing": "AI is typing...",
     "complete": "Thank you! Now I'll find matching vacancies for you...",
-    "error": "Sorry, an error occurred. Please try again."
+    "error": "Sorry, an error occurred. Please try again.",
+    "unavailable": "The AI assistant is unavailable right now. You can browse vacancies directly instead.",
+    "unavailable_action": "Browse vacancies",
+    "crisis_notice": "Support information"
   },
   "exit_modal": {
     "title": "Want to stop the conversation?",
@@ -51,6 +56,89 @@
     "filters": "Filters",
     "pwd_only": "PWD-friendly",
     "clear_filters": "Clear",
-    "no_results": "No vacancies found. Try changing your filters."
+    "no_results": "No vacancies found. Try changing your filters.",
+    "load_error": "Could not load vacancies. Please try again.",
+    "retry": "Try again",
+    "salary_unit": "UZS",
+    "save": "Save",
+    "unsave": "Remove from saved",
+    "saved_toast": "Vacancy saved",
+    "unsaved_toast": "Removed from saved",
+    "save_error": "Could not update saved vacancies",
+    "open_vacancy": "Open vacancy: {{title}} at {{org}}"
+  },
+  "detail": {
+    "not_found_title": "Vacancy not found",
+    "back_to_vacancies": "Back to vacancies",
+    "breadcrumb": "Vacancies",
+    "verified": "Verified",
+    "applied": "Application submitted!",
+    "apply": "Apply",
+    "application_count": "{{count}} application submitted",
+    "application_count_plural": "{{count}} applications submitted",
+    "about": "About the vacancy",
+    "responsibilities": "Responsibilities",
+    "requirements": "Requirements",
+    "accessibility": "Accessibility",
+    "suitable_disabilities": "Suitable disability types",
+    "workplace_adaptations": "Workplace adaptations",
+    "no_accessibility_info": "The employer has not provided specific accessibility information for this vacancy.",
+    "benefits": "Benefits",
+    "pwd_score": "PWD score",
+    "website": "Website",
+    "dialog_title": "Apply",
+    "cover_letter_label": "Cover letter (optional)",
+    "cover_letter_placeholder": "Why are you interested in this position? Briefly describe your experience...",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "apply_success": "Your application was submitted successfully",
+    "apply_already": "You have already applied to this vacancy",
+    "apply_error": "Could not submit your application. Please try again.",
+    "loading": "Loading"
+  },
+  "cv": {
+    "dialog_title": "Update resume",
+    "full_name": "Full name",
+    "headline": "Professional headline",
+    "headline_placeholder": "e.g. Frontend developer with 3 years experience",
+    "summary": "Summary",
+    "summary_placeholder": "Briefly describe your background and goals...",
+    "skills": "Skills (comma separated)",
+    "skills_placeholder": "React, TypeScript, Communication",
+    "file_label": "Resume file (PDF)",
+    "file_hint": "Optional. PDF, DOC or DOCX up to 10 MB.",
+    "uploading": "Uploading...",
+    "current_file": "Current resume file",
+    "view_file": "View file",
+    "save": "Save resume",
+    "cancel": "Cancel",
+    "save_success": "Resume saved",
+    "save_error": "Could not save resume. Please try again.",
+    "upload_error": "Could not upload file. Please try again.",
+    "file_too_large": "File is too large (max 10 MB)",
+    "load_error": "Could not load your resume."
+  },
+  "work_arrangement": {
+    "remote": "Remote",
+    "hybrid": "Hybrid",
+    "onsite": "On-site"
+  },
+  "employment_type": {
+    "full_time": "Full-time",
+    "part_time": "Part-time",
+    "contract": "Contract",
+    "freelance": "Freelance",
+    "internship": "Internship"
+  },
+  "disability": {
+    "visual": "Visual",
+    "hearing": "Hearing",
+    "motor": "Motor",
+    "cognitive": "Cognitive",
+    "speech": "Speech"
+  },
+  "salary": {
+    "negotiable": "Negotiable",
+    "unit": "UZS"
   }
 }

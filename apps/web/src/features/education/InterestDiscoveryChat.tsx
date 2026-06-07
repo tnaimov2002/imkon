@@ -1,11 +1,14 @@
 /**
  * InterestDiscoveryChat — AI-powered open-ended interest discovery conversation.
- * Now includes persistent exit button and confirmation modal.
+ * Routes every turn through the real ai-chat edge function. When the AI is
+ * unreachable it shows an honest "AI unavailable" state instead of pretending.
  */
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Send, ArrowLeft, Sparkles, Loader2, LogOut } from 'lucide-react';
+import { toast } from 'sonner';
+import { Send, ArrowLeft, Sparkles, Loader2, LogOut, AlertCircle, ArrowRight } from 'lucide-react';
 import * as api from './educationApi';
+import { AiUnavailableError } from './educationApi';
 import { AssessmentExitModal } from './AssessmentExitModal';
 
 interface ChatMessage {
@@ -49,6 +52,9 @@ export function InterestDiscoveryChat({ onComplete, onBack, onSkipToCatalog }: I
   const [messageCount, setMessageCount] = useState(0);
   const [assessmentId, setAssessmentId] = useState<string | null>(null);
   const [showExitModal, setShowExitModal] = useState(false);
+  const [aiUnavailable, setAiUnavailable] = useState(false);
+  /** Set once the conversation completes; advancing to the quiz is user-driven. */
+  const [completion, setCompletion] = useState<{ data: Record<string, unknown>; id: string } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -57,33 +63,41 @@ export function InterestDiscoveryChat({ onComplete, onBack, onSkipToCatalog }: I
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Send initial greeting
-  useEffect(() => {
-    async function initChat() {
-      setIsLoading(true);
-      try {
-        const result = await api.saveAssessment({ status: 'discovery_in_progress' });
-        setAssessmentId(result.id);
-
-        const greeting = await api.callDiscoveryChat([
-          { role: 'system', content: DISCOVERY_SYSTEM_PROMPT },
-          { role: 'user', content: 'Salom! Men o\'z qiziqishlarimni aniqlashni xohlayman.' },
-        ]);
-
-        setMessages([
-          { role: 'assistant', content: greeting.content },
-        ]);
-      } catch (err) {
-        console.error('Failed to init chat:', err);
-        setMessages([
-          { role: 'assistant', content: t('discovery.greeting') },
-        ]);
-      } finally {
-        setIsLoading(false);
+  const initChat = useCallback(async () => {
+    setIsLoading(true);
+    setAiUnavailable(false);
+    try {
+      // Ensure an assessment row exists (non-fatal if it fails).
+      if (!assessmentId) {
+        try {
+          const result = await api.saveAssessment({ status: 'discovery_in_progress' });
+          setAssessmentId(result.id);
+        } catch {
+          /* persistence will be retried on completion; do not block the chat */
+        }
       }
+
+      const greeting = await api.callDiscoveryChat([
+        { role: 'system', content: DISCOVERY_SYSTEM_PROMPT },
+        { role: 'user', content: 'Salom! Men o\'z qiziqishlarimni aniqlashni xohlayman.' },
+      ]);
+      setMessages([{ role: 'assistant', content: greeting.content }]);
+    } catch (err) {
+      if (err instanceof AiUnavailableError) {
+        setAiUnavailable(true);
+      } else {
+        setMessages([{ role: 'assistant', content: t('discovery.greeting') }]);
+      }
+    } finally {
+      setIsLoading(false);
     }
+  }, [assessmentId, t]);
+
+  // Send initial greeting once on mount.
+  useEffect(() => {
     initChat();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const sendMessage = useCallback(async () => {
     const text = input.trim();
@@ -116,35 +130,45 @@ export function InterestDiscoveryChat({ onComplete, onBack, onSkipToCatalog }: I
           } catch {
             discoveryData = { raw_conversation: newMessages.map(m => m.content) };
           }
+        } else {
+          discoveryData = { raw_conversation: newMessages.map(m => m.content) };
         }
 
-        const displayContent = cleanContent.replace(/\{[\s\S]*\}/, '').trim() || "Rahmat! Sizning qiziqishlaringiz aniqlandi. Endi qisqa testga o'tamiz.";
+        const displayContent = cleanContent.replace(/\{[\s\S]*\}/, '').trim() || t('discovery.complete_message');
         setMessages(prev => [...prev, { role: 'assistant', content: displayContent }]);
 
-        const aId = assessmentId ?? '';
-        await api.saveAssessment({
-          assessmentId: aId,
-          discoveryData,
-          status: 'discovery_completed',
-        });
+        let aId = assessmentId ?? '';
+        try {
+          const saveParams: Parameters<typeof api.saveAssessment>[0] = {
+            discoveryData,
+            status: 'discovery_completed',
+          };
+          if (aId) saveParams.assessmentId = aId;
+          const saved = await api.saveAssessment(saveParams);
+          aId = saved.id ?? aId;
+          setAssessmentId(aId);
+        } catch {
+          toast.error(t('quiz.save_error'));
+        }
 
-        setTimeout(() => onComplete(discoveryData, aId), 2000);
+        // Explicit, user-driven advance (no fixed-delay auto-navigation).
+        setCompletion({ data: discoveryData, id: aId });
       } else {
         setMessages(prev => [...prev, { role: 'assistant', content: aiContent }]);
       }
     } catch (err) {
-      console.error('AI chat error:', err);
-      setMessages(prev => [
-        ...prev,
-        { role: 'assistant', content: 'Kechirasiz, xatolik yuz berdi. Iltimos qayta urinib ko\'ring.' },
-      ]);
+      if (err instanceof AiUnavailableError) {
+        setMessages(prev => [...prev, { role: 'assistant', content: t('discovery.ai_unavailable') }]);
+      } else {
+        setMessages(prev => [...prev, { role: 'assistant', content: t('discovery.error_message') }]);
+      }
     } finally {
       setIsLoading(false);
       inputRef.current?.focus();
     }
-  }, [input, messages, isLoading, assessmentId, onComplete]);
+  }, [input, messages, isLoading, assessmentId, t]);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       sendMessage();
@@ -156,7 +180,6 @@ export function InterestDiscoveryChat({ onComplete, onBack, onSkipToCatalog }: I
   const handleExitContinue = () => setShowExitModal(false);
 
   const handleExitSaveResume = async () => {
-    // Save draft state
     if (assessmentId) {
       try {
         await api.saveAssessment({
@@ -164,8 +187,8 @@ export function InterestDiscoveryChat({ onComplete, onBack, onSkipToCatalog }: I
           discoveryData: { partial_conversation: messages.map(m => ({ role: m.role, content: m.content })) },
           status: 'abandoned',
         });
-      } catch (err) {
-        console.error('Failed to save draft:', err);
+      } catch {
+        toast.error(t('quiz.save_error'));
       }
     }
     setShowExitModal(false);
@@ -173,20 +196,45 @@ export function InterestDiscoveryChat({ onComplete, onBack, onSkipToCatalog }: I
   };
 
   const handleExitSkipToCatalog = async () => {
-    // Save as skipped
     if (assessmentId) {
       try {
-        await api.saveAssessment({
-          assessmentId,
-          status: 'skipped',
-        });
-      } catch (err) {
-        console.error('Failed to save skip status:', err);
+        await api.saveAssessment({ assessmentId, status: 'skipped' });
+      } catch {
+        /* skip is best-effort; navigation should still proceed */
       }
     }
     setShowExitModal(false);
     onSkipToCatalog();
   };
+
+  // ── AI unavailable state ──────────────────────────
+  if (aiUnavailable) {
+    return (
+      <div className="edu-chat" role="alert">
+        <div className="edu-chat__header">
+          <div className="edu-chat__header-left">
+            <button className="edu-btn edu-btn--ghost" onClick={onBack} style={{ padding: '6px 8px' }} aria-label={t('discovery.back')}>
+              <ArrowLeft size={18} aria-hidden="true" />
+            </button>
+            <div className="edu-chat__avatar"><Sparkles size={20} aria-hidden="true" /></div>
+            <h2 className="edu-chat__title">IMKON AI</h2>
+          </div>
+        </div>
+        <div className="edu-catalog__empty" style={{ minHeight: 320 }}>
+          <AlertCircle size={48} style={{ color: '#d97706' }} aria-hidden="true" />
+          <p>{t('discovery.ai_unavailable')}</p>
+          <div style={{ display: 'flex', gap: 12, marginTop: 12, flexWrap: 'wrap', justifyContent: 'center' }}>
+            <button className="edu-btn edu-btn--primary" onClick={initChat}>
+              {t('discovery.retry')}
+            </button>
+            <button className="edu-btn edu-btn--outline" onClick={onSkipToCatalog}>
+              {t('exit_modal.skip_to_catalog')}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
@@ -194,11 +242,11 @@ export function InterestDiscoveryChat({ onComplete, onBack, onSkipToCatalog }: I
         {/* Header */}
         <div className="edu-chat__header">
           <div className="edu-chat__header-left">
-            <button className="edu-btn edu-btn--ghost" onClick={onBack} style={{ padding: '6px 8px' }}>
-              <ArrowLeft size={18} />
+            <button className="edu-btn edu-btn--ghost" onClick={onBack} style={{ padding: '6px 8px' }} aria-label={t('discovery.back')}>
+              <ArrowLeft size={18} aria-hidden="true" />
             </button>
             <div className="edu-chat__avatar">
-              <Sparkles size={20} />
+              <Sparkles size={20} aria-hidden="true" />
             </div>
             <div>
               <h2 className="edu-chat__title">IMKON AI</h2>
@@ -216,7 +264,7 @@ export function InterestDiscoveryChat({ onComplete, onBack, onSkipToCatalog }: I
             title={t('exit_modal.skip_to_catalog')}
             aria-label={t('exit_modal.skip_to_catalog')}
           >
-            <LogOut size={16} />
+            <LogOut size={16} aria-hidden="true" />
             <span className="edu-chat__exit-text">{t('exit_modal.skip_to_catalog')}</span>
           </button>
         </div>
@@ -233,37 +281,54 @@ export function InterestDiscoveryChat({ onComplete, onBack, onSkipToCatalog }: I
             </div>
           ))}
           {isLoading && (
-            <div className="edu-chat__typing">
-              <div className="edu-chat__typing-dot" />
-              <div className="edu-chat__typing-dot" />
-              <div className="edu-chat__typing-dot" />
+            <div className="edu-chat__typing" role="status">
+              <span className="sr-only">{t('discovery.typing')}</span>
+              <div className="edu-chat__typing-dot" aria-hidden="true" />
+              <div className="edu-chat__typing-dot" aria-hidden="true" />
+              <div className="edu-chat__typing-dot" aria-hidden="true" />
             </div>
           )}
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input bar */}
-        <div className="edu-chat__input-bar">
-          <input
-            ref={inputRef}
-            className="edu-chat__input"
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={t('discovery.placeholder')}
-            disabled={isLoading}
-            data-testid="chat-input"
-          />
-          <button
-            className="edu-chat__send"
-            onClick={sendMessage}
-            disabled={!input.trim() || isLoading}
-            data-testid="chat-send"
-            title={t('discovery.send')}
-          >
-            {isLoading ? <Loader2 size={18} className="edu-loading__spinner" /> : <Send size={18} />}
-          </button>
-        </div>
+        {/* Continue-to-quiz control (shown after completion; user-driven) */}
+        {completion ? (
+          <div className="edu-chat__input-bar">
+            <button
+              className="edu-btn edu-btn--primary"
+              style={{ width: '100%' }}
+              onClick={() => onComplete(completion.data, completion.id)}
+              data-testid="continue-to-quiz"
+            >
+              {t('discovery.continue_to_quiz')}
+              <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <div className="edu-chat__input-bar">
+            <input
+              ref={inputRef}
+              className="edu-chat__input"
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={t('discovery.placeholder')}
+              aria-label={t('discovery.placeholder')}
+              disabled={isLoading}
+              data-testid="chat-input"
+            />
+            <button
+              className="edu-chat__send"
+              onClick={sendMessage}
+              disabled={!input.trim() || isLoading}
+              data-testid="chat-send"
+              title={t('discovery.send')}
+              aria-label={isLoading ? t('discovery.sending') : t('discovery.send')}
+            >
+              {isLoading ? <Loader2 size={18} className="edu-loading__spinner" aria-hidden="true" /> : <Send size={18} aria-hidden="true" />}
+            </button>
+          </div>
+        )}
       </div>
 
       <AssessmentExitModal
