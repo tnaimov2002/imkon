@@ -1,0 +1,152 @@
+{
+  "feature": "garden",
+  "routes": ["/dashboard/garden"],
+  "files": ["apps/web/src/features/garden/GardenPage.tsx"],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "mental_health.mood_entries",
+    "mental_health.journal_entries",
+    "accessibility.user_preferences",
+    "accessibility.usage_telemetry"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 17,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "ENVIRONMENTS is a hardcoded inline array of 10 fake meditation environments rendered as primary content of the page. No Supabase fetch, no useSupabaseQuery/useUserData. The page never touches the data layer at all.",
+      "suggestedFix": "Source environments from a real table (or a static config table) via useSupabaseQuery; if intentionally static content, this is acceptable for a catalog but the rest of the page (stats, plants) must persist."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 31,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "MEDITATIONS is a hardcoded inline array of 10 fake meditations. These are the core library items the user plays; there are no real audio URLs, no track records, no Supabase source. Selecting one only sets local state.",
+      "suggestedFix": "Back the meditation library with a real table or storage bucket (useSupabaseStorage for audio); render real durations/levels from data."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 45,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "GARDEN_STATS is hardcoded (plantsGrown 34, totalMinutes 1240, streak 12, etc.) and presented as the user's personal progress. These are static counters that never change regardless of activity, falsely implying tracked history.",
+      "suggestedFix": "Compute stats from real per-user records (e.g., mental_health.mood_entries / a sessions table via useUserData) instead of literals."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 50,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "GARDEN_PLANTS is a hardcoded array of 4 fake personal plants with fixed dates and dedications (e.g., 'Onam Zarinaxon'). Rendered as the user's own garden collection but identical for every user.",
+      "suggestedFix": "Persist grown plants per user in a real table keyed to auth user; render from useUserData."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 146,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Yangi o'simlik ekish' (Plant new) Button has no onClick handler. It is the primary action of the Personal Garden card and does nothing when clicked/activated.",
+      "suggestedFix": "Wire onClick to a mutation that creates a plant record, then refetch; add loading/disabled state during the write."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 180,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Qo'shilish' (Join) Button on each Group Session row has no onClick handler and no backend. The group sessions list itself is hardcoded inline (lines 167-171) with fake participant counts and facilitators.",
+      "suggestedFix": "Source group sessions from a real table and wire Join to an enrollment mutation with success/error feedback."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 275,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero 'Boshlash' (Start) Button has no onClick handler — the main CTA of the page is inert.",
+      "suggestedFix": "Wire to start a default session/meditation or scroll to the library; provide a real action."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 276,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero 'Meditatsiya' Button has no onClick handler; secondary hero CTA does nothing.",
+      "suggestedFix": "Wire to open the meditation library / a specific meditation."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 96,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "MeditationPlayer play/pause toggles local isPlaying state only; no audio element, no playback. progress is initialized to a fake 35% (line 74) and never advances. The previous/next (SkipForward) buttons at lines 95 and 99 have no onClick. The whole player is a non-functional shell.",
+      "suggestedFix": "Implement actual audio playback (HTMLAudioElement or library), drive progress from real time, and wire skip controls; or remove the controls until functional."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 226,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "MoodTracker selection updates local selectedMood state but never persists. No save action, no mutation, no confirmation — mood selection is lost on navigation. Intended table mental_health.mood_entries exists.",
+      "suggestedFix": "On selection, write to mental_health.mood_entries via useSupabaseMutation and show a success toast (sonner)."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 190,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "SensorySettings activeMode is local state only; choosing an accessibility mode (autism-friendly, photophobia, anxiety, etc.) does not persist to user preferences nor alter any actual rendering/behavior of the page. For an accessibility platform this is a meaningful gap. Intended table accessibility.user_preferences exists.",
+      "suggestedFix": "Persist selected sensory mode to accessibility.user_preferences and actually apply it (reduce motion/contrast/element density)."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 254,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation() is imported and t is destructured but never called; the entire page ships hardcoded single-language Uzbek strings. Worst offenders: hero title/subtitle (269-273), card titles/descriptions throughout (113-114, 160-161, 198-199, 311-312), button labels ('Boshlash' 275, 'Qo'shilish' 180, 'Yangi o'simlik ekish' 146), filter labels (293), mood/sensory labels (228-233, 206-211), and the accessibility blurb (352-353). No en/ru/uz-cyrl coverage despite locales existing in packages/i18n.",
+      "suggestedFix": "Move all user-facing strings to i18n keys via t(); provide en/ru/uz/uz-cyrl translations."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 91,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Meditation player progress bar is a div-only visual with no role=progressbar, aria-valuenow/min/max, no aria-live; screen reader users get no playback position. Play/pause and skip buttons (95-99) have icon-only content with no aria-label/accessible name.",
+      "suggestedFix": "Add role=progressbar with aria-value* on the progress element; add aria-label to all icon-only buttons (play/pause, skip back/forward, mute)."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 87,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Mute toggle button (line 87) is icon-only with no aria-label and no aria-pressed to convey toggle state. Similar icon-only-without-label issue applies to the EnvironmentCard which conveys mood only via a Badge text but relies on emoji for primary meaning.",
+      "suggestedFix": "Add aria-label and aria-pressed to the mute toggle; ensure emoji are decorative (aria-hidden) with text alternatives."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 242,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "MoodTracker buttons rely on emoji + small text; selected state is signaled by background/ring color (color-only signaling) without aria-pressed or aria-checked, so assistive tech cannot perceive the current selection. Same color-only selection pattern in SensorySettings (213) and meditation list ring (320) and env filter pills (294).",
+      "suggestedFix": "Add aria-pressed/aria-checked (radiogroup semantics) to selection buttons so state is exposed beyond color."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 92,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Several animated/transition affordances (progress bar transition-all, emoji group-hover scale at line 61, mood emoji scale-125 at 243) do not respect prefers-reduced-motion. Minor since transitions are small, but flagged for the AAA bar on an accessibility-focused page.",
+      "suggestedFix": "Gate non-essential transforms/transitions behind a prefers-reduced-motion media query or a reduced-motion utility."
+    },
+    {
+      "file": "apps/web/src/features/garden/GardenPage.tsx",
+      "line": 261,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Because the page uses zero async data, there are no loading, error, or empty states anywhere. Once any section is wired to Supabase (stats, plants, meditations, group sessions), these states will be required and are currently absent.",
+      "suggestedFix": "Add loading skeletons, error fallbacks, and empty states for each data-backed section when migrating off mock data."
+    }
+  ],
+  "summary": "GardenPage is a single 360-line, fully self-contained mock: it imports no Supabase hooks and renders 100% hardcoded inline data (10 environments, 10 meditations, personal garden stats/plants, group sessions) as if it were real user progress. Multiple primary controls are inert — the hero 'Boshlash'/'Meditatsiya' CTAs, the 'Plant new' button, every group-session 'Join' button, and the meditation player's play/pause/skip — none persist or play anything. Mood and sensory-mode selections (which should drive accessibility behavior and write to existing tables like mental_health.mood_entries and accessibility.user_preferences) are local-only and lost on navigation. The page also ships entirely untranslated Uzbek strings despite importing useTranslation (t is never used), and has concrete a11y gaps (icon-only buttons without labels, color-only selection state, a non-semantic progress bar). No P0 since this is a P2/P3 wellness page with no safety-critical flow, but it is effectively a non-functional prototype."
+}

@@ -1,0 +1,226 @@
+{
+  "feature": "usl-translator",
+  "routes": ["/dashboard/usl-translator"],
+  "files": [
+    "apps/web/src/features/usl-translator/USLTranslatorPage.tsx",
+    "apps/web/src/features/usl-translator/USLTranslatorLanding.tsx",
+    "apps/web/src/features/usl-translator/LiveTranslator.tsx",
+    "apps/web/src/features/usl-translator/SignDictionary.tsx",
+    "apps/web/src/features/usl-translator/TextToSign.tsx",
+    "apps/web/src/features/usl-translator/LearningMode.tsx",
+    "apps/web/src/features/usl-translator/TwoWayChat.tsx",
+    "apps/web/src/features/usl-translator/USLAbout.tsx"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "usl_translator.signs",
+    "usl_translator.learning_progress",
+    "usl_translator.sign_attempts",
+    "usl_translator.translation_sessions",
+    "usl_translator.contributions"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/usl-translator/LiveTranslator.tsx",
+      "line": 10,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The core 'Jonli tarjima' (Live translation) feature is entirely fake. simulateTranslation() picks a random word from a hardcoded array [\"Salom\",\"Rahmat\",...] and prepends it to state. No camera stream is ever opened (no getUserMedia), no MediaPipe/TensorFlow.js is loaded despite the UI claiming 'MediaPipe Hands qo'l harakatlarini kuzatmoqda'. The headline feature of the page does nothing real.",
+      "suggestedFix": "Wire to real camera capture (navigator.mediaDevices.getUserMedia) + an actual sign-recognition model, or clearly gate behind an honest 'Demo' label. Persist recognized signs to usl_translator.translation_sessions / sign_attempts."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/LiveTranslator.tsx",
+      "line": 31,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Boshlash' (Start) button only sets isActive=true and swaps an emoji from 🤟 to ✋. No camera permission request, no video element, no real activation. UI text 'AI ishga tushdi...' / 'MediaPipe Hands qo'l harakatlarini kuzatmoqda' is a lie about what the control did.",
+      "suggestedFix": "Implement real camera activation with getUserMedia and a <video> element, request permission, handle denied/no-camera states. Otherwise relabel as a static demo."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/LiveTranslator.tsx",
+      "line": 44,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The Volume2 (text-to-speech) button in the camera controls has no onClick handler — it mutates nothing. Recognized signs are never spoken aloud, defeating the sign-to-voice promise stated on the landing page ('imo-ishora tilini matn va ovozga').",
+      "suggestedFix": "Attach an onClick that runs speechSynthesis (Web Speech API) over the latest translation, or remove the control."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/LiveTranslator.tsx",
+      "line": 66,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Hardcoded accuracy claim '~95%' (also stats on landing line 59) presented as a real metric. No model exists to produce an accuracy figure; this is fabricated trust signalling on an accessibility tool.",
+      "suggestedFix": "Remove fabricated accuracy figure or source it from real telemetry (usl_translator.sign_attempts) once a model is integrated."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/SignDictionary.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Entire dictionary is a hardcoded inline CATEGORIES array (12 categories, partial sign lists). Page advertises '500+ ishora' but ships only a few dozen literal strings. Should be backed by usl_translator.signs. No loading/error/empty states exist because there is no data layer.",
+      "suggestedFix": "Fetch categories and signs via useSupabaseQuery('signs', { schema:'usl_translator' }) — NOTE the schema option is silently ignored by the client (known bug); the signs table must be exposed in public or via a view. Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/SignDictionary.tsx",
+      "line": 55,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Each sign detail card ('Ko'rish' / View) renders only a static 🤟 emoji and has no onClick — there is no actual sign animation, video, or illustration to view. The dictionary cannot teach any sign; the 'animatsiyalar' (animations) promised on landing line 37 do not exist.",
+      "suggestedFix": "Render real sign media (video/animation/illustration) per sign from usl_translator.signs (e.g. a media URL or storage path via useSupabaseStorage). Wire the card to open a detail view."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/TextToSign.tsx",
+      "line": 10,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "translate() merely splits input on whitespace into words; the 'sign' output (lines 40-43) is the same 🤟 emoji for every word. There is no text->sign mapping at all, so the AI-badged Matn→Ishora feature produces meaningless identical glyphs.",
+      "suggestedFix": "Map each token to a real sign asset (lookup against usl_translator.signs) and render the matching animation; show an unmatched-word state for tokens with no sign."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/TextToSign.tsx",
+      "line": 28,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Ovozli' (voice input) button has no onClick — no speech recognition is wired despite the page subtitle promising 'Matn yoki ovozni imo-ishora tiliga aylantiring' (convert text OR voice).",
+      "suggestedFix": "Implement Web Speech API SpeechRecognition to populate inputText, or remove the control."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/TextToSign.tsx",
+      "line": 49,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Animatsiyani ko'rish' (View animation) button has no onClick handler and mutates nothing. There is no animation to play.",
+      "suggestedFix": "Wire to play the sequenced sign animation, or remove until real assets exist."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/TwoWayChat.tsx",
+      "line": 9,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Chat is seeded with 4 hardcoded fake messages and lives only in local component state. Nothing is persisted (should use usl_translator.translation_sessions / a conversation table), no real translation occurs between the deaf/hearing modes — the 'bridge' is purely cosmetic. Messages vanish on unmount.",
+      "suggestedFix": "Persist conversation to Supabase, remove seeded fake messages (or load real history), and actually translate text<->sign between participants."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/TwoWayChat.tsx",
+      "line": 53,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Kamera' button (deaf mode input) has no onClick — no camera/sign capture is wired. In deaf mode the only working input is the text box, so the sign-based half of the two-way conversation does nothing.",
+      "suggestedFix": "Wire camera capture for sign input or remove the control until implemented."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/TwoWayChat.tsx",
+      "line": 59,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Volume2 (speak) button in hearing mode has no onClick — typed hearing-side messages are never read aloud for the conversation flow.",
+      "suggestedFix": "Attach speechSynthesis on the input/last message, or remove the control."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/LearningMode.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "All lesson content is a hardcoded LEVELS array. Should be backed by usl_translator.signs/learning_progress. The unlocked/locked flags are static literals, not derived from any user progress.",
+      "suggestedFix": "Load lessons from Supabase and compute unlock state from usl_translator.learning_progress for the authenticated user."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/LearningMode.tsx",
+      "line": 41,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Progress widget displays hardcoded '3/15', a static 20% bar, and '3 dars tugatildi · 64 ishora o'rganildi'. This is fabricated progress identical for every user; should come from usl_translator.learning_progress.",
+      "suggestedFix": "Derive completed-lesson count, ring value, and progress bar width from real per-user learning_progress data; add loading/empty states."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/LearningMode.tsx",
+      "line": 58,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Lesson rows are styled as clickable (cursor:pointer, tabIndex 0) but have no onClick/onKeyDown — selecting a lesson does nothing. There is no lesson player. The entire learning flow is a dead end.",
+      "suggestedFix": "Wire each unlocked lesson to open a lesson/practice screen and record attempts to usl_translator.sign_attempts; record completion to learning_progress."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/LearningMode.tsx",
+      "line": 58,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Lesson rows act as buttons (clickable, tabIndex=0) but use a plain <div> with no role=\"button\", no keyboard activation (onKeyDown for Enter/Space), and no aria-disabled for locked rows (only tabIndex=-1 + opacity). Keyboard and screen-reader users cannot operate or understand the control.",
+      "suggestedFix": "Use a <button> element (or role=button + keydown handler) and aria-disabled for locked lessons; ensure focus ring is visible."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/USLTranslatorLanding.tsx",
+      "line": 56,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Stats block hardcodes '500+ Ishoralar', '95% Aniqlik', '<1s Tarjima tezligi', '20+ Darslar'. These are fabricated marketing metrics rendered as facts where real counts (from usl_translator.signs / learning_progress / telemetry) belong. The '500+' and '20+' contradict the actual ~dozens of hardcoded entries.",
+      "suggestedFix": "Replace with real aggregate counts from Supabase, or remove the fabricated accuracy/speed figures that cannot be substantiated."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/USLAbout.tsx",
+      "line": 13,
+      "severity": "P3",
+      "category": "mock-data",
+      "description": "About content (history/statistics/law sections) is hardcoded inline. Acceptable as static editorial copy, but the demographic statistics ('500 000+ kar...', '280+ maxsus maktab', '73 ta hududiy bo'lim') are presented as facts with no source; on an accessibility/government-adjacent platform unsourced figures are a minor integrity concern.",
+      "suggestedFix": "Either source these from content.help_articles/faq, or annotate as illustrative. Low priority."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/USLTranslatorLanding.tsx",
+      "line": 11,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "role=\"banner\" is applied to the hero div, but role=banner is a landmark intended for site-level headers and there is normally only one per page; nesting another banner inside the dashboard shell can produce duplicate/competing landmarks for screen-reader users.",
+      "suggestedFix": "Remove role=\"banner\" from the hero (use a plain section with an aria-labelledby pointing at the h1)."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/USLTranslatorPage.tsx",
+      "line": 22,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Screen navigation is local component state (useState<Screen>) with no URL/router integration. Browser Back does not return to landing (it leaves the feature), deep-linking to /dashboard/usl-translator/live etc. is impossible, focus is not moved/announced on screen change, and there is no aria-live region for view transitions. Harms keyboard/AT users and breaks expected back-button behavior.",
+      "suggestedFix": "Use react-router nested routes (or at least update the URL + searchParams) for sub-screens; move focus to the new screen heading and add an aria-live polite announcement on transition."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/TextToSign.tsx",
+      "line": 26,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "No async/loading/error/empty handling anywhere in text-to-sign (translation is synchronous string splitting). Once a real backend/model is wired there is no scaffolding for pending/error states, and no aria-live region announces when the output region populates for screen-reader users.",
+      "suggestedFix": "Add loading/error/empty states and wrap the output region in aria-live=\"polite\" so results are announced."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/LiveTranslator.tsx",
+      "line": 49,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Translation output region updates asynchronously (via simulate) but is not an aria-live region, so screen-reader users are not notified of new recognized signs — critical for a tool whose primary users include people with sensory disabilities.",
+      "suggestedFix": "Add aria-live=\"polite\" (or assertive) and role=status to the translation result container."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/USLTranslatorLanding.tsx",
+      "line": 13,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships hardcoded Uzbek-Latin user-facing strings with no useTranslation()/t() usage anywhere in the folder (0 i18n calls across all 8 files). The platform supports en/ru/uz/uz-cyrl but this feature is single-language only. Worst offenders: hero/feature copy here, all section titles, LiveTranslator beta/accuracy text, USLAbout body paragraphs.",
+      "suggestedFix": "Externalize strings into packages/i18n locale files (en/ru/uz/uz-cyrl) and render via useTranslation()."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/USLTranslatorLanding.tsx",
+      "line": 15,
+      "severity": "P3",
+      "category": "other",
+      "description": "Pervasive inline style objects across every file instead of CSS classes/tokens (usl-translator.css exists and defines tokens like --usl-gradient but most layout/colors are inlined). Hurts maintainability, theming, and dark-mode/contrast adaptation. Style-only, non-blocking.",
+      "suggestedFix": "Migrate repeated inline styles into the existing usl-translator.css using design tokens."
+    },
+    {
+      "file": "apps/web/src/features/usl-translator/TextToSign.tsx",
+      "line": 59,
+      "severity": "P3",
+      "category": "other",
+      "description": "Typo in sample phrase 'Kechirasz, tushunmadim' (should be 'Kechirasiz'). Shipped user-facing content error in an example users will click.",
+      "suggestedFix": "Correct to 'Kechirasiz, tushunmadim'."
+    }
+  ],
+  "summary": "The usl-translator feature is a fully mocked UI shell with no data layer: zero Supabase/useAuth/i18n usage across all 8 files, despite five live usl_translator.* tables (signs, learning_progress, sign_attempts, translation_sessions, contributions) existing for it. Every primary flow is fake or dead — live translation returns random words with no camera/MediaPipe, the dictionary and learning content are hardcoded inline arrays, text-to-sign emits the same emoji for every word, two-way chat is seeded fake messages in local state, and lesson rows, voice/camera/speak/animation buttons have no handlers. Fabricated trust metrics (95% accuracy, 500+ signs, static 3/15 progress) are presented as facts on an accessibility tool. Secondary issues include no aria-live on async output, non-router-based view navigation that breaks back/deep-link/focus, div-as-button a11y violations, and complete absence of i18n in a multilingual platform."
+}

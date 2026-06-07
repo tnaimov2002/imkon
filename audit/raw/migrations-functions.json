@@ -1,0 +1,76 @@
+{
+  "localMigrations": [
+    "202604220000100_ar_navigation_schema",
+    "202604220000200_business_enterprise_schema",
+    "202604220000300_culture_schema",
+    "202604220000400_documents_schema",
+    "202604220000500_emotion_twin_schema",
+    "202604220000600_marketplace_schema",
+    "202604220000700_mental_health_schema",
+    "202604220000800_parenting_schema",
+    "202604220000900_predictive_health_schema",
+    "202604220001000_sports_schema",
+    "202604220001100_tourism_housing_schema",
+    "202604220001200_usl_translator_schema",
+    "202604220001300_voice_first_schema",
+    "20260423090000_core_modules_schema",
+    "20260423090100_community_cultural_schema"
+  ],
+  "appliedNotLocal": [],
+  "localNotApplied": [],
+  "edgeFunctions": [
+    {
+      "name": "ai-analyze-vitek",
+      "purpose": "AI medical document (VITEK/medical certificate) analysis. Takes document_ids, calls Grok (grok-3-mini) with a strict non-diagnostic Uzbek medical-safety system prompt, sanitizes output to strip dosages/forbidden terms, and returns structured health insights, classification (A/B/C), recommendations, specialist referrals, and a mandatory disclaimer. Has a hardcoded fallback when Grok is unavailable. Validates Supabase user auth."
+    },
+    {
+      "name": "ai-employment-chat",
+      "purpose": "AI job-discovery assistant for users with disabilities. Queries the active vacancies table (optional city filter), checks for crisis keywords and redirects to crisis hotlines, then calls Grok (primary) with Anthropic claude-sonnet-4 fallback and a final raw-vacancy-list fallback. Returns a reply plus matched vacancy objects. Uses SERVICE_ROLE_KEY."
+    },
+    {
+      "name": "payment-webhook",
+      "purpose": "Unified Click + Payme payment webhook handler (provider chosen via ?provider= query param). Click: MD5 sign verification, prepare (action=0) / complete (action=1) flow against payment_orders & payment_transactions. Payme: Basic-Auth-verified JSON-RPC (CheckPerformTransaction, CreateTransaction, PerformTransaction, CancelTransaction, CheckTransaction). On success activates a row in user_subscriptions. Uses SERVICE_ROLE_KEY."
+    },
+    {
+      "name": "voice-intent-classify",
+      "purpose": "AI fallback intent classifier for Uzbek voice commands (invoked when the local IntentClassifier confidence < 0.6). Takes transcript + context (currentPath, recentCommands, language), calls Grok (grok-3-mini, JSON response_format) and returns intent (navigate/click/read/form/search/help/etc.), target path, confidence, parameters, and clarification fields. Returns 'unknown' intent on any error. No Supabase auth check."
+    }
+  ],
+  "seedTargets": [
+    "courses",
+    "institutions",
+    "vacancies",
+    "podcast_episodes",
+    "research_projects",
+    "events",
+    "platform_statistics"
+  ],
+  "envVars": [
+    "VITE_SUPABASE_URL",
+    "VITE_SUPABASE_ANON_KEY",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_PROJECT_REF",
+    "GROK_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "OPENAI_API_KEY",
+    "ESKIZ_EMAIL",
+    "ESKIZ_PASSWORD",
+    "UPSTASH_REDIS_REST_URL",
+    "UPSTASH_REDIS_REST_TOKEN",
+    "SENTRY_DSN",
+    "TELEGRAM_BOT_TOKEN",
+    "ELEVENLABS_API_KEY",
+    "GOOGLE_CLOUD_VISION_KEY",
+    "DAILY_API_KEY",
+    "EXPO_PUBLIC_SUPABASE_URL",
+    "EXPO_PUBLIC_SUPABASE_ANON_KEY",
+    "CLICK_MERCHANT_ID",
+    "CLICK_SECRET_KEY",
+    "PAYME_MERCHANT_ID",
+    "PAYME_SECRET_KEY",
+    "MYGOV_CLIENT_ID",
+    "MYGOV_CLIENT_SECRET",
+    "EIMZO_API_KEY"
+  ],
+  "summary": "15 local migrations exactly match the 15 applied migrations (13 module schemas 202604220000100-...1300 plus core_modules 20260423090000 and community_cultural 20260423090100). No drift: appliedNotLocal and localNotApplied are both empty. supabase/seed.sql is a real seed populating 7 tables (courses, institutions, vacancies, podcast_episodes, research_projects, events, platform_statistics) with ~50 rows of Uzbek-localized data via INSERT ... ON CONFLICT DO NOTHING, but live DB has 0 rows everywhere so it was never successfully run. The run-seed.mjs runner relies on a Supabase RPC 'exec_sql' that almost certainly does not exist (it silently skips on failure and tells the user to paste seed.sql into the dashboard SQL editor) and loads env from apps/web/.env.local using VITE_SUPABASE_SERVICE_ROLE_KEY (note: not the SUPABASE_SERVICE_ROLE_KEY name used in .env.example) -- a likely reason seeding never happened. A second stale placeholder seed exists at supabase/seed/seed.sql (just SELECT 'placeholder'). 4 edge functions are defined locally (ai-analyze-vitek, ai-employment-chat, payment-webhook, voice-intent-classify) -- more than functions/README.md's outdated 'planned' list (phone-otp-send/verify, consent-record, ai-interest-chat, ai-recommend-courses, ai-match-jobs, ai-polish-cv, ai-moderate-content, simplify-text never built); deployment status cannot be verified from the filesystem. ai-employment-chat queries vacancies columns 'company' and 'location' while the seed/migration use 'company_name' and 'city' -- a likely runtime column-mismatch bug. 25 env vars required across Supabase, AI providers (Grok/Anthropic/OpenAI), Eskiz SMS, Upstash Redis, Sentry, Telegram, ElevenLabs, Google Vision, Daily, Expo mobile, Click/Payme payments, and MyGov/EIMZO government APIs."
+}

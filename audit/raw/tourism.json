@@ -1,0 +1,128 @@
+{
+  "feature": "tourism",
+  "routes": ["/dashboard/tourism"],
+  "files": [
+    "apps/web/src/features/tourism/TourismPage.tsx",
+    "apps/web/src/features/tourism/TourismLanding.tsx",
+    "apps/web/src/features/tourism/AccessibleDestinations.tsx",
+    "apps/web/src/features/tourism/AccessibleHotels.tsx",
+    "apps/web/src/features/tourism/AccessibleTransport.tsx",
+    "apps/web/src/features/tourism/TravelGuides.tsx"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "tourism.destinations",
+    "tourism.hotels",
+    "tourism.transport",
+    "tourism.travel_guides",
+    "tourism.bookings"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/tourism/AccessibleDestinations.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "DESTINATIONS is a hardcoded inline array of 10 fake destinations (name, location, rating, accessibility, gradient). This is the primary data of the destinations screen and should come from the live tourism.destinations table via useSupabaseQuery. No Supabase access exists anywhere in the feature.",
+      "suggestedFix": "Replace the static DESTINATIONS array with useSupabaseQuery('destinations', { schema would be ignored — table must live in public or be exposed via a public view }). Map rows to the card model and add loading/error/empty states. Note the canon bug: the supabase-js client only reaches the public schema, so tourism.destinations is not reachable through useSupabaseQuery as-is and needs a public view or RPC."
+    },
+    {
+      "file": "apps/web/src/features/tourism/AccessibleHotels.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "HOTELS is a hardcoded inline array of 8 fake hotels (name, price, rating, rooms, accessibility). Primary data of the hotels screen; should be sourced from tourism.hotels. No Supabase query is performed.",
+      "suggestedFix": "Fetch from tourism.hotels (via a public view/RPC due to the schema-ignored bug) with useSupabaseQuery, and render real loading/error/empty states instead of an always-populated static list."
+    },
+    {
+      "file": "apps/web/src/features/tourism/AccessibleHotels.tsx",
+      "line": 40,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Band qilish' (Book) button has no onClick handler. It is a primary actionable CTA on a core booking flow that mutates nothing — clicking it does nothing.",
+      "suggestedFix": "Wire onClick to a booking flow: open a confirmation/booking form (react-hook-form + zod) and insert into tourism.bookings via useSupabaseMutation, with a success toast (sonner) and error handling. Add a confirmation step before committing the booking."
+    },
+    {
+      "file": "apps/web/src/features/tourism/AccessibleTransport.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "TRANSPORT is a hardcoded inline array of 8 fake transport options with a static 'available: true' flag on every item (rendered as a green '✓ Mavjud' badge). Primary data of the transport screen; should come from tourism.transport.",
+      "suggestedFix": "Source transport options from tourism.transport (public view/RPC) via useSupabaseQuery; derive availability from real data rather than a hardcoded true, and add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/tourism/TravelGuides.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "GUIDES is a hardcoded inline array of 6 fake travel guides (title, pages, readTime, topics). Primary data of the guides screen; should come from tourism.travel_guides.",
+      "suggestedFix": "Fetch from tourism.travel_guides (public view/RPC) via useSupabaseQuery and render real loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/tourism/TravelGuides.tsx",
+      "line": 33,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Yuklab olish (PDF)' (Download PDF) button has no onClick handler. It promises a free downloadable PDF guide but performs no action — dead control on a core flow.",
+      "suggestedFix": "Resolve a real PDF URL from the travel_guides row (e.g. a storage path) and trigger a download via useSupabaseStorage public URL or an anchor with href/download; disable the button when no file exists and surface an error toast on failure."
+    },
+    {
+      "file": "apps/web/src/features/tourism/TourismLanding.tsx",
+      "line": 8,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "FEATURED is a hardcoded inline array of 4 fake featured destinations duplicated from AccessibleDestinations. Secondary/landing data that should be a real query (e.g. top-rated rows from tourism.destinations) and is also a DRY violation versus the destinations list.",
+      "suggestedFix": "Derive featured items from the same real tourism.destinations source (orderBy rating, limit 4) and remove the duplicated static array."
+    },
+    {
+      "file": "apps/web/src/features/tourism/TourismLanding.tsx",
+      "line": 23,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Hero stat counters '30+ manzil', '50+ mehmonxona', '100% tekshirilgan' are hardcoded marketing numbers presented as platform statistics, not derived from any count of real records.",
+      "suggestedFix": "Compute counts from the count returned by useSupabaseQuery on destinations/hotels (or platform_statistics), or remove the fixed numbers if not backed by data."
+    },
+    {
+      "file": "apps/web/src/features/tourism/AccessibleDestinations.tsx",
+      "line": 46,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Accessibility capabilities are conveyed only by emoji glyphs (♿ wheelchair, 🔊 audio, 🦯 cane, 🤟 sign language, ⠿ braille, 🦽) inside tr-a11y-badge spans with no text label or aria-label. On an accessibility-focused product this is icon/color-only signaling that screen readers will announce as raw emoji names or skip. Same pattern repeats in TourismLanding.tsx:59, AccessibleHotels.tsx:39, AccessibleTransport.tsx:33.",
+      "suggestedFix": "Render each badge with an accessible text label (e.g. aria-label='Aravacha uchun mos' / visually-hidden text) and a tooltip; do not rely on the emoji alone to communicate accessibility features."
+    },
+    {
+      "file": "apps/web/src/features/tourism/AccessibleHotels.tsx",
+      "line": 29,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Star rating for hotels is rendered as a string of '⭐' emoji ('⭐'.repeat(...)) with no text alternative, so assistive tech cannot read the star count reliably. The numeric rating star at line 37 also uses a decorative Star icon with no aria-hidden/label.",
+      "suggestedFix": "Provide an aria-label such as `${h.stars} yulduz` on the star container and mark decorative icons aria-hidden; expose the numeric rating as text for screen readers."
+    },
+    {
+      "file": "apps/web/src/features/tourism/AccessibleHotels.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "other",
+      "description": "Unused lucide-react imports Wifi and Car are imported but never used. Similarly AccessibleTransport.tsx:1 imports Bus, Train, Plane, Car but renders only emoji and never uses them. Dead imports / unused icon set.",
+      "suggestedFix": "Remove unused imports, or actually use the icon components instead of emoji for clearer, more accessible iconography."
+    },
+    {
+      "file": "apps/web/src/features/tourism/AccessibleDestinations.tsx",
+      "line": 28,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All user-facing strings across the entire tourism feature are hardcoded single-language Uzbek-Latin literals with no useTranslation/t() usage anywhere (titles, descriptions, button labels 'Band qilish', 'Yuklab olish (PDF)', 'Orqaga', category chips, hero copy, accessibility help text). The canon requires i18n via react-i18next with en/ru/uz/uz-cyrl locales; ru/uz-cyrl/en users get only Uzbek-Latin.",
+      "suggestedFix": "Wrap all visible strings in t() with keys under a 'tourism' namespace and add translations for en/ru/uz/uz-cyrl. Move data-derived labels (destination names/descriptions) to the DB so they can be localized per-row."
+    },
+    {
+      "file": "apps/web/src/features/tourism/AccessibleHotels.tsx",
+      "line": 16,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "No loading, error, or empty states exist on any tourism screen because all data is static. When the screens are wired to Supabase there is currently no skeleton/spinner, no error message, and no 'no results' handling (e.g. the destinations category filter at AccessibleDestinations.tsx:23 can yield an empty filtered list with no empty-state UI).",
+      "suggestedFix": "Add loading (role=status / aria-live), error (user-friendly message + retry), and empty-state UI for each list once real queries are introduced; handle the empty filtered-category case explicitly."
+    }
+  ],
+  "summary": "The tourism feature (single route /dashboard/tourism, 6 files, screen-state router) is entirely mock: all five sub-screens render hardcoded inline arrays (destinations, hotels, transport, guides, featured) with zero Supabase access, even though live tables tourism.destinations/hotels/transport/travel_guides/bookings exist. Two primary CTAs are dead controls with no handlers — 'Band qilish' (hotel booking, should insert into tourism.bookings) and 'Yuklab olish (PDF)' (guide download). The feature ships no i18n at all (hardcoded Uzbek-Latin only, violating the en/ru/uz/uz-cyrl canon) and has no loading/error/empty states. Notable a11y gaps: accessibility capabilities and star ratings are communicated via emoji glyphs only, with no text alternatives, on an accessibility-first product. Note the known canon bug: useSupabaseQuery ignores the schema option and can only reach the public schema, so wiring these tourism.* tables requires public views or RPCs."
+}

@@ -1,0 +1,235 @@
+{
+  "feature": "social",
+  "routes": ["/dashboard/social"],
+  "files": [
+    "apps/web/src/features/social/SocialSupportPage.tsx",
+    "apps/web/src/features/social/SocialHub.tsx",
+    "apps/web/src/features/social/socialApi.ts",
+    "apps/web/src/features/social/campaigns/CampaignsPage.tsx",
+    "apps/web/src/features/social/forum/ForumPage.tsx",
+    "apps/web/src/features/social/legal/LegalAidPage.tsx",
+    "apps/web/src/features/social/volunteer/VolunteerLanding.tsx",
+    "apps/web/src/features/social/volunteer/RequestTypeSelector.tsx",
+    "apps/web/src/features/social/volunteer/RequestDetailsForm.tsx",
+    "apps/web/src/features/social/volunteer/VolunteerMatchResults.tsx",
+    "apps/web/src/features/social/volunteer/RequestConfirmation.tsx"
+  ],
+  "dataLayer": "mixed",
+  "tablesReferenced": [
+    "soc_volunteers (does NOT exist in live DB)",
+    "soc_assistance_requests (does NOT exist in live DB)",
+    "soc_campaigns (does NOT exist in live DB)",
+    "soc_community_posts (does NOT exist in live DB)"
+  ],
+  "tablesIntended": [
+    "social_support.volunteers",
+    "social_support.assistance_requests",
+    "social_support.fundraising_campaigns",
+    "social_support.community_posts",
+    "social_support.legal_consultations",
+    "identity.users"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/social/socialApi.ts",
+      "line": 114,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "fetchVolunteers() queries unqualified table 'soc_volunteers' which does NOT exist in the live DB. The real table is social_support.volunteers (10-table social_support schema). The supabase-js client can only reach the public schema, and no public.soc_volunteers table or view exists, so every query silently resolves to data:null. This is the read backbone for the ENTIRE volunteer matching flow (matchVolunteers -> fetchVolunteers) AND the SocialHub stats. Result: matching always returns 0 volunteers, hub stats always show 0.",
+      "suggestedFix": "Create a public-schema view (e.g. public.soc_volunteers) over social_support.volunteers with appropriate column projection + RLS, or expose social_support via PostgREST and query supabase.schema('social_support').from('volunteers'). Then drop the '(supabase.from as any)' cast and use typed access. Verify social_support.volunteers RLS policies allow authenticated read."
+    },
+    {
+      "file": "apps/web/src/features/social/socialApi.ts",
+      "line": 159,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "matchVolunteers() is labeled 'AI match volunteers' but performs hardcoded client-side heuristic scoring (base 50, +25 for skill match, +10 for rating>=4.8, etc.). Comment on line 167 admits 'Client-side scoring (in production: Edge Function)'. The match_score and match_reasoning shown prominently to users (VolunteerMatchResults shows '{match_score}%' and 'Mos kelish sababi') are fabricated client-side, not a real AI/server match. Combined with the broken soc_volunteers read (always empty), this flow produces no results at all in practice.",
+      "suggestedFix": "Move scoring to a Supabase Edge Function or RPC that ranks real social_support.volunteers rows server-side; or relabel the UI to not imply AI matching. At minimum fix the underlying table read so it operates on real data."
+    },
+    {
+      "file": "apps/web/src/features/social/socialApi.ts",
+      "line": 197,
+      "severity": "P2",
+      "category": "missing-backend",
+      "description": "fetchMyRequests() queries non-existent 'soc_assistance_requests' (real table: social_support.assistance_requests). Function is currently unused by any rendered screen but is dead/broken backend access that will fail silently if wired.",
+      "suggestedFix": "Point at a public view/social_support.assistance_requests, or remove the unused helper to avoid drift."
+    },
+    {
+      "file": "apps/web/src/features/social/socialApi.ts",
+      "line": 209,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "fetchVolunteerStats() queries non-existent 'soc_volunteers'. It also ignores the query error entirely (destructures only { data }, no error handling) so the SocialHub stat bar (Faol ko'ngillilar / Bajarilgan so'rovlar / O'rtacha baho) will always render 0/0/dash with no error surfaced. These are user-facing trust counters on the hub landing.",
+      "suggestedFix": "Query the correct social_support.volunteers (via view or schema-qualified access), surface errors, and consider an aggregate RPC instead of pulling all rows client-side to compute counts."
+    },
+    {
+      "file": "apps/web/src/features/social/campaigns/CampaignsPage.tsx",
+      "line": 49,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Campaigns list queries non-existent 'soc_campaigns' (real table: social_support.fundraising_campaigns). Query resolves to data:null so the page always shows the empty state 'Kampaniya topilmadi'. The .then() destructures only { data } with no error branch, so failures are swallowed.",
+      "suggestedFix": "Query social_support.fundraising_campaigns via a public view or schema-qualified client; add error handling and an error UI state distinct from the empty state."
+    },
+    {
+      "file": "apps/web/src/features/social/campaigns/CampaignsPage.tsx",
+      "line": 183,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Homiylik qilish' (Donate) button has no onClick handler and mutates nothing. This is the primary CTA of the campaigns feature on a money/donation flow. There is no donation RPC, no navigation, no modal — clicking does nothing.",
+      "suggestedFix": "Wire to a donation flow (RPC into social_support.donations or a payment intent) with confirmation, or disable with an explicit reason until implemented."
+    },
+    {
+      "file": "apps/web/src/features/social/campaigns/CampaignsPage.tsx",
+      "line": 186,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "'Batafsil' (Details) button has no onClick handler — dead control, navigates nowhere and opens no detail view.",
+      "suggestedFix": "Wire to a campaign detail screen/route, or remove until implemented."
+    },
+    {
+      "file": "apps/web/src/features/social/campaigns/CampaignsPage.tsx",
+      "line": 2,
+      "severity": "P3",
+      "category": "other",
+      "description": "Imported icons 'Filter' (line 2) and 'useCallback' (line 1) are unused dead imports. Filter is imported but never rendered.",
+      "suggestedFix": "Remove unused imports."
+    },
+    {
+      "file": "apps/web/src/features/social/forum/ForumPage.tsx",
+      "line": 60,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Forum post list queries non-existent 'soc_community_posts' (real table: social_support.community_posts) filtered on .eq('is_moderated', true). Query resolves to data:null so the forum always shows the empty state. .then() has no error handling.",
+      "suggestedFix": "Query social_support.community_posts via public view or schema-qualified access; add error state."
+    },
+    {
+      "file": "apps/web/src/features/social/forum/ForumPage.tsx",
+      "line": 94,
+      "severity": "P1",
+      "category": "state-feedback",
+      "description": "handleSubmitPost: on RPC error it calls setScreen('success') with comment 'Show success for demo'. A failed post creation deceptively shows the user a 'Mavzu yaratildi!' (Topic created) success screen. This is a fake success that hides real backend failures (create_community_post RPC exists but is hardened:false).",
+      "suggestedFix": "On error, set an error screen/toast and keep the user's draft. Never present success on failure."
+    },
+    {
+      "file": "apps/web/src/features/social/forum/ForumPage.tsx",
+      "line": 73,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "handleUpvote performs an optimistic increment then fires upvote_community_post RPC with only .catch(console.error) — on failure the optimistic +1 is never rolled back, so the displayed upvote count diverges from the server permanently and the user gets no feedback.",
+      "suggestedFix": "Roll back the optimistic increment and remove the id from upvotedIds on RPC failure; surface a toast."
+    },
+    {
+      "file": "apps/web/src/features/social/forum/ForumPage.tsx",
+      "line": 268,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Post cards render content but provide no way to open/read a full post — there is no post detail. The upvote control (line 271) is a div with role='button' and Enter handling but no aria-label describing the action or current count (screen reader hears only the number).",
+      "suggestedFix": "Add aria-label like 'Upvote, N votes' to the upvote control; add a post detail view so truncated content is reachable."
+    },
+    {
+      "file": "apps/web/src/features/social/forum/ForumPage.tsx",
+      "line": 155,
+      "severity": "P3",
+      "category": "other",
+      "description": "Char-count shows '{newContent.length} / 3000' but there is no maxLength enforcement on the textarea, so users can exceed 3000 and the limit shown is cosmetic only. Same pattern in LegalAidPage (2000) and RequestDetailsForm (500).",
+      "suggestedFix": "Enforce maxLength on the textareas or validate length before submit with a clear error."
+    },
+    {
+      "file": "apps/web/src/features/social/legal/LegalAidPage.tsx",
+      "line": 42,
+      "severity": "P1",
+      "category": "state-feedback",
+      "description": "handleSubmit: on submit_legal_question RPC error it calls setScreen('success') with comment 'Show success anyway for demo'. A failed legal-question submission shows the user 'Savol yuborildi!' with a promise of a lawyer reply within 24h. This is a fake success on a sensitive (legal) flow — the user believes a lawyer received their question when the write may have failed.",
+      "suggestedFix": "Show an error state on failure with retry; preserve the typed question. Do not show success on error, especially for a legal-aid commitment."
+    },
+    {
+      "file": "apps/web/src/features/social/legal/LegalAidPage.tsx",
+      "line": 2,
+      "severity": "P3",
+      "category": "other",
+      "description": "Imported 'Loader2' icon is unused dead import.",
+      "suggestedFix": "Remove unused import."
+    },
+    {
+      "file": "apps/web/src/features/social/SocialSupportPage.tsx",
+      "line": 137,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Ko'ngilli bo'laman' (Become a volunteer) path uses onVolunteer={() => alert(\"Ko'ngilli ro'yxatdan o'tish tez kunda!\")} — a native alert() 'Coming soon' handler. One of the two primary paths on VolunteerLanding is a non-functional 'coming soon' stub presented as a real feature.",
+      "suggestedFix": "Build the volunteer onboarding flow (write to social_support.volunteers) or clearly mark the path as upcoming in-UI instead of a blocking alert()."
+    },
+    {
+      "file": "apps/web/src/features/social/SocialSupportPage.tsx",
+      "line": 89,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "handleSubmitRequest fires submitRequest() fire-and-forget with .catch(console.warn) ('non-blocking'), then proceeds to matching purely on client-side matchVolunteers. The RequestConfirmation later tells the user their request was sent to a specific volunteer, but no request->volunteer assignment is actually persisted server-side (submit_social_request stores the request only; no match write). The confirmation overstates what happened.",
+      "suggestedFix": "Persist the chosen volunteer/match server-side (e.g. social_support.volunteer_matches RPC) before showing RequestConfirmation, and gate confirmation on a successful write."
+    },
+    {
+      "file": "apps/web/src/features/social/SocialSupportPage.tsx",
+      "line": 59,
+      "severity": "P2",
+      "category": "security",
+      "description": "On get_internal_user_id RPC failure the catch falls back to setInternalUserId(session.user.id) (auth uid) 'for demo'. This silently substitutes the auth UID for the internal identity.users id; if any RPC trusts this client-supplied id it could associate requests with the wrong identity row. The request submit path passes this id (currently unused by the RPC, but the pattern is unsafe).",
+      "suggestedFix": "Do not fall back to a different id namespace. Let server-side RPCs derive the internal user id from auth.uid() (SECURITY DEFINER), and never trust a client-passed user id."
+    },
+    {
+      "file": "apps/web/src/features/social/SocialHub.tsx",
+      "line": 13,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships hardcoded Uzbet (Latin) strings with no useTranslation()/t() usage anywhere in the social folder. Canon requires react-i18next with en/ru/uz/uz-cyrl. Every label is single-language. Representative offenders: SocialHub module titles/descs (lines 13-42) and stat labels (lines 58-103); SocialSupportPage alert (line 137); all volunteer/campaigns/forum/legal screens. RU, EN and UZ-Cyrl users get untranslated UI.",
+      "suggestedFix": "Extract all user-facing strings to i18n keys and wrap with t(); add translations for en/ru/uz/uz-cyrl. This is the single largest gap (folder-wide pattern, not one line)."
+    },
+    {
+      "file": "apps/web/src/features/social/SocialHub.tsx",
+      "line": 49,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "SocialHub has no loading or error state for fetchVolunteerStats(); it renders 0/0/dash on initial render and never distinguishes 'loading' from 'genuinely zero' from 'fetch failed' (error only console.error'd). Given the broken table read this always shows zeros, presenting the platform as having no volunteers.",
+      "suggestedFix": "Add loading skeleton and an error indicator for the stats bar; fix the underlying query."
+    },
+    {
+      "file": "apps/web/src/features/social/SocialHub.tsx",
+      "line": 68,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Module cards are clickable divs with role='button' + tabIndex=0 but only handle onKeyDown Enter, not Space (native buttons activate on Space too). Same div-as-button pattern (Enter-only) recurs across the feature: CampaignsPage filter chips (lines 90-104), ForumPage category/upvote (lines 219-282), RequestTypeSelector/RequestDetailsForm radio items, LegalAidPage topic cards (line 180). Keyboard users expecting Space activation are blocked; native <button> would also give correct focus semantics.",
+      "suggestedFix": "Use real <button> elements, or add Space handling and proper aria-pressed where appropriate. Prefer semantic <button> over role='button' divs throughout."
+    },
+    {
+      "file": "apps/web/src/features/social/volunteer/VolunteerMatchResults.tsx",
+      "line": 177,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "'Batafsil ko'rish' (View details) button on each volunteer card has no onClick handler — dead control. Users cannot view a volunteer's full profile before selecting them on a safety-sensitive in-person help flow.",
+      "suggestedFix": "Wire to a volunteer detail view, or remove until implemented."
+    },
+    {
+      "file": "apps/web/src/features/social/volunteer/RequestConfirmation.tsx",
+      "line": 18,
+      "severity": "P3",
+      "category": "state-feedback",
+      "description": "RequestConfirmation hardcodes promises that are not backed by real systems: '2 soat ichida javob' and 'ilovada, SMS va Telegram orqali xabar beramiz' (we will notify via app, SMS and Telegram). No notification is actually enqueued (notifications.queue is never written). Misleading commitment to the user.",
+      "suggestedFix": "Only state guarantees the system actually fulfills; enqueue a real notification (notifications.queue) or soften the copy."
+    },
+    {
+      "file": "apps/web/src/features/social/volunteer/RequestDetailsForm.tsx",
+      "line": 69,
+      "severity": "P3",
+      "category": "state-feedback",
+      "description": "Multi-step form validates only step 1 (description >= 20). Steps 2-5 always allow Next, and there is no submit-time validation feedback; the final 'So'rov yuborish' fires the parent handler with no guard beyond step 1. No success/error feedback is owned by this component (it transitions to matching screen regardless).",
+      "suggestedFix": "Add per-step validation where meaningful (e.g. address required when location_type !== online) and surface submit errors."
+    },
+    {
+      "file": "apps/web/src/features/social/forum/ForumPage.tsx",
+      "line": 256,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Async loading regions across the feature lack aria-live / role='status'. Loading text 'Forumdan yuklanmoqda...' (ForumPage 256), 'Kampaniyalar yuklanmoqda...' (CampaignsPage 116), and the matching spinner (VolunteerMatchResults 58-81) update content without announcing to assistive tech, violating the WCAG AAA bar for async feedback.",
+      "suggestedFix": "Wrap loading/empty/result transitions in an aria-live='polite' region (or role='status') so screen readers announce state changes."
+    }
+  ],
+  "summary": "The social feature (mounted at /dashboard/social) is a state-machine page wrapping volunteer-matching, campaigns, forum, and legal-aid sub-flows. Its data layer is MIXED but mostly broken: every read targets unqualified public tables (soc_volunteers, soc_campaigns, soc_community_posts, soc_assistance_requests) that do NOT exist in the live DB — the real data lives in the social_support schema, which the public-only supabase-js client cannot reach — so volunteer matching, hub stats, campaigns, and the forum all silently render empty. Write paths use real RPCs (submit_social_request, submit_legal_question, create_community_post, upvote_community_post — all hardened:false), but three flows (legal, forum, request) deceptively show success screens on RPC failure ('show success for demo'), and the volunteer-onboarding path is an alert() 'coming soon' stub. Multiple primary CTAs are dead (Donate, campaign Details, volunteer Details), the 'AI' matching is hardcoded client-side scoring, and the entire folder ships single-language hardcoded Uzbek strings with zero i18n. Plus folder-wide a11y gaps (div-as-button Enter-only handlers, no aria-live on async regions, no Space activation)."
+}

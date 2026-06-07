@@ -1,0 +1,200 @@
+{
+  "feature": "events",
+  "routes": [
+    "/dashboard/events"
+  ],
+  "files": [
+    "apps/web/src/features/events/EventsPage.tsx",
+    "apps/web/src/features/events/EventsLanding.tsx",
+    "apps/web/src/features/events/EventsCalendar.tsx",
+    "apps/web/src/features/events/EventDetail.tsx",
+    "apps/web/src/features/events/EventCreate.tsx",
+    "apps/web/src/features/events/MyEvents.tsx",
+    "apps/web/src/features/events/events.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.events",
+    "public.event_registrations"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/events/EventsLanding.tsx",
+      "line": 16,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Landing stat counters ('50+ Yillik tadbirlar', '5K+ Ishtirokchilar', '15 Viloyatlar', '4.8 O'rt. baho') are a hardcoded inline array rendered as if they were live platform metrics. No Supabase query backs these numbers.",
+      "suggestedFix": "Derive counts from a useSupabaseQuery('events') / aggregate query (e.g. public.platform_statistics or computed from public.events + public.event_registrations) instead of a static literal array."
+    },
+    {
+      "file": "apps/web/src/features/events/EventsLanding.tsx",
+      "line": 23,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "The 'IMKON Summit 2026' highlight card is fully hardcoded (title, dates, venue, speaker/attendee badges). It is clickable (onClick={onOpenEvent}) but navigates to a single static EventDetail regardless of which event is clicked — there is no event id passed.",
+      "suggestedFix": "Load the featured event from public.events (e.g. flagged is_featured) and pass its id to the detail screen so onOpenEvent opens the correct record."
+    },
+    {
+      "file": "apps/web/src/features/events/EventsLanding.tsx",
+      "line": 34,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "'Yaqinlashayotgan tadbirlar' (upcoming events) list is a hardcoded 6-item inline array (title/date/format/free/attendees/emoji). This is the primary content of the events landing and should come from Supabase. No loading/error/empty states exist because there is no fetch.",
+      "suggestedFix": "Replace the inline array with useSupabaseQuery('events', { order: 'date', filters: upcoming }) from public.events; render loading skeleton, error, and empty states."
+    },
+    {
+      "file": "apps/web/src/features/events/EventsLanding.tsx",
+      "line": 41,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Each event card has onClick={onOpenEvent} but passes no event identifier; every card opens the same static EventDetail. The control appears interactive but does not select the clicked event.",
+      "suggestedFix": "Pass the event id through the onOpenEvent callback and load EventDetail by id."
+    },
+    {
+      "file": "apps/web/src/features/events/EventsLanding.tsx",
+      "line": 41,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Clickable event cards are plain <div onClick> elements with no role=button, tabIndex, or keyboard (onKeyDown) handler, so they are not keyboard operable or focusable. Same applies to the Summit highlight card at line 23.",
+      "suggestedFix": "Render clickable cards as <button> (or add role='button', tabIndex={0}, and Enter/Space key handling) to meet WCAG 2.1.1 Keyboard."
+    },
+    {
+      "file": "apps/web/src/features/events/EventsLanding.tsx",
+      "line": 5,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "role=\"banner\" is applied to a content hero <div> inside the dashboard page. The dashboard layout already provides a banner landmark; a second banner landmark here is incorrect and confuses assistive tech.",
+      "suggestedFix": "Remove role='banner' from the hero; use a plain section/header without a landmark role, or aria-labelledby on a section."
+    },
+    {
+      "file": "apps/web/src/features/events/EventsLanding.tsx",
+      "line": 7,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships single-language Uzbek hardcoded strings with no useTranslation/t(). Worst offenders here: hero title 'Jamoaga qo'shiling!', subtitle, button labels 'Kalendar'/'Tadbir yaratish', stat labels, summit copy. Platform supports en/ru/uz/uz-cyrl.",
+      "suggestedFix": "Move all user-facing strings to i18n keys via useTranslation; add en/ru/uz/uz-cyrl locale entries in packages/i18n."
+    },
+    {
+      "file": "apps/web/src/features/events/EventsCalendar.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Calendar months and all events are a hardcoded inline array (months/day/title/time/format) covering Apr-Jun 2026. The calendar — a core flow — is entirely static; no Supabase query, no loading/error/empty states.",
+      "suggestedFix": "Fetch events from public.events grouped by month; add loading/error/empty handling."
+    },
+    {
+      "file": "apps/web/src/features/events/EventsCalendar.tsx",
+      "line": 27,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Filter buttons 'Barchasi / Virtual / Shaxsan / Gibrid' have no onClick handler and no state; they mutate nothing. The filtering UI is purely decorative.",
+      "suggestedFix": "Add filter state and wire each button to filter the (Supabase-backed) event list; reflect active filter visually and via aria-pressed."
+    },
+    {
+      "file": "apps/web/src/features/events/EventsCalendar.tsx",
+      "line": 34,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Calendar event rows are clickable <div onClick={onOpenEvent}> with no role/tabIndex/keyboard handler — not keyboard operable. Filter buttons also lack aria-pressed to convey selection state.",
+      "suggestedFix": "Use <button> for clickable rows; add aria-pressed to filter buttons once they hold active state."
+    },
+    {
+      "file": "apps/web/src/features/events/EventsCalendar.tsx",
+      "line": 34,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Each calendar row's onClick={onOpenEvent} opens the same static EventDetail regardless of which event row was clicked; no id is propagated.",
+      "suggestedFix": "Propagate the clicked event's id to EventDetail."
+    },
+    {
+      "file": "apps/web/src/features/events/EventDetail.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "EventDetail renders a single hardcoded event ('Assistiv texnologiya ko'rgazmasi 2026') with hardcoded overview, speakers, accessibility features, and schedule arrays. It accepts no event id prop, so it always shows the same fake event regardless of which card/calendar row opened it.",
+      "suggestedFix": "Accept an eventId prop and load the record (and related speakers/schedule) from public.events; render loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/events/EventDetail.tsx",
+      "line": 89,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Registration form 'Ro'yxatdan o'tish' only flips local state setRegistered(true); it does not persist a registration. No useSupabaseMutation/insert into public.event_registrations. The success screen even claims 'Tasdiqlash emailingizga yuborildi. Kalendar qo'shildi.' and shows a fabricated ticket code 'EVT-2026-8472' — none of which actually happens.",
+      "suggestedFix": "On submit, insert into public.event_registrations (event_id, user_id, ticket_type, accessibility_needs) via useSupabaseMutation; show real confirmation only on success and surface server errors."
+    },
+    {
+      "file": "apps/web/src/features/events/EventDetail.tsx",
+      "line": 95,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Ticket code 'EVT-2026-8472' is a hardcoded fabricated value presented to the user as a real ticket identifier, reinforcing the fake-success illusion.",
+      "suggestedFix": "Display the registration id/ticket code returned by the persisted insert; do not hardcode."
+    },
+    {
+      "file": "apps/web/src/features/events/EventDetail.tsx",
+      "line": 81,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Ticket-type <select> (line 81) and the 6 accessibility-needs checkboxes (line 87) have visible <label> text but the controls are not programmatically associated (no htmlFor/id, checkboxes wrapped but select has a sibling label only). The select in particular has no associated label/id, failing WCAG 1.3.1 / 4.1.2 for screen readers.",
+      "suggestedFix": "Associate each label with its control via htmlFor/id (or wrap select in the label); ensure form fields have accessible names."
+    },
+    {
+      "file": "apps/web/src/features/events/EventDetail.tsx",
+      "line": 91,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Registration success state renders with no aria-live region, so screen-reader users get no announcement that registration succeeded. There is also no loading or error state (because there is no real submit).",
+      "suggestedFix": "Wrap the success/confirmation block in role='status' / aria-live='polite'; add loading and error feedback when wired to the mutation."
+    },
+    {
+      "file": "apps/web/src/features/events/EventCreate.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Multi-step 'Yangi tadbir yaratish' wizard collects title, description, datetime, duration, capacity, category, format, location, ticketing, and accessibility options but persists nothing. Inputs are uncontrolled (no value/onChange, no react-hook-form/zod), and the final 'Nashr etish' button only advances local step state to a fake success screen claiming 'Tadbir yaratildi! ... IMKON kalendarda ko'rinadi.'",
+      "suggestedFix": "Bind fields with react-hook-form + zod; on publish, insert into public.events via useSupabaseMutation; show success only after a successful insert and handle validation/errors."
+    },
+    {
+      "file": "apps/web/src/features/events/EventCreate.tsx",
+      "line": 31,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Format selector buttons ('💻 Virtual / 📍 Shaxsan / 🔄 Gibrid', line 31) and ticket buttons ('🆓 Bepul / 💰 Pullik', line 41) have no onClick and no selected state — they mutate nothing and cannot be chosen.",
+      "suggestedFix": "Make them controlled toggle buttons backed by form state with aria-pressed; persist the chosen value."
+    },
+    {
+      "file": "apps/web/src/features/events/EventCreate.tsx",
+      "line": 16,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Step-1 form inputs and textarea (lines 16-21) and the category <select> (line 23) use sibling <label> text with no htmlFor/id association; controls have no accessible name. Step-3 accessibility checkboxes (line 49) similarly lack id/htmlFor association with their labels.",
+      "suggestedFix": "Add id on each control and htmlFor on its label (or wrap controls in label) so every field has a programmatic accessible name."
+    },
+    {
+      "file": "apps/web/src/features/events/EventCreate.tsx",
+      "line": 9,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Wizard progress indicator (4 colored bars + labels) is a purely visual <div> stack with no aria (no aria-current, no 'Step X of 4' text). Progress is conveyed by color/position only, failing status communication for assistive tech (WCAG 1.3.1 / color-only signaling).",
+      "suggestedFix": "Add an accessible progress description (e.g. aria-label 'Step 2 of 4' / aria-current='step') and ensure step state is not color-only."
+    },
+    {
+      "file": "apps/web/src/features/events/MyEvents.tsx",
+      "line": 8,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "'Mening tadbirlarim' (My Events) is the user's personalized registration list but is entirely hardcoded: upcoming registrations (with fake ticket codes EVT-8472/EVT-8501) and past events with fake star ratings. Should be the current user's rows from public.event_registrations joined to public.events. No useAuth, no query, no loading/error/empty states.",
+      "suggestedFix": "Fetch the authenticated user's registrations via useUserData('event_registrations') (or useSupabaseQuery filtered by user_id) joined to public.events; render loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/events/EventsPage.tsx",
+      "line": 11,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Screen navigation is purely local component state with no URL/route reflection (all sub-screens live under the single /dashboard/events route). Deep-linking, back-button, and refresh do not preserve the calendar/detail/create/my-events screen, and no event id is ever carried into 'detail'.",
+      "suggestedFix": "Use nested routes or URL search params (URL-as-state) for screen + selected event id so detail/calendar views are linkable and survive refresh."
+    }
+  ],
+  "summary": "The entire /dashboard/events feature is a non-functional UI shell: all six components render hardcoded inline mock data (landing stats, upcoming list, calendar, event detail, speakers/schedule, and 'My Events' registrations) with zero Supabase/useAuth/i18n integration (dataLayer: none). The two primary write flows are fake — EventDetail registration and the EventCreate wizard only flip local state and show fabricated success screens (fake ticket code 'EVT-2026-8472', 'email sent', 'event published') without persisting to public.events or public.event_registrations. Multiple controls mutate nothing (calendar filters, format/ticket selectors), every clickable card opens the same static detail with no id, and there are pervasive a11y gaps (div onClick not keyboard-operable, unlabeled form fields, color-only wizard progress, no aria-live on success). All copy is hardcoded single-language Uzbek with no t(). Priority work: wire registration and event-create to Supabase, replace mock lists with real queries, and add keyboard/labeling/i18n fixes."
+}

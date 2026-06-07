@@ -1,0 +1,140 @@
+{
+  "feature": "voice-first",
+  "routes": [
+    "Mounted globally via DashboardLayout (<VoiceFirstProvider>) — wraps all /dashboard/* routes. No dedicated route of its own.",
+    "Settings surface: /dashboard/accessibility (voice toggle + persona/rate controls).",
+    "Page-scoped commands registered on /dashboard/education and /dashboard/employment via moduleCommands.ts (other modules register their own inline command sets)."
+  ],
+  "files": [
+    "apps/web/src/features/voice-first/VoiceFirstProvider.tsx",
+    "apps/web/src/features/voice-first/VoiceActivationFlow.tsx",
+    "apps/web/src/features/voice-first/VoiceOverlay.tsx",
+    "apps/web/src/features/voice-first/VoiceHelpPanel.tsx",
+    "apps/web/src/features/voice-first/NumberingOverlay.tsx",
+    "apps/web/src/features/voice-first/useVoiceCommands.ts",
+    "apps/web/src/features/voice-first/moduleCommands.ts"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.voice_sessions",
+    "public.voice_commands",
+    "accessibility.user_preferences",
+    "accessibility.usage_telemetry"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/voice-first/VoiceFirstProvider.tsx",
+      "line": 88,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "VoiceFirstProvider takes an optional `preferences` prop, but DashboardLayout mounts it as plain `<VoiceFirstProvider>` (DashboardLayout.tsx:299) with no prop, so `prefs` always falls back to DEFAULT_VOICE_PREFS (line 91). The user's accessibility prefs (persona, speech rate, voiceFirstEnabled, trainingCompleted) are NEVER loaded from accessibility.user_preferences. The package even ships a VoicePreferences type and a comment 'stored in accessibility prefs' (types.ts:176), but nothing reads it. Result: voice persona/rate/training state resets to defaults on every page load.",
+      "suggestedFix": "Load voice prefs via useUserData('accessibility.user_preferences') / useAuth() in DashboardLayout (or inside the provider) and pass them in; map the stored row onto VoicePreferences before rendering."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/VoiceActivationFlow.tsx",
+      "line": 290,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "The activation wizard collects selectedVoice (line 44), speechRate (line 45) and 'training completed' state, but onComplete (line 290 -> handleActivationComplete in VoiceFirstProvider.tsx:508) only flips local React state and starts STT. None of the calibration choices are persisted to accessibility.user_preferences and trainingCompleted is never written, so the activation wizard re-appears every session (toggleVoiceMode checks prefs.trainingCompleted at VoiceFirstProvider.tsx:460, which is always the default `false`). The wizard is effectively a dead-end form with no mutation.",
+      "suggestedFix": "On completion, persist { personality, speechRate, trainingCompleted: true } to accessibility.user_preferences via useSupabaseMutation, and feed those values back into the TTS engine via ttsRef.current.setDefaults(...)."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/VoiceActivationFlow.tsx",
+      "line": 71,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "testCalibration() does not actually test speech recognition — the comment on line 72 says 'Simulate successful calibration' and it unconditionally pushes `true` into testResults (line 73). The 'Sinash' (Test) button (line 280) always reports success regardless of microphone input, giving the user false confidence that STT works. This is a fake control on the onboarding flow for an accessibility-critical feature.",
+      "suggestedFix": "Wire the test button to a real one-shot SpeechToTextEngine recognition pass and mark the dot success only when the spoken phrase matches TEST_PHRASES[testPhraseIndex] (with a fuzzy threshold)."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/VoiceFirstProvider.tsx",
+      "line": 355,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Voice form submission is fake. The 'form_submit' intent calls formFillerRef.current.stop() and speaks 'Forma yuborilmoqda' (Form is being submitted), but the VoiceFormFiller has no submit logic — its stop() (voice-form-filler.ts:163) only clears state and never calls form.requestSubmit() or clicks a submit button. A blind/motor-impaired user filling a form by voice is told the form was submitted when nothing happens. Same misleading TTS appears for the executeIntent 'form_fill' path which only starts filling and never submits.",
+      "suggestedFix": "Add a real submit() to VoiceFormFiller that locates the owning <form> (or the page's primary submit button) and calls requestSubmit()/click(), then only announce success after the submit actually fires; surface errors via the error state and aria-live."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/VoiceFirstProvider.tsx",
+      "line": 122,
+      "severity": "P2",
+      "category": "missing-backend",
+      "description": "No telemetry/session logging despite dedicated live tables. ConversationMemory.record() is called (lines 337, 377) but only stores in-memory; nothing is written to public.voice_sessions or public.voice_commands (both exist in the live schema and the package defines VoiceSession/VoiceCommandLog types for exactly this). state.session is hardcoded to null (line 541). Usage cannot be analyzed and the documented analytics tables are dead.",
+      "suggestedFix": "Create a voice_sessions row on toggle-on and voice_commands rows per processed transcript (intent, confidence, success, latency) via useSupabaseMutation, closing the session on toggle-off/unmount. Alternatively record to accessibility.usage_telemetry."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/moduleCommands.ts",
+      "line": 48,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Several declared commands have intentType 'form_fill'/'filter' with defaultTarget: null and no `action` callback (edu-enroll line 48-58, emp-apply line 88-98, emp-filter-remote line 100-110). Registered via useVoiceCommands, these route through registerCommands (VoiceFirstProvider.tsx:492) whose handler only fires cmd.action — which is undefined here — so the bus 'handles' the intent and does nothing. The command appears in the help panel and is announced as available but is inert (e.g. 'kursga yozilish' / enroll does not enroll).",
+      "suggestedFix": "Give each actionable command a real `action` that performs navigation/filter/form-start, or set intentType to 'navigate' with a concrete defaultTarget. Do not advertise commands in the help panel that have no behavior."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/useVoiceCommands.ts",
+      "line": 25,
+      "severity": "P2",
+      "category": "other",
+      "description": "The registration effect depends only on [routeScope] (line 39, with exhaustive-deps disabled), not on the commands array. If a page passes a freshly-built commands array (common with inline command definitions like CULTURE_COMMANDS/MH_COMMANDS that may close over state) the bus is not re-registered when command identity/behavior changes, so stale handlers persist. Also there is no guard against duplicate IDs across pages clobbering the global bus registry.",
+      "suggestedFix": "Memoize command arrays at call sites and include a stable command signature (e.g. ids join) in the dependency array; ensure unregister fully cleans up before re-register."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/NumberingOverlay.tsx",
+      "line": 27,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Number badges are positioned with window.scrollY/scrollX captured at render time (lines 28-29). They do not reposition on scroll or resize (no scroll/resize listener, no IntersectionObserver), so as soon as the user scrolls the numbered badges drift off their target elements — making 'Raqam N' selection point at the wrong control. For a voice/low-vision user this is a correctness + a11y failure.",
+      "suggestedFix": "Recompute rects on scroll/resize (throttled) or use position:fixed with viewport-relative rects, and re-render badges; consider getBoundingClientRect at paint time via requestAnimationFrame."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/VoiceActivationFlow.tsx",
+      "line": 81,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The activation dialog (role=dialog aria-modal=true) has no focus trap and no initial-focus management — focus is not moved into the dialog on open, Tab can escape to background content, and there is no Escape-to-close handler. Same gap in VoiceHelpPanel.tsx:31 (dialog with backdrop click-to-close but no focus trap, no Escape, no autofocus on the close button) and NumberingOverlay.tsx:17 (presentation overlay with no focus handling). WCAG 2.2 keyboard/focus-order requirements unmet for modal surfaces in an accessibility feature.",
+      "suggestedFix": "Use a focus-trap (e.g. existing UI Dialog primitive / focus-trap-react), move focus to the first interactive element on open, restore focus on close, and handle Escape to dismiss for all three overlays."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/VoiceOverlay.tsx",
+      "line": 26,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The whole floating overlay container is role=status aria-live=polite (lines 27-29) AND contains an inner aria-live=assertive transcript region (line 59). Nesting live regions means the entire bar (mic label, last command, hints, error) is re-announced on every state change, producing verbose, overlapping screen-reader chatter. The error banner (line 33) is inside the polite region with no role=alert, so critical mic-permission errors may be announced late or buried.",
+      "suggestedFix": "Make the container a non-live wrapper; keep a single targeted aria-live region for transcript/last-command, and give the error banner role=alert (assertive) so permission failures are announced immediately."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/VoiceOverlay.tsx",
+      "line": 77,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Listening waveform (lines 77-87) and the mic pulse (line 49) animate continuously with no prefers-reduced-motion guard in the component. Per the web accessibility ruleset, motion should respect reduced-motion. (Mitigation may exist in voice-first.css but is not visible here; flag to verify the CSS honors @media (prefers-reduced-motion: reduce).)",
+      "suggestedFix": "Gate the waveform/pulse animations behind @media (prefers-reduced-motion: reduce) in voice-first.css (or a useReducedMotion hook) and render a static indicator when motion is reduced."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/VoiceFirstProvider.tsx",
+      "line": 357,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships hardcoded Uzbek (Latin) user-facing strings with no react-i18next usage — none of the 7 files import useTranslation. Examples: spoken/UI strings at VoiceFirstProvider.tsx:357 ('Forma yuborilmoqda'), 392 ('Tushunmadim, iltimos qaytaring.'), 431, 439, 466; the entire VoiceActivationFlow (titles/desc/feature copy lines 88-118, voice descriptions lines 28-32), VoiceHelpPanel category labels (lines 17-22) and always-on list (lines 94-100), VoiceOverlay hints (lines 60,65,70-72,124) and aria-labels. Platform supports en/ru/uz/uz-cyrl but this feature is single-language only, so ru/en/uz-cyrl users get Uzbek-Latin voice UI and TTS prompts.",
+      "suggestedFix": "Route all user-facing copy through t() with keys added to packages/i18n (en/ru/uz/uz-cyrl). For TTS, also drive STT/TTS language ('uz-UZ' hardcoded at VoiceFirstProvider.tsx:123) and spoken-prompt strings from the active i18n locale."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/VoiceFirstProvider.tsx",
+      "line": 123,
+      "severity": "P3",
+      "category": "other",
+      "description": "STT language is hardcoded to 'uz-UZ' (line 123) and TTS persona pitch/rate offsets assume Uzbek voices; combined with no locale wiring, a Russian- or English-speaking user cannot use voice control in their language. Functional gap rather than a broken control, but undermines the feature for non-Uzbek locales the app otherwise supports.",
+      "suggestedFix": "Derive the STT/TTS language from i18n.language (uz-UZ / ru-RU / en-US / uz-Cyrl fallback) and pass it to SpeechToTextEngine and TextToSpeechEngine on init and on language change."
+    },
+    {
+      "file": "apps/web/src/features/voice-first/VoiceFirstProvider.tsx",
+      "line": 379,
+      "severity": "P3",
+      "category": "state-feedback",
+      "description": "High-confidence intents (>= CONF_HIGH, line 379) execute immediately with no confirmation even for potentially destructive/irreversible voice actions (e.g. navigation away from a half-filled form, future sign_out). prefs.confirmActions exists (types.ts:184) but is never consulted in processVoiceInput. Medium-confidence prompts confirm, but the user's confirmActions preference is ignored entirely.",
+      "suggestedFix": "Honor prefs.confirmActions: when true, require confirmation for state-changing intents (sign_out, form_submit, destructive navigation) regardless of confidence."
+    }
+  ],
+  "summary": "voice-first is a well-typed, browser-only voice control layer (Web Speech API STT/TTS, in-memory command bus) mounted globally over /dashboard/*. Its data layer is effectively 'none': despite the live tables public.voice_sessions, public.voice_commands and accessibility.user_preferences existing (and the package shipping matching types), nothing is ever read or written — preferences and calibration choices are not persisted, the activation wizard re-runs every session, and no telemetry is logged. The most serious functional defects (P1) are fake controls on core accessibility flows: calibration testing is hardcoded to 'success', voice form submission announces success without ever submitting, and several advertised module commands (enroll/apply/filter) are inert no-ops. Secondary issues (P2) include scroll-drifting number badges, missing modal focus traps/Escape handling, and nested/overlapping aria-live regions; the whole feature is also single-language (hardcoded Uzbek strings + uz-UZ STT/TTS) on a four-locale platform (P3)."
+}

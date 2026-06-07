@@ -1,0 +1,168 @@
+{
+  "feature": "enterprise",
+  "routes": ["/dashboard/enterprise"],
+  "files": [
+    "apps/web/src/features/enterprise/EnterprisePage.tsx",
+    "apps/web/src/features/enterprise/EnterpriseLanding.tsx",
+    "apps/web/src/features/enterprise/EnterpriseDashboard.tsx",
+    "apps/web/src/features/enterprise/WhiteLabelConfig.tsx",
+    "apps/web/src/features/enterprise/ComplianceReporting.tsx",
+    "apps/web/src/features/enterprise/APIManagement.tsx"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "enterprise.tenants",
+    "enterprise.tenant_users",
+    "enterprise.api_keys",
+    "enterprise.webhooks",
+    "enterprise.compliance_reports"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/enterprise/EnterpriseDashboard.tsx",
+      "line": 7,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Primary dashboard KPI tiles (Users '2,450', Active modules '18', Uptime '99.8%', Tenant '3') are a hardcoded inline array rendered where live aggregate data should appear. The enterprise.tenants / enterprise.tenant_users tables exist but are never queried. This is the core dashboard surface of a P1 feature showing entirely fabricated numbers.",
+      "suggestedFix": "Derive counts from a real query (e.g. count of enterprise.tenants, enterprise.tenant_users for the current tenant scope). NOTE the canon schema bug: useSupabaseQuery silently ignores the schema option and only reaches public, so the enterprise.* schema cannot currently be read through these hooks — a backend/RPC or public-schema view is required first."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/EnterpriseDashboard.tsx",
+      "line": 13,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Tenant list (O'zbekiston Mehnat Vazirligi 850 users, Toshkent Davlat Universiteti 1200, UzAuto Motors 400) is a hardcoded inline array masquerading as a real tenant directory. Intended source enterprise.tenants / enterprise.tenant_users is never read.",
+      "suggestedFix": "Replace with useSupabaseQuery against a tenants source (subject to the schema-access bug above). Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/EnterpriseDashboard.tsx",
+      "line": 24,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Monthly revenue card ($12,500, 'MRR +15% growth') is a static hardcoded financial figure. Financial/billing data presented as real with no backing table.",
+      "suggestedFix": "Source from a real billing/revenue aggregate or remove until a backing data source exists; do not present fabricated financial metrics."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/EnterpriseDashboard.tsx",
+      "line": 3,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "No loading, error, or empty states anywhere in the dashboard — consistent with the fact that nothing is fetched. A real data wiring would need all three.",
+      "suggestedFix": "When wiring Supabase data, render skeletons on loading, an error message with retry on error, and an empty-state message when no tenants exist."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/WhiteLabelConfig.tsx",
+      "line": 26,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Primary 'Saqlash va deploy qilish' (Save and deploy) submit button has NO onClick handler and no form/mutation behind it. The branding inputs (platform name, domain, logo URL), color scheme, and module checkboxes mutate nothing and are never persisted. The entire White-label config screen is a non-functional form.",
+      "suggestedFix": "Wire a useSupabaseMutation (or backend RPC) to persist white-label config; control inputs as react-hook-form fields; add success/error toasts via sonner. Subject to the enterprise.* schema-access limitation noted above."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/WhiteLabelConfig.tsx",
+      "line": 8,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Branding fields use hardcoded defaultValue ('O'zbekiston Inklyuziv', 'inclusive.mehnat.uz', 'https://mehnat.uz/logo.svg') instead of loading the tenant's saved config; uncontrolled inputs with no state.",
+      "suggestedFix": "Load existing config from the backend and bind as controlled inputs; remove fabricated defaults."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/WhiteLabelConfig.tsx",
+      "line": 24,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Module-selection checkboxes are plain styled divs (not <input type=checkbox> / role=checkbox), have no checked state, no toggle handler, and are not keyboard-operable. They mutate nothing.",
+      "suggestedFix": "Use real checkbox inputs with state and labels, persisted via mutation."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/APIManagement.tsx",
+      "line": 7,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "API key list (Production/Staging/Development with masked keys and statuses) is a hardcoded inline array. The enterprise.api_keys table exists but is never queried; these are fabricated credentials shown as live keys.",
+      "suggestedFix": "Query enterprise.api_keys for the tenant (subject to schema-access bug); render real masked keys with created dates and status from DB."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/APIManagement.tsx",
+      "line": 15,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Yangi kalit yaratish' (Create new key) button has no onClick handler — a primary actionable control that does nothing. No key-generation mutation exists.",
+      "suggestedFix": "Wire to an insert mutation / backend RPC that generates and stores an API key in enterprise.api_keys, then refetch and surface the new key to the user once."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/APIManagement.tsx",
+      "line": 19,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Usage statistics (145K requests/day, 23ms avg response, 99.9% uptime) are hardcoded fabricated metrics.",
+      "suggestedFix": "Source from real telemetry (e.g. accessibility.usage_telemetry or an API-gateway metrics source) or remove until available."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/APIManagement.tsx",
+      "line": 26,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Webhook list (mehnat.uz/api/webhook, analytics.uzauto.uz/hook) is a hardcoded inline array; enterprise.webhooks table exists but is never read. No add/edit/delete controls exist either.",
+      "suggestedFix": "Query enterprise.webhooks and add CRUD controls backed by mutations (subject to schema-access bug)."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/ComplianceReporting.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Compliance score (92/100) and all category breakdowns (job-quota 3%, WCAG 2.2 AAA 88%, policy docs 95%, staff training 82%, physical accessibility 95%) are hardcoded fabricated compliance results. enterprise.compliance_reports table exists but is never queried. Presenting fabricated legal/regulatory compliance figures is materially misleading.",
+      "suggestedFix": "Query enterprise.compliance_reports for real scores (subject to schema-access bug); add loading/error/empty states; never display fabricated compliance scores."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/ComplianceReporting.tsx",
+      "line": 20,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Hisobotni yuklab olish (PDF)' (Download report PDF) button has no onClick handler — primary export control does nothing. No PDF generation/download is wired.",
+      "suggestedFix": "Wire to a real report-export action (backend-generated PDF or client export of fetched data); disable with a reason while no report exists."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/EnterpriseLanding.tsx",
+      "line": 22,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Pricing tier cards (Government 'Maxsus narxlash', Universities '$2,000/oy', Enterprise '$5,000/oy') are hardcoded marketing/pricing content with no source.",
+      "suggestedFix": "Acceptable as static marketing copy, but should be i18n-driven and ideally config-sourced; at minimum move strings into t()."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/EnterpriseLanding.tsx",
+      "line": 4,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "role=\"banner\" is applied to the hero div. There should be only one banner landmark per page; the app shell/header already provides the banner role, so this creates a duplicate/incorrect landmark.",
+      "suggestedFix": "Remove role=\"banner\" from the hero; use a plain section with an aria-labelledby pointing to the h1."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/EnterprisePage.tsx",
+      "line": 11,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Screen switching is implemented as local useState (landing/dashboard/whitelabel/compliance/api) rather than routes, and there is no focus management on screen change. Keyboard/screen-reader users get no focus move or announcement when navigating between sub-screens, and the views are not URL-addressable/back-button friendly.",
+      "suggestedFix": "Either use nested routes or, at minimum, move focus to the new screen's h1 (tabIndex=-1 + ref.focus()) and add an aria-live region announcing the screen change."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/EnterprisePage.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships hardcoded Uzbek (Latin) user-facing strings and never calls useTranslation/t(). Dedicated locale files exist and are unused: packages/i18n/src/locales/{en,ru,uz,uz-cyrl}/enterprise.json. Worst offenders: EnterpriseLanding.tsx:6-7 (hero title/subtitle), EnterpriseDashboard.tsx:5 (title) and tile/tenant labels, WhiteLabelConfig.tsx:5/26 (title, Save button), ComplianceReporting.tsx:5/8/20, APIManagement.tsx:5/15. Single-language UI shipped despite a 4-locale platform.",
+      "suggestedFix": "Import useTranslation in every component and replace literals with t('enterprise.*') keys; expand the enterprise.json locale files (currently only 4 keys) to cover all rendered strings across en/ru/uz/uz-cyrl."
+    },
+    {
+      "file": "apps/web/src/features/enterprise/APIManagement.tsx",
+      "line": 7,
+      "severity": "P3",
+      "category": "security",
+      "description": "API keys are displayed as masked client-side strings (imkon_ent_pk_live_****7h2k). Currently harmless because data is mock, but when wired, full secret values must never be returned to the client except once at generation time, and never logged.",
+      "suggestedFix": "Ensure the backend returns only masked key prefixes for listing; return the full secret exactly once on creation; never console.log key material."
+    }
+  ],
+  "summary": "The enterprise feature (single route /dashboard/enterprise) is a fully mocked UI shell: all five screens render hardcoded inline arrays and static figures with no Supabase queries, no mutations, and no loading/error/empty states, despite the existence of live enterprise.tenants, enterprise.tenant_users, enterprise.api_keys, enterprise.webhooks, and enterprise.compliance_reports tables. Three primary actionable controls are dead (White-label 'Save & deploy', API 'Create new key', Compliance 'Download PDF'), and fabricated compliance scores and financial/billing metrics are presented as real, which is materially misleading. A blocking architectural issue compounds this: the enterprise.* tables live outside the public schema, and the canon useSupabase hooks silently ignore the schema option, so even correct wiring through these hooks cannot reach the intended tables without a public-schema view or backend RPC. The whole feature also bypasses i18n, shipping hardcoded Uzbek strings while four unused enterprise.json locale files sit ready."
+}

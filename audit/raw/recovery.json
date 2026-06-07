@@ -1,0 +1,218 @@
+{
+  "feature": "recovery",
+  "routes": ["/dashboard/recovery"],
+  "files": [
+    "apps/web/src/features/recovery/RecoveryPage.tsx",
+    "apps/web/src/features/recovery/RecoveryWelcomeScreen.tsx",
+    "apps/web/src/features/recovery/RecoveryConsentScreen.tsx",
+    "apps/web/src/features/recovery/EmotionalReadinessCheck.tsx",
+    "apps/web/src/features/recovery/MedicalHistoryIntake.tsx",
+    "apps/web/src/features/recovery/RecoveryDocumentUpload.tsx",
+    "apps/web/src/features/recovery/AnalysisInitiationScreen.tsx",
+    "apps/web/src/features/recovery/AnalysisProcessingScreen.tsx",
+    "apps/web/src/features/recovery/AnalysisResultsScreen.tsx",
+    "apps/web/src/features/recovery/DoctorShareDialog.tsx",
+    "apps/web/src/features/recovery/ProgressTracker.tsx",
+    "apps/web/src/features/recovery/RecoveryLandingPage.tsx",
+    "apps/web/src/features/recovery/recoveryApi.ts",
+    "apps/web/src/features/recovery/index.ts"
+  ],
+  "dataLayer": "mixed",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "recovery.analyses",
+    "recovery.consent_records",
+    "recovery.crisis_detections",
+    "recovery.doctor_share_links",
+    "recovery.document_submissions",
+    "recovery.medical_histories",
+    "recovery.progress_entries"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/recovery/AnalysisResultsScreen.tsx",
+      "line": 112,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "SAFETY-CRITICAL: The medical analysis results screen renders a 100% hardcoded DEMO_ANALYSIS object (defined lines 39-85) instead of fetching real results via analysisId. A real patient (this is the live /dashboard/recovery route) is shown a fabricated diagnosis ('Bola falaji (Cerebral Palsy)', 'Mushak gipertoniyasi'), a fabricated 72% confidence score, fabricated treatment steps (Botox injections, physiotherapy schedules), specific named facilities ('Toshkent shahar reabilitatsiya markazi'), and warning signs — none derived from the user's actual data. recoveryApi.getAnalysisStatus() exists but is never called here. Presenting fabricated medical recommendations as a real AI assessment is a patient-safety and legal hazard.",
+      "suggestedFix": "Fetch the real analysis via api.getAnalysisStatus(analysisId) on mount; render loading/error/empty states; remove DEMO_ANALYSIS entirely from production. Block the screen if analysisId === 'demo' / no real record exists."
+    },
+    {
+      "file": "apps/web/src/features/recovery/recoveryApi.ts",
+      "line": 70,
+      "severity": "P0",
+      "category": "missing-backend",
+      "description": "The entire API layer calls Postgres RPCs that do not exist in the repo's migrations: get_recovery_status (l.72), save_medical_history (l.84), submit_recovery_document (l.121), start_recovery_analysis (l.136), get_analysis_status (l.154), create_doctor_share_link (l.169), revoke_share_link (l.182), get_share_links (l.191), save_progress_entry (l.206), get_progress_entries (l.219). None are defined in any supabase/migrations/*.sql. Every real DB write/read for this safety-critical recovery flow (consent records, medical history, document submissions, analysis, doctor share links) will throw at runtime. Combined with the simulated processing + demo results, no user data is actually persisted or analyzed end-to-end.",
+      "suggestedFix": "Implement the SECURITY DEFINER RPC functions against the recovery.* schema (analyses, consent_records, medical_histories, document_submissions, doctor_share_links, progress_entries) with proper RLS-respecting auth.uid() scoping, or refactor the API to call the live tables directly. Verify each RPC exists before shipping."
+    },
+    {
+      "file": "apps/web/src/features/recovery/recoveryApi.ts",
+      "line": 142,
+      "severity": "P0",
+      "category": "missing-backend",
+      "description": "SAFETY-CRITICAL: startAnalysis() invokes the Edge Function 'analyze-recovery', which does not exist (supabase/functions only contains ai-analyze-vitek, ai-employment-chat, payment-webhook, voice-intent-classify). The invocation is fire-and-forget with the error only logged to console (l.144-146), so the analysis silently never runs. The downstream processing screen then fakes completion and the results screen shows demo data — the user is led to believe an AI analyzed their medical records when nothing ran.",
+      "suggestedFix": "Deploy the analyze-recovery edge function (real model pipeline writing to recovery.analyses), surface invocation failures to the user via a toast/error state, and do not advance to processing if the analysis could not be started."
+    },
+    {
+      "file": "apps/web/src/features/recovery/AnalysisProcessingScreen.tsx",
+      "line": 44,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'AI processing' screen is a pure setTimeout-driven animation through hardcoded STAGES (lines 17-29) with fixed durations. It never polls recoveryApi.getAnalysisStatus(analysisId); it always 'completes' after ~19s and calls onComplete(analysisId || 'demo-analysis') (l.48) regardless of whether any real analysis ran or failed. The file header itself notes 'For now, simulates progression' and 'PRE-LAUNCH: Connect to real Edge Function'. On a safety-critical flow this fabricates a successful-analysis impression.",
+      "suggestedFix": "Replace the timer with a poll loop on api.getAnalysisStatus(analysisId); drive stage UI from the real status field; handle 'failed'/error_message and timeout states with a real error screen instead of always navigating to results."
+    },
+    {
+      "file": "apps/web/src/features/recovery/RecoveryDocumentUpload.tsx",
+      "line": 81,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The medical document uploader never uploads anything. Files are added to local state with status hardcoded to 'done' (l.81; comment 'In production, this would track real upload progress'), and handleContinue (l.114) merely passes the in-memory File[] up to RecoveryPage. recoveryApi.uploadMedicalDocument() (storage upload + submit_recovery_document RPC) is never called from this component, and RecoveryPage.handleDocsContinue only stores a count. No document is persisted to Supabase storage or registered in recovery.document_submissions, so the (also missing) analysis would run on zero documents.",
+      "suggestedFix": "Call api.uploadMedicalDocument(category, file) for each file with real status transitions (pending/uploading/done/error), aria-live progress, and per-file error handling; only allow continue once uploads actually succeed."
+    },
+    {
+      "file": "apps/web/src/features/recovery/MedicalHistoryIntake.tsx",
+      "line": 40,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Component is documented as an 'AI-powered conversational medical history collector' but contains no AI. Questions are a hardcoded Uzbek map TOPIC_QUESTIONS (lines 40-51), the assistant 'typing' is a fake setTimeout delay (l.93, 800+random ms), and 'AI acknowledgments' are random picks from a hardcoded ackPhrases array (l.150-156). There is no call to any LLM/edge function; the conversation is fully scripted. Misleads users into thinking responses are AI-driven on a medical-history flow.",
+      "suggestedFix": "Either relabel as a structured (non-AI) questionnaire, or wire the chat to a real edge-function/model. Move all question/ack strings into the i18n recovery namespace."
+    },
+    {
+      "file": "apps/web/src/features/recovery/RecoveryPage.tsx",
+      "line": 132,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Emotional readiness answers are not persisted: handleReadinessContinue computes avgScore and only console.log's it ('Readiness saved:', { consentId, avgScore, answers }) — there is no API call to save the readiness assessment despite the consentId being available. The readiness check is effectively a dead data-collection step, and it logs assessment data (a mental-health signal) to the browser console.",
+      "suggestedFix": "Add an api.saveReadinessAssessment RPC and call it here; remove the console.log of assessment data."
+    },
+    {
+      "file": "apps/web/src/features/recovery/AnalysisResultsScreen.tsx",
+      "line": 39,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Worst-offender hardcoded data: DEMO_ANALYSIS (lines 39-85) embeds an entire fabricated clinical assessment in Uzbek directly in the component — conditions, severities, recovery-potential percentages, a 4-step treatment plan, 4 specialist recommendations, 2 named government facilities, doctor questions, and warning signs. Intended source: recovery.analyses. Listed separately from the P0 because the static medical content itself (not just the wiring) is a maintainability/i18n/accuracy liability that must be deleted, not merely bypassed.",
+      "suggestedFix": "Delete DEMO_ANALYSIS; all clinical content must come from recovery.analyses produced by the model pipeline. Never ship static medical text."
+    },
+    {
+      "file": "apps/web/src/features/recovery/ProgressTracker.tsx",
+      "line": 24,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "PLAN_ITEMS is a hardcoded Uzbek array (lines 24-30) used as the weekly check-in plan items, with the comment 'in production: pull from analysis results'. These should be derived from the user's actual recovery.analyses.treatment_plan. The completed-item strings saved via saveProgressEntry are therefore generic placeholders, not the user's real plan.",
+      "suggestedFix": "Pass the real treatment_plan items from the fetched analysis into ProgressTracker and render those; move any default labels into i18n."
+    },
+    {
+      "file": "apps/web/src/features/recovery/RecoveryWelcomeScreen.tsx",
+      "line": 71,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "The 'Learn more' (cta_learn_more) button has no onClick handler — it renders as an actionable button but does nothing when clicked or activated by keyboard. Dead control on the first screen of the flow.",
+      "suggestedFix": "Wire it to an info modal/section or remove the button."
+    },
+    {
+      "file": "apps/web/src/features/recovery/RecoveryConsentScreen.tsx",
+      "line": 64,
+      "severity": "P2",
+      "category": "i18n",
+      "description": "Hardcoded Uzbek error string shipped in UI on the consent-save failure path: setError(\"Rozilikni saqlashda xatolik yuz berdi. Qayta urinib ko'ring.\"). All other errors use t(); this single-language literal bypasses the i18n namespace (en/ru/uz/uz-cyrl) on a legally-sensitive consent flow.",
+      "suggestedFix": "Replace with t('consent.save_error') and add the key to all four locale files."
+    },
+    {
+      "file": "apps/web/src/features/recovery/recoveryApi.ts",
+      "line": 115,
+      "severity": "P2",
+      "category": "security",
+      "description": "Medical documents are stored and registered using getPublicUrl() (l.115-117) from the 'medical-documents' bucket, persisting a public URL into the document record. If the bucket is public (or becomes public), highly sensitive PHI (medical scans, diagnoses) would be accessible to anyone with the URL, with no per-user authorization. The header comment claims a 'private Supabase storage bucket' but the code derives a public URL. The bucket is also not defined in repo migrations, so its access policy is unverifiable.",
+      "suggestedFix": "Use createSignedUrl() with a short TTL (or store only the storage path and resolve a signed URL on demand) and confirm the bucket is private with RLS-scoped access. Never persist a public URL for PHI."
+    },
+    {
+      "file": "apps/web/src/features/recovery/recoveryApi.ts",
+      "line": 102,
+      "severity": "P2",
+      "category": "security",
+      "description": "File 'hash' for dedupe/integrity is computed as `${file.name}-${file.size}-${Date.now()}` (l.102) — not a real content hash (comment: 'simplified; use crypto in production'). Date.now() makes it non-deterministic, defeating any dedupe/integrity purpose, and it provides no tamper detection for uploaded medical records.",
+      "suggestedFix": "Compute a SHA-256 of the file contents via crypto.subtle.digest and pass that as p_file_hash."
+    },
+    {
+      "file": "apps/web/src/features/recovery/RecoveryPage.tsx",
+      "line": 132,
+      "severity": "P2",
+      "category": "security",
+      "description": "PII/PHI leakage to browser console across the flow: RecoveryPage logs readiness assessment data (l.132). Combined with console.error logging of full Supabase errors (which can echo back submitted medical payloads) in RecoveryConsentScreen l.63, recoveryApi throughout, DoctorShareDialog l.33/64/83, and ProgressTracker l.53/85. Sensitive health/consent data and detailed backend error context are written to the client console in production.",
+      "suggestedFix": "Remove console logging of user health data; route errors through a logger that redacts payloads, and show user-facing error states instead."
+    },
+    {
+      "file": "apps/web/src/features/recovery/RecoveryConsentScreen.tsx",
+      "line": 70,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Decline of informed consent is a significant action with no confirmation: handleDecline (l.70) sets declined and auto-navigates away after a fixed 2s setTimeout (l.73). There is no way to cancel/undo, and the time-based redirect is non-deterministic for screen-reader users. Also the consent flow is the legal gate for a medical analysis — declining should be explicitly confirmable.",
+      "suggestedFix": "Replace the timed auto-redirect with an explicit 'Go back to dashboard' button (and optional 'Reconsider'), and announce the decline message via aria-live."
+    },
+    {
+      "file": "apps/web/src/features/recovery/RecoveryLandingPage.tsx",
+      "line": 123,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Custom clickable step rows use role='button' + tabIndex but only handle Enter in onKeyDown (l.123); Space does not activate them (native buttons activate on both Enter and Space). The three info 'recovery-card' divs (l.200-225) are given role='button'/tabIndex but have onClick only and NO onKeyDown handler at all, so they are completely inoperable by keyboard. WCAG 2.1.1 keyboard operability failure.",
+      "suggestedFix": "Use real <button> elements, or add onKeyDown handling for both 'Enter' and ' ' (Space, with preventDefault) to every element given role='button'."
+    },
+    {
+      "file": "apps/web/src/features/recovery/DoctorShareDialog.tsx",
+      "line": 93,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Modal dialog (role='dialog' aria-modal='true') has no focus management: focus is not moved into the dialog on open, focus is not trapped within it, and there is no Escape-to-close handler. Keyboard and screen-reader users can tab out to the background page behind the overlay. WCAG 2.4.3 / 2.1.2 (no keyboard trap mgmt) and dialog focus expectations are unmet.",
+      "suggestedFix": "On open, move focus to the close button/first field; trap Tab/Shift+Tab within the dialog; close on Escape; restore focus to the trigger on close (e.g. via a focus-trap utility or Radix Dialog)."
+    },
+    {
+      "file": "apps/web/src/features/recovery/DoctorShareDialog.tsx",
+      "line": 70,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "copyLink (l.70-76) calls navigator.clipboard.writeText with no catch — on failure (insecure context / permissions) the 'copied' confirmation never appears and no error is surfaced. Link generation (l.36-68) and revoke (l.78-85) likewise only console.error on failure with no user-facing error/toast, so a doctor-share link silently fails to generate. No confirmation prompt before revoking an active share link (destructive).",
+      "suggestedFix": "Add .catch to clipboard write with a fallback/error toast; surface create/revoke failures via toast (sonner); add a confirm step before revoke."
+    },
+    {
+      "file": "apps/web/src/features/recovery/AnalysisProcessingScreen.tsx",
+      "line": 64,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Processing screen has no error or timeout path. Because it ignores the real analysis status, it cannot represent a failed analysis (recovery.analyses.error_message) — it always shows progress then success. There is also no aria-live region announcing stage changes/completion to screen readers (the % and stage list update silently).",
+      "suggestedFix": "Add real status handling with an error state, and wrap the progress percentage/stage label in an aria-live='polite' region."
+    },
+    {
+      "file": "apps/web/src/features/recovery/MedicalHistoryIntake.tsx",
+      "line": 119,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Multiple hardcoded Uzbek user-facing strings outside i18n: all-topics-done message (l.119), ackPhrases array (l.150-156), and the final 'Tayyor tugmasini bosing' message (l.169). The recovery i18n namespace exists with full en/ru/uz/uz-cyrl coverage, so these literals ship untranslated for ru and uz-cyrl users.",
+      "suggestedFix": "Move all conversational strings into the recovery i18n namespace and resolve via t()."
+    },
+    {
+      "file": "apps/web/src/features/recovery/RecoveryLandingPage.tsx",
+      "line": 167,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Hardcoded Uzbek aria-label='Tugallangan' on the completed-step CheckCircle (l.167). Should be localized.",
+      "suggestedFix": "Replace with t('landing.status_step_done') (add key to all locales)."
+    },
+    {
+      "file": "apps/web/src/features/recovery/RecoveryConsentScreen.tsx",
+      "line": 144,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Loading affordances use hardcoded English 'Loading' in sr-only text (RecoveryConsentScreen l.144; AnalysisInitiationScreen l.139) and a literal '...' spinner placeholder in several buttons (DoctorShareDialog l.147, ProgressTracker l.171). Untranslated and non-descriptive busy state.",
+      "suggestedFix": "Use t('loading') for sr-only busy text and a consistent localized loading affordance."
+    },
+    {
+      "file": "apps/web/src/features/recovery/RecoveryDocumentUpload.tsx",
+      "line": 201,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Hardcoded English aria-label `Remove ${f.name}` on file-remove buttons (l.201) and 'Close' aria-label in DoctorShareDialog (l.96). Minor untranslated a11y labels.",
+      "suggestedFix": "Localize via t('documents.remove_file', { name }) and t('common.close')."
+    }
+  ],
+  "summary": "The recovery module is a polished, well-structured UI shell sitting on a backend that does not exist, with safety-critical fakery on a P1 medical flow. Every recoveryApi call targets Postgres RPCs and an 'analyze-recovery' edge function that are absent from the repo, so consent, medical history, document uploads, analysis, and doctor-share links never actually persist or run. The document uploader marks files 'done' without uploading, the processing screen is a pure timer animation, and the results screen renders a hardcoded fabricated clinical assessment (Cerebral Palsy diagnosis, Botox treatment plan, named facilities) to real patients — three P0-level patient-safety/integrity hazards. Secondary issues include PHI stored via public URLs, health/consent data logged to the browser console, a dead 'Learn more' button, modal focus-trap and keyboard-operability a11y failures, missing error/timeout states, and several untranslated Uzbek strings despite full i18n coverage existing."
+}

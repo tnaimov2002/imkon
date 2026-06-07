@@ -1,0 +1,214 @@
+{
+  "feature": "speakers-bureau",
+  "routes": ["/dashboard/speakers-bureau"],
+  "files": [
+    "apps/web/src/features/speakers-bureau/SpeakersBureauPage.tsx",
+    "apps/web/src/features/speakers-bureau/SpeakersLanding.tsx",
+    "apps/web/src/features/speakers-bureau/SpeakersDirectory.tsx",
+    "apps/web/src/features/speakers-bureau/SpeakerProfile.tsx",
+    "apps/web/src/features/speakers-bureau/SpeakerApply.tsx",
+    "apps/web/src/features/speakers-bureau/SpeakerBooking.tsx"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.events",
+    "public.event_registrations",
+    "public.user_profiles"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakersBureauPage.tsx",
+      "line": 11,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Entire feature has zero data layer. No imports of useSupabase hooks, '@/lib/supabase', useAuth, useTranslation, or sonner anywhere in the folder. Navigation is local useState screen switching only; nothing reads or writes the database. The Speakers Bureau is a fully static mock with no persistence. There is no canonical 'speakers'/'bookings'/'applications' table — this is a brand-new domain with no backing schema (closest existing tables are public.events / public.event_registrations / public.user_profiles, none of which are used).",
+      "suggestedFix": "Introduce real persistence. Speaker directory should load from a speakers source (new public table or repurpose public.user_profiles with a speaker flag); bookings and applications must persist via useSupabaseMutation. Wire useAuth so applications/bookings attach to the current user."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakersLanding.tsx",
+      "line": 16,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Hardcoded platform statistics ('45+' speakers, '120+' events, '15K+' listeners, '4.9' avg rating, '85%' speaker share) rendered as if real. These are static literals, not Supabase aggregates. Mirrors public.platform_statistics pattern used elsewhere in the codebase.",
+      "suggestedFix": "Replace inline stat array with values from public.platform_statistics (or computed aggregates). Add loading/empty states."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakersLanding.tsx",
+      "line": 24,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Featured speakers list is a hardcoded inline array of 4 fake speakers (Aziz Raximov, Nodira Usmonova, etc.). This is primary content of the landing screen presented as real directory data.",
+      "suggestedFix": "Load featured speakers from a real table via useSupabaseQuery; render loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakersLanding.tsx",
+      "line": 29,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Featured speaker cards have onClick={onOpenSpeaker} which always navigates to the SAME hardcoded profile (Aziz Raximov) regardless of which speaker is clicked. The control does not carry the speaker identity, so it does not actually open the clicked speaker.",
+      "suggestedFix": "Pass a speaker id to the navigation handler and load the corresponding profile. Currently the click target is misleading."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakersLanding.tsx",
+      "line": 43,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Category chips (Motivatsion, Accessibility, Biznes, etc.) are styled with cursor:'pointer' but are plain <span> elements with no onClick, no role, no keyboard handler. They look interactive (filter-by-category) but do nothing.",
+      "suggestedFix": "Either make them real filter controls (button, onClick wiring directory filter, keyboard operable) or remove the pointer affordance."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakersLanding.tsx",
+      "line": 29,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Speaker cards are clickable <div onClick> with no role='button', tabIndex, or onKeyDown. Not keyboard operable and not announced as interactive. Same pattern on category chips (line 44).",
+      "suggestedFix": "Convert to <button> or add role='button', tabIndex={0}, and Enter/Space key handling with an accessible name."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakersLanding.tsx",
+      "line": 5,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "role='banner' applied to a non-page-level decorative hero div nested inside the routed page content. Multiple banner landmarks / misuse of the banner role within DashboardLayout can confuse assistive tech.",
+      "suggestedFix": "Remove role='banner' from the hero or use a semantic <header> only if appropriate at this nesting level."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakersLanding.tsx",
+      "line": 7,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All user-facing copy is hardcoded Uzbek Latin strings with emojis, no useTranslation/t(). Single-language UI shipped despite en/ru/uz/uz-cyrl locale support in packages/i18n. Worst offenders across the whole feature; this file is representative (hero title/sub, button labels, section titles).",
+      "suggestedFix": "Move all literals to i18n keys via useTranslation; provide en/ru/uz/uz-cyrl translations."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakersDirectory.tsx",
+      "line": 13,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Speaker catalog is a hardcoded inline array of 6 fake speakers rendered as the directory's primary data. No Supabase query, no loading/error/empty states.",
+      "suggestedFix": "Load speakers from a real table via useSupabaseQuery with pagination; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakersDirectory.tsx",
+      "line": 8,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Search input has no value/onChange binding and no state; typing filters nothing. Category <select> (line 9) likewise has no value/onChange and does not filter the list. Both are dead controls that imply filtering/search functionality that does not exist.",
+      "suggestedFix": "Wire controlled state for query and category, filter results server-side via useSupabaseQuery filters or client-side, and debounce the search."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakersDirectory.tsx",
+      "line": 20,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Every speaker row uses onClick={onOpenSpeaker} which navigates to the same hardcoded Aziz Raximov profile regardless of which row is clicked — does not open the selected speaker.",
+      "suggestedFix": "Pass the selected speaker id through navigation and render that speaker's profile."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakersDirectory.tsx",
+      "line": 8,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Search input has placeholder but no associated <label> or aria-label. The category <select> has no accessible label either. Speaker rows are clickable <div> without role/tabIndex/keyboard handling (line 20).",
+      "suggestedFix": "Add aria-label/visually-hidden labels to the search input and select; make rows keyboard operable buttons."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakerProfile.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Entire profile (name, bio, fee, tabs for bio/topics/experience/media/reviews) is hardcoded for a single fictional speaker (Aziz Raximov). Reviews (line 61), experience (line 45), topics (line 35), and media (line 55) are all static fake arrays. No id prop is accepted, so this screen can only ever show one fake person.",
+      "suggestedFix": "Accept a speaker id and load profile + topics + experience + reviews from real tables; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakerProfile.tsx",
+      "line": 56,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Media tiles (TEDx video, podcast, book, interview) are styled with cursor:'pointer' but have no onClick, href, role, or keyboard handler. They imply playable/openable media but do nothing.",
+      "suggestedFix": "Wire each media item to its real URL (anchor or button with handler) or remove the interactive affordance."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakerProfile.tsx",
+      "line": 22,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Tab strip (bio/topics/experience/media/reviews) uses plain buttons without role='tablist'/role='tab'/aria-selected/aria-controls and panels lack role='tabpanel'. No arrow-key navigation between tabs. Active state is signaled by color/border only.",
+      "suggestedFix": "Implement proper ARIA tabs pattern with aria-selected, aria-controls, roving tabindex, and arrow-key navigation."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakerApply.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "5-step application wizard submits nothing. The final 'Arizani yuborish' button (line 47) only calls setStep(5) to show a fake success screen — there is no mutation, no validation, no useAuth, no file upload. No form library (react-hook-form/zod) despite codebase canon. All collected data (name, bio, topics, pricing, video) is discarded.",
+      "suggestedFix": "Use react-hook-form + zod for each step, persist the application via useSupabaseMutation, upload the video via useSupabaseStorage, attach the authenticated user, and only show success after a confirmed write. Show error state on failure."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakerApply.tsx",
+      "line": 43,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Video upload dropzone is a static styled <div> with no <input type='file'>, no onDrop, no onChange, and no upload handler. It claims 'MP4, MOV max 500MB' but cannot accept or store any file — yet the copy says the video is 'your main evaluation material'.",
+      "suggestedFix": "Add a real file input + useSupabaseStorage upload with progress, validation (type/size), and error handling."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakerApply.tsx",
+      "line": 15,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "No validation on any step. Step 1 eligibility checkboxes (line 19) are not enforced before advancing; all text/number inputs are uncontrolled with no required/error handling. Success screen (step 5) is shown unconditionally with no backend confirmation.",
+      "suggestedFix": "Gate step advancement on per-step validation; show field-level errors; only render success after a successful mutation."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakerApply.tsx",
+      "line": 34,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Step 3 pricing inputs use label text not programmatically associated with inputs (no htmlFor/id). Step 1 checkboxes (line 19) labels are not tied to inputs via htmlFor/id either. The video dropzone (line 43) is non-focusable and not keyboard reachable.",
+      "suggestedFix": "Associate every label with its control via htmlFor/id; make the upload control a real focusable input."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakerBooking.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "4-step booking wizard submits nothing. Final 'So'rov yuborish' button (line 57) only calls setStep(4) to show a fake confirmation. No mutation, no useAuth, no validation. All event details, topic, accessibility requirements, payment method, and budget are discarded.",
+      "suggestedFix": "Validate with react-hook-form + zod, persist the booking request via useSupabaseMutation attached to the authenticated user, and show success only after a confirmed write."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakerBooking.tsx",
+      "line": 46,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Step 3 price breakdown (15,000,000 UZS fee, 2,250,000 commission, 1,000,000 travel, 18,250,000 total, 9,125,000 prepayment) is fully hardcoded and unrelated to any speaker or the event/duration/budget the user entered in step 1. Presents a fabricated financial quote as if computed.",
+      "suggestedFix": "Compute the quote from the selected speaker's real fee and the entered event parameters; do not show static financial figures."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakerBooking.tsx",
+      "line": 25,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Format selector buttons (Shaxsan/Virtual/Gibrid, line 25) and payment method <select> (line 54) capture no state and feed no submission. The format buttons have no selected state, no onClick, and no keyboard semantics; the payment select has no value/onChange.",
+      "suggestedFix": "Make format a controlled single-select with visible selected state and keyboard support; bind the payment select to state and include it in the persisted booking."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakerBooking.tsx",
+      "line": 17,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Step 1 inputs (event name, org, datetime, duration, audience, budget) and step 2/3 controls use labels not associated via htmlFor/id. Accessibility-requirement checkboxes (line 38) are wrapped in labels (acceptable) but the topic/payment selects lack accessible names.",
+      "suggestedFix": "Associate all labels with controls via htmlFor/id and add aria-labels where a visible label is absent."
+    },
+    {
+      "file": "apps/web/src/features/speakers-bureau/SpeakerBooking.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All booking-flow copy is hardcoded Uzbek Latin (step labels, field labels, price breakdown, confirmation text). No useTranslation. Same pattern across SpeakerApply, SpeakerProfile, SpeakersDirectory — feature-wide i18n gap.",
+      "suggestedFix": "Externalize all strings to i18n keys with en/ru/uz/uz-cyrl translations."
+    }
+  ],
+  "summary": "The Speakers Bureau is a fully static prototype with no data layer: none of the 6 files import any Supabase hook, the supabase client, useAuth, useTranslation, or sonner, and there is no backing table in the canonical schema for speakers/bookings/applications. Every list (featured speakers, directory, profile, reviews, experience, media, platform stats) is a hardcoded inline mock, and the directory search/filter, category chips, media tiles, and format buttons are dead controls that mutate nothing. The two core flows — speaker application (with a non-functional video dropzone) and speaker booking (with a fabricated price quote) — collect data through multi-step wizards but submit nothing, showing fake success screens with no persistence, validation, or auth. Secondary issues span keyboard-inoperable clickable divs, an improper tabs pattern, unassociated form labels, misuse of role='banner', and a feature-wide single-language i18n gap."
+}

@@ -1,0 +1,74 @@
+{
+  "feature": "themes",
+  "routes": [
+    "/dashboard/theme-settings"
+  ],
+  "files": [
+    "apps/web/src/features/themes/ThemeSettingsPage.tsx",
+    "apps/web/src/features/themes/theme-settings.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "accessibility.user_preferences"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/hooks/useTheme.ts",
+      "line": 76,
+      "severity": "P2",
+      "category": "missing-backend",
+      "description": "Theme preferences persist ONLY to localStorage (saveConfig -> localStorage.setItem) and cross-tab BroadcastChannel. They are never written to Supabase. The codebase canon defines accessibility.user_preferences as the live table for per-user preferences, but useTheme/ThemeSettingsPage never call useSupabaseMutation/useUserData. Result: a logged-in user's theme choice is device-local and does not follow them across devices/sessions/reinstalls. This is also drift from the platform's stated Supabase-backed preference model. (Note: the supabase-js client can only reach the public schema and the 'schema' option is silently ignored, so any future wiring must use a public-schema table or an RPC, not the accessibility schema directly through these hooks.)",
+      "suggestedFix": "On auth, hydrate ThemeConfig from accessibility.user_preferences (via an RPC or a public-schema preferences row, given the public-schema-only constraint) and debounce-persist changes from setTheme/setAutoMode/updateConfig back to Supabase for authenticated users, keeping localStorage as the instant first-paint cache."
+    },
+    {
+      "file": "apps/web/src/features/themes/ThemeSettingsPage.tsx",
+      "line": 122,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The three auto-mode selector buttons (Manual / System / Time-based) are toggle controls whose selected state is conveyed only visually (Tailwind 'ring-2 ring-blue-400' + background color swap via config.autoMode === mode). They have no aria-pressed / aria-checked and are not in a radiogroup, so screen-reader users cannot perceive which mode is active. This is also color/visual-only state signaling. Note the ThemePreviewCard buttons (line 30-38) correctly set aria-pressed, making this an inconsistent omission.",
+      "suggestedFix": "Add aria-pressed={config.autoMode === mode} to each auto-mode button (or wrap the three in role=\"radiogroup\" with role=\"radio\" + aria-checked), mirroring the aria-pressed pattern already used by ThemePreviewCard."
+    },
+    {
+      "file": "apps/web/src/features/themes/ThemeSettingsPage.tsx",
+      "line": 73,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "No success/confirmation feedback (e.g. sonner toast or aria-live announcement) when a theme or auto-mode is changed. The only confirmation is the visual Check icon and the live restyle. For screen-reader and low-vision users a silent change provides weak confirmation that the action persisted, especially since persistence is local-only. There is also no aria-live region announcing the applied theme.",
+      "suggestedFix": "Emit a sonner toast (t('themes.applied', ...)) and/or render a visually-hidden aria-live=\"polite\" region announcing the newly applied theme name on setTheme/setAutoMode."
+    },
+    {
+      "file": "apps/web/src/features/themes/ThemeSettingsPage.tsx",
+      "line": 36,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Accessible name for each theme preview button is built as `${t(meta.nameKey)} theme` with the literal English word 'theme' concatenated, so the aria-label is partly untranslated for ru/uz/uz-cyrl users. The full set of themes.* keys exists in all four locales (common.json), so visible UI text is translated; only this aria-label suffix is hardcoded English.",
+      "suggestedFix": "Use an interpolated translation key, e.g. aria-label={t('themes.previewAria', { name: t(meta.nameKey) })} with a per-locale template."
+    },
+    {
+      "file": "apps/web/src/features/themes/ThemeSettingsPage.tsx",
+      "line": 83,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Pattern: every t() call passes a hardcoded Uzbek string as the default/fallback (e.g. t('themes.settings', 'Mavzu sozlamalari'), line 83; 'Platformaning ko'rinishini...' line 87; 'Standartga qaytarish' line 255; and ~20 more). All corresponding keys DO exist in en/ru/uz/uz-cyrl common.json so the fallbacks are effectively dead, but if any key is removed the UI silently degrades to Uzbek for all locales rather than English. Worst offenders: lines 83, 87, 94, 110, 118-120, 144, 152, 156, 163, 173, 179, 201, 232, 255.",
+      "suggestedFix": "Drop the inline Uzbek fallbacks (rely on the resolved keys) or standardize fallbacks to English to avoid wrong-language degradation if a key goes missing."
+    },
+    {
+      "file": "apps/web/src/features/themes/ThemeSettingsPage.tsx",
+      "line": 253,
+      "severity": "P3",
+      "category": "state-feedback",
+      "description": "Reset button immediately resets theme to 'light' and autoMode to 'off' with no confirmation and no undo/toast. Low-severity because the action is non-destructive and instantly reversible by re-selecting, but a user who customized a day/night schedule loses it silently with one click.",
+      "suggestedFix": "Add a lightweight confirm (or an undo toast via sonner) before clearing the user's theme configuration."
+    },
+    {
+      "file": "apps/web/src/features/themes/theme-settings.css",
+      "line": 18,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Theme preview cards animate transform: translateY(-2px) on :hover with no prefers-reduced-motion guard. Minor, but the project ships an accessibility platform; motion-sensitive users get unrequested movement on hover.",
+      "suggestedFix": "Wrap the transform/transition in @media (prefers-reduced-motion: no-preference) or disable transform under (prefers-reduced-motion: reduce)."
+    }
+  ],
+  "summary": "ThemeSettingsPage is a genuine, functional preference UI (theme gallery, auto-switching by system/time, day/night scheduling) backed by the useTheme hook. All controls are wired to real state mutations and the THEME_PREVIEWS data is legitimate static design tokens, not mock records that should come from Supabase — so there are no fake/dead controls (no P0/P1). The main gap is persistence: theme config is saved only to localStorage + BroadcastChannel and never to Supabase, despite accessibility.user_preferences being the canonical preference table, so choices do not sync across devices for authenticated users. Remaining issues are secondary a11y (auto-mode toggles lack aria-pressed and rely on color-only state, no aria-live/toast confirmation, unguarded hover motion) and i18n polish (English aria-label suffix and pervasive hardcoded Uzbek t() fallbacks)."
+}

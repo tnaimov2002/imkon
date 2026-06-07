@@ -1,0 +1,226 @@
+{
+  "feature": "oila",
+  "routes": ["/dashboard/oila"],
+  "files": [
+    "apps/web/src/features/oila/OilaPage.tsx",
+    "apps/web/src/features/oila/OilaHub.tsx",
+    "apps/web/src/features/oila/FamilyMembers.tsx",
+    "apps/web/src/features/oila/FamilyCalendar.tsx",
+    "apps/web/src/features/oila/FamilyResources.tsx",
+    "apps/web/src/features/oila/FamilyChat.tsx",
+    "apps/web/src/features/oila/oila.css"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.family_members",
+    "public.family_goals",
+    "public.children_profiles",
+    "public.emergency_contacts",
+    "documents.user_forms",
+    "documents.user_profile_data"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/oila/FamilyMembers.tsx",
+      "line": 41,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Entire family-members list is a hardcoded DEMO_MEMBERS array held in useState. Adding/removing members only mutates local state and is lost on navigation/refresh. This is the primary flow of a core feature with no Supabase persistence. A real table (public.family_members) exists in the live DB but is never used.",
+      "suggestedFix": "Replace DEMO_MEMBERS/useState with useUserData('family_members') for reads and useSupabaseMutation('family_members') for create/delete, scoped to useAuth() user. Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyMembers.tsx",
+      "line": 65,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "handleAddMember writes only to local React state (setMembers); no mutation persists the member. The 'A'zo qo'shish' submit button therefore mutates nothing durable.",
+      "suggestedFix": "Wire handleAddMember to useSupabaseMutation('family_members').insert(...) and refetch; surface success/error via sonner toast."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyMembers.tsx",
+      "line": 89,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "removeMember deletes a family member immediately on the X button click with no confirmation dialog. Destructive action without confirmation; also no backend delete.",
+      "suggestedFix": "Add a confirmation step (modal or undo toast) before removal, and back it with a real delete mutation."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyMembers.tsx",
+      "line": 83,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Invite link is a hardcoded fake URL 'https://imkon.uz/oila/invite/ABC123'. The same literal appears at line 239. No real invite token is generated or persisted, so the 'Taklif qilish' flow does nothing functional.",
+      "suggestedFix": "Generate a real invite token server-side (persist to an invites table / RPC) and render it; copy the actual generated URL."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyMembers.tsx",
+      "line": 161,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Add-member modal: role='dialog' lacks aria-modal='true' and aria-labelledby; there is no focus trap, no Escape-to-close handler, and no focus restoration to the trigger on close. Keyboard/screen-reader users can tab out of the dialog into the background page. Same pattern in the Invite modal (line 226).",
+      "suggestedFix": "Add aria-modal='true', wire aria-labelledby to the <h2> id, trap focus within the dialog, handle Escape to close, and restore focus to the invoking button. Consider a headless dialog primitive (Radix/React-Aria)."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyMembers.tsx",
+      "line": 160,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Modal backdrop is a <div> with onClick to close but no keyboard equivalent and no role; the close-on-overlay interaction is mouse-only.",
+      "suggestedFix": "Provide a keyboard-accessible close (Escape) and ensure the backdrop is not the only dismissal affordance; mark it aria-hidden and rely on the close button + Escape."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyMembers.tsx",
+      "line": 54,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation() is imported and t is destructured but never used; every user-facing string ('Oila a'zolari', 'A'zo qo'shish', role labels, placeholders, etc.) is a hardcoded Uzbek-Latin literal. The platform ships en/ru/uz/uz-cyrl locales which this screen cannot honor.",
+      "suggestedFix": "Move all visible strings into i18n keys and render via t(); remove the unused t binding or actually use it."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyCalendar.tsx",
+      "line": 30,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Calendar events are a hardcoded DEMO_EVENTS array in useState. Added events live only in local state and are lost on navigation/refresh. No backing table exists for family calendar events in the live DB, so this primary flow has no persistence path at all.",
+      "suggestedFix": "Define/confirm a calendar events table (e.g. public.family_goals or a new events table) and wire reads/writes via useUserData/useSupabaseMutation; otherwise label as preview. Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyCalendar.tsx",
+      "line": 118,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "handleAddEvent only appends to local state; the 'Saqlash' (Save) button persists nothing. Reminders flag is set but no reminder is ever scheduled.",
+      "suggestedFix": "Persist new events via a mutation and integrate reminders with notifications.queue or a scheduler; show success/error feedback."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyCalendar.tsx",
+      "line": 276,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Add-event modal has role='dialog' but no aria-modal, no aria-label/labelledby, no focus trap, no Escape handler, and no focus restoration. Backdrop close is mouse-only (div onClick).",
+      "suggestedFix": "Apply the same accessible-dialog fixes as the members modal (aria-modal, labelledby, focus trap, Escape, focus restore)."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyCalendar.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All user-facing strings are hardcoded Uzbek-Latin literals (month names, day names, event-type labels, headings, placeholders). No useTranslation usage; multi-locale support is bypassed.",
+      "suggestedFix": "Externalize strings to i18n; use locale-aware month/day formatting (Intl.DateTimeFormat) instead of hardcoded MONTHS/DAYS arrays."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyResources.tsx",
+      "line": 29,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Resources/documents are a hardcoded DEMO_RESOURCES array; useState has no setter wired to any source (read-only mock). Real document tables exist (documents.user_forms, documents.user_profile_data) and Supabase storage hooks are available but unused.",
+      "suggestedFix": "Fetch shared family documents from a real table via useUserData and back uploads with useSupabaseStorage; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyResources.tsx",
+      "line": 109,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Hujjat yuklash' (Upload document) button has no onClick handler at all — it is a dead primary action on a core flow.",
+      "suggestedFix": "Wire to a file picker + useSupabaseStorage('...').upload, then insert a metadata row; provide progress/error feedback."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyResources.tsx",
+      "line": 185,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Per-row Download button (line 185) and Open/ExternalLink button (line 188) have no onClick handlers — both actionable controls do nothing.",
+      "suggestedFix": "Wire Download to a signed storage URL download and Open to view the document; disable when no file is attached."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyResources.tsx",
+      "line": 149,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Category filter chips and the 'Barchasi' chip are toggle controls but expose no aria-pressed state; selection is conveyed by color/border only (color-only signaling).",
+      "suggestedFix": "Add aria-pressed reflecting active state and a non-color affordance (icon/checkmark or visible bold/underline)."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyResources.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "No useTranslation; all labels, category names, placeholder and empty-state text are hardcoded Uzbek-Latin literals.",
+      "suggestedFix": "Externalize all visible strings to i18n keys."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyChat.tsx",
+      "line": 21,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Chat thread is a hardcoded DEMO_MESSAGES array in useState. Sent messages append to local state only — no persistence, no realtime, no other participant ever receives them. The 'online' status and member count (line 140) are fabricated. No family-chat table exists in the live DB.",
+      "suggestedFix": "Back chat with a real table + Supabase Realtime subscription (or reuse ai_memory.messages pattern), persist sends via mutation, and derive member/online counts from real presence."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyChat.tsx",
+      "line": 95,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "handleSend only mutates local state; the Send button delivers nothing to any backend or other user. Message read receipts (Check/CheckCheck at lines 171-173) are driven by a static mock 'read' flag.",
+      "suggestedFix": "Persist sends via mutation/insert and update read state via realtime; show optimistic-with-rollback on failure."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyChat.tsx",
+      "line": 185,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Attach-image button (line 185) and attach-file button (line 188) have no onClick handlers — dead actionable controls in the message composer.",
+      "suggestedFix": "Wire to a file/image picker + useSupabaseStorage upload and send as image/file message type; or remove until implemented."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyChat.tsx",
+      "line": 92,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }) runs on every message change with no prefers-reduced-motion guard. oila.css contains no @media (prefers-reduced-motion) rules anywhere, so motion-sensitive users get forced smooth scrolling.",
+      "suggestedFix": "Detect prefers-reduced-motion (matchMedia or useReducedMotion hook) and use behavior: 'auto' when set; add a global reduced-motion CSS block."
+    },
+    {
+      "file": "apps/web/src/features/oila/FamilyChat.tsx",
+      "line": 140,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Hardcoded Uzbek-Latin strings throughout ('Oila chati', '2 a'zo • 1 onlayn', 'Xabar yozing...', 'Bugun'/'Kecha' date labels). No useTranslation. Date/time formatting is hardwired to 'uz-UZ' locale ignoring the user's selected language.",
+      "suggestedFix": "Externalize strings to i18n and pass the active locale to toLocaleTimeString/toLocaleDateString."
+    },
+    {
+      "file": "apps/web/src/features/oila/OilaHub.tsx",
+      "line": 14,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "HERO_STATS are hardcoded marketing counters ('2,450+' families, '12,800+' meetings, '5,300+' documents) presented as live platform metrics. public.platform_statistics exists for real figures.",
+      "suggestedFix": "Fetch real aggregates from public.platform_statistics (or remove the fabricated stats); never render invented metrics as factual."
+    },
+    {
+      "file": "apps/web/src/features/oila/OilaHub.tsx",
+      "line": 68,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Feature card counts are hardcoded placeholders: '0 a'zo' (line 68), '0 voqea' (line 87), '0 resurs' (line 105), 'Yangi xabarlar' (line 125). These never reflect actual counts.",
+      "suggestedFix": "Derive counts from real queries (family_members, events, resources, unread messages) once those are wired."
+    },
+    {
+      "file": "apps/web/src/features/oila/OilaHub.tsx",
+      "line": 21,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation() imported and t destructured but never used; the hero title/subtitle, card titles/descriptions, stat labels, and trust banner are all hardcoded Uzbek-Latin literals.",
+      "suggestedFix": "Render all visible strings via t() with locale keys; remove the unused t binding otherwise."
+    },
+    {
+      "file": "apps/web/src/features/oila/OilaHub.tsx",
+      "line": 137,
+      "severity": "P3",
+      "category": "other",
+      "description": "Trust banner claims 'Barcha oilaviy ma'lumotlar shifrlangan va faqat ruxsat berilgan a'zolarga ko'rinadi' (all family data is encrypted and visible only to authorized members). Since the feature has no backend, auth, or RLS at all, this security/privacy assurance is currently false and misleading to users.",
+      "suggestedFix": "Do not make encryption/access-control claims until real auth + RLS-scoped persistence is implemented; gate the copy on actual guarantees."
+    }
+  ],
+  "summary": "The IMKON Oila (Family Hub) feature is a fully mocked UI prototype: all five screens (members, calendar, resources, chat) render hardcoded DEMO_* arrays held in local useState with zero Supabase, useAuth, or persistence. Adds/removes/messages are lost on navigation, and several primary actions (document upload, per-row download/open, chat image/file attach) are completely dead controls with no handlers; the invite link and hero stat counters are fabricated literals. Because there is no backend or RLS, the hub's 'data is encrypted and access-controlled' trust claim is currently false. Accessibility gaps are concrete (modals lack focus trap/Escape/aria-modal, smooth auto-scroll ignores prefers-reduced-motion which is absent from the entire CSS, filter chips signal state by color only), and i18n is broken throughout — useTranslation is imported but unused and 100% of strings are hardcoded Uzbek-Latin, defeating the en/ru/uz-cyrl locale support."
+}

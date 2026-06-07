@@ -1,0 +1,148 @@
+{
+  "feature": "oral-history",
+  "routes": ["/dashboard/oral-history"],
+  "files": [
+    "apps/web/src/features/oral-history/OralHistoryPage.tsx"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "culture.virtual_tours",
+    "culture.events",
+    "social_support.volunteers",
+    "social_support.volunteer_matches",
+    "public.podcast_episodes",
+    "accessibility.user_preferences"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 17,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "STORYTELLERS is a hardcoded inline array of 4 fake elder profiles (names, birth years, regions, languages, disabilities, recording counts, quotes). This is the primary dataset of the page and is rendered directly via STORYTELLERS.map at line 251. No Supabase fetch anywhere in the file. There is no live table for oral-history storytellers; intended backing would be a culture/oral-history table that does not exist in the schema.",
+      "suggestedFix": "Replace with useSupabaseQuery against a real storytellers table (none currently exists). Either create the backing schema and wire useSupabaseQuery with loading/error/empty states, or remove the page until a backend exists. Do not ship fabricated personal histories of named disabled elders as if real."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 53,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "FEATURED_RECORDINGS is a hardcoded inline array of 5 fake audio recordings with fabricated titles, excerpts, durations and play counts (plays: 1234, 890, 2100, etc.). Rendered directly via FEATURED_RECORDINGS.map at line 268. No audio URLs, no storage bucket reference, no Supabase query. Core content of the page is entirely fabricated.",
+      "suggestedFix": "Fetch from a real recordings table and load audio via useSupabaseStorage(bucket). Add loading/error/empty states. No such table exists today (closest public.podcast_episodes is unrelated), so backend must be built first."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 62,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "QUESTION_CATEGORIES is a hardcoded array of 9 categories with fabricated counts (count: 25, 30, 20...). The header at line 280 advertises 'AI yordamida yaratilgan suhbat savollari — 185+ ta' (185+ AI-generated questions) but no questions, no AI call, and no data source exist. Static counters presented as real metrics.",
+      "suggestedFix": "Back categories and their counts with a real query, or remove the '185+' claim. Do not present static fabricated counters as live data."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 230,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Impact Stats row renders fabricated/derived metrics: '26+ soat' (26+ hours audio archive) and '12' viloyat are hardcoded literals, while Hikoyachilar/Yozuvlar are derived from the mock arrays (STORYTELLERS.length, FEATURED_RECORDINGS.length). These are presented as platform impact statistics but are fake.",
+      "suggestedFix": "Compute stats from real aggregate queries (count of storytellers, sum of recording minutes, distinct regions). Until backed by data, remove the hardcoded '26+ soat' and '12' values."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 93,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Tinglash' (Listen) button on every StorytellerCard has no onClick handler. It is the primary action of the card (play this storyteller's recordings) and does nothing when clicked.",
+      "suggestedFix": "Wire onClick to open/play the storyteller's recordings, or navigate to a detail route. Add a real handler with feedback states."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 104,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Play button on RecordingCard (the core audio-playback control of an oral-history archive) has no onClick handler and no audio element. Clicking the play icon does nothing; there is no audio player state anywhere in the file. The Pause/Volume2/SkipForward icons are imported but never used as functional controls.",
+      "suggestedFix": "Implement an actual audio player (HTMLAudioElement or a player component) wired to a real recording URL from storage, with play/pause state and aria-live status. The icon button must have an accessible name."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 118,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Bookmark and Share2 icon buttons on RecordingCard (lines 118-119) have no onClick handlers and no accessible labels. They mutate nothing and provide no feedback.",
+      "suggestedFix": "Add real bookmark (mutation to a saved-items table) and share (Web Share API or copy-link) handlers, plus aria-label on each icon-only button."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 127,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "RecordSection uses useState(0) for 'step' but step is never advanced — setStep is never called. The multi-step recording wizard (Tayyorgarlik/Sozlash/Suhbat/Tekshirish/Saqlash) is a static visual; the progress indicator is permanently at step 0.",
+      "suggestedFix": "Either implement the recording flow with working step transitions and a backend save, or remove the dead useState and stepper. The 4 method buttons (lines 156-162) and the 'Yozishni boshlash' button (line 165) must also be wired."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 156,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The four recording-method option buttons in RecordSection ('O'zingiz yozing', 'Ko'ngillichi yordamida', 'Oila bilan birga', 'Telefon orqali') have no onClick handlers. They are styled as selectable buttons but do nothing.",
+      "suggestedFix": "Wire each option to set the recording method and advance the wizard, or convert to a radio group with real selection state."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 165,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Yozishni boshlash' (Start recording) button — the primary CTA of the entire Record-Your-Story flow — has no onClick handler. No MediaRecorder, no upload, no mutation. The core write path of the feature is non-functional.",
+      "suggestedFix": "Implement audio capture (MediaRecorder), upload via useSupabaseStorage, and persist a recording row via useSupabaseMutation, with consent capture, loading/error/success states."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 199,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Ko'ngilli bo'lish' (Become a volunteer) button in VolunteerSection has no onClick handler. The volunteer counts (volunteers: 23/12/8 at lines 187-189) are hardcoded fake numbers. The whole volunteer enrollment flow does nothing.",
+      "suggestedFix": "Wire the button to a volunteer-signup mutation (social_support.volunteers exists in schema) and source the per-role counts from a real aggregate query."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 224,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero CTA buttons 'Tinglash' (Listen) and 'Hikoya qoldirish' (Leave a story) at lines 224-225 have no onClick handlers. The two top-level entry points of the page are inert.",
+      "suggestedFix": "Wire 'Tinglash' to scroll/navigate to recordings and 'Hikoya qoldirish' to the record flow, or make them real navigations."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 208,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "browseFilter state (useState('all')) is declared in OralHistoryPage but never read or updated — there is no filter UI bound to it and no setBrowseFilter call. Dead state. Search and Filter icons are imported (line 4) but no search/filter controls are rendered at all despite 'Aqlli qidiruv' being advertised at line 320.",
+      "suggestedFix": "Remove the dead browseFilter state, or implement the advertised search/filter UI and bind it to a real filtered query."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 104,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Icon-only buttons throughout the page lack accessible names: the Play button (line 104), Bookmark/Share2 buttons (lines 118-119) contain only an SVG icon with no aria-label or visible text, so screen readers announce them as unlabeled 'button'. Fails WCAG 2.2 (Name, Role, Value / 4.1.2). The AAA bar required for this platform makes this a concrete violation.",
+      "suggestedFix": "Add aria-label (e.g. aria-label='Yozuvni tinglash', 'Saqlash', 'Ulashish') to every icon-only button."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 1,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "No loading, error, or empty states anywhere in the feature because there is no async data fetching at all. Should the page ever be wired to Supabase, none of the required states exist. As shipped, the page is also non-interactive so there is no success/error feedback on any action.",
+      "suggestedFix": "When migrating to real data, add loading skeletons, error fallback with retry, and empty states for storytellers/recordings. Add toast feedback (sonner) for record/volunteer/bookmark/share actions."
+    },
+    {
+      "file": "apps/web/src/features/oral-history/OralHistoryPage.tsx",
+      "line": 207,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation() is imported and t is destructured (line 207) but t() is never called — every single user-facing string is a hardcoded Uzbek literal (hero title 'AI Og'zaki Tarix Loyihasi' line 218, all section headings, button labels 'Tinglash'/'Yozishni boshlash'/'Ko'ngilli bo'lish', all card copy, stat labels, the ethics notice at lines 340-341). The codebase supports en/ru/uz/uz-cyrl but this page ships single-language only. Worst offenders: the entire RecordSection (lines 134-165), VolunteerSection (lines 179-199), AI Features (lines 317-320), and Ethics Notice (lines 340-341).",
+      "suggestedFix": "Move all user-facing strings into the i18n locale files and render via t(). Remove the unused t binding if not used. This is a systemic pattern across the whole file, not isolated literals."
+    }
+  ],
+  "summary": "The oral-history feature is a single presentational file (OralHistoryPage.tsx, ~349 lines) that is 100% mock: all primary content (STORYTELLERS, FEATURED_RECORDINGS, QUESTION_CATEGORIES) is hardcoded inline arrays and impact stats are fabricated/derived constants — there is zero Supabase integration and no backing table exists in the live schema. Every actionable control is fake: hero CTAs, the audio Play/Bookmark/Share buttons, the entire record-your-story wizard (its step state is never advanced and the 'Yozishni boshlash' primary CTA has no handler), and the volunteer signup button all have no onClick. Dead state (browseFilter, RecordSection step) and unused imports/bindings (Search/Filter icons, t from useTranslation) confirm the surface was never wired. Secondary issues: icon-only buttons lack accessible names (WCAG 4.1.2), there are no loading/error/empty states, and the page ships entirely in hardcoded Uzbek despite 4-locale i18n support. No P0/security issues (no real data, no auth-gated mutations, no PII leaks to console), but the feature is effectively a non-functional mockup."
+}

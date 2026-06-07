@@ -1,0 +1,125 @@
+{
+  "feature": "gov-statistics",
+  "routes": [
+    "/dashboard/gov-statistics"
+  ],
+  "files": [
+    "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.platform_statistics",
+    "identity.disability_profiles",
+    "identity.users",
+    "accessibility.user_preferences",
+    "content.press_releases"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 16,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "OVERVIEW_METRICS is a hardcoded inline array of fabricated platform-wide counters (24,567 registered users, 18,234 active users, +12.3% trend, '14/14 regions', etc.). This is the primary data of a government statistics dashboard and is entirely fake. No Supabase query is issued. The canon table public.platform_statistics exists and is already queried elsewhere (DashboardOverview.tsx line 144 selects metric_name, metric_value, region) — this page should read from it but does not.",
+      "suggestedFix": "Replace the constant with a useSupabaseQuery('platform_statistics', { ... }) or direct supabase.from('platform_statistics').select('metric_name, metric_value, region') call, mapping live rows to the metric cards. Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 26,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "DISABILITY_TYPES is a hardcoded inline array of fake disability-category distribution (counts and percentages). On a gov statistics page this is core data that must be derived from real user records. Intended source is identity.disability_profiles (aggregated by category). NOTE: identity is a non-public schema, so the supabase-js client cannot reach it directly (known platform bug) — a public view/RPC or platform_statistics rows would be required to surface this data.",
+      "suggestedFix": "Aggregate real disability category counts via a server-side RPC or a public.* view (or pre-aggregated rows in platform_statistics), since identity.disability_profiles is unreachable through the public-schema-only client. Render computed totals/percentages from live data with loading/empty states."
+    },
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 36,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "REGIONAL_DATA is a hardcoded inline array of 14 fabricated regional breakdowns (users/employed/education/health per viloyat). This is core dashboard data presented as authoritative government statistics but is entirely invented. platform_statistics has a 'region' column (see DashboardOverview.tsx line 146 filtering region) intended for exactly this regional breakdown.",
+      "suggestedFix": "Query platform_statistics grouped by region (or a regional-stats RPC) and build the table from live rows. Add loading/error/empty states and a colSpan empty-row fallback."
+    },
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 54,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "REPORTS is a hardcoded inline array of fake report records (titles, periods, published/draft status). The reports list is rendered as a real document repository but is static. No table is queried; nearest canon source is content.press_releases or a documents.* table.",
+      "suggestedFix": "Load report metadata from a real table (e.g. content.press_releases or documents.templates/user_forms) and render dynamically with loading/empty states."
+    },
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 276,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Report 'Download' button has NO onClick handler — it renders a download icon but does nothing when clicked. This is a dead actionable control on the primary report list; users will expect it to export/download a report.",
+      "suggestedFix": "Wire onClick to a real download/export handler (fetch the report file from storage via useSupabaseStorage or generate it), with success/error toast feedback. If not yet implementable, disable the button with an explanatory tooltip rather than shipping a no-op."
+    },
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 86,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Consent / statistical-participation selector (UserOptInSection) updates only local useState (setConsentLevel) and never persists the user's consent choice. This is a privacy/consent control whose selection is silently discarded on navigation — the user believes they have set a data-sharing preference but nothing is saved. Canon home is accessibility.user_preferences (or identity disability profile consent field).",
+      "suggestedFix": "Persist the selected consent level via useSupabaseMutation/useUserData to accessibility.user_preferences (upsert), load the existing value on mount, and show success/error toasts. Treat consent persistence as a confirmed, durable write."
+    },
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 84,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Consent options are rendered as a list of <button> elements acting as a single-select group, but there is no radiogroup/radio semantics and no aria-checked / aria-pressed state. Screen reader users cannot perceive which option is selected nor that the options are mutually exclusive (selection is communicated only visually via ring + checkmark icon — color/icon-only signaling).",
+      "suggestedFix": "Use role=\"radiogroup\" on the container and role=\"radio\" with aria-checked on each option (or native radio inputs), and add an accessible group label. Ensure the selected state is announced, not just shown via ring/checkmark."
+    },
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 138,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Metric trend direction is conveyed by color + a directional arrow icon only (emerald for up, red for down) with no text alternative for the direction. The arrow icons (ArrowUpRight/ArrowDownRight/Minus) have no aria-label, so the +/- semantics rely on color perception. Borderline color-only signaling on key statistics.",
+      "suggestedFix": "Add an aria-label or visually-hidden text to each trend indicator (e.g. 'increased', 'decreased', 'no change') so direction is not color/icon-only."
+    },
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 206,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Regional statistics <table> has no <caption> and column <th> elements lack scope=\"col\" (and the row-header viloyat cells are <td> not <th scope=\"row\">). Screen reader table navigation/association is degraded for a data-dense table that is the core artifact of the page.",
+      "suggestedFix": "Add a <caption> (visually hidden if desired), scope=\"col\" on header cells, and make the region cell <th scope=\"row\">."
+    },
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 176,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Disability-distribution progress bars are decorative divs with no role=\"progressbar\"/aria-valuenow or text equivalent; the percentage is shown in an adjacent span but the bar itself is not associated. The animated width transition has no prefers-reduced-motion guard (also applies to other 'transition-all' usages on lines 87, 139, 176).",
+      "suggestedFix": "Give each bar role=\"progressbar\" with aria-valuenow/min/max and an accessible label, and gate width/transition animation behind a prefers-reduced-motion: reduce media query."
+    },
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 337,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation() is imported and `t` is destructured (line 338) but NEVER used. Every user-facing string on the page is a hardcoded Uzbek (Latin) literal: page title 'Davlat statistikasi' (344), subtitle (349), section headings ('Umumiy ko'rsatkichlar', 'Nogironlik toifalari', 'Mintaqaviy statistika', 'Hisobotlar', 'Siyosat ta'siri', 'Statistik ishtirok'), all table headers (209-213), all consent option labels/descriptions (79-82), all policy/report status labels, badges, and the transparency paragraph (394). Single-language UI shipped despite en/ru/uz/uz-cyrl locales existing in packages/i18n. The govStatistics module label exists in DashboardLayout.tsx (modules.govStatistics) but the page body is untranslated.",
+      "suggestedFix": "Move all literals into i18n resource keys (en/ru/uz/uz-cyrl) and render via t(); also localize the data-derived labels (region names, disability categories) where they are display strings. Remove the unused `t` binding or actually use it."
+    },
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 341,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Because the entire page is static constants, there are NO loading, error, or empty states anywhere. Once any of the five mock datasets is wired to Supabase (as it must be), the page has no skeleton/spinner, no error fallback, and no empty-state handling — the user would see a blank or broken UI on slow networks or query failure.",
+      "suggestedFix": "Introduce loading skeletons, an error banner with retry, and per-section empty states when migrating each dataset to live Supabase queries."
+    },
+    {
+      "file": "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+      "line": 17,
+      "severity": "P3",
+      "category": "other",
+      "description": "Dynamic Tailwind color class interpolation `text-${m.color}-500` (line 135) will be purged by Tailwind's JIT (classes are not statically discoverable); the code already works around this with an inline style ternary on the same line, leaving the className fragment dead/non-functional. Minor maintenance smell that suggests copy-paste construction of the mock dashboard.",
+      "suggestedFix": "Drop the non-working `text-${m.color}-500` className and keep only the explicit color mapping, or use a static class lookup map so colors are tree-shake-safe."
+    }
+  ],
+  "summary": "GovStatisticsPage is a fully static mock: all five datasets (overview metrics, disability distribution, regional breakdown, reports, policy impact) are hardcoded inline arrays presented as authoritative government statistics, with zero Supabase queries despite the canon table public.platform_statistics (with metric_name/metric_value/region columns) already being used elsewhere. The page has two real broken/missing-backend controls — a no-op report Download button (line 276) and a consent/participation selector that only mutates local state and never persists (line 86) — the latter being a privacy concern since users believe their data-sharing preference is saved. The entire UI is hardcoded single-language Uzbek even though useTranslation is imported but unused and en/ru/uz/uz-cyrl locales exist. Multiple concrete a11y gaps (non-semantic radiogroup, color/icon-only trend signaling, table missing caption/scope, unlabeled progress bars, no prefers-reduced-motion), and no loading/error/empty states exist anywhere. Severity capped at P1 (page is P2/P3 tier, non-safety-critical)."
+}

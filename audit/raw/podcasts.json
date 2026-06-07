@@ -1,0 +1,163 @@
+{
+  "feature": "podcasts",
+  "routes": ["/dashboard/podcasts"],
+  "files": ["apps/web/src/features/podcasts/PodcastsPage.tsx"],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": ["public.podcast_episodes"],
+  "findings": [
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 17,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "SHOWS is a hardcoded inline array of 8 fake podcast shows (titles, hosts, episode counts, subscriber counts, ratings). This is the primary content of the page and is rendered directly (line 322 via ShowCard). No Supabase fetch occurs. The live DB has public.podcast_episodes which is never queried.",
+      "suggestedFix": "Replace the static SHOWS array with a real query. Episodes live in public.podcast_episodes (reachable via useSupabaseQuery('podcast_episodes', ...)). Derive shows from episode rows or add a shows source; render real loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 69,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "FEATURED_EPISODES is a hardcoded inline array of 4 fake episodes (titles, durations, play counts, publish dates, transcript/sign-language flags) rendered as 'Trendga chiqqan epizodlar' (line 339). public.podcast_episodes is the intended real table but is never read.",
+      "suggestedFix": "Fetch episodes from public.podcast_episodes via useSupabaseQuery('podcast_episodes', { order: { column: 'plays', ascending: false }, limit: 4 }). Map real columns to the card; remove the hardcoded array."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 294,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Stats grid renders hardcoded counters: '200+' episodes, '14.8K' subscribers, '500K+' plays (lines 297-299). Only the shows count is derived from the (also mock) SHOWS array. These are static fabricated metrics presented as live platform statistics.",
+      "suggestedFix": "Compute counts from real episode/subscriber data or query public.platform_statistics. Show a skeleton/placeholder while loading instead of fixed strings."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 91,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Player Heart (favorite) and Download buttons have no onClick handler — they mutate nothing. These are actionable controls with no behavior.",
+      "suggestedFix": "Wire to a mutation (e.g. useSupabaseMutation for a favorites/saved table) or remove. Add aria-label and disabled state while pending."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 107,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Player skip-back / skip-forward buttons (lines 107, 111) have no onClick. They appear functional but do nothing — no audio element exists.",
+      "suggestedFix": "Implement real playback against an <audio> element bound to the episode media URL, or remove the controls. Provide aria-labels (e.g. 'Skip back 15 seconds')."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 108,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Play/Pause button only toggles local isPlaying state (line 78) — no audio is ever played. progress (42%) and the timestamps '18:54'/'45:00' (lines 98-102) are hardcoded display values unrelated to any media. The entire PodcastPlayer is a non-functional facade.",
+      "suggestedFix": "Bind to a real HTMLAudioElement; drive progress/time from audioRef.currentTime/duration; load src from the selected episode in public.podcast_episodes."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 119,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Player 'Transkript' and 'Ulashish' (Share) buttons have no onClick (lines 119-120). Dead controls.",
+      "suggestedFix": "Wire Share to navigator.share / clipboard and Transcript to open the episode transcript (hasTranscript flag exists on episodes). Or remove."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 144,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "ShowCard 'Tinglash' (Listen) and 'Obuna' (Subscribe) buttons (lines 144-145) have no onClick — the two primary calls-to-action on every show card do nothing.",
+      "suggestedFix": "Listen should load the show's latest episode into the player; Subscribe should call a mutation against a subscriptions table. Reflect subscribed state on the button."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 156,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "EpisodeCard play button (line 156) plus Download (172) and Bookmark (173) buttons have no handlers. The play button is the core action on each episode and is inert.",
+      "suggestedFix": "Wire play to load the episode into the player; Download to the media URL; Bookmark to a saved-items mutation. Add aria-labels (icon-only buttons)."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 199,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "CreatorSection 'recording method' option buttons (Brauzerda yozish / Audio yuklash / Mobil yozish, lines 199-204) have no onClick. Advertised recording/upload entry points are dead.",
+      "suggestedFix": "Route to a real creation flow or wire upload via useSupabaseStorage. If unbuilt, gate behind a clearly-labeled disabled/coming-soon state rather than silent no-ops."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 225,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Yangi podcast yaratish' (Create new podcast) primary button has no onClick — the headline creation CTA does nothing.",
+      "suggestedFix": "Navigate to a creation route or open a create modal backed by a real mutation/storage upload. Remove if no backend exists."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 285,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero 'Tinglash' and 'Podcast yaratish' buttons (lines 285-286) have no onClick. The two top-of-page primary CTAs are dead.",
+      "suggestedFix": "Wire to playback start and the create flow respectively (mirror the CreatorSection action once it exists)."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 245,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "DistributionSection renders a hardcoded list of platforms (Apple Podcasts, Spotify, YouTube, Google Podcasts) each statically marked 'Faol' (Active) via Badge (line 255). No real distribution status is fetched; status is a fixed literal regardless of state.",
+      "suggestedFix": "Drive platform list and status from real configuration/data, or clearly mark as illustrative. Note: Google Podcasts was discontinued, so the static content is also stale."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 265,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "PodcastsPage has no loading, error, or empty states anywhere — consistent with there being no async data layer. Category filtering (line 269) only filters the in-memory mock array, so an empty filter result silently renders an empty grid with no 'no results' message.",
+      "suggestedFix": "Once wired to Supabase, add loading skeletons, an error fallback (with sonner toast), and an explicit empty state for both initial load and zero filtered results."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 266,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation() is imported and t is destructured (line 266) but never used. Every user-facing string in the file is a hardcoded single-language (Uzbek Latin) literal — e.g. hero copy (279-283, 285-286), section titles (187, 239, 313, 332), filter labels (316), stat labels (296-299), card buttons (144-145), creator/AI feature lists (195-220), accessibility note (356-357). The app ships en/ru/uz/uz-cyrl locales but this page is Uzbek-only.",
+      "suggestedFix": "Move all literals into i18n resource keys and render via t(). At minimum use the already-imported t for section headings, button labels, and the stats labels. Remove the unused import if i18n is intentionally deferred (but the page should be localized to match the rest of the platform)."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 91,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Numerous icon-only buttons have no accessible name: player Heart/Download (91-92), skip controls (107, 111), EpisodeCard play (156), Download/Bookmark (172-173). Screen readers announce them as unlabeled 'button'. The page's own accessibility note (line 357) claims full screen-reader support, which these violate.",
+      "suggestedFix": "Add aria-label to every icon-only button (e.g. aria-label='Yoqdi', 'Yuklab olish', 'Oldinga o'tkazish', 'Tinglash'). lucide icons are decorative and need aria-hidden plus a text label on the control."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 99,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The progress bar (lines 99-101) is a plain div with cursor-pointer but is not keyboard-operable and exposes no slider semantics (no role='slider', aria-valuenow/min/max, tabIndex, or key handlers). A seek bar must be reachable and adjustable via keyboard.",
+      "suggestedFix": "Use a native <input type='range'> or add role='slider' with aria-valuemin/max/now, aria-label, tabIndex=0, and ArrowLeft/Right handlers; respect the screen-reader support the page advertises."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 357,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Meaning is conveyed through emoji-only badges with no text alternative: episode transcript '📝' and sign-language '🤟' badges (lines 167-168) signal availability purely via emoji, and Distribution platform tiles rely on emoji '🍎/🟢/▶️/🔍' (lines 247-250). Screen readers/low-vision users get no clear label.",
+      "suggestedFix": "Add visually-hidden text or aria-label to emoji badges (e.g. 'Transkript mavjud', 'Ishora tili mavjud') and platform emojis."
+    },
+    {
+      "file": "apps/web/src/features/podcasts/PodcastsPage.tsx",
+      "line": 78,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "The play/pause toggle keeps a single Play/Pause icon swap (lines 108-110) but provides no aria-pressed or aria-label reflecting state, and the player gives no aria-live announcement of playback changes. There is also no prefers-reduced-motion consideration for hover transitions (used widely, e.g. lines 129, 155, 199).",
+      "suggestedFix": "Add aria-label that updates with isPlaying ('Tinglash' / 'Pauza') and an aria-live region for playback/transcript state; guard non-essential transitions behind a reduced-motion check."
+    }
+  ],
+  "summary": "The podcasts page (/dashboard/podcasts) is a fully static UI mock with zero data layer: no Supabase imports, no useSupabase hooks, and no useAuth — all content comes from hardcoded SHOWS and FEATURED_EPISODES arrays plus fabricated stat counters, even though the live table public.podcast_episodes exists and should back it. Nearly every interactive control is dead (hero CTAs, show Listen/Subscribe, episode play/download/bookmark, creator/upload buttons, player Heart/Download/Transcript/Share/skip); the only working state is two local toggles (isPlaying, speed) in a non-functional player with hardcoded progress and timestamps. useTranslation is imported but unused, so all copy is Uzbek-only despite four shipped locales, and there are concrete a11y gaps (unlabeled icon buttons, a non-keyboard-operable seek bar, emoji-only status badges) that directly contradict the page's own screen-reader claim. No P0 (page tier is P2/P3 and nothing is safety-critical), but a large cluster of P1 fake-control and mock-data findings."
+}

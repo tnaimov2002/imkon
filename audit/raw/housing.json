@@ -1,0 +1,144 @@
+{
+  "feature": "housing",
+  "routes": [
+    "/dashboard/housing"
+  ],
+  "files": [
+    "apps/web/src/features/housing/HousingPage.tsx",
+    "apps/web/src/features/housing/HousingLanding.tsx",
+    "apps/web/src/features/housing/PropertyListings.tsx",
+    "apps/web/src/features/housing/HomeAdaptation.tsx",
+    "apps/web/src/features/housing/housing.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "housing.properties",
+    "housing.favorites",
+    "housing.inquiries",
+    "housing.adaptation_services"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/housing/PropertyListings.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "The entire property listings grid is rendered from a hardcoded inline array LISTINGS (8 fake properties with static titles, locations, prices, ratings, areas, floors). This is the primary data of the page and should come from the live housing.properties table via useSupabaseQuery('properties'). No Supabase call exists anywhere in the housing feature.",
+      "suggestedFix": "Replace the LISTINGS constant with useSupabaseQuery('properties', { schema/filters }) (note: supabase-js only reaches the public schema; housing.properties is non-public, so the platform query layer must be fixed or a public view exposed). Map real rows to the card UI and add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/housing/HomeAdaptation.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "The adaptation services grid is rendered from a hardcoded inline array SERVICES (8 fake services with static descriptions, prices, durations). This is primary data that should come from the live housing.adaptation_services table. No data fetch exists.",
+      "suggestedFix": "Fetch from housing.adaptation_services via the platform query hook and render real rows; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/housing/PropertyListings.tsx",
+      "line": 52,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Aloqa' (Contact) button has no onClick handler. It is the core conversion action of the listings page (initiate an inquiry to a landlord) and does nothing when clicked. There is no inquiry mutation, no modal, no phone reveal, nothing wired up.",
+      "suggestedFix": "Wire the button to create a row in housing.inquiries (useSupabaseMutation('inquiries')) or open a contact/inquiry modal, with success/error toasts via sonner."
+    },
+    {
+      "file": "apps/web/src/features/housing/PropertyListings.tsx",
+      "line": 53,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The favorite (Heart) button has no onClick handler and no state. It cannot toggle, persists nothing, and gives no feedback. A live housing.favorites table exists for exactly this purpose.",
+      "suggestedFix": "Wire the heart to insert/delete in housing.favorites (useSupabaseMutation), reflect favored state visually (aria-pressed), and toast on change."
+    },
+    {
+      "file": "apps/web/src/features/housing/HomeAdaptation.tsx",
+      "line": 36,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Buyurtma' (Order) button on every adaptation service card has no onClick handler. Ordering an adaptation service is the primary action of this screen and does nothing.",
+      "suggestedFix": "Wire to an order/inquiry mutation (e.g. housing.inquiries scoped to a service) or open a booking form; provide loading and success/error feedback."
+    },
+    {
+      "file": "apps/web/src/features/housing/PropertyListings.tsx",
+      "line": 35,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Listing cards are non-interactive <div>s given tabIndex={0} and role='article'. They receive keyboard focus but have no keyboard activation (no onKeyDown/Enter handler) and no visible focus indicator: the housing.css :focus-visible rule (line 27) targets .hs-card only, while these elements use .hs-listing (no focus style). Keyboard users land on focusable elements that do nothing and show no focus ring (WCAG 2.4.7 Focus Visible, 2.1.1 Keyboard).",
+      "suggestedFix": "Either remove tabIndex from the non-actionable card and keep only the inner buttons focusable, or make the card a real button/link with keyboard activation. Add a .hs-listing:focus-visible outline rule."
+    },
+    {
+      "file": "apps/web/src/features/housing/HousingLanding.tsx",
+      "line": 44,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Featured listing cards are non-interactive <div>s with tabIndex={0} but no role, no aria-label, no keyboard handler, and no :focus-visible style (.hs-listing has no focus rule in housing.css). Focusable but inert and invisible on focus (WCAG 2.4.7, 2.1.1).",
+      "suggestedFix": "Remove tabIndex from inert cards or convert to a proper interactive element with a focus indicator and activation handler that navigates to listings/detail."
+    },
+    {
+      "file": "apps/web/src/features/housing/HomeAdaptation.tsx",
+      "line": 25,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Adaptation service cards are <div>s with tabIndex={0} and role='article' but no keyboard activation and no visible focus indicator (.hs-card class is used but the inner content is keyboard-reachable as an inert article; the actual action button is separate). Focusable container adds noise to tab order without purpose.",
+      "suggestedFix": "Drop tabIndex on the article container; keep the 'Buyurtma' button as the sole interactive, focus-styled control."
+    },
+    {
+      "file": "apps/web/src/features/housing/HousingLanding.tsx",
+      "line": 14,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "role='banner' is applied to the hero <div> inside the dashboard page content. The dashboard layout already provides a page banner/header; multiple banner landmarks per page is a landmark misuse and confuses screen-reader landmark navigation (WCAG 1.3.1 / ARIA landmark guidance).",
+      "suggestedFix": "Remove role='banner' from the section; use a plain heading/section. Reserve the banner landmark for the top-level app header only."
+    },
+    {
+      "file": "apps/web/src/features/housing/PropertyListings.tsx",
+      "line": 53,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The favorite (Heart) icon-only button has no accessible name (no aria-label, no text). Screen readers announce it as an unlabeled button. Same pattern: the 'Aloqa' button has a text label but the heart does not.",
+      "suggestedFix": "Add aria-label (e.g. 'Sevimlilarga qo'shish') and aria-pressed reflecting toggle state."
+    },
+    {
+      "file": "apps/web/src/features/housing/housing.css",
+      "line": 25,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "No prefers-reduced-motion handling anywhere. Multiple hover transitions animate transform: translateY (lines 26, 46, 57) and there are radial/gradient hero effects. Users who request reduced motion get no relief (WCAG 2.3.3 Animation from Interactions, AAA).",
+      "suggestedFix": "Add a @media (prefers-reduced-motion: reduce) block that disables transform/transition animations."
+    },
+    {
+      "file": "apps/web/src/features/housing/PropertyListings.tsx",
+      "line": 21,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Because all data is a static array, there are no loading, error, or empty states. The type filter can produce an empty result set (no 'Sotish' edge case here, but a real fetch will need it) yet there is no empty-state UI. With real data this becomes a blank grid with no message.",
+      "suggestedFix": "When wiring to Supabase, add explicit loading skeletons, an error state with retry, and an empty-state message for zero results / filtered-to-empty."
+    },
+    {
+      "file": "apps/web/src/features/housing/HousingLanding.tsx",
+      "line": 19,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Hero stat counters are hardcoded: '120+ e'lon', '14 viloyat', '100% tekshirilgan'. These are presented as factual platform metrics but are static fabricated numbers (secondary data).",
+      "suggestedFix": "Derive the listing count from a real count query on housing.properties (or remove the fabricated precision); avoid claiming '100% tekshirilgan' without backing data."
+    },
+    {
+      "file": "apps/web/src/features/housing/HousingLanding.tsx",
+      "line": 16,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All user-facing copy across the entire housing feature is hardcoded Uzbek-Latin literals with no useTranslation/t() usage and no i18n keys. The codebase ships en/ru/uz/uz-cyrl locales, but this feature is single-language only. Worst offenders: hero title/sub/badge and stats here (lines 15-21), filter labels TYPES (PropertyListings line 17), all card titles/locations/prices, the 'Davlat subsidiyasi' subsidy explainer block (HomeAdaptation lines 44-52), and the voice-command descriptions (HousingPage line 12).",
+      "suggestedFix": "Extract all strings to packages/i18n keys and render via useTranslation t(); provide en/ru/uz-cyrl translations. Move emoji a11y glyphs to labelled icons or aria-described data."
+    },
+    {
+      "file": "apps/web/src/features/housing/PropertyListings.tsx",
+      "line": 35,
+      "severity": "P3",
+      "category": "other",
+      "description": "List items use the array index as the React key (key={i}). With a static array this is harmless, but once wired to real data with filtering/sorting it will cause reconciliation bugs.",
+      "suggestedFix": "Use a stable unique key (row id from housing.properties) instead of the array index."
+    }
+  ],
+  "summary": "The housing feature (route /dashboard/housing) is a fully mocked, presentation-only module: all three screens (landing, property listings, adaptation services) render hardcoded inline arrays and static counters with zero Supabase integration, despite four live tables existing (housing.properties, housing.favorites, housing.inquiries, housing.adaptation_services). dataLayer is 'none'. Every primary action is a dead control: the Contact and Favorite buttons on listings and the Order button on adaptation services have no handlers, no mutations, and no feedback (P1). Accessibility gaps include focusable-but-inert cards with no visible focus ring or keyboard activation, an unlabeled icon button, duplicate banner landmark, and no prefers-reduced-motion support (P2). The feature is also single-language Uzbek with no t()/i18n usage at all (P3). No loading/error/empty states exist because nothing is fetched."
+}

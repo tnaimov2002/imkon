@@ -1,0 +1,191 @@
+{
+  "feature": "multi-account",
+  "routes": ["/dashboard/multi-account"],
+  "files": ["apps/web/src/features/multi-account/MultiAccountPage.tsx"],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "identity.user_roles",
+    "identity.roles",
+    "identity.users",
+    "identity.disability_profiles",
+    "audit.log",
+    "enterprise.tenant_users",
+    "enterprise.tenants",
+    "public.family_members",
+    "public.children_profiles",
+    "public.emergency_contacts",
+    "public.estate_documents"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 38,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "MOCK_RELATIONSHIPS is a hardcoded inline array of fake account-management relationships (parent/child, caregiver) rendered as the primary data of the Account Switcher. No Supabase query is performed. This is the core primary data of the page and it is 100% fabricated.",
+      "suggestedFix": "Load relationships from a real table. There is no live table for inter-account delegation/guardianship in the canon; intended candidates are identity.user_roles + identity.roles (or a new relationships table) joined to identity.users, via useSupabaseQuery/useUserData. Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 43,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "MOCK_DELEGATIONS is a hardcoded inline array (one fake medical-access request from 'Dr. Karimova') rendered as incoming permission/consent requests. No backend. This is a consent/permissions surface granting medical data access with fully fabricated data.",
+      "suggestedFix": "Back delegation requests with a real consent table (e.g. recovery.consent_records / health.consent_audit_log pattern) read via useSupabaseQuery; never render fabricated consent requests."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 47,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "SWITCH_HISTORY is hardcoded fake account-switch history ('2 soat oldin' etc.) rendered as if it were a real activity log.",
+      "suggestedFix": "Read switch history from audit.log (action='account_switch') for the current user via useSupabaseQuery, or remove the section until backed."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 217,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Qabul qilish' (Accept) button on a pending delegation request has no onClick handler. It is a primary actionable control on a permissions/consent flow that mutates nothing — clicking it appears to grant medical-data access but does nothing.",
+      "suggestedFix": "Wire onClick to a useSupabaseMutation that writes the consent grant and updates request status; show success/error toast (sonner) and a confirmation dialog before granting."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 218,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Rad etish' (Decline) button on a pending delegation request has no onClick handler; declining a consent request does nothing.",
+      "suggestedFix": "Wire onClick to a mutation that records the decline and updates request status; surface feedback via toast."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 250,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Qo'shish' (Add member) button in BusinessAccountSection has no onClick handler — cannot add an organization member.",
+      "suggestedFix": "Open an add-member form (react-hook-form + zod) writing to enterprise.tenant_users via useSupabaseMutation."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 233,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "BusinessAccountSection renders a hardcoded inline array of fake org members (Aziz Karimov, Nilufar Rashidova, etc. with fabricated @company.uz emails) instead of real tenant members.",
+      "suggestedFix": "Query enterprise.tenant_users joined to identity.users for the active tenant; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 291,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Aloqa qo'shish' (Add legacy contact) button has no onClick handler. Estate/legacy planning control mutates nothing.",
+      "suggestedFix": "Wire to a form persisting to public.estate_documents / public.emergency_contacts via useSupabaseMutation."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 296,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Sozlash' (Configure memorial account) button has no onClick handler; does nothing.",
+      "suggestedFix": "Wire to a settings flow with backend persistence, or remove until implemented."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 301,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Belgilash' (Mark data disposition) button has no onClick handler; data-fate selection control mutates nothing.",
+      "suggestedFix": "Wire to a form persisting the data disposition preference; show success/error feedback."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 434,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "All four 'Yangi munosabat qo'shish' cards (Create child account / Link as guardian / Caregiver request / Create business account) are <button> elements with no onClick handler. The primary CTA cluster for creating new account relationships mutates nothing.",
+      "suggestedFix": "Each button should open the relevant creation/linking flow (form + useSupabaseMutation) writing to the appropriate identity/enterprise/family table; provide loading and success/error states."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 113,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Account switcher buttons (lines 113, 132) set local activeAccount state only. 'Switching' merely changes a header label; it does not change session context, scope data, persist, or write to the audit log the page itself displays. The switcher is a cosmetic toggle, not a functional impersonation/delegation control.",
+      "suggestedFix": "Implement real account-context switching (scoped session / RLS-aware queries) and persist switch events to audit.log; or clearly gate the feature until backed."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 471,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Audit log section renders a hardcoded inline array of fake access events ('Profil ko'rildi' by Zulfiya, etc.). An audit/security log showing fabricated entries is misleading — users may trust it as a real record of who accessed their account/medical data.",
+      "suggestedFix": "Query audit.log filtered to the current user/account via useSupabaseQuery with loading/error/empty states; never render fabricated audit entries."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 311,
+      "severity": "P3",
+      "category": "mock-data",
+      "description": "PermissionsMatrix is a static hardcoded table of permission booleans per relationship type. Acceptable as a static informational reference, but it is presented like live policy and not sourced from any roles/permissions definition (identity.roles).",
+      "suggestedFix": "If meant to reflect real policy, derive from identity.roles permission definitions; otherwise label clearly as an informational guide."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 1,
+      "severity": "C",
+      "category": "state-feedback",
+      "description": "Data layer assessment: the entire page has no real data layer (no '@/hooks/useSupabase' or '@/lib/supabase' import). Consequently there are no loading, error, empty, or success states for any of the relationship, delegation, member, switch-history, or audit data — everything renders synchronously from constants.",
+      "suggestedFix": "Introduce Supabase-backed queries/mutations and add explicit loading/error/empty states per section; gate destructive consent actions behind confirmation."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 379,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation is imported and `t` is destructured (line 379) but never used; every user-facing string in the page is hardcoded Uzbek (e.g. 'Ko'p hisobli boshqaruv' line 387, 'Hisob almashtirish' line 91, 'Vakolatlar' line 179, 'Biznes hisobi' line 247, 'Audit jurnali' line 464, plus all mock labels). No strings route through t(); the page ships single-language only despite en/ru/uz/uz-cyrl locales existing.",
+      "suggestedFix": "Move all user-facing strings into packages/i18n locale files and render via t(); remove the unused t binding if i18n is deferred."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 217,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Destructive / consequential consent actions (Accept/Decline delegation at 217-218, account switch at 113/132, grant/revoke implied) have no confirmation dialogs. Granting medical/financial/full access should require explicit confirmation.",
+      "suggestedFix": "Add confirmation dialogs (and ideally a re-auth step) before granting or revoking access, especially for medical/financial/full_access permissions."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 105,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The amber 'you are acting as another account' warning banner (lines 100-108) appears/disappears based on activeAccount state but is not announced to assistive tech — no role='alert' or aria-live region. A screen-reader user switching account context gets no notification that their acting identity changed (a security-relevant state change).",
+      "suggestedFix": "Wrap the impersonation warning in role='alert' / aria-live='assertive' so the context change is announced."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 360,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "PermissionsMatrix conveys allow/deny purely via colored icons: green CheckCircle2 (allowed) vs red X (denied) with no text alternative or aria-label. This is color/icon-only signaling; the icons have no accessible name, so screen-reader and color-blind users cannot determine the matrix values (WCAG 1.4.1 / 1.1.1).",
+      "suggestedFix": "Add aria-label (e.g. 'Ruxsat berilgan' / 'Ruxsat berilmagan') or visually-hidden text to each cell icon, and do not rely on color alone."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 478,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Audit log rows use bare decorative lucide icons (Eye/FileText/etc., lines 479-482) with no aria-hidden and no text equivalent for the event type; the visual type indicator is icon-only.",
+      "suggestedFix": "Mark decorative icons aria-hidden='true' and ensure event type is conveyed in the visible/accessible text."
+    },
+    {
+      "file": "apps/web/src/features/multi-account/MultiAccountPage.tsx",
+      "line": 6,
+      "severity": "P3",
+      "category": "other",
+      "description": "Many imported icons/components are unused (e.g. ChevronDown, EyeOff, Plus, Sparkles, Crown, Scale, KeyRound usage aside) and the `isOpen`/`setIsOpen` state (line 79) is declared but never used — dead code in a control surface.",
+      "suggestedFix": "Remove unused imports and the unused isOpen state to reduce noise and avoid implying unbuilt UI (e.g. a collapsible switcher) exists."
+    }
+  ],
+  "summary": "MultiAccountPage is a single-file, fully mocked UI for a P1-core account-delegation / guardianship / business-roles / legacy-planning surface. It imports no Supabase data layer at all: relationships, incoming consent/delegation requests, business members, switch history, and the audit log are all hardcoded inline arrays, so there are zero loading/error/empty/success states. Every primary action is a dead control — Accept/Decline on a medical-access delegation request, all four 'add relationship' CTAs, business 'add member', and the three legacy-planning buttons have no handlers and mutate nothing; the account switcher only toggles a cosmetic local label and never writes the audit log it displays. The page also ships entirely in hardcoded Uzbek (t() imported but unused) and has concrete a11y gaps (color/icon-only permissions matrix, un-announced impersonation warning). Because nothing actually persists or grants access, these are fake/broken-control (P1) and mock-data issues rather than live RLS holes, but the fabricated 'audit jurnali' and non-functional consent controls dangerously imply working security/consent machinery that does not exist."
+}

@@ -1,0 +1,102 @@
+{
+  "feature": "landing",
+  "routes": ["/"],
+  "files": [
+    "apps/web/src/features/landing/LandingPage.tsx",
+    "apps/web/src/features/landing/data/modules.ts"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": ["public.platform_statistics"],
+  "findings": [
+    {
+      "file": "apps/web/src/features/landing/LandingPage.tsx",
+      "line": 50,
+      "severity": "P1",
+      "category": "dead-link",
+      "description": "Nav link 'Help' points to in-page anchor href='#help', but no element with id='help' exists anywhere on the landing page (only #modules and #partners targets exist). Clicking it scrolls nowhere / does nothing. Confirmed via grep: zero id=\"help\" matches in the folder. Note the footer DOES link Help to the real route /help, so the header anchor is simply broken.",
+      "suggestedFix": "Change the nav link to a real route Link to='/help' (matching the footer), or add an id='help' to a relevant section, or remove the entry. Prefer routing to /help for consistency with the footer."
+    },
+    {
+      "file": "apps/web/src/features/landing/LandingPage.tsx",
+      "line": 423,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "FinalCTA 'Watch demo' button (final_cta.cta_secondary) is a <button> with NO onClick handler and no type attribute. It renders a Play icon and label but performs no action when activated. This is a primary above-the-cut conversion CTA that is completely dead.",
+      "suggestedFix": "Wire it to open a demo video modal/route, or convert to a Link/anchor to the demo. If no demo exists yet, remove the button rather than ship a dead primary CTA. Add type='button' regardless."
+    },
+    {
+      "file": "apps/web/src/features/landing/LandingPage.tsx",
+      "line": 455,
+      "severity": "P1",
+      "category": "dead-link",
+      "description": "Footer social links (Telegram, Instagram, YouTube) all use href='#' (placeholder), accompanied by the comment 'TODO: real social links' on line 453. All three navigate nowhere and jump to top of page. Also: link text is only the first letter ('T'/'I'/'Y') with the full name in aria-label, so sighted users see ambiguous single letters.",
+      "suggestedFix": "Replace href='#' with real social URLs (target=_blank rel=noopener noreferrer) or hide the section until URLs exist. Consider using brand icons instead of a single character for clarity."
+    },
+    {
+      "file": "apps/web/src/features/landing/LandingPage.tsx",
+      "line": 161,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "ImpactStats renders hardcoded static counters: '2.5M+' people, '5' modules, '24/7' AI, '4' languages (lines 161-164). These are presented as factual platform/impact statistics but are inline literals, not sourced from data. A live table public.platform_statistics exists and is the intended source for headline numbers.",
+      "suggestedFix": "Drive impact numbers (at minimum the '2.5M+' people figure) from public.platform_statistics via useSupabaseQuery, with a static fallback. Numbers like module count can stay derived from MODULES.length. Treat '2.5M+' as a claim requiring a real source."
+    },
+    {
+      "file": "apps/web/src/features/landing/LandingPage.tsx",
+      "line": 396,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Partners section renders text-only placeholder tiles for 6 partners with the comment 'TODO: Replace with real partner logos' (line 396). Partner names come from i18n literals (partners.p1..p6). No logos, no links to partners. This is an unfinished placeholder shipped as a trust/credibility section listing government ministries and UN agencies by name without verification or branding.",
+      "suggestedFix": "Add real partner logos (with proper alt text) and optional outbound links, or gate the section behind a content flag until assets exist. Ensure listed organizations have actually agreed to be named."
+    },
+    {
+      "file": "apps/web/src/features/landing/LandingPage.tsx",
+      "line": 519,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Footer bottom string 'Made with ❤️ in Bukhara, Uzbekistan' is hardcoded English/literal text, not routed through t(). A locale key footer.made_in ('Made in Bukhara') already exists but is unused. This single-language string ships identically in all 4 locales (uz/uz-cyrl/ru/en).",
+      "suggestedFix": "Replace the literal with t('footer.made_in') (or a new key that includes the heart/country) so it localizes across uz, uz-cyrl, ru, en."
+    },
+    {
+      "file": "apps/web/src/features/pages/_shared/DeveloperContactCard.tsx",
+      "line": 90,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Screen-reader-only suffix ' (yangi oynada ochiladi)' is hardcoded Uzbek text (appears at line 90 in compact variant and line 166 in full variant), not via t(). It announces 'opens in new window' in Uzbek regardless of the active UI language, so RU/EN screen reader users hear Uzbek. The DeveloperContactCard is rendered in the landing footer (line 512).",
+      "suggestedFix": "Move the 'opens in new window' phrase to a translation key (e.g. common.opens_in_new_window) and use t() so the announcement matches the active locale."
+    },
+    {
+      "file": "apps/web/src/features/pages/_shared/DeveloperContactCard.tsx",
+      "line": 8,
+      "severity": "P3",
+      "category": "missing-backend",
+      "description": "Developer photo is loaded from an external third-party host (https://i.ibb.co/mrBk8SGv/06-01.jpg) with a TODO (lines 5-7) to migrate to Supabase Storage bucket 'team/tolqinjon-naimov.jpg'. External image host is a reliability/availability risk (may break) and a privacy/referrer concern; rendered in the landing footer. There is a graceful onError fallback to initials, which mitigates breakage.",
+      "suggestedFix": "Upload the photo to a Supabase Storage public bucket and reference it via useSupabaseStorage or the public bucket URL, removing the dependency on i.ibb.co."
+    },
+    {
+      "file": "apps/web/src/features/landing/LandingPage.tsx",
+      "line": 89,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Mobile nav menu (toggled by the hamburger at line 77) is conditionally rendered but has no focus management: opening it does not move focus into the menu, closing it does not return focus to the hamburger, and there is no Escape-to-close or focus trap. WCAG 2.2 AAA keyboard-operability expectation for a disclosure/menu overlay. The button correctly sets aria-expanded, which is good.",
+      "suggestedFix": "On open, move focus to the first menu item (or the panel); on close (button, Escape, or link click) return focus to the hamburger. Add an Escape key handler. Consider a focus trap while the panel is open."
+    },
+    {
+      "file": "apps/web/src/features/landing/LandingPage.tsx",
+      "line": 60,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Logo link uses a raw anchor <a href='/'> (full page reload) instead of react-router Link, inside a react-router SPA. Functionally works but discards SPA navigation (loses state, full reload). Header aria-label='IMKON' and nav aria-labels are hardcoded English strings rather than localized, a minor i18n/a11y polish gap for non-English screen reader users.",
+      "suggestedFix": "Use <Link to='/'> for the logo. Localize the brand/nav aria-labels via t() (or accept brand name 'IMKON' as locale-neutral and localize 'Main navigation' / 'Open menu' / 'Close menu' which are currently hardcoded English at lines 66, 80)."
+    },
+    {
+      "file": "apps/web/src/features/landing/LandingPage.tsx",
+      "line": 214,
+      "severity": "P3",
+      "category": "dead-link",
+      "description": "ModuleCard 'Learn more' uses a raw anchor <a href={`/modules/${module.slug}`}> instead of react-router Link, causing a full page reload for an internal route that IS defined in App.tsx (/modules/education etc.). Same raw-anchor pattern for footer module links (line 464). Routes resolve, so not broken, but defeats SPA navigation.",
+      "suggestedFix": "Replace these internal <a href> with react-router <Link to>. Reserve raw <a> for true external links and in-page hash anchors."
+    }
+  ],
+  "summary": "The landing feature is a purely presentational marketing page (mounted at /, not /dashboard/*) with NO data layer: all content is static i18n strings plus a hardcoded MODULES config array, and impact statistics are inline literals where public.platform_statistics is the intended source. The most serious issues are fake/dead controls on conversion-critical surfaces: the 'Watch demo' final CTA button has no handler, the header 'Help' nav points to a non-existent #help anchor, and all three footer social links are href='#' placeholders. Secondary issues are placeholder partner tiles (TODO, no logos), a hardcoded Uzbek screen-reader announcement that ignores locale, an external-host developer photo pending Supabase migration, missing focus management on the mobile nav, and several internal links using raw anchors instead of react-router Link. No security/RLS exposure (no client data access); developer PII in source is the author's own intentional contact info."
+}

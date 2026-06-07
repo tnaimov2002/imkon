@@ -1,0 +1,165 @@
+{
+  "feature": "marketplace",
+  "routes": [
+    "/dashboard/marketplace"
+  ],
+  "files": [
+    "apps/web/src/features/marketplace/MarketplacePage.tsx",
+    "apps/web/src/features/marketplace/MarketplaceLanding.tsx",
+    "apps/web/src/features/marketplace/ProductCatalog.tsx",
+    "apps/web/src/features/marketplace/SellerDirectory.tsx",
+    "apps/web/src/features/marketplace/CustomRequests.tsx",
+    "apps/web/src/features/marketplace/marketplace.css"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "marketplace.products",
+    "marketplace.categories",
+    "marketplace.sellers",
+    "marketplace.custom_requests",
+    "marketplace.cart_items",
+    "marketplace.wishlist_items",
+    "marketplace.orders",
+    "marketplace.reviews"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/marketplace/ProductCatalog.tsx",
+      "line": 9,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Entire product catalog is a hardcoded inline array (PRODUCTS, 16 fake records with names, prices, ratings, reviews, sellers, stock flags). This is the primary data of the core marketplace flow and renders zero Supabase data. No fetch, no loading/error/empty state. Live table marketplace.products exists and is intended here.",
+      "suggestedFix": "Replace PRODUCTS with a query against the marketplace.products table. NOTE: marketplace.products is in the non-public 'marketplace' schema; useSupabaseQuery silently ignores the 'schema' option (known bug) and only reaches public, so this must be fetched via a public-schema view/RPC or the data layer must be fixed first. Add loading skeleton, error toast (sonner), and empty state."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/ProductCatalog.tsx",
+      "line": 78,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Savatga' (Add to cart) button has no onClick handler and mutates nothing. It is the principal conversion action of the marketplace and does nothing when clicked. Intended table: marketplace.cart_items.",
+      "suggestedFix": "Wire to a useSupabaseMutation insert into marketplace.cart_items (with auth user id from useAuth), show success/error toast via sonner, and reflect cart count in UI."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/ProductCatalog.tsx",
+      "line": 79,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Wishlist/favorite (Heart) button has no onClick handler and mutates nothing. Intended table: marketplace.wishlist_items.",
+      "suggestedFix": "Wire to useSupabaseMutation insert/delete on marketplace.wishlist_items keyed by auth user, toggle filled/outline state, and announce via aria-live + toast."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/CustomRequests.tsx",
+      "line": 75,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Buyurtma yuborish' (Submit request) button has no onClick handler, no form element, no react-hook-form/zod validation, and no mutation. The custom-request submission form (product name, category, requirements textarea) collects input that goes nowhere. Intended table: marketplace.custom_requests.",
+      "suggestedFix": "Wrap inputs in a <form> with react-hook-form + zod schema, submit via useSupabaseMutation insert into marketplace.custom_requests, disable button while pending, and show success/error toast. Add required-field validation feedback."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/CustomRequests.tsx",
+      "line": 76,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Fayl biriktirish' (Attach file) button has no onClick handler and no file input. Does nothing. Useful for adaptive-equipment specs/photos.",
+      "suggestedFix": "Wire to a hidden file input + useSupabaseStorage upload, store the returned path with the request, and surface progress/errors."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/CustomRequests.tsx",
+      "line": 8,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "'Mening buyurtmalarim' (My requests) list is a hardcoded SAMPLE_REQUESTS array of 4 fake records (REQ-001..004 with statuses, dates, sellers). Shows fabricated order history regardless of the logged-in user. No fetch, no loading/error/empty state. Intended table: marketplace.custom_requests.",
+      "suggestedFix": "Fetch the current user's custom requests via useUserData('custom_requests') (public-schema-reachable equivalent) filtered by auth user id; add loading, error, and empty ('no requests yet') states."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/SellerDirectory.tsx",
+      "line": 8,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Seller directory is a hardcoded SELLERS array of 8 fake vendors (names, ratings, review counts, product counts, locations, warranties). Core marketplace data rendered with zero Supabase backing and no loading/error/empty state. Intended table: marketplace.sellers.",
+      "suggestedFix": "Replace SELLERS with a query against marketplace.sellers (via public view/RPC due to schema-ignore bug). Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/MarketplaceLanding.tsx",
+      "line": 12,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "CATEGORIES array (10 categories with hardcoded product counts like 45, 28, 56) is fully static. Counts are fabricated and never reflect real inventory. Intended table: marketplace.categories.",
+      "suggestedFix": "Fetch categories and aggregate counts from marketplace.categories / marketplace.products."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/MarketplaceLanding.tsx",
+      "line": 25,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "FEATURED products array (4 hardcoded products with prices, ratings, sellers) on the landing page is static mock data. Intended table: marketplace.products (featured flag).",
+      "suggestedFix": "Fetch featured products from marketplace.products where featured = true."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/MarketplaceLanding.tsx",
+      "line": 43,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Hero stat counters are hardcoded static text ('300+' mahsulot, '25' sotuvchi, '100%' tasdiqlangan). Presented as live platform metrics but never computed from data.",
+      "suggestedFix": "Derive counts from marketplace.products / marketplace.sellers aggregates, or remove the precise numbers if not data-backed."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/MarketplaceLanding.tsx",
+      "line": 93,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Featured product cards have role='article' and tabIndex={0} (focusable) but no activation handler — keyboard/click focus lands on a card that does nothing (no navigation to a product detail, no add-to-cart). Misleading affordance.",
+      "suggestedFix": "Either make the card navigate to a product detail screen on click/Enter, or remove tabIndex/role if non-interactive. Same pattern repeats in ProductCatalog.tsx:59 and SellerDirectory.tsx:76."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/CustomRequests.tsx",
+      "line": 39,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Form inputs use aria-label but the visible <label> elements (lines 38, 47, 65) are not programmatically associated (no htmlFor / id pairing). Required fields are marked only with a visual '*' in the label text, not conveyed via aria-required. The select default option 'Kategoriya tanlang' is selectable as a value.",
+      "suggestedFix": "Associate each label via htmlFor+id, add aria-required='true' to required fields, and give the select a disabled placeholder option. Prefer react-hook-form field registration which wires these."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/marketplace.css",
+      "line": 362,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Actionable buttons (.mk-btn, .mk-filter-chip, .mk-cat-card, .mk-back, .mk-section-link) have :hover states but no :focus-visible styling (only .mk-product-card:focus-visible exists, css:109). The search input sets outline:none and replaces it only with a faint border-color change (css:362-366), an insufficient keyboard focus indicator at the WCAG AAA bar.",
+      "suggestedFix": "Add visible :focus-visible outlines (>=2px, high contrast) to all interactive elements; restore a strong focus ring on the search input instead of outline:none."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/marketplace.css",
+      "line": 99,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Hover transitions use 'transition: all' (also lines 175, 208, 240, 280, 342) which animates layout/paint properties, and there is no prefers-reduced-motion guard anywhere in the stylesheet.",
+      "suggestedFix": "Limit transitions to transform/opacity and add a @media (prefers-reduced-motion: reduce) block that disables non-essential motion."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/ProductCatalog.tsx",
+      "line": 69,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Stock status is signaled with color plus a check/cross glyph inside badges, and category/price emphasis relies on color; ratings rely on amber color. Mostly mitigated by text/glyphs, but in-stock vs out-of-stock product cards differ primarily by color-tinted badges. Verify non-color cues are sufficient.",
+      "suggestedFix": "Ensure status text ('Mavjud'/'Tugagan') is always present (it is) and confirm contrast of tinted badges meets AAA; this is the lowest-priority a11y item."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/CustomRequests.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All user-facing strings across the feature are hardcoded Uzbek-Latin literals with zero useTranslation/t() usage (confirmed: no react-i18next import in any file). The platform ships en/ru/uz/uz-cyrl locales but this feature is single-language only. Worst offenders: full request-process instructions list (CustomRequests.tsx:109-115), all form labels/placeholders, all category/seller/product names, hero copy (MarketplaceLanding.tsx:38-46), trust badges (MarketplaceLanding.tsx:113-118).",
+      "suggestedFix": "Replace literals with t() keys and add marketplace namespace entries to packages/i18n for en/ru/uz/uz-cyrl. Note category/seller names from DB should come localized from the backend, not hardcoded."
+    },
+    {
+      "file": "apps/web/src/features/marketplace/MarketplacePage.tsx",
+      "line": 16,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Voice command patterns/descriptions are hardcoded Uzbek only (e.g. description 'Mahsulotlar katalogi'), so voice navigation will not work for ru / en / uz-cyrl users.",
+      "suggestedFix": "Source voice command patterns and descriptions from i18n resources per active locale."
+    }
+  ],
+  "summary": "The marketplace feature is a fully mocked UI shell: every screen (landing, product catalog, seller directory, custom requests) renders hardcoded inline arrays with zero Supabase integration, no useAuth, no i18n, no forms library, and no loading/error/empty states (confirmed by absence of any @/hooks/useSupabase, @/lib/supabase, useTranslation, sonner, or react-hook-form imports). The two principal conversion controls on the core flow — 'Add to cart' and 'Submit custom request' — plus wishlist and file-attach buttons have no handlers and mutate nothing, making this a P1 (fully fake primary flow). The intended live tables (marketplace.products/categories/sellers/custom_requests/cart_items/wishlist_items) all sit in the non-public 'marketplace' schema, so wiring is additionally blocked by the known useSupabaseQuery schema-ignore bug and will require public views/RPCs. Secondary issues: missing focus-visible on most buttons and a single-language (Uzbek-only) UI despite four shipped locales."
+}

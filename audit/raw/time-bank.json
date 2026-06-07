@@ -1,0 +1,163 @@
+{
+  "feature": "time-bank",
+  "routes": ["/dashboard/time-bank"],
+  "files": ["apps/web/src/features/time-bank/TimeBankPage.tsx"],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": ["public.time_bank_accounts", "public.time_bank_transactions"],
+  "findings": [
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 15,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "MY_ACCOUNT is a hardcoded object (hoursGiven 23.5, balance 10.5, rating 4.9, etc.) rendered as the user's real time-bank balance in BalanceSection. The live table public.time_bank_accounts exists and should back this. Every user sees the same fabricated balance; the page does not read the authenticated user's account.",
+      "suggestedFix": "Replace with useUserData('time_bank_accounts') (user-scoped) and render real hoursGiven/hoursReceived/balance/lifetime/rating. Add loading/empty/error handling."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 22,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "CATEGORIES is a static inline array with fabricated counts (e.g. '45 taklif', '56'). The category 'count' badges are presented as live offer counts but are hardcoded.",
+      "suggestedFix": "Derive category counts from public.time_bank_transactions/offers via useSupabaseQuery aggregation, or remove the fake counts until backed by data."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 32,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "OFFERS is a hardcoded array of fake users/services (Malika U., Nodir T., 'Xolida buvi', avatars as emoji) rendered as 'Faol takliflar' (Active offers). This is the primary listing of the page and is entirely fabricated; no Supabase query exists.",
+      "suggestedFix": "Fetch offers from a real table (intended: public.time_bank_* / offers) via useSupabaseQuery with category filter applied server-side or client-side over real rows. Add loading/empty/error states."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 42,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "REQUESTS is a hardcoded array (Ahmad K., Bobur R., Gulnora T. with fake urgency/hours) rendered as 'Yordam so'rovlari' (help requests). Core listing data is fully mocked; no backend.",
+      "suggestedFix": "Load help requests from public.time_bank_transactions (or a requests table) via useSupabaseQuery; render real urgency/hours; add empty/loading/error states."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 49,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "EXCHANGES is a hardcoded array of fake transactions ('Siz' <-> others, fixed dates 2026-04-xx, ratings) rendered as 'So'nggi almashuvlar — Sizning vaqt tranzaksiyalaringiz' (your time transactions). The live table public.time_bank_transactions exists and should back this user-scoped history.",
+      "suggestedFix": "Replace with useUserData('time_bank_transactions', { orderBy: { column: 'created_at', ascending: false }, limit: 10 }); render real giver/receiver/hours/date/rating with empty state."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 57,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "TIME_CIRCLES is a static inline array (member counts 8/10, 6/8, meet days) rendered as joinable groups. Secondary data, fully mocked.",
+      "suggestedFix": "Back with a real table or remove until available; ensure join action persists membership."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 169,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Primary hero CTA 'Vaqt taklif qilish' (Offer time) has no onClick handler — it is a dead button that mutates nothing and opens no form. This is the main create-offer action of the feature.",
+      "suggestedFix": "Wire to an offer-creation flow (react-hook-form + zod) that inserts into the offers table via useSupabaseMutation; show success/error toast via sonner."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 170,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Secondary hero CTA 'Yordam so'rash' (Request help) has no onClick handler — dead button, no form, no mutation.",
+      "suggestedFix": "Wire to a request-creation flow that inserts into public.time_bank_transactions / requests table; provide validation and feedback."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 111,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "OfferCard \"So'rov\" (Request) button has no onClick — every offer row's primary action is dead. Users cannot actually request any offered service.",
+      "suggestedFix": "Add onClick that opens a request/confirm flow and records a time-bank transaction via useSupabaseMutation; confirm and toast result."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 215,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "REQUESTS 'Yordam berish' (Offer help) button has no onClick — the action to fulfill a help request is dead. Includes high-urgency requests that do nothing when clicked.",
+      "suggestedFix": "Wire to accept/fulfill handler that creates a transaction and notifies the requester; add confirmation for the commitment."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 259,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "TIME_CIRCLES \"Qo'shilish\" (Join) button has no onClick — joining a time circle does nothing and persists no membership.",
+      "suggestedFix": "Add onClick that inserts a membership row via useSupabaseMutation and reflects updated member count; toast success/error."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 150,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "The entire page has no Supabase data layer: no useSupabaseQuery/useUserData/useSupabaseMutation, no '@/lib/supabase' import, no useAuth. All rendered data is module-level constants. dataLayer = mock for a feature whose live tables (public.time_bank_accounts, public.time_bank_transactions) already exist.",
+      "suggestedFix": "Introduce real data hooks for account, offers, requests, and transactions; user-scope account+transactions via useUserData."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 156,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "No loading, error, or empty states anywhere. Lists (offers/requests/exchanges/circles) render directly from constants, so when wired to Supabase there is no skeleton, no error surface, and no empty-state messaging. The category filter (line 153) can also produce an empty filteredOffers list with no empty-state UI.",
+      "suggestedFix": "Add loading skeletons, error alerts (role=alert / aria-live), and empty states for each data section, including an empty result for the active category filter."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 215,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Commitment/destructive-style actions (accepting a help request, requesting a service, joining a circle) provide no confirmation step and no success feedback. These create obligations between real users (time debt) and should confirm.",
+      "suggestedFix": "Add confirmation dialogs for accept/request/join and success/error toasts (sonner) once wired to mutations."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 187,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Category filter buttons act as a toggle/selected filter but expose no selected state to assistive tech — selection is signaled only by a visual ring (color/border). No aria-pressed / aria-current and no programmatic indication of the active filter (color-only signaling).",
+      "suggestedFix": "Add aria-pressed={categoryFilter === c.key} (or role=radio in a radiogroup) so the active category is announced; do not rely on the ring alone."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 102,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Mode badge conveys meaning by emoji+text but the underlying online/in_person/both distinction is also encoded via Badge color variant (info/success/warning); combined with decorative emoji this risks color-only/icon-only signaling for some users. Emojis (avatars at lines 96, 209, 255, category emojis 188) are presented as content without aria-hidden or text alternatives, adding noise for screen readers.",
+      "suggestedFix": "Mark decorative emoji aria-hidden=\"true\"; ensure mode and urgency status are conveyed by text (they partly are) and not relied on via color alone."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 240,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Exchange rating is rendered as N Star icons with no accessible text (e.g. no aria-label like '5 out of 5 stars'). Rating is conveyed visually only.",
+      "suggestedFix": "Wrap stars with an aria-label / sr-only text conveying the numeric rating; mark individual star svgs aria-hidden."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 151,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation()/t is imported and destructured but NEVER used. Every user-facing string is a hardcoded Uzbek literal: hero ('IMKON Vaqt Banki', subtitle line 164-167), CTAs ('Vaqt taklif qilish', 'Yordam so'rash'), section headings ('Asosiy tamoyillar', 'Xizmat toifalari', 'Faol takliflar', 'Yordam so'rovlari', 'So'nggi almashuvlar', 'Vaqt doiralari'), all card/category labels and descriptions, badges ('Shoshilinch', 'Onlayn', 'Yuzma-yuz'), buttons (\"So'rov\", 'Yordam berish', \"Qo'shilish\"), and the safety note (line 267). en/ru/uz/uz-cyrl locales exist but none are used — only Uzbek ships.",
+      "suggestedFix": "Move all strings into i18n keys under packages/i18n and render via t(); the t binding is already present. Provide en/ru/uz/uz-cyrl translations."
+    },
+    {
+      "file": "apps/web/src/features/time-bank/TimeBankPage.tsx",
+      "line": 23,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Data-constant labels/descriptions (CATEGORIES, OFFERS desc, PrinciplesSection items, TIME_CIRCLES focus/meetDay) are hardcoded Uzbek strings embedded in code rather than localized or sourced from the DB, so even the static content is single-language.",
+      "suggestedFix": "Localize via t() or store localized content in the backing tables; avoid shipping single-language literals in component constants."
+    }
+  ],
+  "summary": "TimeBankPage is a single-file, fully-mocked page mounted at /dashboard/time-bank with zero data layer: all account balances, offers, help requests, exchange history, and time circles are module-level hardcoded constants, despite the live tables public.time_bank_accounts and public.time_bank_transactions existing to back the account and transaction history. Every primary action is fake — the two hero CTAs (offer time / request help), each offer's 'So'rov' button, each request's 'Yordam berish' button, and each circle's 'Qo'shilish' button have no onClick and mutate nothing — so the feature is non-functional end to end (P1). There are no loading/error/empty states and no confirmation/feedback on commitment actions (P2), plus concrete a11y gaps (filter selected-state is color-only, ratings and decorative emoji lack accessible text). i18n is broken: useTranslation is imported but unused and 100% of UI text ships as hardcoded Uzbek while en/ru/uz/uz-cyrl locales exist (P3)."
+}

@@ -1,0 +1,119 @@
+{
+  "feature": "emotion-aware",
+  "routes": ["/dashboard/emotion-aware"],
+  "files": [
+    "apps/web/src/features/emotion-aware/EmotionAwarePage.tsx",
+    "apps/web/src/features/emotion-aware/EmotionAwareLanding.tsx",
+    "apps/web/src/features/emotion-aware/EmotionDashboard.tsx",
+    "apps/web/src/features/emotion-aware/EmotionSettings.tsx",
+    "apps/web/src/features/emotion-aware/EmotionSetup.tsx",
+    "apps/web/src/features/emotion-aware/AdaptationHistory.tsx"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "emotion_aware.user_config",
+    "emotion_aware.state_inferences",
+    "emotion_aware.adaptations_log",
+    "emotion_aware.user_feedback"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/emotion-aware/EmotionDashboard.tsx",
+      "line": 4,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "The entire 'current emotional state' dashboard is rendered from hardcoded module-level arrays (STATES, TIMELINE, ADAPTATIONS_TODAY at lines 4-27). The 'Hozirgi holat: Tinch', state-probability bars, today's timeline, and today's adaptations are all static fabricated values. This is the primary screen of the feature and should be backed by emotion_aware.state_inferences (current/24h state) and emotion_aware.adaptations_log (today's applied adaptations). The supabase-js client cannot reach the non-public emotion_aware schema (known schema-ignored bug), so even a wired version would be broken without a public view/RPC.",
+      "suggestedFix": "Replace static arrays with useUserData hooks against a public-schema view/RPC that surfaces emotion_aware.state_inferences and emotion_aware.adaptations_log for the current user; add loading/error/empty states. Because supabase-js ignores the schema option, expose these via a public view (e.g. public.v_emotion_state_inferences) or an RPC."
+    },
+    {
+      "file": "apps/web/src/features/emotion-aware/AdaptationHistory.tsx",
+      "line": 4,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Adaptation history is entirely hardcoded (HISTORY array lines 4-19 plus the summary counters 8/6/2/75% at lines 30-35). Grouped days ('Bugun', 'Kecha', '3 kun oldin'), per-item state/reason/feedback, and the acceptance-rate summary are all fabricated. Should be backed by emotion_aware.adaptations_log and emotion_aware.user_feedback for the authenticated user.",
+      "suggestedFix": "Fetch real history from a public view/RPC over emotion_aware.adaptations_log joined with emotion_aware.user_feedback via useUserData; compute summary counts from the fetched rows; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/emotion-aware/EmotionSettings.tsx",
+      "line": 44,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Detection-source toggles are non-interactive decorative <div> switches. Each 'switch' (line 44-46) is a styled div whose knob position is driven solely by the static s.enabled value from the inline array (lines 27-32); it has no onClick, no role, no keyboard handling, and mutates nothing. Users cannot actually enable/disable webcam analysis, voice analysis, text-sentiment, etc. — a privacy-critical control on this feature — making the privacy promise ('faqat sizning roziligingiz bilan') non-functional.",
+      "suggestedFix": "Make each source a real <button>/<input type=checkbox> with state, role=switch, aria-checked, and keyboard support; persist changes to emotion_aware.user_config (via public view/RPC) using useSupabaseMutation/upsert."
+    },
+    {
+      "file": "apps/web/src/features/emotion-aware/EmotionSettings.tsx",
+      "line": 21,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Master Emotion-Aware enable/disable toggle only flips local component state (useState 'enabled', line 6); toggling it (onClick line 21) persists nothing to the backend. This is the top-level consent switch for an emotion-detection feature; it gives a false impression that disabling the feature is saved.",
+      "suggestedFix": "Persist the master toggle to emotion_aware.user_config via useSupabaseMutation upsert (through a public view/RPC); reflect saved state on mount via useUserData; show success/error feedback."
+    },
+    {
+      "file": "apps/web/src/features/emotion-aware/EmotionSettings.tsx",
+      "line": 67,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Destructive 'Hammasini o'chirish' (Delete everything) button has no onClick handler and no confirmation dialog — it deletes nothing. The adjacent 'Ma'lumotni eksport' (export data) button (line 66) is also a no-op with no handler. Both are GDPR/privacy-relevant data-rights controls on an emotion-tracking feature.",
+      "suggestedFix": "Wire export to a real data export (RPC/edge function) and the delete button to a confirmed destructive action that removes the user's emotion_aware rows; require an explicit confirmation step before deletion and show success/error toasts."
+    },
+    {
+      "file": "apps/web/src/features/emotion-aware/EmotionSetup.tsx",
+      "line": 49,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Setup wizard source toggles (lines 49-51) are decorative non-interactive divs (knob position driven by static s.recommended); selections cannot be changed. The whole 5-step wizard (steps 0-4) advances local state only and on completion (onComplete, line 87) writes nothing — no permission grant, no calibration result, no config row is persisted. The calibration progress bar is a fixed 65% (line 75), not real progress.",
+      "suggestedFix": "Make source toggles real interactive controls bound to state; on wizard completion, persist chosen sources/consent to emotion_aware.user_config (public view/RPC) and create a real calibration/state baseline; drive the calibration bar from actual progress or remove the fake percentage."
+    },
+    {
+      "file": "apps/web/src/features/emotion-aware/EmotionAwarePage.tsx",
+      "line": 11,
+      "severity": "P2",
+      "category": "missing-backend",
+      "description": "Feature uses ad-hoc local screen state (useState<Screen>) for navigation between landing/dashboard/settings/setup/history instead of routes, and no screen reads or writes Supabase. There is no data layer wired anywhere in the feature; loading/error/empty states are absent across all five screens because there are no async fetches.",
+      "suggestedFix": "Once data is wired, add loading/error/empty states per screen; consider nested routes for deep-linking. At minimum, back the dashboard/history/settings with real queries so the feature is more than a static prototype."
+    },
+    {
+      "file": "apps/web/src/features/emotion-aware/EmotionSettings.tsx",
+      "line": 44,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Toggle switches are rendered as plain <div> with cursor:pointer but no role, no tabIndex, no aria-checked, and no keyboard handler (lines 44-46). Keyboard and screen-reader users cannot perceive or operate them. Same pattern in EmotionSetup.tsx lines 49-51. State is also signaled by color/position only with no text/aria state.",
+      "suggestedFix": "Replace with native <input type=checkbox> styled as a switch, or a <button role=switch aria-checked> with onKeyDown handling; provide an accessible label tied to the source name."
+    },
+    {
+      "file": "apps/web/src/features/emotion-aware/EmotionDashboard.tsx",
+      "line": 49,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "State-probability bars (lines 49-59) and the today's-flow timeline bars (lines 67-73) convey data through color/height only, with no aria/text alternative on the bar elements and no role=img or accessible value; emoji-only state indicators ('😌','🎯') lack text labels in the timeline. There is no aria-live region for the 'live' current-state block ('Oxirgi yangilash: 30 soniya oldin'), so updates (when real) would not be announced.",
+      "suggestedFix": "Add accessible names/values to progress bars (e.g. role=progressbar with aria-valuenow/aria-label) and text labels to timeline entries; wrap the live current-state block in aria-live=polite once data is dynamic."
+    },
+    {
+      "file": "apps/web/src/features/emotion-aware/EmotionAwareLanding.tsx",
+      "line": 6,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships hardcoded single-language (Uzbek Latin) user-facing strings with zero use of react-i18next useTranslation across all six files. No emotion-aware keys exist in packages/i18n locales (only a single nav label 'emotionAware'). Worst offenders: EmotionAwareLanding.tsx (hero title/sub line 8-9, feature cards lines 28-32, how-it-works lines 48-52, privacy notice lines 20-21), plus all titles/labels in EmotionDashboard, EmotionSettings, EmotionSetup, AdaptationHistory. ru / uz-cyrl / en users get untranslated Uzbek text.",
+      "suggestedFix": "Extract all user-facing strings to i18n keys and render via t(); add en/ru/uz/uz-cyrl translations in packages/i18n. Includes privacy/consent copy, which must be readable in all supported languages."
+    },
+    {
+      "file": "apps/web/src/features/emotion-aware/EmotionAwareLanding.tsx",
+      "line": 6,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "role=\"banner\" is applied to a nested hero <div> (line 6) inside the dashboard content area; banner is a top-level landmark and should not be duplicated within page content (the dashboard layout already provides header/banner). This creates a misleading/duplicate landmark for screen readers.",
+      "suggestedFix": "Remove role=\"banner\" from the hero div; use a plain section or role=region with an aria-label if a labeled landmark is desired."
+    },
+    {
+      "file": "apps/web/src/features/emotion-aware/EmotionSettings.tsx",
+      "line": 56,
+      "severity": "P3",
+      "category": "mock-data",
+      "description": "Data-retention panel shows hardcoded facts: '30 kun' retention, 'Faqat xulosalar' data type, and a fixed 'Oxirgi tozalash: 2026-04-01' (lines 56-58). These secondary informational values are static and would misrepresent actual retention/last-purge once the feature is real.",
+      "suggestedFix": "Derive retention settings and last-purge timestamp from emotion_aware.user_config / a maintenance job record; render real values or hide until available."
+    }
+  ],
+  "summary": "The emotion-aware feature is a fully static, single-language (Uzbek) prototype with no data layer: all five screens render hardcoded module-level arrays and none use the Supabase hooks, useAuth, mutations, or i18n. Privacy- and consent-critical controls are fake — detection-source toggles are non-interactive decorative divs, the master enable toggle only flips local state, and the destructive 'delete everything'/'export data' buttons have no handlers or confirmation, so the feature's core privacy promise is non-functional. Intended tables (emotion_aware.user_config, state_inferences, adaptations_log, user_feedback) live in a non-public schema that supabase-js cannot reach, so any real implementation needs public views/RPCs. Additional gaps: numerous a11y violations (non-operable switches, color/emoji-only data, no aria-live), missing loading/error/empty states everywhere, and complete absence of translation for ru/en/uz-cyrl users."
+}

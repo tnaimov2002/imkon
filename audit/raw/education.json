@@ -1,0 +1,215 @@
+{
+  "feature": "education",
+  "routes": [
+    "/dashboard/education (EducationPage — internal screen router: welcome | discovery | quiz | results | institutions | institution-detail | courses)",
+    "/dashboard/education/:slug (CourseDetailPage)"
+  ],
+  "files": [
+    "apps/web/src/features/education/educationApi.ts",
+    "apps/web/src/features/education/EducationPage.tsx",
+    "apps/web/src/features/education/EducationWelcomeScreen.tsx",
+    "apps/web/src/features/education/InterestDiscoveryChat.tsx",
+    "apps/web/src/features/education/InterestAnalysisQuiz.tsx",
+    "apps/web/src/features/education/AssessmentResults.tsx",
+    "apps/web/src/features/education/AssessmentExitModal.tsx",
+    "apps/web/src/features/education/InstitutionCatalog.tsx",
+    "apps/web/src/features/education/InstitutionDetailPage.tsx",
+    "apps/web/src/features/education/CourseCatalog.tsx",
+    "apps/web/src/features/education/CourseDetailPage.tsx"
+  ],
+  "dataLayer": "mixed",
+  "tablesReferenced": [
+    "public.institutions (direct fallback in educationApi.listInstitutions)"
+  ],
+  "tablesIntended": [
+    "education.institutions (via RPC list_institutions / get_institution_by_slug / get_recommended_institutions)",
+    "education.courses (via RPC list_courses / get_course_by_slug)",
+    "education.enrollments (via RPC enroll_in_course)",
+    "education.interest_assessments (via RPC save_interest_assessment / get_education_status)",
+    "education.quiz_responses (via RPC save_quiz_response)",
+    "education.ai_recommendations (recommended_* ids in get_education_status)",
+    "education.lessons (course.lessons in CourseDetailPage)",
+    "education.reviews (institution reviews tab)",
+    "education.instructors (institution instructors)",
+    "education.saved_items (via RPC toggle_education_bookmark)"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/education/educationApi.ts",
+      "line": 161,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "getEducationStatus() calls RPC 'get_education_status' which does not exist in any migration (supabase/migrations only define public.courses, public.enrollments, public.institutions and no functions). The try/catch swallows the failure and ALWAYS returns the empty default {has_assessment:false, enrolled_count:0}. Result: the entire returning-visitor/results-resume flow (EducationWelcomeScreen State B) can never trigger, recommendations never load, and prior assessments are invisible. This is a fully non-functional primary flow disguised as working.",
+      "suggestedFix": "Create the get_education_status SECURITY DEFINER function in public schema (supabase-js cannot reach the education schema; the canon notes the 'schema' option is silently ignored), reading from education.interest_assessments + education.enrollments. Until then, surface the missing-backend state instead of silently returning empty defaults."
+    },
+    {
+      "file": "apps/web/src/features/education/educationApi.ts",
+      "line": 171,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "saveAssessment() calls RPC 'save_interest_assessment' which does not exist in migrations. All AI-assessment persistence (discovery start, discovery completion, quiz completion, results generation, abandon/skip status) routes through this and will throw; callers in InterestDiscoveryChat (lines 65,125,162,179) and InterestAnalysisQuiz (lines 83,91,110,124) catch and console.error, so the assessment appears to proceed but nothing is ever saved. Assessment results are never persisted and cannot be retrieved on return.",
+      "suggestedFix": "Implement public.save_interest_assessment(p_*) RPC backed by education.interest_assessments with RLS scoped to auth.uid(). Add a visible error/toast when persistence fails rather than swallowing it."
+    },
+    {
+      "file": "apps/web/src/features/education/CourseCatalog.tsx",
+      "line": 78,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "fetchCourses() calls RPC 'list_courses' which does not exist in migrations and has NO table fallback (unlike listInstitutions). On error it console.errors and leaves courses=[]; the page then renders the empty state ('Hech qanday kurs topilmadi') permanently. The primary course-browsing flow renders zero data against a DB where public.courses exists but is never queried.",
+      "suggestedFix": "Either create public.list_courses RPC (mapping public.courses columns: difficulty->level, is_free->is_free_for_pwd, enrollment_count->enrolled_count) or fall back to supabase.from('courses').select() with client-side mapping, matching the listInstitutions fallback pattern."
+    },
+    {
+      "file": "apps/web/src/features/education/CourseDetailPage.tsx",
+      "line": 82,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Course detail loads via RPC 'get_course_by_slug' which does not exist; on failure course stays null and the page shows 'Kurs topilmadi' (not found) for every course. Every course deep-link (/dashboard/education/:slug) is effectively a dead detail page.",
+      "suggestedFix": "Create public.get_course_by_slug RPC joining public.courses + lessons, or query supabase.from('courses').select('*, lessons(*)').eq('slug', slug).single() with column mapping."
+    },
+    {
+      "file": "apps/web/src/features/education/CourseDetailPage.tsx",
+      "line": 97,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "handleEnroll() calls RPC 'enroll_in_course' which does not exist. On failure it console.errors and the finally only clears the spinner; success path sets enrolled=true. Because the RPC throws, the user clicks 'Yozilish' (Enroll), sees the spinner, the dialog never closes, and no public.enrollments row is created. The headline enrollment action does not work. (If the RPC silently returned, the button would also flip to 'Yozildingiz!' with no persisted record.)",
+      "suggestedFix": "Implement public.enroll_in_course (insert into public.enrollments with auth.uid(), UNIQUE(user_id,course_id)) or use useSupabaseMutation('enrollments'). On error show a sonner toast; on success close dialog and reflect persisted state."
+    },
+    {
+      "file": "apps/web/src/features/education/educationApi.ts",
+      "line": 219,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "listInstitutions() fallback queries public.institutions (which DOES exist) but the column/value mapping is drifted: it maps inst.is_accessible -> free_for_pwd (semantically wrong: accessibility != free-for-PWD), sets review_count:0, accessibility_score: is_accessible?80:0 (fabricated), slug = id.slice(0,8) (the detail RPC get_institution_by_slug expects a real slug, so cards built from the fallback link to a slug that get_institution_by_slug will not resolve -> dead detail navigation). public.institutions.type allows only university|college|center|online|vocational, but the catalog filter offers bootcamp|training_center|academy which can never match.",
+      "suggestedFix": "Align the fallback mapping to real columns, generate/store a real slug column, and reconcile the institution type enum between UI filter (TYPES) and the DB CHECK constraint. Avoid fabricating accessibility_score; show 'not assessed' instead."
+    },
+    {
+      "file": "apps/web/src/features/education/educationApi.ts",
+      "line": 218,
+      "severity": "P3",
+      "category": "security",
+      "description": "console.info('[Education] Falling back to public.institutions table') plus numerous console.error/console.info across the feature (educationApi 218,229; EducationWelcomeScreen 50; InterestDiscoveryChat 77,136; InterestAnalysisQuiz 59,99,114,128; AssessmentResults 38; InstitutionCatalog 66; CourseCatalog 90; CourseDetailPage 87,108; InstitutionDetailPage 39). Per coding-style/security rules, no console.* in production; these also leak internal data-layer behavior to the client console.",
+      "suggestedFix": "Replace console.* with a proper logger gated to non-production, and surface user-facing errors via sonner toast instead of swallowing them."
+    },
+    {
+      "file": "packages/i18n/src/locales/en/education.json",
+      "line": 1,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "en, ru, and uz-cyrl education locales are 65-line stubs while uz is 193 lines fully populated. ~70% of keys used by components are missing in 3 of 4 languages: e.g. discovery.greeting/progress/back/placeholder, quiz.analyzing/progress, results.summary_title/career_paths/match/salary/remote/required_skills/growth/start_learning/retake/institutions, institutions.search/filter/all_types/<type>/no_results/view_detail/verified, the entire institution_detail.* block, enrollment.*, my_learning.*. In en/ru/uz-cyrl these render as raw key strings (e.g. 'results.match') or fall back to default, breaking the UI in every non-Uzbek language. This is the worst i18n offender in the feature.",
+      "suggestedFix": "Backfill en/ru/uz-cyrl education.json with the full key set present in uz/education.json. Add a CI check that all locale files share identical key sets."
+    },
+    {
+      "file": "apps/web/src/features/education/CourseCatalog.tsx",
+      "line": 31,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Pervasive hardcoded Uzbek user-facing strings not routed through t(): ACCESSIBILITY_LABELS (31-37), LEVEL_LABEL (45-49), CATEGORIES labels (51-59), 'Bepul va qulay kurslar...' (125), 'Kurs qidirish...' (139), 'Kategoriya'/'Daraja'/'Barcha darajalar' (150-167), stat labels 'Jami kurslar'/'PWD uchun bepul'/etc (176-179), 'Hech qanday kurs topilmadi' (196), 'o'quvchi' (251). Component uses useTranslation() (default ns) but mixes in raw literals. Same pattern in CourseDetailPage.tsx (LEVEL_LABEL, 'Kurs topilmadi', 'Kursga yozilish', 'Yozildingiz!', 'Sertifikat beriladi', etc.), InstitutionDetailPage.tsx ('Maskan topilmadi', emoji format labels at 163/175, 'Accessibility audit ma'lumotlari hali kiritilmagan', score labels 296-297), and the 'PWD uchun bepul' badge literal repeated across EducationWelcomeScreen, AssessmentResults, InstitutionCatalog, InstitutionDetailPage, CourseDetailPage.",
+      "suggestedFix": "Move all user-facing literals into the education i18n namespace and reference via t(); centralize the 'free for PWD' badge label and level/category label maps as translation keys."
+    },
+    {
+      "file": "apps/web/src/features/education/InstitutionDetailPage.tsx",
+      "line": 330,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "renderAccessValue() signals accessibility-audit status by color+icon only (green CheckCircle = yes, red XCircle = no, amber AlertCircle = partial) with no text/aria-label. The adjacent label names the feature (e.g. 'Liftlar') but never its yes/no/partial status, so screen-reader and color-blind users cannot tell whether a facility is accessible. This is color-only signaling on safety-relevant accessibility data — a concrete WCAG 1.4.1 violation.",
+      "suggestedFix": "Add visually-hidden text or aria-label to each status icon ('Mavjud'/'Yo'q'/'Qisman'), and pair the icon with a text status token in the row."
+    },
+    {
+      "file": "apps/web/src/features/education/InstitutionDetailPage.tsx",
+      "line": 361,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Review star ratings (361-363) render filled/empty stars by color/fill only with no text alternative or aria-label for the numeric rating. Hero rating (line 100) and all card ratings show a number but the review stars do not. Screen readers announce nothing meaningful for the star row.",
+      "suggestedFix": "Wrap the star row with role='img' and aria-label like t('reviews.stars', {rating: review.rating}) and mark individual stars aria-hidden."
+    },
+    {
+      "file": "apps/web/src/features/education/InterestAnalysisQuiz.tsx",
+      "line": 193,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Quiz options use role='radiogroup' with role='radio' buttons (aria-checked correct), but there is no arrow-key handling and no roving tabindex, so keyboard users cannot navigate the radio group with arrow keys as WCAG/ARIA authoring practices require for radiogroups. Each option is a separate Tab stop, which is functional but not the expected radiogroup interaction model and fails the AAA bar.",
+      "suggestedFix": "Implement roving tabindex with ArrowUp/ArrowDown/ArrowLeft/ArrowRight to move selection within the radiogroup, or use native <input type='radio'> with a fieldset/legend."
+    },
+    {
+      "file": "apps/web/src/features/education/AssessmentResults.tsx",
+      "line": 134,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Two visually distinct primary/secondary buttons — 'results.start_learning' (Start learning, line 134) and 'welcome.browse_all_btn' (Browse all courses, line 139) — both invoke the identical onBrowse handler, which navigates to the institutions catalog, NOT to courses. Neither button reaches the course catalog despite their labels promising 'start learning' / 'browse all courses'. The labels misrepresent behavior and the two controls are redundant.",
+      "suggestedFix": "Wire 'Start learning'/'Browse all courses' to the course-catalog screen (goToCourses) and keep a single distinct 'Browse institutions' action; remove the redundant duplicate handler."
+    },
+    {
+      "file": "apps/web/src/features/education/AssessmentResults.tsx",
+      "line": 89,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Recommended-institutions section has a loading spinner but no error state and no empty state: if listInstitutions returns [] (the likely real-world result given the missing list_institutions RPC and seed-dependent fallback), the grid renders nothing with no message, leaving a blank region under the heading. The catch only console.errors.",
+      "suggestedFix": "Add an empty-state ('no recommendations yet') and an error-state with retry, mirroring InstitutionCatalog's empty handling."
+    },
+    {
+      "file": "apps/web/src/features/education/CourseDetailPage.tsx",
+      "line": 97,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Enrollment failure is silent: handleEnroll catches the error and only resets the spinner; the dialog stays open with no toast/message, so the user cannot tell enrollment failed. Also there is no auth gate feedback — if !session the handler returns silently (line 98) while the Enroll button remains active.",
+      "suggestedFix": "On enroll error, show a sonner error toast and keep the dialog actionable; if unauthenticated, prompt sign-in instead of a no-op return. Also confirm/announce success via aria-live."
+    },
+    {
+      "file": "apps/web/src/features/education/InterestDiscoveryChat.tsx",
+      "line": 131,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "On DISCOVERY_COMPLETE the code does setTimeout(() => onComplete(...), 2000) — a fixed 2s delay before advancing to the quiz. This is a brittle timeout-based transition (flagged by web testing rules) and provides no user control or aria-live announcement that navigation is about to happen; users on slow AT may miss the transition.",
+      "suggestedFix": "Replace the fixed delay with an explicit 'Continue to quiz' control or an aria-live announcement; avoid time-based auto-navigation."
+    },
+    {
+      "file": "apps/web/src/features/education/AssessmentExitModal.tsx",
+      "line": 70,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The dialog overlay has role='dialog' aria-modal='true' and a focus trap, but the modal does not restore focus to the triggering element on close, and aria-label uses the title text only (no aria-labelledby pointing at the rendered h2 / no aria-describedby for the body). Focus return after close is required for AAA keyboard flows.",
+      "suggestedFix": "Capture document.activeElement on open and restore it on close; wire aria-labelledby to the h2 id and aria-describedby to the body paragraph."
+    },
+    {
+      "file": "apps/web/src/features/education/educationApi.ts",
+      "line": 396,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "getDefaultQuizQuestions() (396-455) and getDefaultAssessmentResults() (457-490) return large hardcoded Uzbek-only quiz banks and fabricated career-path results (e.g. 'Veb-dasturchi 85% match', fixed salaries). These fire whenever generateQuiz/analyzeAssessment JSON-parse fails or the ai-chat function errors, so users can receive fully fabricated 'AI analysis' that looks personalized but is static. The fallback is invisible to the user (no indication results are generic).",
+      "suggestedFix": "If AI generation fails, show an explicit retry/error state rather than presenting static fabricated career results as if AI-generated; if a fallback question bank is kept, localize it and label results as generic."
+    },
+    {
+      "file": "apps/web/src/features/education/educationApi.ts",
+      "line": 302,
+      "severity": "P3",
+      "category": "missing-backend",
+      "description": "callDiscoveryChat() POSTs to ${VITE_SUPABASE_URL}/functions/v1/ai-chat. An ai-chat edge function is not present under supabase/functions in this feature's verified set (voice-intent-classify exists). If the ai-chat function is not deployed, both discovery chat and quiz generation fall back to static defaults (see mock-data finding), making the headline 'AI' experience non-AI. Verify the edge function is deployed.",
+      "suggestedFix": "Confirm/deploy the ai-chat edge function and add a user-visible degraded-mode notice when it is unreachable instead of silently serving canned content."
+    },
+    {
+      "file": "apps/web/src/features/education/EducationWelcomeScreen.tsx",
+      "line": 321,
+      "severity": "P3",
+      "category": "fake-control",
+      "description": "Enrolled-courses section (321-329) is a non-interactive placeholder: it renders only the heading and count ('Yozilgan kurslaringiz (N)') with no list, no links, and no way to open any enrolled course. Comment on line 321 even labels it 'Enrolled courses placeholder'. It promises 'my learning' (welcome.my_learning key exists) but delivers nothing actionable.",
+      "suggestedFix": "Render the actual enrolled courses with links to CourseDetailPage, or remove the placeholder until backed by data."
+    },
+    {
+      "file": "apps/web/src/features/education/InstitutionDetailPage.tsx",
+      "line": 70,
+      "severity": "P3",
+      "category": "other",
+      "description": "Tab type is 'overview'|'courses'|'accessibility'|'reviews' but the reviews tab is constructed with id:'reviews_tab' as Tab (line 70) and compared via activeTab === ('reviews_tab' as Tab) (line 128). It is internally consistent so the tab works, but the double type-cast bypasses the union type and the 'reviews' member is dead. Fragile and misleading.",
+      "suggestedFix": "Make the Tab union include 'reviews_tab' (or rename to 'reviews' consistently) and remove the `as Tab` casts so the type checker guards the tab ids."
+    },
+    {
+      "file": "apps/web/src/features/education/InterestDiscoveryChat.tsx",
+      "line": 225,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Chat messages container uses aria-live='polite' on the scrolling region while the outer div is role='log'; the typing indicator (235-241) is purely visual (animated dots) with no accessible 'AI is typing' text, and the loading spinner on send uses no status role. Async AI activity is not announced to AT.",
+      "suggestedFix": "Add visually-hidden 'AI yozmoqda' (discovery.typing key already exists) text inside the typing indicator and a role='status' for the send-in-progress state."
+    }
+  ],
+  "summary": "The education feature is a well-structured, multi-screen UI (AI discovery chat, quiz, results, institution/course catalogs and detail pages) but its data layer is largely disconnected from the actual backend. The migrations define only simple public.courses/enrollments/institutions tables and NONE of the ~10 RPCs the code depends on (list_institutions, list_courses, get_course_by_slug, get_institution_by_slug, get_education_status, save_interest_assessment, save_quiz_response, enroll_in_course, get_recommended_institutions, toggle_education_bookmark), so course browsing, course detail, enrollment, and assessment persistence all silently fail or render empty — only listInstitutions has a public.institutions fallback, and even that is column-drifted with fabricated fields. AI failures fall back to static fabricated quiz/career results presented as personalized analysis. Errors are swallowed with console.* throughout rather than surfaced. The biggest polish gap is i18n: en/ru/uz-cyrl locales are stubs missing ~70% of keys (only uz is complete), and many strings are hardcoded Uzbek. Concrete a11y violations include color-only accessibility-audit signaling, unlabeled star ratings, and a radiogroup without arrow-key support."
+}

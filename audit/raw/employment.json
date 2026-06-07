@@ -1,0 +1,197 @@
+{
+  "feature": "employment",
+  "routes": [
+    "/dashboard/employment (EmploymentPage — internal screen state machine: welcome | discovery_chat | catalog | vacancy_detail)",
+    "/dashboard/employment/:id (VacancyDetailPage — route-driven variant using useParams + RPC get_vacancy)"
+  ],
+  "files": [
+    "apps/web/src/features/employment/employmentApi.ts",
+    "apps/web/src/features/employment/EmploymentPage.tsx",
+    "apps/web/src/features/employment/EmploymentWelcomeScreen.tsx",
+    "apps/web/src/features/employment/SkillsDiscoveryChat.tsx",
+    "apps/web/src/features/employment/VacancyCatalog.tsx",
+    "apps/web/src/features/employment/VacancyDetailPage.tsx",
+    "apps/web/src/features/employment/employment.css"
+  ],
+  "dataLayer": "mixed",
+  "tablesReferenced": [
+    "emp_vacancies_full (view, does NOT exist / not PostgREST-reachable)",
+    "emp_organizations (does NOT exist)",
+    "emp_leadership (does NOT exist)",
+    "emp_testimonials (does NOT exist)",
+    "emp_skills_assessments (does NOT exist)",
+    "emp_cv_profiles (does NOT exist)",
+    "emp_applications (does NOT exist)",
+    "emp_saved_items (does NOT exist)",
+    "public.vacancies (real, PostgREST-reachable, 0 rows)",
+    "RPC get_vacancy (real, public, SECURITY DEFINER)",
+    "RPC apply_to_vacancy (real, public, SECURITY DEFINER)",
+    "Edge Function ai-employment-chat (real, deployed)",
+    "Edge Function ai-employment-discovery-chat (legacy, likely not deployed)"
+  ],
+  "tablesIntended": [
+    "employment.vacancies",
+    "employment.organizations",
+    "employment.leadership",
+    "employment.employee_testimonials",
+    "employment.skills_assessments",
+    "employment.cv_profiles",
+    "employment.applications",
+    "employment.saved_items"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/employment/employmentApi.ts",
+      "line": 190,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "listVacancies() reads `db.from('emp_vacancies_full')` directly via the supabase-js client. The supabase client is configured for the public schema only (lib/supabase.ts creates the client with NO .schema() override, and this code uses a plain `supabase as any` cast, not supabase.schema('employment')). No relation named `emp_vacancies_full` exists in public (real table is employment.vacancies, reached only through the public RPC `list_vacancies`). PostgREST exposes only `public`, so this query returns a relation-not-found error at runtime and always falls through to the fallback. The correct, existing RPC `list_vacancies(p_work_arrangement, p_search, p_limit, p_offset)` is never called.",
+      "suggestedFix": "Replace the emp_vacancies_full query with `supabase.rpc('list_vacancies', { p_work_arrangement, p_search, p_limit, p_offset })`. The RPC returns jsonb and is the sanctioned bridge into the employment schema."
+    },
+    {
+      "file": "apps/web/src/features/employment/employmentApi.ts",
+      "line": 215,
+      "severity": "P2",
+      "category": "missing-backend",
+      "description": "Fallback path queries `supabase.from('vacancies')` (public.vacancies — real and PostgREST-reachable, but 0 rows live) and maps an entirely different column set (company_name, company_logo_url, disability_friendly, is_remote, requirements-as-comma-string). This dual-schema mapping is drift compensation for the broken primary path. Because the primary emp_vacancies_full read always errors, this fallback is effectively the ONLY code path, yet it bypasses the RPC bridge entirely and hard-codes a fake disability set (line 252: `['motor','visual','hearing']`) for any disability_friendly row.",
+      "suggestedFix": "Remove the dual-path hack once listVacancies uses the list_vacancies RPC. Do not synthesize suitable_for_disabilities from a boolean (line 252) — render only real data the RPC returns."
+    },
+    {
+      "file": "apps/web/src/features/employment/employmentApi.ts",
+      "line": 252,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Hardcoded fabricated accessibility data: when a fallback vacancy has disability_friendly=true, the code fabricates `suitable_for_disabilities: ['motor', 'visual', 'hearing']`. This invents accessibility suitability claims not backed by any data, which is misleading on a disability-employment platform (a job marked generically 'friendly' is presented as explicitly suitable for motor, visual AND hearing disabilities). Rendered as green check badges in VacancyCatalog (line 263-271) and VacancyDetailPage (line 228-237).",
+      "suggestedFix": "Never synthesize accessibility-suitability claims. Only display suitable_for_disabilities values that come from the real employment.vacancies record via the RPC."
+    },
+    {
+      "file": "apps/web/src/features/employment/employmentApi.ts",
+      "line": 129,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "getEmploymentStatus() reads three non-existent relations: db.from('emp_skills_assessments'), db.from('emp_cv_profiles'), db.from('emp_applications'). All three error at runtime (no such relations in public). Because the errors are never inspected (only .data?.[0] / .data?.length are read), the function silently returns has_assessment:false, cv_count:0, application_count:0 for every user. The EmploymentWelcomeScreen returning-visitor branch and its stat cards (active/cv/total) therefore can never be reached and always show zeros. The existing RPC get_my_applications is unused.",
+      "suggestedFix": "Source application counts from RPC get_my_applications; assessments/CV via dedicated RPCs (add employment.* RPCs mirroring education's get_education_status/save_interest_assessment pattern). Surface query errors instead of swallowing them."
+    },
+    {
+      "file": "apps/web/src/features/employment/employmentApi.ts",
+      "line": 159,
+      "severity": "P2",
+      "category": "missing-backend",
+      "description": "getOrganization(), getOrganizationLeadership(), getOrganizationTestimonials(), getVacancy(slug), getOrgVacancies() all query non-existent emp_organizations / emp_leadership / emp_testimonials / emp_vacancies_full relations. These will all fail at runtime. Note getVacancy(slug) here is dead-ish: VacancyDetailPage instead uses the get_vacancy RPC by id, so this slug variant is broken and unused by the routed page.",
+      "suggestedFix": "Either expose employment org/leadership/testimonial data through public RPCs and call those, or remove the unused/broken helpers (org pages are not currently mounted in routing)."
+    },
+    {
+      "file": "apps/web/src/features/employment/employmentApi.ts",
+      "line": 290,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "saveSkillsAssessment() insert/update against db.from('emp_skills_assessments') will fail at runtime (no such public relation; no employment save RPC exists — the RPC inventory has none, while the analogous education flow uses save_interest_assessment RPC). The SkillsDiscoveryChat creates an assessment on mount (line 43) and saves completion (line 78); both silently fail (errors only .catch(console.error) on create; the update has no error handling at all, line 290 awaits with no error check). The 'assessment' is never persisted.",
+      "suggestedFix": "Add and call a public RPC (e.g. save_skills_assessment) following the save_interest_assessment signature, returning {id}. Handle and surface insert/update errors to the user."
+    },
+    {
+      "file": "apps/web/src/features/employment/employmentApi.ts",
+      "line": 366,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "toggleSaveVacancy() and getSavedVacancyIds() read/write db.from('emp_saved_items') — non-existent public relation. The Heart 'save' button in VacancyCatalog (line 278-284) calls toggleSaveVacancy, optimistically flips local state, but the underlying DB write always fails silently (no error inspected). The save control mutates nothing durable; on refetch savedIds is empty again. Effectively a fake control.",
+      "suggestedFix": "Persist saved items through a real public RPC against employment.saved_items (mirror education's toggle_education_bookmark). Inspect the result and revert optimistic UI on failure with a sonner toast."
+    },
+    {
+      "file": "apps/web/src/features/employment/employmentApi.ts",
+      "line": 335,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "generateFallbackResponse() fabricates AI output client-side, including a hardcoded DISCOVERY_COMPLETE JSON blob (line 344) with invented specialization/experience_years/skills/salary. SkillsDiscoveryChat parses this fabricated payload as if it were genuine AI analysis (SkillsDiscoveryChat.tsx line 66-86) and persists/propagates it as the user's real skills assessment. When the Edge Function is unreachable, the user is shown scripted canned 'AI' replies and a fake completed assessment — presented as real AI matching.",
+      "suggestedFix": "On Edge Function failure, show an explicit error/unavailable state — do not script fake AI dialog or fabricate a completed assessment. Gate DISCOVERY_COMPLETE handling to genuine model output only."
+    },
+    {
+      "file": "apps/web/src/features/employment/employmentApi.ts",
+      "line": 215,
+      "severity": "P3",
+      "category": "other",
+      "description": "console.info('[Employment] Falling back to public.vacancies table') (line 215), plus console.error at line 230 and console.error in the chat catch path. Debug/log statements left in production data layer; the fallback log fires on every catalog load because the primary path always errors.",
+      "suggestedFix": "Remove console.* from production data layer or route through a proper logger; the fallback should not be the default path once the RPC fix lands."
+    },
+    {
+      "file": "apps/web/src/features/employment/VacancyDetailPage.tsx",
+      "line": 118,
+      "severity": "P1",
+      "category": "state-feedback",
+      "description": "handleApply() calls the real apply_to_vacancy RPC but on error or falsy data does nothing visible — `if (!error && data) { setApplied(true); applyDialog.close(); }` with the catch only console.error(err). A failed application (RLS denial, already-applied, network error, or 0-row table) leaves the dialog open with no message; the user cannot tell success from failure. No sonner toast anywhere in this feature despite it being the canon toast lib.",
+      "suggestedFix": "Add explicit success and error feedback via sonner toast; handle the !error && !data case (e.g. duplicate application) with a user-facing message. Keep the dialog open only on actionable errors."
+    },
+    {
+      "file": "apps/web/src/features/employment/EmploymentWelcomeScreen.tsx",
+      "line": 81,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Update resume' button has an empty handler: `<Button variant=\"outline\" onClick={() => {}}>` ... welcome.update_cv. The control is fully rendered and actionable-looking but does nothing on click — a dead/fake control.",
+      "suggestedFix": "Wire to a CV/resume editing flow, or remove the button until the resume feature exists. Do not ship a no-op CTA."
+    },
+    {
+      "file": "apps/web/src/features/employment/EmploymentWelcomeScreen.tsx",
+      "line": 22,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "getEmploymentStatus().then(...) has no .catch — and because the underlying queries error silently (see employmentApi:129) there is no error state at all. If the promise rejects, loading stays handled but errors are swallowed; there is no error UI. Loading spinner exists but no error/empty distinction.",
+      "suggestedFix": "Add error handling and an error UI state; ensure setLoading(false) runs in a finally and surface failures."
+    },
+    {
+      "file": "apps/web/src/features/employment/VacancyCatalog.tsx",
+      "line": 46,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "fetchData() has no try/catch; listVacancies/getSavedVacancyIds swallow their own errors and return []. The catalog therefore conflates 'query failed' with 'no results' — the empty state (line 196 'No vacancies found. Try changing your filters.') is shown even when the data layer is broken or the DB is unreachable. No error state.",
+      "suggestedFix": "Distinguish error from empty: catch failures in fetchData, render a retry/error UI for failures and the empty-filter message only for genuine 0-result success."
+    },
+    {
+      "file": "apps/web/src/features/employment/VacancyCatalog.tsx",
+      "line": 206,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Vacancy card is a div with role='article' and an onClick navigation handler; keyboard support only handles Enter (line 212 onKeyDown={e=>e.key==='Enter'...}), not Space, and role='article' is not an interactive role so screen readers do not announce it as activatable. The whole card is a click target but is not a button/link semantically. The nested save button (line 278) is a real button inside this click region (stopPropagation handled), which is acceptable, but the card itself violates keyboard/semantics expectations.",
+      "suggestedFix": "Make the card a <button>/<a> (or wrap the title in a link to /dashboard/employment/:id), support Enter and Space, and use an interactive role. Prefer a real Link for navigability and middle-click/open-in-new-tab support."
+    },
+    {
+      "file": "apps/web/src/features/employment/SkillsDiscoveryChat.tsx",
+      "line": 190,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Exit modal: role='dialog' aria-modal='true' is set on the overlay, but there is no focus trap and no initial focus move into the dialog, and no Escape-to-close handler (only overlay click + close button). Focus is not returned to the trigger on close. The overlay click-to-close is on the same element carrying role='dialog' (overlay is the dialog), which is structurally odd for AT.",
+      "suggestedFix": "Move focus to the dialog on open, trap focus within it, support Escape to close, restore focus to the invoking control on close, and put role='dialog' on the inner panel rather than the overlay."
+    },
+    {
+      "file": "apps/web/src/features/employment/VacancyDetailPage.tsx",
+      "line": 46,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire VacancyDetailPage ships hardcoded Uzbek strings with no t() usage at all: label maps (line 46-48 WORK_LABEL/TYPE_LABEL/DISABILITY_LABEL), 'Kelishiladi'/'so'm' (50-55), 'Vakansiya topilmadi' (141), 'Vakansiyalarga qaytish' (142), 'Vakansiyalar' (153/157), 'Tasdiqlangan' (169), 'Ariza yuborildi!'/'Ariza berish' (181/183), '...ta ariza yuborilgan' (185), section headers 'Vakansiya haqida'/'Vazifalar'/'Talablar'/'Maxsus imkoniyatlar'/'Imtiyozlar' (193/202/212/225/256), dialog 'Ariza berish'/'Motivatsion xat...'/'Yuborish'/'Bekor qilish' (302/308/310/311), aria-label='Yuklanmoqda' (134). This component is single-language despite the app supporting en/ru/uz/uz-cyrl. Worst offender in the feature.",
+      "suggestedFix": "Route all user-facing strings through useTranslation('employment') with keys in packages/i18n (en/ru/uz/uz-cyrl). Add detail-page keys mirroring the existing welcome/chat/catalog keys."
+    },
+    {
+      "file": "apps/web/src/features/employment/employmentApi.ts",
+      "line": 405,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Data-layer label constants are hardcoded Uzbek and rendered directly in UI: formatSalary returns 'Kelishiladi'/'mln'/'K'/'gacha' (line 405-413), WORK_LABELS (.uz only, line 415), EMPLOYMENT_TYPE_LABELS (421), DISABILITY_LABELS (429). VacancyCatalog renders these (lines 152, 165, 177, 239, 247, 267) so the catalog is effectively Uzbek-only for these chips/labels even though catalog.* keys are translated.",
+      "suggestedFix": "Move these labels into i18n resources keyed by enum value, and resolve via t() in the component layer rather than shipping locale strings from the data module."
+    },
+    {
+      "file": "apps/web/src/features/employment/EmploymentPage.tsx",
+      "line": 39,
+      "severity": "P3",
+      "category": "other",
+      "description": "goToCatalog (line 35) and goToCatalogSkip (line 39) are duplicate callbacks with identical bodies; goToCatalog is defined but never used (catalog is reached via goToCatalogSkip). Minor dead code / redundancy.",
+      "suggestedFix": "Remove the unused goToCatalog and use a single handler."
+    },
+    {
+      "file": "apps/web/src/features/employment/VacancyCatalog.tsx",
+      "line": 110,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Typo in the en (and likely uz) hint string surfaced via defaultValue: 'Ataigi 5-10 daqiqa...' (should be 'Atigi'). User-facing copy defect in the AI hint card.",
+      "suggestedFix": "Correct the translation string in packages/i18n catalog.hint_text and the inline defaultValue."
+    }
+  ],
+  "summary": "Employment is a mixed data layer: the routed VacancyDetailPage correctly uses the real public RPCs get_vacancy and apply_to_vacancy, but the core employmentApi.ts module is heavily drifted — it queries non-existent emp_* relations (emp_vacancies_full, emp_organizations, emp_skills_assessments, emp_cv_profiles, emp_applications, emp_saved_items) directly through the public-only supabase client instead of the sanctioned public RPCs (list_vacancies, get_my_applications) into the employment schema. As a result the catalog primary path, employment status, saved-vacancy toggle, and skills-assessment persistence all fail silently, the AI discovery chat falls back to a scripted client-side response that fabricates a 'completed' assessment, and fallback code invents accessibility-suitability claims for jobs — serious for a disability-employment product. Secondary issues: a dead 'Update resume' button, application apply with no success/error feedback (no sonner toasts), missing error vs empty distinction, modal focus-management gaps, a non-semantic keyboard-incomplete vacancy card, and VacancyDetailPage shipping fully single-language hardcoded Uzbek text. All live tables are also empty (0 rows), so even correctly-wired paths render empty until seeded."
+}

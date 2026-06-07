@@ -1,0 +1,183 @@
+{
+  "feature": "mental-health",
+  "routes": ["/dashboard/mental-health"],
+  "files": [
+    "apps/web/src/features/mental-health/MentalHealthPage.tsx",
+    "apps/web/src/features/mental-health/MentalHealthLanding.tsx",
+    "apps/web/src/features/mental-health/MentalHealthAssessment.tsx",
+    "apps/web/src/features/mental-health/PsychoeducationHub.tsx",
+    "apps/web/src/features/mental-health/SelfHelpTools.tsx",
+    "apps/web/src/features/mental-health/TherapistFinder.tsx",
+    "apps/web/src/features/mental-health/SupportGroupsHub.tsx",
+    "apps/web/src/features/mental-health/CrisisResources.tsx",
+    "apps/web/src/features/mental-health/FamilyMentalHealth.tsx",
+    "apps/web/src/features/mental-health/MentalHealthJourney.tsx",
+    "apps/web/src/features/mental-health/mental-health.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "mental_health.assessments",
+    "mental_health.crisis_events",
+    "mental_health.safety_plans",
+    "mental_health.mood_entries",
+    "mental_health.journal_entries",
+    "mental_health.therapists",
+    "mental_health.support_groups"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/mental-health/MentalHealthAssessment.tsx",
+      "line": 71,
+      "severity": "P0",
+      "category": "missing-backend",
+      "description": "Suicidal-ideation handler is an empty no-op. When the user answers PHQ-9 item 9 (self-harm/death thoughts) with score >= 1, the code does `if (i === 8 && o.score >= 1) { /* Flag suicidal ideation */ }` — literally nothing happens. No crisis_event is recorded, no escalation, no alert to any clinician. On a P0 safety-critical flow this is a documented dead safety control. The whole assessment also never writes results anywhere (no Supabase call in the file).",
+      "suggestedFix": "On item-9 positive response, immediately persist a row to mental_health.crisis_events via useSupabaseMutation('crisis_events') with the score/timestamp/user_id, and persist the full PHQ-9 result to mental_health.assessments. Trigger the in-app crisis surface (already navigable via onGoCrisis) automatically rather than only after the user clicks 'view results'."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/MentalHealthAssessment.tsx",
+      "line": 77,
+      "severity": "P0",
+      "category": "missing-backend",
+      "description": "PHQ-9 'Natijalarni ko'rish' (View results) computes severity client-side only and never saves the assessment. mental_health.assessments exists in the live DB but is never written. Screening history shown in MentalHealthJourney ('Skrining tarixi') therefore can never reflect real submissions. For a clinical screening instrument, non-persistence on a safety-critical flow means follow-up/continuity-of-care is impossible.",
+      "suggestedFix": "On submit, write the answers, total score, severity level, and self-harm flag to mental_health.assessments via useSupabaseMutation('assessments'). Add loading/error/success states for the write."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/CrisisResources.tsx",
+      "line": 60,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "'Xavfsizlik rejamni yaratish' (Create my safety plan) button has NO onClick handler. The 6-step safety plan is purely static informational text with no inputs and no persistence. A crisis safety plan that cannot be created or saved is a broken safety control on the most safety-critical screen of a P0 feature. mental_health.safety_plans exists in the live DB and is never used.",
+      "suggestedFix": "Implement a real safety-plan editor with form fields for each of the 6 steps, persist to mental_health.safety_plans via useSupabaseMutation, load existing plan via useUserData('safety_plans'), and make it retrievable from CrisisResources for quick access during a crisis."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/TherapistFinder.tsx",
+      "line": 6,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "All 8 therapists are hardcoded fake people (THERAPISTS array) with fabricated names, PhD/psychiatrist titles, '✓ Tasdiqlangan' (Verified) badges, ratings (4.6-5.0), prices, addresses, and disability specializations. Directing vulnerable mental-health users to non-existent 'verified' clinicians is actively unsafe — users could attempt to contact fake practitioners during distress. mental_health.therapists exists in the live DB and is ignored.",
+      "suggestedFix": "Replace the inline array with useSupabaseQuery('therapists') from mental_health.therapists. Only show a 'Verified' badge backed by a real verification field. Add loading/empty/error states. Until real verified data exists, do not render fabricated verified clinicians."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/TherapistFinder.tsx",
+      "line": 62,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "Therapist 'Online' booking button has no onClick handler (does nothing), and the contact link is `<a href=\"tel:+998\">` (line 63) — an incomplete, non-dialable phone number identical for every therapist. A user in distress trying to reach a clinician gets a dead button and a broken phone number. On a P0 flow this is a critical broken control.",
+      "suggestedFix": "Wire the 'Online' button to a real booking/telemedicine flow (e.g. health.telemedicine_consultations) and bind the tel: link to each therapist's real phone field from the DB. Remove the placeholder +998 prefix."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/SupportGroupsHub.tsx",
+      "line": 43,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Qo'shilish' (Join) button on every support group has no onClick handler — clicking does nothing. No membership is recorded. Combined with the fully fabricated GROUPS array (fake members counts, schedules, named facilitators who match the fake therapists), users cannot actually join any group. mental_health.support_groups exists in the live DB and is unused.",
+      "suggestedFix": "Load groups from useSupabaseQuery('support_groups'); implement Join via useSupabaseMutation to record membership; show joined/error/loading state and a real way to access the group session."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/SupportGroupsHub.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "All 9 support groups are hardcoded (GROUPS array) with fabricated member counts (18-45), weekly schedules, and named facilitators. Presents non-existent groups as joinable real services. Intended table: mental_health.support_groups.",
+      "suggestedFix": "Replace inline array with useSupabaseQuery('support_groups') and render real groups with real membership counts; add empty state when none exist."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/SelfHelpTools.tsx",
+      "line": 38,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Mood selector shows '✅ Kayfiyatingiz saqlandi! Har kuni kuzating.' (Your mood was saved!) but the value is only stored in local component state (useState selectedMood) and is never persisted. The success message is a false claim of persistence on data the user is told to track daily. mental_health.mood_entries exists and is never written.",
+      "suggestedFix": "On mood selection, persist to mental_health.mood_entries via useSupabaseMutation with user_id and timestamp; only show the 'saved' confirmation after a successful write, and surface errors."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/SelfHelpTools.tsx",
+      "line": 42,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "All 9 self-help tool cards (meditation, breathing, grounding, CBT thought records, journaling, sleep hygiene, worry time, social-anxiety toolkit, anger management) are non-interactive `<div className=\"mh-card\">` with no onClick. They display sub-feature badges ('Box breathing', 'Fikr yozuvi', etc.) implying drill-down, but nothing is clickable. Every advertised tool is a dead control; none of the actual self-help functionality exists.",
+      "suggestedFix": "Make each tool open its real interactive content (timed meditation player, breathing animation, CBT thought-record form persisted to mental_health.journal_entries). If not built, do not advertise sub-items as if functional."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/PsychoeducationHub.tsx",
+      "line": 32,
+      "severity": "P1",
+      "category": "dead-link",
+      "description": "All 15 psychoeducation topic cards are non-interactive `<div role=\"article\">` with a ChevronRight affordance and '{n} maqola' (n articles) badges implying navigation to article content, but there is no onClick and no article content/routing anywhere. Every topic and its claimed article count (4-8 articles each) is a dead link to content that does not exist. Intended: content.help_articles.",
+      "suggestedFix": "Either route each topic to real articles from content.help_articles via useSupabaseQuery, or remove the chevron/article-count affordances until content exists."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/MentalHealthJourney.tsx",
+      "line": 17,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "MOOD_DATA is hardcoded simulated mood data (explicit comment 'Simulated mood data for last 7 days') rendered as the user's 'Haftalik kayfiyat' (Weekly mood) chart, plus a fabricated '↑ Yaxshilanmoqda' (Improving) trend badge (line 43). The page is titled 'Sizning maxfiy ruhiy salomatlik maydoningiz' (Your private mental-health space) and claims 'Faqat siz ko'rasiz' (Only you see), yet shows fake data as if it were the user's real history. Misrepresenting fabricated mood trends as a real personal health record on a safety-critical flow is misleading.",
+      "suggestedFix": "Load real entries from mental_health.mood_entries (the same store SelfHelpTools should write to). Compute the trend from real data. Show an empty state when the user has no entries instead of fake upward-trending data."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/MentalHealthJourney.tsx",
+      "line": 59,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "All 8 journey section cards (mood trends, screening history, therapy-session log, medication tracker, what-helped list, warning signs, recovery milestones, gratitude journal) are non-interactive `<div className=\"mh-card\">` labelled 'Maxfiy' (Private) but have no onClick and no backing data. None of these personal-tracking features are wired to any of mental_health.journal_entries / mood_entries / assessments. The entire personal-journey area is a facade.",
+      "suggestedFix": "Make each card open a real, persisted tracker (journal entries, medication log, screening history from mental_health.assessments). Add loading/empty states. Remove 'Maxfiy/Private' guarantees until data is actually stored under RLS."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/FamilyMentalHealth.tsx",
+      "line": 32,
+      "severity": "P2",
+      "category": "dead-link",
+      "description": "All 13 family-resource rows across three sections are non-interactive `<div className=\"mh-topic-row\">` with a ChevronRight affordance (line 38) implying navigation, but have no onClick and no destination. Every 'resource' is a dead link to content that does not exist (intended: content.help_articles).",
+      "suggestedFix": "Route each row to real article content from content.help_articles, or remove the chevron affordance until content exists."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/mental-health.css",
+      "line": 55,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Non-interactive elements present a false interactive affordance: .mh-topic-row (line 55), .mh-therapist-card (line 69), and .mh-card (line 29) all set `cursor: pointer`, but in PsychoeducationHub/FamilyMentalHealth/SelfHelpTools/MentalHealthJourney/SupportGroupsHub they are rendered as `<div role=\"article\" tabIndex={0}>` with no handler. Keyboard users can focus them (tabIndex=0) and a pointer cursor signals clickability, yet nothing happens on Enter/Space/click — confusing for keyboard and AT users and a WCAG operability issue.",
+      "suggestedFix": "Either make these real buttons/links with handlers, or remove tabIndex={0} and cursor:pointer from non-actionable cards so they are not announced/styled as operable."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/MentalHealthAssessment.tsx",
+      "line": 88,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The PHQ-9 results block and the critical self-harm warning (lines 88-97) appear dynamically after clicking 'View results' but are not wrapped in an aria-live region. Screen-reader users get no announcement when the result — including the suicidal-ideation safety message — is revealed. On a safety-critical flow this is a concrete WCAG violation.",
+      "suggestedFix": "Wrap the results container (and especially the self-harm warning) in role=\"alert\" or aria-live=\"assertive\" so it is announced immediately on render. Move focus to the results heading after submission."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/SelfHelpTools.tsx",
+      "line": 35,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The mood-selector buttons use aria-label `Kayfiyat {i+1}/7` (Mood n/7) which conveys only a numeric position, not the actual emotion, and selection state is signaled by the 'selected' CSS class (color/border) only — color-only signaling with no aria-pressed. Screen-reader users cannot tell which mood is selected or what each face means.",
+      "suggestedFix": "Give each mood button a descriptive aria-label (e.g. 'Very sad', 'Happy'), expose selection with aria-pressed, and use role=\"radiogroup\"/radio semantics for the single-select."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/mental-health.css",
+      "line": 29,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Multiple components animate `transition: all` (cards line 29, .mh-btn line 47, .mh-topic-row line 55, .mh-likert-btn line 61, .mh-mood-btn line 66, .mh-therapist-card line 69) and MentalHealthJourney animates bar heights (transition: height 0.3s), with no `@media (prefers-reduced-motion: reduce)` guard anywhere in the stylesheet. Users who request reduced motion still get all transitions.",
+      "suggestedFix": "Add a prefers-reduced-motion media query that disables/limits transitions and the mood-bar height animation."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/MentalHealthLanding.tsx",
+      "line": 14,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships hardcoded Uzbek-Latin user-facing strings with no react-i18next (no useTranslation in any of the 10 files; only MentalHealthPage uses voice commands). Worst offenders: MentalHealthLanding (hero/cards/disclaimer, lines 14-77), MentalHealthAssessment PHQ-9 items and severity copy (lines 6-30), TherapistFinder filters/labels, CrisisResources safety-plan steps. Codebase canon requires t() with en/ru/uz/uz-cyrl locales. None of the safety/crisis copy is translatable, so non-Uzbek-reading users cannot understand crisis instructions.",
+      "suggestedFix": "Move all user-facing strings into packages/i18n locale files and render via useTranslation t(). Prioritize crisis/safety copy (CrisisResources, the self-harm warning) for all four locales."
+    },
+    {
+      "file": "apps/web/src/features/mental-health/MentalHealthLanding.tsx",
+      "line": 13,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "The always-visible crisis bar uses role=\"alert\" (line 13) on static, persistent content. role=\"alert\" implies an assertive live region for transient urgent messages; applying it to permanent UI causes it to be announced on every render/navigation and is a misuse that adds screen-reader noise. The same pattern repeats in MentalHealthAssessment line 45.",
+      "suggestedFix": "Use a plain landmark/heading for the persistent crisis bar (e.g. role=\"region\" with an aria-label) and reserve role=\"alert\" for genuinely dynamic urgent messages like the self-harm result."
+    }
+  ],
+  "summary": "The mental-health feature is a P0 safety-critical module that is entirely UI-only: there is zero Supabase usage in any of the 10 files, so no data is ever read or persisted despite mental_health.assessments/crisis_events/safety_plans/mood_entries/journal_entries/therapists/support_groups all existing in the live DB. The most dangerous defects are on the safety path: the PHQ-9 suicidal-ideation branch is an empty no-op (no crisis_event, no escalation), assessment results are never saved, the 'Create safety plan' button has no handler, therapists are fabricated 'verified' clinicians with a broken tel:+998 link and a dead booking button, and support-group 'Join' buttons do nothing. Self-help tools, psychoeducation topics, family resources, and the personal 'journey' (which renders explicitly simulated mood data and a fake 'improving' trend as the user's private health record) are all dead cards. Secondary issues include missing aria-live on dynamically revealed crisis results, false interactive affordances (cursor:pointer + tabIndex on non-actionable divs), no prefers-reduced-motion guard, and complete absence of i18n on crisis/safety copy."
+}

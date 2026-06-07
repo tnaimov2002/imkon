@@ -1,0 +1,181 @@
+{
+  "feature": "predictive-health",
+  "routes": ["/dashboard/predictive-health"],
+  "files": [
+    "apps/web/src/features/predictive-health/PredictiveHealthPage.tsx",
+    "apps/web/src/features/predictive-health/PredictiveHealthLanding.tsx",
+    "apps/web/src/features/predictive-health/HealthDashboard.tsx",
+    "apps/web/src/features/predictive-health/HealthRiskScore.tsx",
+    "apps/web/src/features/predictive-health/SymptomChecker.tsx",
+    "apps/web/src/features/predictive-health/MedicationManager.tsx",
+    "apps/web/src/features/predictive-health/WearableSync.tsx",
+    "apps/web/src/features/predictive-health/AppointmentScheduler.tsx",
+    "apps/web/src/features/predictive-health/predictive-health.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "predictive_health.vital_records",
+    "predictive_health.symptom_sessions",
+    "predictive_health.risk_assessments",
+    "predictive_health.medications",
+    "predictive_health.medication_log",
+    "predictive_health.wearable_devices",
+    "predictive_health.appointments"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/predictive-health/SymptomChecker.tsx",
+      "line": 60,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "SAFETY-CRITICAL: The AI symptom-checker renders a hardcoded inline array of medical 'diagnoses' with fabricated probability percentages (45% 'Stress bosh og'rig'i', 30% 'Migren', 15% 'Sinusit', 10% other) and severity/action advice. The output is completely static: it is identical regardless of which body part or which symptoms the user selects (selectedPart/selectedSymptoms are never read when building the result). There is no AI, no Supabase query, no edge function. A disabled user could see 'Migren 30%' for unrelated chest/abdomen symptoms and act on fabricated medical guidance. This is a deceptive, unsafe medical result on a P0 health flow.",
+      "suggestedFix": "Remove the hardcoded result array. Persist the session to predictive_health.symptom_sessions via useSupabaseMutation and call a real triage/AI edge function that takes selectedPart + selectedSymptoms as input. Until a real backend exists, do NOT render probability-laden 'diagnoses'; show only a triage disclaimer and a 'consult a doctor' CTA so no fabricated medical inference is presented as fact."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/SymptomChecker.tsx",
+      "line": 53,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "The 'AI tahlilni boshlash' (Start AI analysis) button only flips a local boolean (setShowResult(true)). No symptom session is recorded, no analysis is performed, and there is no loading/error/empty state for what is presented to the user as an AI analysis step.",
+      "suggestedFix": "Wire to a real analysis call with loading/error states (aria-busy + aria-live) and persist the input/output to predictive_health.symptom_sessions keyed to the authenticated user (useAuth)."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/HealthRiskScore.tsx",
+      "line": 4,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "SAFETY-CRITICAL: Disease-risk percentages are entirely fabricated hardcoded constants (RISK_CATEGORIES: Yurak-qon tomir 15%, Diabet 35%, Onkologik 30%, etc.) plus a hardcoded overall '22/100' risk score. These are presented as 'AI yordamida turli kasalliklar xavf darajasi' (AI-computed disease risk). They are static, identical for every user, and not derived from any vitals, profile, or model. Presenting invented oncology/diabetes/cardiac risk numbers to a disabled user population is unsafe and misleading.",
+      "suggestedFix": "Compute risk from real inputs via predictive_health.risk_assessments (and an actual model/edge function) scoped to useAuth user. Until real data exists, do not display per-disease percentage risk bars; the disclaimer at line 20 does not make fabricated numeric risk acceptable on a P0 flow."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/HealthDashboard.tsx",
+      "line": 4,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "All vitals are hardcoded mock records (VITALS: heart 72bpm, BP 120/80, SpO2 98%, temp 36.6, weight 72.5kg/BMI 23.4, glucose 5.2 mmol/L) plus a hardcoded health score of 78/100 (lines 27) and a static weekly heart-rate series WEEKLY_HEART (line 13). On a health-monitoring dashboard these read as the user's real measurements but come from no source. Intended table: predictive_health.vital_records.",
+      "suggestedFix": "Load vitals from predictive_health.vital_records via useUserData/useSupabaseQuery scoped to the authenticated user, with loading/error/empty states. Derive the health score and weekly chart from real records."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/MedicationManager.tsx",
+      "line": 4,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "SAFETY-RELEVANT: Medication list and reminders are hardcoded (MEDICATIONS: Metformin 500mg, Lisinopril 10mg, etc.; REMINDERS at line 12). These look like the patient's real prescriptions/dose schedule but are invented and identical for every user. Intended tables: predictive_health.medications, predictive_health.medication_log.",
+      "suggestedFix": "Load medications from predictive_health.medications and reminder/adherence state from predictive_health.medication_log, scoped to useAuth user, with loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/MedicationManager.tsx",
+      "line": 37,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "SAFETY-RELEVANT: 'Qabul qildim' (I took it) medication-adherence button has no onClick handler. A patient confirming they took a dose results in nothing being recorded — the reminder never updates and no adherence log is written, silently dropping safety-critical medication-tracking data.",
+      "suggestedFix": "Wire onClick to a useSupabaseMutation that writes an entry to predictive_health.medication_log and optimistically updates the reminder state, with success toast (sonner) and rollback on error."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/MedicationManager.tsx",
+      "line": 46,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Qo'shish' (Add medication) button has no onClick handler and no add form. A core action of a medication manager mutates nothing.",
+      "suggestedFix": "Open a react-hook-form + zod dialog and insert into predictive_health.medications via useSupabaseMutation; refresh the list and toast on success."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/WearableSync.tsx",
+      "line": 4,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Connected devices, battery levels, and last-sync times are hardcoded (DEVICES: Mi Band 8 72%, Omron M3, Accu-Chek disconnected, etc.). Presented as the user's actually-paired devices with live battery/sync status. Intended table: predictive_health.wearable_devices.",
+      "suggestedFix": "Load paired devices from predictive_health.wearable_devices scoped to useAuth user with loading/empty states; do not fabricate connection/battery status."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/WearableSync.tsx",
+      "line": 44,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Yangi qurilma qo'shish' (Add new device) Bluetooth pairing button has no onClick handler. The primary action of the wearable-sync screen does nothing — no pairing flow, no Web Bluetooth call, no DB write.",
+      "suggestedFix": "Implement a real pairing flow (or at minimum a device-registration form writing to predictive_health.wearable_devices) and provide success/error feedback. If pairing is not yet available, disable the button with an explained reason rather than presenting a dead control."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/AppointmentScheduler.tsx",
+      "line": 58,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Yozilish' (Book) button on each doctor has no onClick handler. Booking a doctor appointment — a core flow on this screen — mutates nothing and gives no feedback.",
+      "suggestedFix": "Wire booking to a react-hook-form + zod slot-selection flow that inserts into predictive_health.appointments via useSupabaseMutation, scoped to useAuth user, with success/error toasts and confirmation."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/AppointmentScheduler.tsx",
+      "line": 4,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Upcoming appointments (UPCOMING: Dr. Karimov 27-aprel etc.) and available doctors (DOCTORS) are hardcoded constants presented as the user's real upcoming appointments and a real provider directory. Intended table: predictive_health.appointments (plus health.facilities/providers for the directory).",
+      "suggestedFix": "Load upcoming appointments from predictive_health.appointments for the authenticated user, and the doctor directory from the relevant providers table, with loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/PredictiveHealthLanding.tsx",
+      "line": 52,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "'Tezkor salomatlik holati' (Quick health status) tiles render hardcoded vitals (Yurak 72 bpm, Bosim 120/80, Uyqu 7.5 soat, Qadamlar 6,240, Harorat 36.6, Suv 1.8L) on the landing page, presented as the user's current readings but sourced from nothing. Intended table: predictive_health.vital_records.",
+      "suggestedFix": "Either remove the quick-status widget until real data is wired, or populate it from predictive_health.vital_records with an empty state when no readings exist."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/PredictiveHealthPage.tsx",
+      "line": 13,
+      "severity": "P2",
+      "category": "missing-backend",
+      "description": "Screen navigation uses local useState ('landing'|'dashboard'|...) instead of routing/URL state, so deep links, back-button, and shareable state do not work (e.g. /dashboard/predictive-health always opens the landing screen). Combined with the feature having no data layer at all (no useSupabase, no useAuth, no @/lib/supabase imports anywhere in the folder), the entire feature is a static prototype.",
+      "suggestedFix": "Use nested routes or URL search params for screen state per the URL-as-state guidance. Introduce a data layer (useSupabaseQuery/useUserData/useSupabaseMutation) and useAuth before this P0 feature is shipped to users."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/HealthDashboard.tsx",
+      "line": 59,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Weekly heart-rate bar 'chart' is presented purely visually (colored bars with numeric labels) with no role/img + aria-label or accessible table alternative, so screen-reader users get an unlabeled bar sequence. Color/height conveys trend with no text equivalent of the series as a whole.",
+      "suggestedFix": "Wrap the chart in role=\"img\" with a descriptive aria-label summarizing the series, or provide a visually-hidden data table. Apply the same to the conic-gradient score rings (lines 25, HealthRiskScore line 24) which encode value only by arc length/color."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/HealthDashboard.tsx",
+      "line": 33,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Status is signaled by color + emoji only in several places: vital trend arrows colored green/grey (lines 50), risk badges colored by score (HealthRiskScore line 46), device connected/disconnected by green/red dot. Trend direction and severity rely on color (and emoji) without a reliable text label of the state, risking WCAG 1.4.1 (use of color) failure for color-blind/low-vision users.",
+      "suggestedFix": "Add explicit text labels for trend direction and status (e.g. 'pasaymoqda'/'barqaror', 'past xavf') alongside color, not just arrows/dots."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/SymptomChecker.tsx",
+      "line": 36,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Body-part and symptom selectors are toggle buttons whose selected state is conveyed only by background color/border and a leading checkmark glyph; they lack aria-pressed, so screen readers do not announce selection state. The result-view rendering after pressing 'AI tahlilni boshlash' is not announced via aria-live, so non-visual users get no feedback that an analysis appeared.",
+      "suggestedFix": "Add aria-pressed to the toggle buttons reflecting selection, and wrap the result region in aria-live=\"polite\" (with focus moved to the result heading) so the transition is announced."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/predictive-health.css",
+      "line": 26,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "No prefers-reduced-motion handling anywhere in the stylesheet despite multiple transforms/transitions (.ph-card translateY hover line 27, .ph-btn-primary translateY hover line 43, .ph-chart-bar height transition line 59). Users who request reduced motion still get movement, violating the reduced-motion expectation in the web rules.",
+      "suggestedFix": "Add a @media (prefers-reduced-motion: reduce) block that disables/limits transitions and transforms for these classes."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/predictive-health.css",
+      "line": 26,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "No explicit :focus-visible styling is defined for interactive elements (.ph-card, .ph-btn, .ph-back, and the inline-styled toggle buttons in SymptomChecker). Keyboard focus relies entirely on the UA default outline, which is easy to lose against the colored surfaces and is removed implicitly on custom buttons in some browsers.",
+      "suggestedFix": "Add a clear, high-contrast :focus-visible outline/box-shadow to all interactive classes and ensure the inline-styled SymptomChecker buttons also receive a visible focus indicator."
+    },
+    {
+      "file": "apps/web/src/features/predictive-health/PredictiveHealthLanding.tsx",
+      "line": 8,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships single-language hardcoded Uzbek strings with no useTranslation/t() usage anywhere in the folder (confirmed: zero react-i18next imports). Every heading, label, button, disclaimer, doctor name, symptom, and risk label is a literal (e.g. hero title line 8, disclaimer lines 20-21; pervasive across all 7 components). Breaks the en/ru/uz/uz-cyrl i18n contract; ru and both Uzbek-script users get untranslated UI. The safety disclaimers themselves are untranslatable.",
+      "suggestedFix": "Move all user-facing strings into the i18n locale files (en/ru/uz/uz-cyrl) and render via useTranslation t(); keep medical disclaimers translated and reviewed in every locale. Worst offenders: SymptomChecker.tsx (symptom DB + results), HealthRiskScore.tsx (risk labels), AppointmentScheduler.tsx (doctor data)."
+    }
+  ],
+  "summary": "predictive-health is a P0 safety-critical health-monitoring feature that is a fully static prototype with NO data layer: it has zero useSupabase/useAuth/@/lib/supabase/useTranslation imports across all 8 components, despite 7 live predictive_health.* tables existing for exactly this data. The most dangerous issues are fabricated medical content presented as AI output: SymptomChecker renders fixed 'diagnosis' probabilities (45% headache, 30% migraine) that ignore the user's selected symptoms entirely, and HealthRiskScore shows invented per-disease risk percentages (diabetes 35%, oncology 30%) — both unsafe to show a disabled user population. All vitals, medications, devices, and appointments are hardcoded mock data, and every primary mutation control (log medication 'Qabul qildim', add medication, pair wearable, book appointment) is a dead button that writes nothing. Secondary gaps include color-only status signaling, unlabeled charts/score rings, missing aria-pressed/aria-live, no prefers-reduced-motion, and a complete absence of i18n (single-language Uzbek)."
+}

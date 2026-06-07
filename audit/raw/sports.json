@@ -1,0 +1,264 @@
+{
+  "feature": "sports",
+  "routes": [
+    "/dashboard/sports"
+  ],
+  "files": [
+    "apps/web/src/features/sports/SportsPage.tsx",
+    "apps/web/src/features/sports/SportsLanding.tsx",
+    "apps/web/src/features/sports/ActivityDiscovery.tsx",
+    "apps/web/src/features/sports/TrainerDirectory.tsx",
+    "apps/web/src/features/sports/StructuredPrograms.tsx",
+    "apps/web/src/features/sports/MyRoutineDashboard.tsx",
+    "apps/web/src/features/sports/TeamSportsHub.tsx",
+    "apps/web/src/features/sports/ParalympicPathway.tsx",
+    "apps/web/src/features/sports/NutritionGuidance.tsx"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "sports.activities",
+    "sports.events",
+    "sports.programs",
+    "sports.team_members",
+    "sports.teams",
+    "sports.trainers",
+    "sports.user_programs",
+    "sports.workout_sessions"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/sports/SportsPage.tsx",
+      "line": 1,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "The entire sports feature (all 8 sub-screens) imports NO data hook from '@/hooks/useSupabase', no '@/lib/supabase' client, and no useAuth(). Every screen renders hardcoded inline arrays. The live DB has a full sports schema (sports.activities, sports.events, sports.programs, sports.teams, sports.team_members, sports.trainers, sports.user_programs, sports.workout_sessions) that is completely unused. This is a fully-mocked primary feature on a core dashboard route.",
+      "suggestedFix": "Wire each screen to its intended sports.* table via useSupabaseQuery for read lists (trainers, programs, teams, events, activities) and useUserData('sports.workout_sessions')/useSupabaseMutation for the personal routine. NOTE: sports.* is a non-public schema and useSupabaseQuery's schema option is silently ignored (known supabase-js public-schema-only bug) — these tables are unreachable through the standard hooks as-is, so a public view/RPC or schema exposure is required before wiring."
+    },
+    {
+      "file": "apps/web/src/features/sports/SportsLanding.tsx",
+      "line": 27,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "TODAY_WORKOUT is a hardcoded array of fake workout items with static done:true/false flags. Rendered as the user's 'Today's Workouts' on the primary landing screen. Should come from sports.workout_sessions / sports.user_programs for the authenticated user.",
+      "suggestedFix": "Replace with useUserData('sports.workout_sessions') filtered to today; render real completion state and loading/empty states."
+    },
+    {
+      "file": "apps/web/src/features/sports/SportsLanding.tsx",
+      "line": 67,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Hero stats are hardcoded fake numbers presented as the user's real progress: '12 kun streak', '68% progress', '5 yutuq'. These static counters fabricate personal achievement data with no backing source.",
+      "suggestedFix": "Derive streak/progress/achievements from real sports.workout_sessions + sports.user_programs aggregates; show 0/empty state for new users instead of fabricated values."
+    },
+    {
+      "file": "apps/web/src/features/sports/SportsLanding.tsx",
+      "line": 34,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "UPCOMING_EVENTS is a hardcoded array of fake events (dates, titles, venues) shown on the landing screen. Should come from sports.events.",
+      "suggestedFix": "Fetch from sports.events via useSupabaseQuery ordered by date with loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/sports/SportsLanding.tsx",
+      "line": 140,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Event cards use tabIndex={0} role=\"article\" — focusable but non-interactive. Making static content keyboard-focusable with no action wastes tab stops and confuses keyboard/screen-reader users with no associated activation. role=\"article\" does not justify a tabindex.",
+      "suggestedFix": "Remove tabIndex={0} from non-interactive cards, or make them genuine links/buttons that open an event detail and wire onClick/onKeyDown."
+    },
+    {
+      "file": "apps/web/src/features/sports/SportsLanding.tsx",
+      "line": 65,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Pervasive hardcoded Uzbug strings not routed through t(). Greeting logic ('Xayrli tong'/'Xayrli kun'/'Xayrli kech') at line 43 and the hero subtitle at line 65 are inline literals. The sports locale files (en/ru/uz/uz-cyrl) only contain ~13 keys (nav/sections/today_workout/upcoming_events/view_all) — the vast majority of user-facing copy across all 8 files is single-language Uzbek hardcoded in the components, so en/ru/uz-cyrl users see Uzbek text.",
+      "suggestedFix": "Move all user-facing strings into packages/i18n sports.json across all four locales and consume via t()."
+    },
+    {
+      "file": "apps/web/src/features/sports/ActivityDiscovery.tsx",
+      "line": 9,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "ACTIVITIES is a hardcoded 18-item array of adapted sports rendered as the activity catalog. Intended table sports.activities exists in the live DB.",
+      "suggestedFix": "Fetch from sports.activities via useSupabaseQuery; keep client-side search/filter over fetched rows; add loading/error states."
+    },
+    {
+      "file": "apps/web/src/features/sports/ActivityDiscovery.tsx",
+      "line": 89,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Activity cards declare role=\"button\" with tabIndex={0} but have NO onClick and NO onKeyDown handler. They announce as buttons to assistive tech and are focusable, but pressing Enter/Space does nothing — a fake/inert control. Either dead or missing handler.",
+      "suggestedFix": "Either add a real activation handler (open activity detail) with keyboard support, or drop role=\"button\"/tabIndex and render as plain non-interactive content."
+    },
+    {
+      "file": "apps/web/src/features/sports/ActivityDiscovery.tsx",
+      "line": 30,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All filter labels (FILTERS array), heading, subtitle, search placeholder, and empty-state strings are hardcoded Uzbek literals, not via t(). Worst-offender file alongside the other sub-screens.",
+      "suggestedFix": "Externalize FILTERS labels, headings, placeholders, and empty-state copy to i18n; map filter values separately from display labels."
+    },
+    {
+      "file": "apps/web/src/features/sports/TrainerDirectory.tsx",
+      "line": 139,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Band qilish' (Book) button on every trainer card has no onClick handler — it mutates nothing and performs no booking. This is the primary call-to-action of the screen and is completely inert (fake control). Booking a trainer is a core flow.",
+      "suggestedFix": "Wire to a booking mutation (insert into a sports booking/session table) or open a booking modal; show success/error toast via sonner and a confirmation step."
+    },
+    {
+      "file": "apps/web/src/features/sports/TrainerDirectory.tsx",
+      "line": 9,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "TRAINERS is a hardcoded 6-trainer array (names, ratings, prices, availability slots like 'Bugun 15:00', certified flags) rendered as the trainer catalog. Intended table sports.trainers exists. Fabricated availability and certification data is misleading for a directory users would trust to book.",
+      "suggestedFix": "Fetch from sports.trainers via useSupabaseQuery; derive ratings/review counts from real data; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/sports/TrainerDirectory.tsx",
+      "line": 121,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Trainer cards have tabIndex={0} role=\"article\" making the whole card focusable, while also containing a focusable Book button — produces a redundant/confusing focus stop on a non-interactive container.",
+      "suggestedFix": "Remove tabIndex from the article container; keep focus on the actual interactive button only."
+    },
+    {
+      "file": "apps/web/src/features/sports/StructuredPrograms.tsx",
+      "line": 8,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "PROGRAMS is a hardcoded 8-program array (enrollment counts '234 qatnashchi', ratings, free/premium flags). Rendered as the program catalog; intended table sports.programs exists. Enrollment numbers and ratings are fabricated.",
+      "suggestedFix": "Fetch from sports.programs via useSupabaseQuery; compute enrolled counts from sports.user_programs; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/sports/StructuredPrograms.tsx",
+      "line": 73,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Program cards are role=\"article\" tabIndex={0} (focusable) but have NO enroll/open action anywhere on the card or screen. The catalog lets you browse programs but provides no way to enroll or view details — the primary action (enroll into a program) is entirely missing. No mutation to sports.user_programs.",
+      "suggestedFix": "Add an 'Enroll'/'View program' button that inserts into sports.user_programs (mutation) or navigates to a detail screen; provide success/error feedback and a confirmation."
+    },
+    {
+      "file": "apps/web/src/features/sports/StructuredPrograms.tsx",
+      "line": 64,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Heading, subtitle, level labels ('Boshlang'ich'/'O'rta'/'Yuqori'), 'Bepul'/'Premium', and 'qatnashchi' are hardcoded Uzbek, not via t().",
+      "suggestedFix": "Externalize to i18n sports.json across all locales."
+    },
+    {
+      "file": "apps/web/src/features/sports/MyRoutineDashboard.tsx",
+      "line": 9,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "STATS, WEEKLY_PLAN, and PROGRESS_DATA are all hardcoded arrays representing the authenticated user's personal fitness data (active days '12/14', workout minutes, strength +18%, mood 4.2/5, a 7-week progress chart, and a full weekly plan with done flags). This is the user's personal dashboard yet shows entirely fabricated data with no useAuth/useUserData. Intended tables: sports.workout_sessions, sports.user_programs.",
+      "suggestedFix": "Load per-user data from sports.workout_sessions / sports.user_programs via useUserData; compute stats and weekly plan from real rows; render loading/empty states for new users."
+    },
+    {
+      "file": "apps/web/src/features/sports/MyRoutineDashboard.tsx",
+      "line": 126,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Mashq qo'shish' (Add workout) primary button has no onClick handler — it mutates nothing. The core action of the personal routine dashboard (logging/adding a workout) is inert.",
+      "suggestedFix": "Wire to a create-workout mutation against sports.workout_sessions (open a form modal using react-hook-form + zod); show success/error toast and refresh the list."
+    },
+    {
+      "file": "apps/web/src/features/sports/MyRoutineDashboard.tsx",
+      "line": 110,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Per-exercise items in the weekly plan render a done/checkbox visual (sp-workout-check) but there is no way to toggle completion — the check is display-only with no handler, so users cannot mark a workout complete. A primary tracking interaction is non-functional.",
+      "suggestedFix": "Make the completion indicator an accessible toggle (button/checkbox with aria-checked) that updates sports.workout_sessions; provide optimistic update + rollback on failure."
+    },
+    {
+      "file": "apps/web/src/features/sports/MyRoutineDashboard.tsx",
+      "line": 71,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The weekly progress bar chart is rendered purely as styled divs with no text alternative for screen readers (no role=\"img\"/aria-label, no table fallback). The numeric labels exist but the chart's meaning (minutes per week trend) is conveyed only visually; bar color (green gradient vs light green for the latest week) is color-only signaling of 'current week'.",
+      "suggestedFix": "Add an accessible summary (role=\"img\" with aria-label, or an offscreen data table) and a non-color indicator for the current week (e.g., label/border)."
+    },
+    {
+      "file": "apps/web/src/features/sports/TeamSportsHub.tsx",
+      "line": 69,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Qo'shilish' (Join team) button on each accepting team has no onClick handler — joining a team does nothing. This is the primary action of the team hub. No mutation to sports.team_members.",
+      "suggestedFix": "Wire to an insert into sports.team_members (with confirmation), show success/error toast, and update member count optimistically."
+    },
+    {
+      "file": "apps/web/src/features/sports/TeamSportsHub.tsx",
+      "line": 8,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "TEAMS (6 teams with member counts, schedules, achievements, accepting flags) and EVENTS (5 events) are hardcoded arrays. Intended tables sports.teams, sports.team_members, sports.events exist. Member counts and 'accepting' availability are fabricated.",
+      "suggestedFix": "Fetch teams from sports.teams (member counts from sports.team_members) and events from sports.events; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/sports/TeamSportsHub.tsx",
+      "line": 61,
+      "severity": "P3",
+      "category": "other",
+      "description": "Team member avatar stack is faked with String.fromCharCode(65+i) ('A','B','C','D') placeholder letters instead of real member identities/initials, presenting decorative fake users as if they were team members.",
+      "suggestedFix": "Render real member initials/avatars from sports.team_members, or clearly treat as a generic count indicator without implying specific people."
+    },
+    {
+      "file": "apps/web/src/features/sports/ParalympicPathway.tsx",
+      "line": 35,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "ATHLETES array presents named individuals (e.g., 'Sharif Xalilov', 'Tokyo 2020 — Oltin') with specific medal claims as real Paralympic stars. These appear fabricated/unverified and are hardcoded. Asserting real medal results for named people is a factual-accuracy and potential PII/defamation concern if invented.",
+      "suggestedFix": "Source verified athlete data from a real table/CMS, or clearly mark as illustrative examples; do not ship invented medal records attributed to named real-sounding individuals."
+    },
+    {
+      "file": "apps/web/src/features/sports/ParalympicPathway.tsx",
+      "line": 8,
+      "severity": "P3",
+      "category": "mock-data",
+      "description": "PATHWAY_STEPS and SPORTS_LIST (with specific class counts like 'Atletika 53 toifa') plus hero stats ('15+ sport turi', '200+ sportchi', '12 medal') are hardcoded. Static informational content but stat numbers are unverified fabrications.",
+      "suggestedFix": "If static editorial content is intended, move copy to i18n; replace fabricated aggregate stats with real figures or remove."
+    },
+    {
+      "file": "apps/web/src/features/sports/NutritionGuidance.tsx",
+      "line": 8,
+      "severity": "P3",
+      "category": "mock-data",
+      "description": "NUTRITION_CARDS, MEAL_PLANS, and DISABILITY_NUTRITION are hardcoded editorial content. This is health-adjacent guidance; while a disclaimer exists (line 165), the meal plans and disability-specific nutrition advice are static and not sourced/reviewed. Acceptable as static content but should be i18n-driven and ideally CMS-backed.",
+      "suggestedFix": "Move to i18n/CMS; keep the medical disclaimer; ensure advice is reviewed by a qualified source."
+    },
+    {
+      "file": "apps/web/src/features/sports/NutritionGuidance.tsx",
+      "line": 109,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Nutrition cards use tabIndex={0} role=\"article\" — focusable but non-interactive, adding pointless keyboard tab stops on static informational cards.",
+      "suggestedFix": "Remove tabIndex from non-interactive article cards."
+    },
+    {
+      "file": "apps/web/src/features/sports/ParalympicPathway.tsx",
+      "line": 93,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Sport cards (line 93) and athlete cards (line 107) use tabIndex={0} on non-interactive containers, creating redundant focus stops with no activation.",
+      "suggestedFix": "Remove tabIndex from non-interactive cards; reserve focusability for genuine controls."
+    },
+    {
+      "file": "apps/web/src/features/sports/SportsPage.tsx",
+      "line": 73,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Navigation is local useState screen-switching, not react-router routes. All sub-screens render under the single /dashboard/sports URL, so deep-linking, browser back/forward, and refresh-to-screen are unsupported (URL never reflects discover/trainers/programs/etc). Violates the codebase 'URL as state' pattern for shareable sub-views.",
+      "suggestedFix": "Use nested routes or search params for sub-screens so state is in the URL (shareable, back-button friendly)."
+    },
+    {
+      "file": "apps/web/src/features/sports/ActivityDiscovery.tsx",
+      "line": 59,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Search inputs and filter chips across screens have no aria-live region announcing result counts after filtering; screen-reader users get no async/result feedback when the grid updates. Empty state is visual-only.",
+      "suggestedFix": "Add an aria-live=\"polite\" status announcing 'N results' after filter/search changes."
+    }
+  ],
+  "summary": "The entire sports feature is a fully-mocked UI shell: all 8 sub-screens (landing, activity discovery, trainer directory, structured programs, my-routine dashboard, team hub, paralympic pathway, nutrition) render hardcoded inline arrays with ZERO Supabase integration, no useAuth, and no loading/error/empty states — despite a complete sports.* schema (activities, events, programs, teams, team_members, trainers, user_programs, workout_sessions) existing in the live DB. Every primary call-to-action is a dead control: 'Band qilish' (book trainer), 'Qo'shilish' (join team), 'Mashq qo'shish' (add workout), program enroll, and workout completion toggles all have no handlers and mutate nothing. The personal routine dashboard fabricates the user's stats, streaks, and progress. Secondary concerns: invented named Paralympic athletes with specific medal claims (factual/PII risk), pervasive hardcoded Uzbek strings (i18n locale files cover only ~13 of dozens of strings, so en/ru/uz-cyrl users see Uzbek), and many non-interactive cards given role=button/tabindex without activation. Note the known platform bug: sports.* is a non-public schema unreachable through useSupabaseQuery, so wiring requires exposing public views/RPCs first."
+}

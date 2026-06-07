@@ -1,0 +1,334 @@
+﻿{
+    "lintTypes":  [
+                      {
+                          "name":  "authenticated_security_definer_function_executable",
+                          "level":  "WARN",
+                          "count":  44,
+                          "tables":  [
+                                         "public.apply_to_vacancy",
+                                         "public.create_community_post",
+                                         "public.create_doctor_share_link",
+                                         "public.emp_applications_insert_fn",
+                                         "public.emp_saved_items_delete_fn",
+                                         "public.emp_saved_items_insert_fn",
+                                         "public.emp_skills_assessments_insert_fn",
+                                         "public.emp_skills_assessments_update_fn",
+                                         "public.enroll_in_course",
+                                         "public.get_analysis_status",
+                                         "public.get_course_by_slug",
+                                         "public.get_dashboard_stats",
+                                         "public.get_education_status",
+                                         "public.get_institution_by_slug",
+                                         "public.get_internal_user_id",
+                                         "public.get_my_accessibility_prefs",
+                                         "public.get_my_applications",
+                                         "public.get_my_enrollments",
+                                         "public.get_my_user_id",
+                                         "public.get_progress_entries",
+                                         "public.get_recent_activity",
+                                         "public.get_recommended_institutions",
+                                         "public.get_recovery_status",
+                                         "public.get_share_links",
+                                         "public.get_vacancy",
+                                         "public.list_campaigns",
+                                         "public.list_community_posts",
+                                         "public.list_courses",
+                                         "public.list_institutions",
+                                         "public.list_vacancies",
+                                         "public.record_recovery_consent",
+                                         "public.revoke_share_link",
+                                         "public.save_interest_assessment",
+                                         "public.save_medical_history",
+                                         "public.save_my_accessibility_prefs",
+                                         "public.save_progress_entry",
+                                         "public.save_quiz_response",
+                                         "public.start_recovery_analysis",
+                                         "public.submit_assistance_request",
+                                         "public.submit_legal_question",
+                                         "public.submit_recovery_document",
+                                         "public.submit_social_request",
+                                         "public.toggle_education_bookmark",
+                                         "public.upvote_community_post"
+                                     ],
+                          "remediation":  "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable"
+                      },
+                      {
+                          "name":  "anon_security_definer_function_executable",
+                          "level":  "WARN",
+                          "count":  44,
+                          "tables":  [
+                                         "public.apply_to_vacancy",
+                                         "public.create_community_post",
+                                         "public.create_doctor_share_link",
+                                         "public.emp_applications_insert_fn",
+                                         "public.emp_saved_items_delete_fn",
+                                         "public.emp_saved_items_insert_fn",
+                                         "public.emp_skills_assessments_insert_fn",
+                                         "public.emp_skills_assessments_update_fn",
+                                         "public.enroll_in_course",
+                                         "public.get_analysis_status",
+                                         "public.get_course_by_slug",
+                                         "public.get_dashboard_stats",
+                                         "public.get_education_status",
+                                         "public.get_institution_by_slug",
+                                         "public.get_internal_user_id",
+                                         "public.get_my_accessibility_prefs",
+                                         "public.get_my_applications",
+                                         "public.get_my_enrollments",
+                                         "public.get_my_user_id",
+                                         "public.get_progress_entries",
+                                         "public.get_recent_activity",
+                                         "public.get_recommended_institutions",
+                                         "public.get_recovery_status",
+                                         "public.get_share_links",
+                                         "public.get_vacancy",
+                                         "public.list_campaigns",
+                                         "public.list_community_posts",
+                                         "public.list_courses",
+                                         "public.list_institutions",
+                                         "public.list_vacancies",
+                                         "public.record_recovery_consent",
+                                         "public.revoke_share_link",
+                                         "public.save_interest_assessment",
+                                         "public.save_medical_history",
+                                         "public.save_my_accessibility_prefs",
+                                         "public.save_progress_entry",
+                                         "public.save_quiz_response",
+                                         "public.start_recovery_analysis",
+                                         "public.submit_assistance_request",
+                                         "public.submit_legal_question",
+                                         "public.submit_recovery_document",
+                                         "public.submit_social_request",
+                                         "public.toggle_education_bookmark",
+                                         "public.upvote_community_post"
+                                     ],
+                          "remediation":  "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable"
+                      },
+                      {
+                          "name":  "function_search_path_mutable",
+                          "level":  "WARN",
+                          "count":  26,
+                          "tables":  [
+                                         "public.apply_to_vacancy",
+                                         "public.create_community_post",
+                                         "public.emp_applications_insert_fn",
+                                         "public.emp_saved_items_delete_fn",
+                                         "public.emp_saved_items_insert_fn",
+                                         "public.emp_skills_assessments_insert_fn",
+                                         "public.emp_skills_assessments_update_fn",
+                                         "public.enroll_in_course",
+                                         "public.get_course_by_slug",
+                                         "public.get_dashboard_stats",
+                                         "public.get_internal_user_id",
+                                         "public.get_my_accessibility_prefs",
+                                         "public.get_my_applications",
+                                         "public.get_my_enrollments",
+                                         "public.get_my_user_id",
+                                         "public.get_recent_activity",
+                                         "public.get_vacancy",
+                                         "public.list_campaigns",
+                                         "public.list_community_posts",
+                                         "public.list_courses",
+                                         "public.list_vacancies",
+                                         "public.save_my_accessibility_prefs",
+                                         "public.submit_assistance_request",
+                                         "public.submit_legal_question",
+                                         "public.submit_social_request",
+                                         "public.upvote_community_post"
+                                     ],
+                          "remediation":  "https://supabase.com/docs/guides/database/database-linter?lint=0011_function_search_path_mutable"
+                      },
+                      {
+                          "name":  "security_definer_view",
+                          "level":  "ERROR",
+                          "count":  24,
+                          "tables":  [
+                                         "public.emp_applications",
+                                         "public.emp_company_reviews",
+                                         "public.emp_cover_letters",
+                                         "public.emp_cv_profiles",
+                                         "public.emp_leadership",
+                                         "public.emp_organizations",
+                                         "public.emp_saved_items",
+                                         "public.emp_skills_assessments",
+                                         "public.emp_testimonials",
+                                         "public.emp_vacancies",
+                                         "public.emp_vacancies_full",
+                                         "public.hlth_consent_audit",
+                                         "public.hlth_facilities",
+                                         "public.hlth_medical_documents",
+                                         "public.hlth_medications",
+                                         "public.hlth_vitek_analyses",
+                                         "public.hlth_vitek_share_links",
+                                         "public.soc_assistance_interactions",
+                                         "public.soc_assistance_requests",
+                                         "public.soc_assistance_reviews",
+                                         "public.soc_campaigns",
+                                         "public.soc_community_posts",
+                                         "public.soc_volunteer_matches",
+                                         "public.soc_volunteers"
+                                     ],
+                          "remediation":  "https://supabase.com/docs/guides/database/database-linter?lint=0010_security_definer_view"
+                      },
+                      {
+                          "name":  "rls_policy_always_true",
+                          "level":  "WARN",
+                          "count":  4,
+                          "tables":  [
+                                         "content.page_feedback",
+                                         "support.contact_submissions",
+                                         "support.job_applications",
+                                         "support.partnership_inquiries"
+                                     ],
+                          "remediation":  "https://supabase.com/docs/guides/database/database-linter?lint=0024_permissive_rls_policy"
+                      },
+                      {
+                          "name":  "public_bucket_allows_listing",
+                          "level":  "WARN",
+                          "count":  2,
+                          "tables":  [
+                                         "storage.avatars",
+                                         "storage.course-assets"
+                                     ],
+                          "remediation":  "https://supabase.com/docs/guides/database/database-linter?lint=0025_public_bucket_allows_listing"
+                      },
+                      {
+                          "name":  "auth_leaked_password_protection",
+                          "level":  "WARN",
+                          "count":  1,
+                          "tables":  [
+                                         "auth (project-level)"
+                                     ],
+                          "remediation":  "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection"
+                      },
+                      {
+                          "name":  "extension_in_public",
+                          "level":  "WARN",
+                          "count":  1,
+                          "tables":  [
+                                         "public.vector"
+                                     ],
+                          "remediation":  "https://supabase.com/docs/guides/database/database-linter?lint=0014_extension_in_public"
+                      },
+                      {
+                          "name":  "rls_enabled_no_policy",
+                          "level":  "INFO",
+                          "count":  1,
+                          "tables":  [
+                                         "social_support.volunteer_references"
+                                     ],
+                          "remediation":  "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy"
+                      }
+                  ],
+    "critical":  [
+                     {
+                         "issue":  "security_definer_view",
+                         "level":  "ERROR",
+                         "target":  "public.emp_cover_letters",
+                         "reason":  "SECURITY DEFINER view bypasses querying user RLS; exposes sensitive health/recovery/identity/document data with view-owner privileges."
+                     },
+                     {
+                         "issue":  "security_definer_view",
+                         "level":  "ERROR",
+                         "target":  "public.hlth_consent_audit",
+                         "reason":  "SECURITY DEFINER view bypasses querying user RLS; exposes sensitive health/recovery/identity/document data with view-owner privileges."
+                     },
+                     {
+                         "issue":  "security_definer_view",
+                         "level":  "ERROR",
+                         "target":  "public.soc_volunteers",
+                         "reason":  "SECURITY DEFINER view bypasses querying user RLS; exposes sensitive health/recovery/identity/document data with view-owner privileges."
+                     },
+                     {
+                         "issue":  "security_definer_view",
+                         "level":  "ERROR",
+                         "target":  "public.hlth_medical_documents",
+                         "reason":  "SECURITY DEFINER view bypasses querying user RLS; exposes sensitive health/recovery/identity/document data with view-owner privileges."
+                     },
+                     {
+                         "issue":  "security_definer_view",
+                         "level":  "ERROR",
+                         "target":  "public.hlth_medications",
+                         "reason":  "SECURITY DEFINER view bypasses querying user RLS; exposes sensitive health/recovery/identity/document data with view-owner privileges."
+                     },
+                     {
+                         "issue":  "security_definer_view",
+                         "level":  "ERROR",
+                         "target":  "public.soc_volunteer_matches",
+                         "reason":  "SECURITY DEFINER view bypasses querying user RLS; exposes sensitive health/recovery/identity/document data with view-owner privileges."
+                     },
+                     {
+                         "issue":  "security_definer_view",
+                         "level":  "ERROR",
+                         "target":  "public.emp_applications",
+                         "reason":  "SECURITY DEFINER view bypasses querying user RLS; exposes sensitive health/recovery/identity/document data with view-owner privileges."
+                     },
+                     {
+                         "issue":  "security_definer_view",
+                         "level":  "ERROR",
+                         "target":  "public.hlth_vitek_share_links",
+                         "reason":  "SECURITY DEFINER view bypasses querying user RLS; exposes sensitive health/recovery/identity/document data with view-owner privileges."
+                     },
+                     {
+                         "issue":  "security_definer_view",
+                         "level":  "ERROR",
+                         "target":  "public.hlth_vitek_analyses",
+                         "reason":  "SECURITY DEFINER view bypasses querying user RLS; exposes sensitive health/recovery/identity/document data with view-owner privileges."
+                     },
+                     {
+                         "issue":  "security_definer_view",
+                         "level":  "ERROR",
+                         "target":  "public.emp_cv_profiles",
+                         "reason":  "SECURITY DEFINER view bypasses querying user RLS; exposes sensitive health/recovery/identity/document data with view-owner privileges."
+                     },
+                     {
+                         "issue":  "security_definer_view",
+                         "level":  "ERROR",
+                         "target":  "public.hlth_facilities",
+                         "reason":  "SECURITY DEFINER view bypasses querying user RLS; exposes sensitive health/recovery/identity/document data with view-owner privileges."
+                     },
+                     {
+                         "issue":  "rls_enabled_no_policy",
+                         "level":  "INFO",
+                         "target":  "social_support.volunteer_references",
+                         "reason":  "RLS enabled but zero policies: table is effectively inaccessible to clients AND signals an unfinished access-control gap on sensitive social-support reference data."
+                     },
+                     {
+                         "issue":  "rls_policy_always_true",
+                         "level":  "WARN",
+                         "target":  "content.page_feedback",
+                         "reason":  "RLS policy with always-true WITH CHECK effectively disables row-level security for anon/authenticated on this table."
+                     },
+                     {
+                         "issue":  "rls_policy_always_true",
+                         "level":  "WARN",
+                         "target":  "support.contact_submissions",
+                         "reason":  "RLS policy with always-true WITH CHECK effectively disables row-level security for anon/authenticated on this table."
+                     },
+                     {
+                         "issue":  "rls_policy_always_true",
+                         "level":  "WARN",
+                         "target":  "support.job_applications",
+                         "reason":  "RLS policy with always-true WITH CHECK effectively disables row-level security for anon/authenticated on this table."
+                     },
+                     {
+                         "issue":  "rls_policy_always_true",
+                         "level":  "WARN",
+                         "target":  "support.partnership_inquiries",
+                         "reason":  "RLS policy with always-true WITH CHECK effectively disables row-level security for anon/authenticated on this table."
+                     },
+                     {
+                         "issue":  "public_bucket_allows_listing",
+                         "level":  "WARN",
+                         "target":  "storage.avatars",
+                         "reason":  "Public storage bucket has a broad SELECT policy permitting clients to enumerate/list all objects, exposing more files than intended."
+                     },
+                     {
+                         "issue":  "public_bucket_allows_listing",
+                         "level":  "WARN",
+                         "target":  "storage.course-assets",
+                         "reason":  "Public storage bucket has a broad SELECT policy permitting clients to enumerate/list all objects, exposing more files than intended."
+                     }
+                 ],
+    "summary":  "147 SECURITY advisor findings on IMKON (dlvcdapagepotuzwhzzr): 24 ERROR, 122 WARN, 1 INFO across 9 lint types. The single ERROR-level type is security_definer_view (24 views), including sensitive health/recovery views (hlth_medical_documents, hlth_medications, hlth_vitek_analyses, hlth_vitek_share_links, hlth_consent_audit) and identity/document views (emp_cv_profiles, emp_cover_letters, emp_applications) that run with owner privileges and bypass querying-user RLS - CRITICAL. Largest WARN volumes: 44x anon + 44x authenticated security_definer_function_executable (same 44 RPCs callable by anon/authenticated incl. save_medical_history, submit_recovery_document, start_recovery_analysis, create_doctor_share_link), 26x function_search_path_mutable. CRITICAL access-control gaps: rls_enabled_no_policy on social_support.volunteer_references (1), rls_policy_always_true on 4 support/content intake tables, and 2 public buckets (avatars, course-assets) allowing object listing. Also: 1 leaked-password-protection disabled, 1 vector extension in public schema. 18 findings flagged CRITICAL (sensitive-data RLS/SECURITY DEFINER exposure)."
+}

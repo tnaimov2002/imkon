@@ -1,0 +1,118 @@
+{
+  "feature": "gaming",
+  "routes": ["/dashboard/gaming"],
+  "files": ["apps/web/src/features/gaming/GamingPage.tsx"],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "accessibility.usage_telemetry",
+    "accessibility.user_preferences"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 17,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "GAMES is a hardcoded inline array of 10 fake game records (titles, ratings, play counts e.g. 12500, a11y tags). This is the page's primary content and is rendered directly in the catalog (line 251). There is no Supabase fetch anywhere in the file. No live table exists for a game catalog, so this entire surface is unbacked mock data presented as a real product.",
+      "suggestedFix": "Introduce a real games catalog table (e.g. via a new public.games table once the schema supports it) and load through useSupabaseQuery; until a table exists, this primary data must be flagged as non-functional rather than shipped as real."
+    },
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 31,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "TOURNAMENTS is a hardcoded inline array of 3 fake tournaments with fabricated prize money ('5,000,000 so'm'), participant counts, and dates. Rendered as a primary 'Turnirlar' section (line 268). No backing table exists and no fetch occurs. Presenting fake prize pools/registration to users on an accessibility platform is misleading.",
+      "suggestedFix": "Back tournaments with a real table and useSupabaseQuery, or remove the tournaments section until a real backend (registration + prize ledger) exists."
+    },
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 38,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "GAMER_STATS is a single hardcoded object (gamerTag 'OyinBoz_2026', gamesPlayed 156, hoursPlayed 89, winRate 67, rank 'Oltin') rendered in GamerProfile (lines 169-187). This impersonates a per-user profile but ignores useAuth() entirely and shows identical fake stats to every logged-in user. Intended source would be aggregated accessibility.usage_telemetry / a play-history table.",
+      "suggestedFix": "Derive profile stats from the authenticated user's real play telemetry (accessibility.usage_telemetry) via useUserData/useSupabaseQuery; show empty/zero state for new users instead of fabricated numbers."
+    },
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 85,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The primary 'O'ynash' (Play) button on every GameCard has no onClick handler and no navigation — it mutates nothing and launches no game. This is the core action of the entire feature and is completely dead on all 10 cards.",
+      "suggestedFix": "Wire the Play button to actually launch/route to a game session (and record a play event in usage_telemetry), or disable with an explicit reason while the games engine is unavailable."
+    },
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 119,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Qatnashish' (Join/Register) button on every TournamentCard has no onClick handler. Tournament registration is advertised (status 'Ro'yxat ochiq') but the button does nothing — no mutation, no toast, no navigation.",
+      "suggestedFix": "Wire to a real tournament registration mutation with auth + confirmation + success/error feedback, or disable with an explicit unavailable state."
+    },
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 215,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero CTA buttons 'O'ynash' (Play) and 'Turnirlar' (Tournaments) have no onClick handlers and perform no navigation. The two most prominent calls-to-action on the page are dead.",
+      "suggestedFix": "Add onClick handlers to scroll to / route to the catalog and tournaments sections (or launch a game), giving the primary CTAs real behavior."
+    },
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 230,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Input method tiles in 'Boshqaruv usullari' (lines 229-234) render INPUT_METHODS but are non-interactive divs with no selection, no persistence, and the desc field (m.desc) is never even displayed. They imply configurable accessibility input but mutate nothing (e.g. no write to accessibility.user_preferences).",
+      "suggestedFix": "Make input methods selectable and persist the user's preferred input to accessibility.user_preferences, or present them clearly as informational only and render the desc text."
+    },
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 196,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "No loading, error, or empty states exist anywhere. The page renders static arrays synchronously, so once wired to Supabase there is no async handling. The genre filter (line 199) can also produce zero matches with no empty-state message in the catalog grid (line 250-252).",
+      "suggestedFix": "Add loading skeletons, error fallback, and an empty-state message for the catalog (including the case where a genre filter returns no games) when the data layer is connected."
+    },
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 245,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Genre filter is implemented as plain <button> elements without aria-pressed / role=tab / aria-current to communicate the active selection to assistive tech. Selection is conveyed by color/background only (line 246), failing WCAG color-only signaling, and there is no aria-live announcing that the catalog results changed.",
+      "suggestedFix": "Use a radiogroup/tablist with aria-pressed or aria-selected on each filter button, and wrap the results grid in an aria-live=polite region announcing the filtered count."
+    },
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 61,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Accessibility-capability indicators on game cards use emoji inside <span title=...> only (voice control 🎤, screen reader 👁️). title attributes are not reliably exposed to screen readers or keyboard users, so the a11y badges that this platform's audience most needs are themselves inaccessible. Decorative emojis throughout (cards, tiles) lack aria-hidden and the genre gradient header has no text alternative.",
+      "suggestedFix": "Replace title-only indicators with visible text or aria-label on a focusable element; mark purely decorative emojis aria-hidden=\"true\"."
+    },
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 58,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Game-card genre header backgrounds and many surfaces use hardcoded light hex gradients (e.g. #eff6ff/#dbeafe, #fef3c7, line 58; tournament card #fffbeb/#fef3c7 line 94) instead of theme tokens. In dark/high-contrast themes these fixed light backgrounds with theme-token text can drop below WCAG AAA contrast, and they bypass the platform's high-contrast accessibility mode.",
+      "suggestedFix": "Use theme CSS variables for these surfaces (or define genre tokens) so contrast and high-contrast mode are respected."
+    },
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 196,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation() is imported and t is destructured (line 196) but never called — every user-facing string is hardcoded Uzbek-Latin only (hero copy lines 209-213, section headings, button labels 'O'ynash'/'Qatnashish', game titles/descriptions, badges 'Oson'/'O'rta'/'Qiyin'/'Ekspert' lines 80-82, status labels, accessibility notice lines 282-283). The platform supports en/ru/uz/uz-cyrl, so ru, en, and uz-cyrl users get untranslated UI across the entire page.",
+      "suggestedFix": "Move all user-facing strings into i18n resources and render via t(); keep dynamic catalog/tournament text translatable from the data source."
+    },
+    {
+      "file": "apps/web/src/features/gaming/GamingPage.tsx",
+      "line": 196,
+      "severity": "P3",
+      "category": "other",
+      "description": "Unused imports: t is destructured but unused, and a large set of lucide-react icons imported on lines 4-10 (e.g. Zap, Brain, Eye, Ear, Hand, ChevronRight, BarChart3, Crown, Medal, Swords, Shield, Timer, Target, Music, Puzzle, MessageSquare, Search, Filter, Plus, Download, TrendingUp, Volume2, MonitorSmartphone, Keyboard, MousePointer, Clock) are never used. Dead code increases bundle size and signals an unfinished/placeholder page.",
+      "suggestedFix": "Remove unused imports and the unused t binding (or actually use them once the page is wired up)."
+    }
+  ],
+  "summary": "GamingPage (/dashboard/gaming, single file) is a fully static UI mockup with zero backend: no Supabase imports, no hooks, and no live gaming tables exist in the schema. All primary data (10-game catalog, 3 tournaments, per-user gamer stats) is hardcoded mock data, and every core control is dead — the Play buttons (hero + all cards), the tournament Join buttons, and the input-method tiles have no handlers and mutate nothing, ignoring useAuth entirely. The page also ships no loading/error/empty states, has concrete WCAG issues (title-only a11y indicators, color-only filter selection, hardcoded light gradients that bypass high-contrast mode), and is single-language despite importing but never calling useTranslation across an en/ru/uz/uz-cyrl platform. As a P2/P3 tier page nothing is safety-critical (no P0), but the feature is non-functional end to end."
+}

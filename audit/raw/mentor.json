@@ -1,0 +1,171 @@
+{
+  "feature": "mentor",
+  "routes": ["/dashboard/mentor"],
+  "files": [
+    "apps/web/src/features/mentor/MentorPage.tsx",
+    "apps/web/src/features/mentor/MentorHub.tsx",
+    "apps/web/src/features/mentor/DailyCheckIn.tsx",
+    "apps/web/src/features/mentor/GoalTracker.tsx",
+    "apps/web/src/features/mentor/MentorJournal.tsx",
+    "apps/web/src/features/mentor/MentorInsights.tsx",
+    "apps/web/src/features/mentor/mentor.css"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.mentor_conversations",
+    "public.user_profiles",
+    "mental_health.mood_entries",
+    "mental_health.journal_entries",
+    "ai_memory.conversations",
+    "ai_memory.messages",
+    "accessibility.usage_telemetry"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/mentor/MentorPage.tsx",
+      "line": 77,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "MentorPage is the entire /dashboard/mentor feature and uses zero data layer: no useAuth, no useSupabaseQuery/useUserData/useSupabaseMutation, no '@/lib/supabase'. Every child screen renders hardcoded inline arrays. The whole feature is a static prototype that persists nothing per user. Intended table public.mentor_conversations (plus mental_health.mood_entries / journal_entries) exists in the live DB but is never touched.",
+      "suggestedFix": "Introduce useAuth() to scope to the current user and replace inline demo arrays with useUserData('mentor_conversations') / useSupabaseQuery for goals, journal entries, check-ins, and insights. Persist writes through useSupabaseMutation."
+    },
+    {
+      "file": "apps/web/src/features/mentor/MentorHub.tsx",
+      "line": 50,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Hero streak/stat counters are hardcoded literals rendered as if real user data: '7 kun ketma-ket' (streak), '3/5 maqsad bajarildi', '+12% haftalik o'sish'. These never change per user and are not derived from any query.",
+      "suggestedFix": "Derive streak from check-in history (mental_health.mood_entries or mentor check-ins), goal completion from the goals table, and weekly growth from trend data; render real aggregates with loading/empty states."
+    },
+    {
+      "file": "apps/web/src/features/mentor/MentorHub.tsx",
+      "line": 97,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Feature-card footer counts are hardcoded and contradict the underlying screens' own demo data: '3 faol maqsad' (GoalTracker actually has 3 active + 1 completed = 4 goals), '12 yozuv' (MentorJournal demo has 3 entries), '3 yangi tavsiya' (MentorInsights has 3 static insights). Static counters presented as live summaries.",
+      "suggestedFix": "Compute these counts from the same query-backed data used by GoalTracker, MentorJournal, and MentorInsights so the hub stays consistent with each screen."
+    },
+    {
+      "file": "apps/web/src/features/mentor/MentorHub.tsx",
+      "line": 29,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Motivational message is picked with Math.random() on every render (non-memoized), so the greeting text flips on each re-render; also the 'AI Motivation Quote' (line 138) is a hardcoded blockquote attributed to 'IMKON Mentor AI' despite no AI involvement.",
+      "suggestedFix": "Memoize the motivational selection (useMemo/useState init) so it is stable per session, and either source quotes from data or drop the false 'AI' attribution."
+    },
+    {
+      "file": "apps/web/src/features/mentor/DailyCheckIn.tsx",
+      "line": 59,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "handleSubmit only sets local step to 'done' and the 'Saqlandi!' (Saved!) success screen claims 'Kundalik tekshiruvingiz muvaffaqiyatli saqlandi' (your check-in was successfully saved) — but nothing is persisted. selectedMood, wellness ratings, and note are discarded; no mutation, no toast, no Supabase write. This is a fake-save flow that lies to the user about data being stored.",
+      "suggestedFix": "On submit, call useSupabaseMutation to insert the mood/wellness/note row (e.g. mental_health.mood_entries scoped to auth user), show real loading and error states, and only render the success screen after a confirmed write."
+    },
+    {
+      "file": "apps/web/src/features/mentor/DailyCheckIn.tsx",
+      "line": 37,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "PAST_ENTRIES is a hardcoded 7-entry array (dates 2026-04-15..21) rendered as the 'So'nggi 7 kun' (last 7 days) mood chart. It never reflects the user's actual check-ins, and a freshly submitted check-in does not appear in it.",
+      "suggestedFix": "Load the last 7 days of check-ins from Supabase for the current user; render loading/empty states when there is no history yet."
+    },
+    {
+      "file": "apps/web/src/features/mentor/GoalTracker.tsx",
+      "line": 39,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "DEMO_GOALS is a hardcoded goal list seeded into useState. All add/toggle/complete edits live only in component state and are lost on unmount/refresh — addGoal (line 104) and toggleStep (line 94) never persist. Presented as the user's real goals.",
+      "suggestedFix": "Back goals with a Supabase table (no live goals table exists — closest is public.mentor_conversations or a new goals table; flag schema need). Replace useState seed with a query and route create/toggle through useSupabaseMutation."
+    },
+    {
+      "file": "apps/web/src/features/mentor/GoalTracker.tsx",
+      "line": 149,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Stats bar shows a hardcoded '7 kunlik streak' literal alongside computed counts; average progress (line 153) divides by goals.length with no guard, so an empty goals list yields NaN% (division by zero).",
+      "suggestedFix": "Derive streak from real data and guard the average: render 0% or hide the stat when goals.length === 0."
+    },
+    {
+      "file": "apps/web/src/features/mentor/MentorJournal.tsx",
+      "line": 21,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "DEMO_ENTRIES is a hardcoded journal seeded into useState; addEntry (line 49) only prepends to local state with no persistence, and the 'Mentor AI tavsiyasi' (AI advice) blocks (aiResponse, lines 26/32/38) are hand-written static strings presented as AI-generated mentor responses. New entries get no aiResponse, exposing the fakery. No AI call, no mutation.",
+      "suggestedFix": "Persist entries via useSupabaseMutation (mental_health.journal_entries or public.mentor_conversations) and either generate aiResponse through a real AI/edge function or remove the misleading 'Mentor AI' framing."
+    },
+    {
+      "file": "apps/web/src/features/mentor/MentorInsights.tsx",
+      "line": 29,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Entire Insights screen is static: WELLNESS_TRENDS (line 29), AI_INSIGHTS (line 37, labelled 'AI tavsiyalar' / AI recommendations), and ACHIEVEMENTS (line 55) are all hardcoded arrays. No data, no AI, no per-user computation — the page is read-only mock content masquerading as personalized analysis.",
+      "suggestedFix": "Compute trends from the user's check-in history, generate insights via a real recommendation/AI source, and award achievements from actual milestones; add loading/empty/error states."
+    },
+    {
+      "file": "apps/web/src/features/mentor/MentorInsights.tsx",
+      "line": 62,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "MentorInsights has no loading, empty, or error states whatsoever — it unconditionally maps static arrays. With real async data it would render blank/broken; with no data it has no empty state.",
+      "suggestedFix": "Add loading skeletons, an empty state for users with insufficient history, and an error state once the data is query-backed."
+    },
+    {
+      "file": "apps/web/src/features/mentor/DailyCheckIn.tsx",
+      "line": 116,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Wellness rating uses 5 bare <button> dots per area with only aria-label='{label} {val}/5'; there is no radiogroup/radio semantics, no indication of the currently selected value to AT (selection is conveyed by CSS class only / color), and rating is keyboard-operable only as 5 separate buttons rather than an arrow-key group. Color/visual-only state signaling for the active dots.",
+      "suggestedFix": "Wrap each area's dots in role='radiogroup' with role='radio' + aria-checked, or use a labelled <input type=range>; ensure the selected value is exposed to AT, not just via color."
+    },
+    {
+      "file": "apps/web/src/features/mentor/GoalTracker.tsx",
+      "line": 177,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Goal card header is an expand/collapse control implemented as a <div> with onClick (line 177) — not keyboard focusable/operable, no role='button', no aria-expanded, no tabIndex. Same pattern in MentorJournal entry cards (MentorJournal.tsx line 84: clickable <div> with onClick, no keyboard support, no aria-expanded). Keyboard users cannot expand goals or journal entries.",
+      "suggestedFix": "Make the expandable header a real <button> (or add role='button', tabIndex={0}, keydown Enter/Space handling) with aria-expanded reflecting isExpanded."
+    },
+    {
+      "file": "apps/web/src/features/mentor/GoalTracker.tsx",
+      "line": 222,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Add-Goal modal (and the identical MentorJournal modal at MentorJournal.tsx line 125) uses role='dialog' but lacks aria-modal='true', aria-labelledby tied to the heading, focus trapping, focus return to the trigger on close, and Escape-to-close handling. Background remains in the tab order. Modal a11y is incomplete for WCAG.",
+      "suggestedFix": "Add aria-modal='true' + aria-labelledby, trap focus within the dialog, restore focus to the opener on close, support Escape, and make the backdrop inert."
+    },
+    {
+      "file": "apps/web/src/features/mentor/DailyCheckIn.tsx",
+      "line": 159,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Async/step-transition success feedback ('Saqlandi!' done screen) and the step counter (line 74) are not announced via aria-live, so screen-reader users get no notification when the check-in 'completes'. No live region for state changes.",
+      "suggestedFix": "Add an aria-live='polite' region for step changes and the success confirmation so AT users are informed of progress and completion."
+    },
+    {
+      "file": "apps/web/src/features/mentor/MentorJournal.tsx",
+      "line": 100,
+      "severity": "P3",
+      "category": "other",
+      "description": "Journal preview truncates with content.slice(0, 100) + '...' unconditionally — entries shorter than 100 chars get a misleading trailing ellipsis.",
+      "suggestedFix": "Only append the ellipsis when content.length > 100."
+    },
+    {
+      "file": "apps/web/src/features/mentor/MentorHub.tsx",
+      "line": 13,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships hardcoded Uzbek (Latin) strings with no useTranslation/t() usage anywhere — greetings, card titles/descriptions, quotes, button labels, mood/category labels, AI insight text, etc. across all 6 files. The platform supports en/ru/uz/uz-cyrl, but this feature is single-language only. Worst offenders: MentorHub GREETING_MESSAGES/getGreeting (lines 13-25) and motivation quote (line 138); DailyCheckIn MOOD_CONFIG/WELLNESS_AREAS labels (lines 14-28); MentorInsights AI_INSIGHTS descriptions (lines 37-53).",
+      "suggestedFix": "Move all user-facing strings into i18n resource files and render via useTranslation; localize date formatting (currently hardcoded 'uz-UZ' in DailyCheckIn.tsx line 175)."
+    },
+    {
+      "file": "apps/web/src/features/mentor/mentor.css",
+      "line": 1,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "mentor.css defines multiple transitions (transform/opacity/box-shadow/width/height) but has no @media (prefers-reduced-motion: reduce) block to disable motion for users who request it.",
+      "suggestedFix": "Add a prefers-reduced-motion: reduce media query that neutralizes transitions/animations for the feature."
+    }
+  ],
+  "summary": "The /dashboard/mentor feature is a fully mocked prototype: all five screens (hub, goals, check-in, journal, insights) render hardcoded inline arrays and static counters with zero Supabase, useAuth, or persistence, despite intended tables (public.mentor_conversations, mental_health.mood_entries/journal_entries) existing in the live DB. The two most damaging issues are the DailyCheckIn 'save' flow that shows a 'successfully saved' confirmation while persisting nothing, and the GoalTracker/MentorJournal create+edit actions plus 'Mentor AI' advice that are entirely local/hand-written. Concrete a11y gaps include div-based expand controls with no keyboard support, incomplete modal semantics (no focus trap/aria-modal/Escape), color-only wellness rating state, and missing aria-live for async feedback. The feature is single-language Uzbek with no t() usage and no prefers-reduced-motion support."
+}

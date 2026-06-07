@@ -1,0 +1,120 @@
+{
+  "feature": "search",
+  "routes": [
+    "(no dedicated route) — SuperSearch is a modal overlay rendered by DashboardLayout (apps/web/src/layouts/DashboardLayout.tsx:312), opened from the dashboard header search button and intended for Ctrl+K; available across all /dashboard/* routes"
+  ],
+  "files": [
+    "apps/web/src/features/search/SuperSearch.tsx"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "education.courses",
+    "public.courses",
+    "employment.vacancies",
+    "public.vacancies",
+    "health.facilities",
+    "culture.events",
+    "public.events",
+    "marketplace.products"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/search/SuperSearch.tsx",
+      "line": 25,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "The entire search index (CONTENT_INDEX, lines 25-60) is a hardcoded inline array of 24 fake records — courses ('Frontend Development Basics', fake salary ranges like '5M-8M UZS'), jobs, health, events, community, modules. This is the PRIMARY data of the global site search; nothing is sourced from Supabase. Search results are static and will never reflect real DB content (courses, vacancies, events, products). A user searching for a real course or job that exists in the DB will get 'no results', and the fake entries route to module landing pages rather than real detail records.",
+      "suggestedFix": "Replace CONTENT_INDEX with real data. Either aggregate via useSupabaseQuery across the public-schema searchable tables (public.courses, public.vacancies, public.events, marketplace.products, etc.) with a debounced ilike query, or build a server-side search RPC/edge function in the public schema and call it. Render loading/error/empty states from the live query. Note the known schema bug: useSupabaseQuery's 'schema' option is ignored, so only public-schema tables (or a public RPC fronting other schemas) are reachable from the client."
+    },
+    {
+      "file": "apps/web/src/features/search/SuperSearch.tsx",
+      "line": 152,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "`trending` is a hardcoded array ['VITEK tahlili', 'Frontend kurslar', 'Remote ish', 'IMKON Summit'] presented to the user as 'Trendlar' (trending). These are static placeholder strings, not real trending/analytics data. accessibility.usage_telemetry exists and could back genuine trending terms.",
+      "suggestedFix": "Derive trending queries from real usage data (e.g. aggregate top search terms from accessibility.usage_telemetry via a public RPC) or remove the section. If kept as static suggestions, label them as 'suggested searches' rather than implying live trends, and localize via t()."
+    },
+    {
+      "file": "apps/web/src/features/search/SuperSearch.tsx",
+      "line": 182,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Voice search' microphone button (aria-label='Voice search') has no onClick handler and performs no action — it is a dead control. It implies voice search capability (the platform has public.voice_commands/voice_sessions tables and a VoiceFirstProvider) but clicking it does nothing.",
+      "suggestedFix": "Either wire the mic button to the existing voice/speech recognition flow (Web Speech API or the platform's voice provider) and populate the query, or remove the button until implemented. A button advertising a feature that does nothing is a fake control."
+    },
+    {
+      "file": "apps/web/src/features/search/SuperSearch.tsx",
+      "line": 143,
+      "severity": "P2",
+      "category": "other",
+      "description": "Enter-key selection navigates via `window.location.href = results[selectedIdx].path`, forcing a full-page reload inside a react-router SPA. This discards the SPA session, re-bootstraps the whole app, and is inconsistent with the <Link>-based navigation used for mouse clicks (line 278). It also bypasses router guards/state.",
+      "suggestedFix": "Use react-router's useNavigate() and call navigate(results[selectedIdx].path) instead of window.location.href, matching the <Link> click path."
+    },
+    {
+      "file": "apps/web/src/features/search/SuperSearch.tsx",
+      "line": 167,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Keyboard arrow navigation maintains selectedIdx (lines 133-145) and highlights a row visually (line 284), but there is no ARIA combobox/listbox wiring: the input lacks role='combobox', aria-expanded, aria-controls, and aria-activedescendant; the results container has no role='listbox' and rows have no role='option' or id. Screen reader users get no announcement of the active/highlighted result during arrow navigation. WCAG 2.2: 4.1.2 Name/Role/Value, 1.3.1.",
+      "suggestedFix": "Add the combobox pattern: input role='combobox' aria-expanded aria-controls={listId} aria-activedescendant={activeOptionId}; results wrapper role='listbox' id={listId}; each result role='option' id with aria-selected on the highlighted row."
+    },
+    {
+      "file": "apps/web/src/features/search/SuperSearch.tsx",
+      "line": 154,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Modal dialog (role='dialog' aria-modal='true') does not trap focus. Tab can move to elements behind the overlay, and there is no focus restoration to the trigger button on close. Only Escape and backdrop-click close are handled (lines 100-111); focus management for the modal is missing. WCAG 2.2: 2.4.3 Focus Order, 2.1.2 No Keyboard Trap (inverse — focus should be contained).",
+      "suggestedFix": "Trap focus within .super-search-modal while open (cycle Tab/Shift+Tab among focusable children) and restore focus to the originating search button when the dialog closes."
+    },
+    {
+      "file": "apps/web/src/features/search/SuperSearch.tsx",
+      "line": 217,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Search results update asynchronously as the user types (results state, lines 114-130) but there is no aria-live region announcing result counts or the 'no results' message (line 255). Screen reader users are not told how many results matched or that there are none. WCAG 2.2: 4.1.3 Status Messages.",
+      "suggestedFix": "Wrap the results region (or a visually-hidden status element) with aria-live='polite' and announce e.g. '{n} results found' / 'No results for {query}'."
+    },
+    {
+      "file": "apps/web/src/features/search/SuperSearch.tsx",
+      "line": 259,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Numerous user-facing strings are hardcoded Uzbek with no t() at all: empty-results headline `\"{query}\" bo'yicha natija topilmadi` (259) and subtext `Boshqa so'z bilan urinib ko'ring` (262); result count `{items.length} natija` (273); filter 'Hammasi' (195); footer hints '↑↓ navigatsiya', '↵ tanlash', 'esc yopish' (306-308). The component is single-language for these strings and will not translate for ru / uz-cyrl / en users.",
+      "suggestedFix": "Route all user-facing literals through t() with keys added to packages/i18n locales (en/ru/uz/uz-cyrl)."
+    },
+    {
+      "file": "apps/web/src/features/search/SuperSearch.tsx",
+      "line": 161,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "t() calls use namespaced keys (search.title, search.placeholder, search.label, search.recent, search.trending — lines 161, 173, 175, 225, 241) but these keys do NOT exist in the i18n locale files (only a flat top-level 'search' key exists in packages/i18n/.../common.json). As a result the hardcoded Uzbek second-argument fallbacks ('Qidiruv', 'Nimani qidirmoqchisiz? (Ctrl+K)', etc.) are always rendered regardless of selected language — translations are effectively dead.",
+      "suggestedFix": "Add the search.* keys to all four locale files so the t() defaults are actually backed by translations; or correct the keys to existing ones. Verify each rendered language."
+    },
+    {
+      "file": "apps/web/src/features/search/SuperSearch.tsx",
+      "line": 62,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "TYPE_CONFIG labels ('Kurslar', 'Ish joylari', \"Sog'liq\", 'Tadbirlar', 'Jamiyat', 'Modullar', 'Imkoniyatlar', lines 63-69) are hardcoded Uzbek constants used as category headers/filter-chip labels in the UI; not localized.",
+      "suggestedFix": "Map type labels through t() at render time rather than baking Uzbek strings into the config object."
+    },
+    {
+      "file": "apps/web/src/features/search/SuperSearch.tsx",
+      "line": 178,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Touch-target sizing: the clear button (line 178, p-1 ~24px) and mic button (line 182, p-2 ~32px) are below the 44x44px target the rest of the app enforces (cf. DashboardLayout search button uses min-h-[44px] min-w-[44px]). WCAG 2.2: 2.5.8 Target Size (Minimum) / AAA 2.5.5.",
+      "suggestedFix": "Increase icon-button tap targets to at least 44x44px (or 24px minimum spacing per 2.5.8) for consistency with the dashboard header controls."
+    },
+    {
+      "file": "apps/web/src/features/search/SuperSearch.tsx",
+      "line": 7,
+      "severity": "P3",
+      "category": "other",
+      "description": "Unused imports: MapPin, BookOpen, ShoppingBag, Filter, Loader2 are imported (lines 6-8) but never used in the component. Loader2 in particular signals a loading state that was never implemented — consistent with the absence of any real async data layer.",
+      "suggestedFix": "Remove unused imports. When wiring real Supabase search, use Loader2 to render an actual loading state during query fetch."
+    }
+  ],
+  "summary": "SuperSearch is the platform-wide global search modal (opened from the dashboard header, Ctrl+K) and is entirely backed by a 24-record hardcoded mock index (CONTENT_INDEX) plus a static 'trending' list — no Supabase data layer exists at all, so real courses, jobs, events and products are never searchable and there are no loading/error states. The microphone 'Voice search' button is a dead control with no handler, and Enter-key selection does a full window.location reload that breaks SPA navigation. Accessibility gaps are concrete: no combobox/listbox ARIA wiring for arrow navigation, no focus trap or focus restoration in the dialog, and no aria-live for async result counts. i18n is broken for this surface — the search.* t() keys are missing from all locale files so hardcoded Uzbek fallbacks always render, and many strings bypass t() entirely."
+}

@@ -1,0 +1,175 @@
+{
+  "feature": "foundation",
+  "routes": ["/dashboard/foundation"],
+  "files": [
+    "apps/web/src/features/foundation/FoundationPage.tsx",
+    "apps/web/src/features/foundation/FoundationLanding.tsx",
+    "apps/web/src/features/foundation/FoundationPrograms.tsx",
+    "apps/web/src/features/foundation/FoundationDonate.tsx",
+    "apps/web/src/features/foundation/FoundationImpact.tsx",
+    "apps/web/src/features/foundation/FoundationPartners.tsx",
+    "apps/web/src/features/foundation/foundation.css"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "public.campaigns",
+    "public.donations",
+    "public.platform_statistics"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/foundation/FoundationDonate.tsx",
+      "line": 21,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Primary donation submit button ('Xayriya qilish') has NO onClick handler. The entire donate flow (amount selection, program select, payment provider list) is pure UI theater - no mutation, no payment integration, no navigation. This is a core money/conversion flow that does nothing.",
+      "suggestedFix": "Wire submit to a real donation create flow: validate amount, persist intent via useSupabaseMutation('donations') into public.donations, then hand off to a payment provider. Provide success/error feedback via sonner toast and a confirmation state."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationDonate.tsx",
+      "line": 18,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Program <select> (Dastur tanlang) is uncontrolled with no value/onChange and is never read; selection mutates nothing and is not submitted with the donation.",
+      "suggestedFix": "Make the select controlled (value + onChange) and include the chosen program in the donation payload sent on submit."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationPrograms.tsx",
+      "line": 25,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Grant 'Ariza berish' (Apply) button on every program card has no onClick handler. Apply is the primary action of the grant programs screen and is non-functional for all 7 programs.",
+      "suggestedFix": "Open a grant application form (react-hook-form + zod) and persist submissions to a backing table (e.g. public.support_requests or a dedicated applications table), with auth gating via useAuth() and toast feedback."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationPartners.tsx",
+      "line": 33,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Hamkorlik uchun murojaat qilish' (Apply for partnership) button has no onClick handler; the corporate-partnership lead capture is a dead control.",
+      "suggestedFix": "Wire to a partnership inquiry form persisting to support.partnership_inquiries (or public.support_requests), with validation, auth context, and success/error feedback."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationImpact.tsx",
+      "line": 39,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Yillik hisobot yuklab olish (PDF)' (Download annual report) button has no onClick handler; advertises a downloadable artifact that does not exist.",
+      "suggestedFix": "Link to a real report asset via useSupabaseStorage(bucket) or remove the control until the artifact exists. Use an <a download> with an href when the file is available."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationLanding.tsx",
+      "line": 14,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Headline impact stats are hardcoded inline ('₿ 2.3B' raised, '1,200+' beneficiaries, '7' programs, '15' partners, '92%'). These are presented as live foundation figures but are static fabricated values (and '₿' bitcoin glyph for UZS funds is incorrect).",
+      "suggestedFix": "Fetch aggregate figures from public.platform_statistics (or compute from public.donations/public.campaigns) via useSupabaseQuery, with loading/error/empty states. Format currency correctly (UZS, not the bitcoin symbol)."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationPrograms.tsx",
+      "line": 6,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "All 7 grant programs (budgets, beneficiary counts, deadlines, statuses) are a hardcoded inline array rendered as if they were live program data.",
+      "suggestedFix": "Source programs from a backing table (e.g. public.campaigns or a foundation_programs table) via useSupabaseQuery with loading/error/empty states; derive status badges from real fields."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationImpact.tsx",
+      "line": 7,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Impact dashboard data is entirely hardcoded: top metric tiles, per-program allocation breakdown with fixed percentages/bars, and three named 'success stories' (Dilnoza K., Rustam M., Sarvinoz A.) presented as real beneficiaries.",
+      "suggestedFix": "Back metrics and allocation with public.platform_statistics / aggregated public.donations; back testimonials with a real table. Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationPartners.tsx",
+      "line": 21,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Current partners list (TechPro LLC, Uzbekistan Airways, NBU Bank, Artel Electronics, IT Park Tashkent) with named contribution amounts is a hardcoded inline array presented as real sponsor data, including a future 'since 2026' value.",
+      "suggestedFix": "Fetch partners/sponsors from a backing table via useSupabaseQuery with loading/error/empty states; validate date fields."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationPrograms.tsx",
+      "line": 9,
+      "severity": "P2",
+      "category": "missing-backend",
+      "description": "Two programs (Tadqiqot Grantlari line 9, Yetakchilik Dasturi line 10) carry a 'Tez orada' (Coming soon) status badge - placeholder/not-yet-available markers shipped in UI, with their Apply buttons still rendered as if actionable.",
+      "suggestedFix": "Disable or hide the Apply action for 'Tez orada' programs and convey availability state programmatically (aria) rather than color/text only."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationLanding.tsx",
+      "line": 29,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Program preview cards are clickable <div> elements with onClick={onGoPrograms} but no role='button', tabIndex, or keyboard (Enter/Space) handler, so they are not keyboard-operable (WCAG 2.1.1).",
+      "suggestedFix": "Use a real <button>/<a> for the clickable card, or add role='button', tabIndex={0}, and an onKeyDown handler for Enter/Space."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationDonate.tsx",
+      "line": 16,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The custom-amount <input> has only a placeholder ('Boshqa miqdor (UZS)') and no associated <label> or aria-label; placeholders are not accessible names (WCAG 1.3.1 / 3.3.2).",
+      "suggestedFix": "Add a visible <label> linked via htmlFor/id, or an aria-label, and type='number'/inputMode='numeric' with validation."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationDonate.tsx",
+      "line": 17,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The program-select <label> on line 17 is a bare <label> not associated with the <select> on line 18 (no htmlFor/id pairing), so the control has no programmatic name.",
+      "suggestedFix": "Add id to the <select> and htmlFor to the <label> (or wrap the control in the label)."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationImpact.tsx",
+      "line": 25,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Allocation bars are decorative divs conveying data visually only; no role='progressbar', aria-valuenow/min/max, or text equivalent for the bar itself (percentage is in adjacent text but the bar is not accessible).",
+      "suggestedFix": "Add role='progressbar' with aria-valuenow/aria-valuemin/aria-valuemax and an accessible name per bar, or mark bars aria-hidden since the % is already in text."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationLanding.tsx",
+      "line": 4,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "role='banner' is applied to a hero <div> inside the page content; banner is a top-level landmark and is misused here (likely already a banner landmark at app shell level), creating duplicate/incorrect landmarks.",
+      "suggestedFix": "Remove role='banner' and use a semantic <section aria-labelledby> with the <h1> as its heading."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationDonate.tsx",
+      "line": 21,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Donate flow has no loading, error, success, or confirmation state and no destructive/confirm step; after the (non-functional) submit the user receives no feedback. No aria-live region for async result.",
+      "suggestedFix": "Add submit pending state (disabled + spinner), success confirmation screen/toast, error toast, and an aria-live region announcing the outcome once the mutation is wired."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationLanding.tsx",
+      "line": 17,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Stat labels use 0.62rem font (also lines 38/47 use ~0.62-0.72rem) - extremely small text harming legibility and AAA contrast/size expectations on supporting copy.",
+      "suggestedFix": "Raise minimum supporting-text size and verify contrast against the AAA bar; use relative units tied to design tokens."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationLanding.tsx",
+      "line": 6,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships hardcoded Uzbek user-facing strings with zero useTranslation/t() usage, despite the en/ru/uz/uz-cyrl canon. Worst offenders: all headings, button labels, stat labels and card copy across FoundationLanding (lines 5-47), FoundationPrograms (lines 5-25), FoundationDonate (lines 7-27), FoundationImpact (lines 5-39), FoundationPartners (lines 5-33). No locale switching possible.",
+      "suggestedFix": "Move all literals to i18n keys via useTranslation and add en/ru/uz/uz-cyrl translations in packages/i18n."
+    },
+    {
+      "file": "apps/web/src/features/foundation/FoundationPage.tsx",
+      "line": 10,
+      "severity": "P3",
+      "category": "other",
+      "description": "Navigation is local useState screen-switching rather than routed; sub-views (programs/donate/impact/partners) are not addressable URLs and not shareable/deep-linkable, and back navigation does not integrate with browser history.",
+      "suggestedFix": "Use nested react-router routes (e.g. /dashboard/foundation/donate) so sub-screens are URL-addressable and history-aware, per the URL-as-state pattern."
+    }
+  ],
+  "summary": "The foundation feature (/dashboard/foundation) is a static, presentation-only mockup: every screen renders hardcoded inline arrays with no Supabase imports (dataLayer = mock) and no loading/error/empty/success states. All four primary actions are dead controls - the donation submit, grant 'Apply', partnership inquiry, and annual-report PDF download have no handlers - so the core donation/conversion flow does nothing (P1). Data intended for public.platform_statistics, public.campaigns, and public.donations is fabricated (including a bitcoin glyph for UZS and a future 'since 2026' partner). Secondary issues include keyboard-inoperable clickable div cards, unlabeled form controls, non-accessible progress bars, misused role='banner', and a complete absence of i18n despite the 4-locale canon."
+}

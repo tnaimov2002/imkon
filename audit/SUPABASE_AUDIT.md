@@ -69,12 +69,32 @@ The intended data path is **client → `public` RPCs (SECURITY DEFINER) → doma
 ### Build baseline (pre-existing, recorded 2026-06-07)
 - `vite build` ✅ green · `tsc --noEmit` ❌ fails (duplicate `@types/react@19.1.17` from apps/mobile graph leaking into shared-package compilation; fix: declare `@types/react@^18` devDep in packages/ui, i18n, voice-first) · `eslint` ❌ 538 errors / 37 warnings (predominantly unused imports)
 
-## 3. Pending (agents in flight)
-- Full security advisors triage (137KB) → `audit/raw/advisors-security.json`
-- Performance advisors → `audit/raw/advisors-performance.json`
-- Code↔DB drift → `audit/raw/drift.json`
-- Local migrations/functions/seed review → `audit/raw/migrations-functions.json`
+## 3. Agent triage results (full detail in audit/raw/)
+- **Security advisors (initial)**: 147 findings, 24 ERROR (`security_definer_view` — the emp_*/hlth_*/soc_* bridge views), 26 `function_search_path_mutable`, 88 definer-function-executable WARNs, 4 `rls_policy_always_true` (intentional intake forms), 2 public-bucket-listing, leaked-password-protection off, vector-in-public.
+- **Performance advisors**: 606 findings — 197 `auth_rls_initplan` (wrap `auth.uid()` in `(select …)`), 122 `multiple_permissive_policies`, 70 `unindexed_foreign_keys`, 217 `unused_index` (young DB — expected).
+- **Drift**: emp_*/hlth_*/soc_* "missing tables" were actually **views** (exist ✓). True missing relations referenced by code: `notifications` (DB has `notifications.queue`), `forum_comments` (DB has `forum_replies`), `chat_messages` (nothing). Missing edge functions referenced by web: `ai-employment-discovery-chat`, `ai-chat`, `analyze-recovery` (only ai-analyze-vitek, ai-employment-chat, payment-webhook, voice-intent-classify exist locally). `.schema('identity')` used in useProfile.ts/HealthPage.tsx — unreachable via PostgREST.
+- **Migrations**: local == applied (15/15, no drift). `run-seed.mjs` is broken (nonexistent `exec_sql` RPC + wrong env var name `VITE_SUPABASE_SERVICE_ROLE_KEY`). `ai-employment-chat` edge fn queries `company`/`location` columns but schema has `company_name`/`city` — runtime bug.
 
-## 4. Decisions requested from owner
-1. **S-1 `identity.users`**: approve replacing `users_read_public_info` (SELECT-all) with self-or-guardian-scoped policy + a public-safe view? (Reversible, but changes auth behavior for any feature relying on cross-user reads.)
-2. **S-8 seed**: approve executing `supabase/seed.sql` against live (pure INSERTs, additive)?
+## 4. FIXES APPLIED (2026-06-07, all additive/reversible)
+| Migration | Contents | Verification |
+|---|---|---|
+| `secure_views_security_invoker_and_grants` | 24 × `ALTER VIEW … security_invoker=true` + 8 missing base-table SELECT grants | advisors: 24 ERROR → 0 ✅ |
+| `pin_function_search_paths` | 26 × `ALTER FUNCTION … SET search_path = public, extensions, pg_temp` (preserves current effective resolution) | advisors: 26 WARN → 0 ✅ |
+| `rls_audit_partition_and_volunteer_references_policies` | RLS on `audit.log_2026` + 3 scoped policies on `social_support.volunteer_references` | applied ✅ |
+| `revoke_anon_user_rpcs_and_audit_partition_policy` | Mirror INSERT policy on partition; `REVOKE EXECUTE FROM anon` on 31 user-scoped RPCs (catalog RPCs keep anon) | applied ✅ |
+| `scope_pii_select_policies_add_safe_profile_rpc` | **S-1/S-9 fixed**: dropped `users_read_public_info` (identity.users) & `Profiles viewable by authenticated` (user_profiles); added column-safe `get_public_profiles(uuid[])` RPC for directory needs | applied ✅ |
+
+Post-fix security advisors: **97 findings, 0 ERROR** (remaining: 88 definer-function-executable [by design], 4 intake `always_true` [intentional], 2 public-bucket listing [flagged], leaked-password-protection [needs dashboard toggle — owner action], vector-in-public [flag-only], 1 INFO partition).
+
+### Seed incident & correction (logged for transparency)
+`list_tables` row counts are **planner estimates** — they showed 0 while real data existed. Running seed.sql duplicated rows in 6 tables lacking unique constraints; duplicates were identified (`created_at` window / exact-duplicate match) and removed in the same session. **Final counts match pre-run state exactly.** Lesson: always `COUNT(*)` before seeding; S-8 is withdrawn (public catalog seed was already loaded).
+
+### Real data census (COUNT(*), key tables)
+Populated: education.courses **88**, education.institutions 20, employment.vacancies **60**, employment.organizations 20, social_support.fundraising_campaigns 13, social_support.volunteers 20, identity.users **15** (demo users), public.courses 10 / institutions 10 / vacancies 8 / events 4 / podcast_episodes 5 / research_projects 3 / platform_statistics 15.
+Empty (will need additive catalog seeds when pages are wired): health.facilities, health.medications, culture.*, sports.*, tourism.*, housing.*, marketplace.*, mental_health.therapists, parenting.resources, documents.templates, predictive_health.*, usl_translator.signs, public.user_profiles.
+
+## 5. Remaining DB backlog
+- [ ] Phase 4: create missing relations wired by code (`notifications` shim or repoint code to a new public notifications table; `chat_messages`; forum comments naming) — additive tables + RLS.
+- [ ] Phase 5 (perf): `auth_rls_initplan` rewrite ×197, consolidate `multiple_permissive_policies` ×122, add 70 FK indexes.
+- [ ] Owner actions: enable leaked-password protection (Auth settings); review `campaign-documents` bucket read-scope (S-5); decide on `course-assets` instructor-role check (S-6).
+- [ ] Fix `list_courses()` fabricated rating (S-11) when education pages are remediated.

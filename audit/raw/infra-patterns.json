@@ -1,0 +1,135 @@
+{
+  "patterns": {
+    "auth_session_flow": {
+      "provider": "apps/web/src/features/auth/AuthProvider.tsx",
+      "mechanism": "Supabase Auth. AuthProvider wraps the whole app (App.tsx:131). On mount it calls supabase.auth.getSession() then subscribes via supabase.auth.onAuthStateChange to keep {user, session, isLoading} in React context. Exposes useAuth() hook (throws if used outside provider).",
+      "client": "apps/web/src/lib/supabase.ts — createClient<Database> with auth.autoRefreshToken=true, persistSession=true, detectSessionInUrl=true. Throws at import time if VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are missing.",
+      "sign_in": "SignInForm.tsx — email+password (signInWithPassword) and phone OTP (signInWithOtp + verifyOtp). On success navigate('/dashboard', {replace:true}). Errors funneled through errorTranslator.translateSupabaseError (never leaks raw messages).",
+      "sign_up": "SignUpFlow.tsx — 3-step wizard (account/profile/consent). Calls supabase.auth.signUp with profile fields stored in user_metadata.data. Has a defensive fallback signInWithPassword if no session returned. Navigates to /dashboard on success.",
+      "profile_creation": "apps/web/src/features/auth/useProfile.ts creates identity.users via supabase.schema('identity').from('users').insert(...). NOTE: useProfile is defined but NEVER imported/called anywhere (only self-references). SignUpFlow does NOT call it.",
+      "sign_out": "AuthProvider.signOut() -> supabase.auth.signOut() + clears local state. Wired to sidebar button in DashboardLayout.tsx:247."
+    },
+    "route_protection": {
+      "router": "react-router-dom BrowserRouter in App.tsx. Routes code-split with React.lazy + Suspense (single fallback spinner).",
+      "guard": "DashboardLayout.tsx is the ONLY guard. It reads useAuth(); while isLoading shows skeleton; if !user returns <Navigate to='/sign-in' replace/> (line 158-160). All /dashboard/* child routes render through its <Outlet/> so they ARE protected.",
+      "is_dashboard_guarded": "YES — /dashboard and all nested module routes are guarded by the layout-level redirect. Public routes (landing, legal, org, support, module landings, /sign-in, /sign-up) are intentionally open. Catch-all '*' redirects to '/'.",
+      "guard_caveats": "Guard is client-side only (no SSR/edge protection — expected for a Vite SPA). Real data protection depends on Supabase RLS, not this redirect. Brief flash of skeleton (not protected content) during isLoading is acceptable."
+    },
+    "data_patterns": {
+      "primary_hook": "apps/web/src/hooks/useSupabase.ts — useSupabaseQuery (select/filters/orderBy/limit/offset/realtime), useSupabaseMutation (insert/update/remove/upsert), useUserData (auto user_id filter + skip when no user), useSupabaseStorage (upload/remove). Uses optionsRef to read latest options inside a useCallback memoized only on [table].",
+      "realtime_hooks": "useRealtimeNotifications, useRealtimeChat (with Presence typing indicators + optimistic send), useRealtimeForum (posts/comments, optimistic upvote via rpc). All subscribe to postgres_changes on schema:'public'.",
+      "envelope": "No ApiResponse<T> envelope; hooks return {data, loading, error, count, refetch}. Errors surfaced as string | null.",
+      "react_query": "NOT WIRED. @tanstack/react-query ^5.99.0 is in apps/web/package.json:27 but there is no QueryClient / QueryClientProvider / useQuery anywhere in apps/web/src. All data fetching is hand-rolled in the custom hooks above. Dead dependency / unrealized intent.",
+      "count_strategy": "useSupabaseQuery requests count:'estimated' for pagination metadata."
+    },
+    "toast_modal_i18n": {
+      "toast": "No global toast/notification system found. Auth forms render inline role='alert' error banners (auto-focused via ref callback). NotificationBell is a Supabase-backed dropdown, not a transient toast.",
+      "modal": "apps/web/src/components/ui/Dialog.tsx — accessible modal (focus trap, Esc to close, restores previous focus, aria-modal, backdrop click close) + useDialog() helper. NotificationBell & ThemeSwitcher implement their own popovers (outside-click + Esc).",
+      "i18n": "packages/i18n/src/index.ts — i18next + react-i18next. 4 languages (uz default, uz-cyrl, ru, en), 26 namespaces statically imported/bundled. localStorage key 'imkon_language', detection order localStorage>querystring>navigator. escapeValue:false. Components use useTranslation with namespace arrays and t('ns:key') style + defaultValue fallbacks."
+    },
+    "theme_system": {
+      "hook": "apps/web/src/hooks/useTheme.ts — 8 themes (light/dark/sepia/low-blue/high-contrast/dyslexia/calm/focus). Sets data-theme on <html>, updates meta theme-color. autoMode off/system(prefers-color-scheme)/time(day-night). Persists to localStorage 'imkon_theme_config'. BroadcastChannel 'imkon_theme_sync' cross-tab sync.",
+      "accessibility_separate": "apps/web/src/hooks/useAccessibility.ts — SEPARATE system (data-* attrs + CSS vars on <html>). localStorage 'imkon_accessibility_prefs' + BroadcastChannel 'imkon_a11y_sync'. Hydrates from / saves to Supabase via RPC get_my_accessibility_prefs / save_my_accessibility_prefs (cast through supabase.rpc as any).",
+      "switcher": "apps/web/src/components/ThemeSwitcher.tsx — popover with auto-mode + general/accessibility categories. Styling mixes Tailwind dark: classes with CSS var fallbacks (var(--theme-surface) etc.)."
+    },
+    "pwa_offline": {
+      "manifest": "apps/web/public/manifest.json present (start_url /dashboard, standalone, 7 icon sizes all referencing /icons/*.png, 3 shortcuts). Linked from index.html:14.",
+      "service_worker": "NONE. No SW file in apps/web/public, no navigator.serviceWorker.register() anywhere, vite-plugin-pwa is only referenced in IMKON_IMPLEMENTATION_PLAN.md (not in package.json, not in vite.config.ts). So the PWA is installable but has NO offline caching / no SW.",
+      "offline_ux": "useOfflineStatus.ts (navigator.onLine + online/offline events) and a /dashboard/offline module route exist, but there is no actual offline data layer behind them.",
+      "icons": "manifest references /icons/icon-*.png but apps/web/public contains ONLY manifest.json — the icon PNGs are absent from public/, so manifest icons will 404."
+    },
+    "error_boundary": {
+      "component": "apps/web/src/components/ErrorBoundary.tsx — class boundary with getDerivedStateFromError + componentDidCatch (console.error), accessible recovery UI (role='alert', retry + go-home), dev-only stack details. Hardcoded Uzbek copy (not i18n).",
+      "usage": "Wraps only the dashboard <Outlet/> in DashboardLayout.tsx:301-303. NOT applied at the App root, around Suspense, or around auth/landing/public routes — an error in those trees (or in the layout chrome itself) is uncaught and white-screens."
+    },
+    "build_config": {
+      "vite": "apps/web/vite.config.ts — @vitejs/plugin-react, '@' alias -> ./src, strictPort 5173, target ES2022, sourcemap true (note: ships source maps to prod), manualChunks splits vendor-react/i18n/icons/supabase, chunkSizeWarningLimit 500.",
+      "env": ".env.example at repo root documents VITE_SUPABASE_URL/ANON_KEY (frontend) and many server-only secrets (service role, AI keys, payment, gov). Frontend correctly only reads VITE_ prefixed vars. No .env committed."
+    },
+    "shared_packages": {
+      "types": "packages/types/src — index.ts re-exports generated Database type (database.ts, 1855 lines, multi-schema: accessibility/identity/public/etc.) plus domain unions and supplementary/payments/government types.",
+      "voice_first": "packages/voice-first/src — full engine (speech-to-text, text-to-speech, intent-classifier, command-bus, navigator, form-filler, content-reader, numbering-system, confirmation-manager, conversation-memory, types). Consumed via VoiceFirstProvider wrapping the dashboard main content."
+    }
+  },
+  "findings": [
+    {
+      "file": "apps/web/src/hooks/useSupabase.ts",
+      "line": 74,
+      "severity": "HIGH",
+      "description": "useSupabaseQuery defines a `schema` option (QueryOptions.schema, line 31-32) but NEVER applies it — the query always starts at supabase.from(table) on the default `public` schema. The DB is multi-schema (database.ts exposes accessibility/identity/public/...; useProfile.ts and HealthPage.tsx correctly use supabase.schema('identity')). Any module calling useSupabaseQuery('users', {schema:'identity'}) silently queries public and gets wrong/empty data or an error. useSupabaseMutation has no schema support at all. Fix: query = (opts.schema ? supabase.schema(opts.schema) : supabase).from(table)."
+    },
+    {
+      "file": "apps/web/src/features/auth/useProfile.ts",
+      "line": 24,
+      "severity": "HIGH",
+      "description": "useProfile.createProfile (inserts the identity.users domain profile) is defined but never called. SignUpFlow.tsx only calls supabase.auth.signUp with metadata; no client code creates the identity.users row, and there is NO auth.users AFTER INSERT trigger / handle_new_user function in supabase/migrations. Result: authenticated users likely have no identity.users profile row, so any feature joining/filtering on identity.users (profiles, disability_profiles) will break. Either call createProfile post-signup or add a DB trigger."
+    },
+    {
+      "file": "apps/web/src/hooks/useRealtimeNotifications.ts",
+      "line": 47,
+      "severity": "HIGH",
+      "description": "Hook queries/subscribes to public.notifications, but no `notifications` table exists in supabase/migrations (only public.forum_posts is defined in core_modules; no notifications/chat_messages/chat_conversations tables anywhere). The fetch try/catch swallows the error to [] (line 54-56), so NotificationBell silently always shows zero. useRealtimeChat (chat_messages) and parts of useRealtimeForum (forum_comments) reference tables that are likewise absent from migrations — schema drift between client expectations and DB."
+    },
+    {
+      "file": "apps/web/public/manifest.json",
+      "line": 14,
+      "severity": "HIGH",
+      "description": "PWA is misconfigured: manifest lists icons /icons/icon-72x72.png ... 512x512 and shortcuts, but apps/web/public contains ONLY manifest.json (no /icons dir), so every icon 404s and install prompts get no icon. There is also NO service worker (no SW file, no navigator.serviceWorker.register, vite-plugin-pwa absent from package.json/vite.config) despite an /dashboard/offline route — so there is zero offline caching. PWA is effectively non-functional."
+    },
+    {
+      "file": "apps/web/src/App.tsx",
+      "line": 131,
+      "severity": "MEDIUM",
+      "description": "ErrorBoundary only wraps the dashboard Outlet (DashboardLayout.tsx:301). It does NOT wrap the App root, the Suspense boundary, or the public/auth route trees. A render error in the landing page, auth forms, sidebar chrome, or a lazy-chunk load failure will white-screen with no recovery UI. Add a top-level ErrorBoundary around <Suspense>/<Routes>."
+    },
+    {
+      "file": "apps/web/src/hooks/useSupabase.ts",
+      "line": 123,
+      "severity": "MEDIUM",
+      "description": "useSupabaseQuery.fetchData is useCallback([table]) and reads filters/orderBy/limit/offset from optionsRef (a mutable ref updated every render). Because the callback identity is stable, changing filters/orderBy/limit does NOT trigger a refetch (the initial-fetch effect deps are [fetchData, options.skip]). Consumers passing dynamic filters must call refetch() manually or they get stale data. This is a subtle reactivity foot-gun; consider keying the effect on a serialized options signature."
+    },
+    {
+      "file": "apps/web/src/hooks/useSupabase.ts",
+      "line": 76,
+      "severity": "MEDIUM",
+      "description": "select() uses count:'estimated' but offset pagination uses .range(offset, offset+(limit||20)-1) with a default page size of 20 baked in (line 101-104). If a caller sets offset without limit, the magic 20 silently caps results. Also count:'estimated' can be inaccurate for pagination UIs that show exact totals."
+    },
+    {
+      "file": "apps/web/vite.config.ts",
+      "line": 18,
+      "severity": "MEDIUM",
+      "description": "build.sourcemap = true ships full source maps to production, exposing original TS source. For a platform handling disability/health data this is an information-exposure concern. Prefer 'hidden' or false for prod builds."
+    },
+    {
+      "file": "apps/web/src/components/AIChatWidget.tsx",
+      "line": 24,
+      "severity": "MEDIUM",
+      "description": "AIChatWidget is a FAKE assistant: getAIResponse() returns hardcoded keyword-matched Uzbek strings with invented statistics ('47 ta kurs', '12 ta mos vakansiya') after a simulated setTimeout delay. No backend/LLM call. Misleads users (labelled 'Onlayn'/Beta) and presents fabricated data as platform facts. All copy is hardcoded, not i18n."
+    },
+    {
+      "file": "apps/web/src/features/auth/SignInForm.tsx",
+      "line": 248,
+      "severity": "LOW",
+      "description": "Forgot-password and sign-in/sign-up navigation use raw <a href='/forgot-password'> / href='/sign-up' (also href='/' in App.tsx AuthLayout). These trigger full-page reloads instead of client-side react-router navigation, and /forgot-password has no route defined in App.tsx (dead link -> catch-all redirect to '/'). Use <Link> and add the route."
+    },
+    {
+      "file": "apps/web/src/components/ErrorBoundary.tsx",
+      "line": 55,
+      "severity": "LOW",
+      "description": "ErrorBoundary fallback copy is hardcoded Uzbek ('Xatolik yuz berdi', 'Qayta urinish', etc.) and uses process.env.NODE_ENV (line 60) in a Vite app where import.meta.env.DEV is the idiomatic check. Not i18n-aware and inconsistent with the rest of the codebase's env access."
+    },
+    {
+      "file": "packages/i18n/src/index.ts",
+      "line": 117,
+      "severity": "LOW",
+      "description": "All 26 namespaces x 4 languages (~100+ JSON files) are statically imported and bundled into the main i18n chunk regardless of active language. This inflates initial bundle. Consider i18next lazy/HTTP backend or per-language code-splitting, especially given the landing-page JS budget rules."
+    },
+    {
+      "file": "apps/web/src/hooks/useRealtimeChat.ts",
+      "line": 189,
+      "severity": "LOW",
+      "description": "On send failure the optimistic message is reset to status 'sending' (line 191-195) rather than a 'failed' state, leaving a permanent fake 'sending' spinner with no retry/visible error — contradicts the optimistic-update rollback guidance. ChatMessage.status has no 'failed' variant."
+    }
+  ],
+  "summary": "IMKON web is a Vite + React 18 SPA (StrictMode, BrowserRouter, ~70 lazy-loaded feature routes) on Supabase Auth/DB/Realtime, with shared @imkon/types, @imkon/i18n (4 langs, 26 ns), and @imkon/voice-first packages. Auth is context-based (AuthProvider + useAuth) and the /dashboard tree IS genuinely protected — DashboardLayout redirects unauthenticated users to /sign-in via <Navigate>, gating all nested module routes through its Outlet (client-side guard; real protection relies on RLS). Data access is hand-rolled custom hooks (useSupabaseQuery/Mutation/UserData + three realtime hooks); React Query is in package.json but completely unwired. Theme (8 themes) and accessibility are two separate localStorage+BroadcastChannel systems, the latter persisting to Supabase via RPC. i18n is solid but eagerly bundles every locale. The top risks are functional/integration gaps rather than security: (1) useSupabaseQuery silently ignores its own `schema` option on a multi-schema DB; (2) the identity.users profile is never created (useProfile unused, no DB trigger); (3) realtime hooks target notifications/chat tables that don't exist in migrations (schema drift, errors swallowed to empty state); (4) the PWA is non-functional — manifest icons 404 and there is no service worker/offline caching; (5) ErrorBoundary covers only the dashboard, leaving public/auth/Suspense trees able to white-screen; (6) the AIChatWidget is a hardcoded fake returning fabricated stats. Lower-severity items: prod source maps enabled, eager i18n bundling, full-page <a> navigations + a dead /forgot-password link, and a stale-closure refetch foot-gun in useSupabaseQuery."
+}

@@ -1,0 +1,155 @@
+{
+  "feature": "estate",
+  "routes": ["/dashboard/estate"],
+  "files": ["apps/web/src/features/estate/EstatePlanningPage.tsx"],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": ["public.estate_documents", "public.emergency_contacts", "documents.user_forms", "documents.templates"],
+  "findings": [
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 15,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "ESTATE_SECTIONS is a hardcoded inline array of fake estate-plan sections with static progress values (progress/steps e.g. 3/11, 1/4) rendered as the primary content of the page. None of it is read from or persisted to Supabase, so a user's actual planning progress can never be shown or saved. The live table public.estate_documents exists but is never used.",
+      "suggestedFix": "Replace the static array with useUserData('estate_documents') (or a dedicated estate planning table) to drive section list and per-section progress; persist progress via useSupabaseMutation."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 25,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "WILL_STEPS is a hardcoded 11-step wizard array; completion state is faked purely by array index (i < 3 marked complete with checkmarks at lines 130-140). No real per-user step completion is loaded or stored.",
+      "suggestedFix": "Load step completion from a user-scoped table and compute completed steps from real data rather than hardcoded index < 3."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 40,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "GRIEF_RESOURCES is a hardcoded array of support resources, including a hardcoded crisis/psychological hotline number '1199' and a fixed group schedule. Safety-relevant contact info shipped as a static literal cannot be updated centrally and risks displaying a stale or wrong emergency number.",
+      "suggestedFix": "Source grief/crisis support resources from a content table (e.g. content.help_articles or a dedicated resources table) so emergency contact data is centrally maintained and verifiable; treat the crisis line as safety-critical content."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 86,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero CTA 'Vasiyatnoma' button has no onClick handler and no navigation; it renders but does nothing when activated.",
+      "suggestedFix": "Wire to start/resume the will-creation flow (navigate or open the wizard) or remove if not functional."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 87,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero CTA 'Tibbiy ko'rsatmalar' (advance directives) button has no onClick handler; non-functional control on a core flow.",
+      "suggestedFix": "Wire to the advance-directives section/flow or remove."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 139,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Davom etish' (Continue) button on the active will step has no onClick handler; the primary 'continue the will wizard' action does nothing.",
+      "suggestedFix": "Wire to advance the wizard / open step 4 and persist progress."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 162,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Boshlash' (Start) buttons rendered for each of the 4 advance-directive cards (living will, medical power of attorney, care location, organ donation) have no onClick handlers; all are dead.",
+      "suggestedFix": "Wire each card's Start button to begin the corresponding directive flow and persist selections."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 174,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Digital-legacy account list is a hardcoded inline array with static set/unset state (e.g. IMKON account 'set: true', social/email/crypto 'set: false'). The displayed configuration state is fake and not tied to the user.",
+      "suggestedFix": "Load digital-legacy settings from a user-scoped table and derive 'set' state from real data."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 187,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Sozlash' (Configure) buttons in the digital-legacy list have no onClick handler; configuring an account does nothing.",
+      "suggestedFix": "Wire to a configuration modal/flow and persist the choice via mutation."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 215,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Trast yaratishni boshlash' (Start creating trust) button for the special-needs trust has no onClick handler; dead control on a key flow.",
+      "suggestedFix": "Wire to the trust-creation flow or remove."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 235,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Tanlash' (Select) buttons on all three legal-review pricing tiers (free / 500,000 so'm / 2,000,000 so'm) have no onClick handler. Purchase/selection of a paid legal service is completely non-functional, and the prices themselves are hardcoded literals.",
+      "suggestedFix": "Wire selection to a real booking/checkout flow and source pricing from a config or pricing table; do not ship hardcoded monetary amounts for paid services."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 226,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Legal-review pricing tiers (titles, descriptions, and prices including '500,000 so'm' and '2,000,000 so'm') are a hardcoded inline array rendered as offered services.",
+      "suggestedFix": "Source legal-review service offerings and prices from a backend table so they can be maintained and localized."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 152,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Advance-directive option cards (living will, medical power of attorney, care location, organ donation) are a hardcoded inline array rendered where user-configurable directive data should live.",
+      "suggestedFix": "Drive from data and persist user selections."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 69,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation() is imported and `t` destructured but never used; the entire page (hero, all section titles, descriptions, button labels, grief resources, cultural-sensitivity note, pricing) is hardcoded Uzbek-Latin string literals. There is no estate i18n namespace in packages/i18n (confirmed absent), so ru/uz-cyrl/en users get untranslated Uzbek text. The sidebar uses key 'modules.estate' but the page body ignores i18n entirely.",
+      "suggestedFix": "Create packages/i18n estate namespace (en/ru/uz/uz-cyrl) and replace all literals with t() calls; remove the unused t binding otherwise."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 72,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Page has no loading, error, or empty states anywhere because it never fetches data. Once wired to Supabase it will need all three; today it presents fabricated 'in-progress' data that misrepresents reality to the user.",
+      "suggestedFix": "Add loading/error/empty handling when integrating real queries; until then avoid showing fake progress."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 100,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Section cards are <button> toggles that set activeSection but expose no aria-pressed/aria-expanded state, and selecting a section produces no visible content change other than a ring (no panel is rendered for activeSection), so screen-reader and sighted users get no announced or meaningful result from the toggle.",
+      "suggestedFix": "Add aria-pressed (or aria-expanded + controlled panel) to the toggle and render an actual section detail panel when active; add aria-live if content loads async."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 106,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Progress bars (section progress at line 106-109 and step indicators) are purely visual divs with no role=progressbar / aria-valuenow / aria-valuemin / aria-valuemax and no text alternative beyond a small numeric span, conveying progress by width/color only.",
+      "suggestedFix": "Add role='progressbar' with aria-valuenow/min/max and an accessible label for each progress indicator."
+    },
+    {
+      "file": "apps/web/src/features/estate/EstatePlanningPage.tsx",
+      "line": 254,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Emergency status is signaled by color/badge variant only (variant 'error' for 'Shoshilinch') plus the contact number; the urgency is not otherwise programmatically distinguished, and emergency contact '1199' is plain text with no tel: link or actionable affordance.",
+      "suggestedFix": "Make the crisis contact an actionable tel: link with an accessible label, and avoid relying on color alone to convey urgency."
+    }
+  ],
+  "summary": "EstatePlanningPage is a single static, presentational mock with no data layer at all: every section (will wizard, advance directives, special-needs trust, digital legacy, legal-review pricing, grief support) is rendered from hardcoded inline arrays, and progress/completion state is faked by array index rather than loaded from or saved to Supabase (the live public.estate_documents table is never referenced). All ~12 actionable buttons (hero CTAs, 'Continue', 'Start', 'Configure', trust creation, and paid legal-service 'Select') lack onClick handlers and are dead, including a hardcoded paid-service price list and a hardcoded crisis/grief hotline '1199'. The page imports useTranslation but never uses t — the entire UI ships as untranslated Uzbek-Latin literals with no estate i18n namespace. Net: this is a non-functional placeholder; primary remediation is wiring real queries/mutations, implementing the wizard/booking flows behind the dead buttons, and adding i18n plus loading/error/empty/a11y states."
+}

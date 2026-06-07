@@ -1,0 +1,198 @@
+{
+  "feature": "parenting",
+  "routes": [
+    "/dashboard/parenting (ParentingPage — internal screen state machine: landing | disabled-parents | parents-of-pwd | coach | community | rights | preparing)"
+  ],
+  "files": [
+    "apps/web/src/features/parenting/ParentingPage.tsx",
+    "apps/web/src/features/parenting/ParentingLanding.tsx",
+    "apps/web/src/features/parenting/DisabledParentsHub.tsx",
+    "apps/web/src/features/parenting/ParentsOfPWDHub.tsx",
+    "apps/web/src/features/parenting/AIParentingCoach.tsx",
+    "apps/web/src/features/parenting/ParentCommunity.tsx",
+    "apps/web/src/features/parenting/ParentalRightsHub.tsx",
+    "apps/web/src/features/parenting/PreparingForParenthood.tsx",
+    "apps/web/src/features/parenting/parenting.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "parenting.resources",
+    "parenting.community_groups",
+    "parenting.community_posts",
+    "parenting.meetups",
+    "parenting.parent_profiles",
+    "parenting.coaching_conversations"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/parenting/AIParentingCoach.tsx",
+      "line": 27,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'AI Parenting Coach' is entirely fake. AI_RESPONSES is a hardcoded keyword->canned-text map (lines 27-34); handleSend (lines 36-48) does substring keyword matching and replies via setTimeout(1200ms) with a generic fallback when no keyword matches. No LLM/API/edge-function call, no persistence. Presented to users as a real personalized coach ('shaxsiy maslahatlar'). On a vulnerable-population feature (disabled parents, parents of children with disabilities) this misrepresents canned text as AI advice.",
+      "suggestedFix": "Wire to a real model endpoint (Supabase edge function / AI gateway) and persist threads to parenting.coaching_conversations (live table). Until a backend exists, relabel the UI honestly (e.g. 'curated tips') rather than 'AI maslahatchi' and remove the simulated typing delay, OR gate the screen behind a 'coming soon' state instead of faking responses."
+    },
+    {
+      "file": "apps/web/src/features/parenting/AIParentingCoach.tsx",
+      "line": 42,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Simulated latency via setTimeout(..., 1200) fakes a network call that does not exist. There is no error state path at all (no try/catch, no failure handling) because there is no real request — masking the absence of a backend.",
+      "suggestedFix": "Replace the timeout with a real async request that has loading + error + empty handling; surface failures via sonner toast and an inline retry."
+    },
+    {
+      "file": "apps/web/src/features/parenting/ParentCommunity.tsx",
+      "line": 45,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Qo'shilish' (Join group) button has no onClick handler — it is a dead control. Communities are rendered from the hardcoded COMMUNITIES array (lines 5-14) with fabricated member/post counts. The live table parenting.community_groups exists but is never queried, and there is no join mutation.",
+      "suggestedFix": "Query parenting.community_groups via useSupabaseQuery and wire 'Qo'shilish' to an insert into a membership table (or parenting.community_posts/parent_profiles as designed). Show loading/error/empty states and confirm join with a sonner toast."
+    },
+    {
+      "file": "apps/web/src/features/parenting/ParentCommunity.tsx",
+      "line": 60,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Ro'yxatdan o'tish' (Register for meetup) button has no onClick handler — dead control. Meetups come from the hardcoded MEETUPS array (lines 16-20). Live table parenting.meetups exists but is never queried; no registration mutation.",
+      "suggestedFix": "Load meetups from parenting.meetups and wire registration to a mutation (insert attendee row). Provide success/error feedback and disable the button while pending."
+    },
+    {
+      "file": "apps/web/src/features/parenting/ParentCommunity.tsx",
+      "line": 5,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "COMMUNITIES (lines 5-14) and MEETUPS (lines 16-20) are inline fabricated records (fake member counts e.g. 340, post counts e.g. 1200, fake schedules) rendered where parenting.community_groups / parenting.meetups data should appear.",
+      "suggestedFix": "Replace inline arrays with useSupabaseQuery('community_groups') and useSupabaseQuery('meetups'); render real counts and add empty-state handling."
+    },
+    {
+      "file": "apps/web/src/features/parenting/DisabledParentsHub.tsx",
+      "line": 5,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Entire hub is static: BY_AGE (5-12), BY_DISABILITY (14-20), TOPICS (22-33), and the inline 'Ekspert kontenti' array (101-114) are hardcoded with fabricated article counts (e.g. '50+ maqola', '8 ta maqola', '24 ta' videos). These should be backed by parenting.resources. None of the topic rows/cards navigate anywhere (no onClick), so the displayed 'X maqola' counts lead to nothing.",
+      "suggestedFix": "Drive content + counts from parenting.resources via useSupabaseQuery (filter by category/disability_type/age_band). Make rows/cards open the actual resource(s); add loading/empty states."
+    },
+    {
+      "file": "apps/web/src/features/parenting/DisabledParentsHub.tsx",
+      "line": 54,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Cards/rows are marked interactive (tabIndex={0}, role=\"article\", CSS cursor:pointer on .pr-card / .pr-topic-row) but have no onClick/onKeyDown and lead nowhere — focusable, hover-styled elements that do nothing. Applies to BY_AGE cards (line 54), BY_DISABILITY rows (line 70, with a misleading ChevronRight affordance), and TOPICS rows (line 86).",
+      "suggestedFix": "Either make these real links/buttons that navigate to resource detail, or remove tabIndex/role/ChevronRight and pointer cursor so non-interactive content is not announced/focusable as actionable."
+    },
+    {
+      "file": "apps/web/src/features/parenting/ParentsOfPWDHub.tsx",
+      "line": 47,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "SectionBlock renders every item as a focusable row (tabIndex={0}, role=\"article\", ChevronRight affordance, cursor:pointer) with no handler. All five sections (EMOTIONAL_JOURNEY, LONG_TERM, SIBLINGS, TRANSITION, GRANDPARENTS, lines 5-40) are dead, non-navigating content.",
+      "suggestedFix": "Wire rows to resource detail (parenting.resources) or strip the interactive affordances (tabIndex, ChevronRight, pointer cursor) so they aren't presented as actionable."
+    },
+    {
+      "file": "apps/web/src/features/parenting/ParentsOfPWDHub.tsx",
+      "line": 5,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "All content is hardcoded inline arrays (EMOTIONAL_JOURNEY 5-12, LONG_TERM 14-20, SIBLINGS 22-27, TRANSITION 29-34, GRANDPARENTS 36-40) instead of being sourced from parenting.resources. This is a sensitive long-term-planning/financial/guardianship surface presenting static lists with no real backing data.",
+      "suggestedFix": "Source from parenting.resources keyed by category; add empty/error states."
+    },
+    {
+      "file": "apps/web/src/features/parenting/ParentalRightsHub.tsx",
+      "line": 40,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Legal-rights rows (FOR_DISABLED_PARENTS line 40, FOR_PARENTS_OF_PWD line 54) are focusable (tabIndex={0}, role=\"article\") with ChevronRight 'open' affordance but no handler — users tabbing to a legal right get no detail. Content arrays (5-28) are hardcoded. This is legal-information content where a non-functional 'read more' is misleading.",
+      "suggestedFix": "Link each right to its source article/law (parenting.resources or content.help_articles) or remove the ChevronRight/tabIndex affordance. Source IMPORTANT_LAWS from data with citations."
+    },
+    {
+      "file": "apps/web/src/features/parenting/PreparingForParenthood.tsx",
+      "line": 58,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "The 'Tayyorgarlik ro'yxati' checklist (lines 16-25, rendered 58-63) is an uncontrolled set of checkboxes with no state and no persistence — toggles are lost on unmount/navigation. Presented as a personal preparation checklist but saves nothing to parenting.parent_profiles.",
+      "suggestedFix": "Make checkboxes controlled and persist progress to parenting.parent_profiles (or user_preferences) via useUserData/useSupabaseMutation, with optimistic update + error rollback."
+    },
+    {
+      "file": "apps/web/src/features/parenting/PreparingForParenthood.tsx",
+      "line": 5,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "TOPICS (5-14) and CHECKLIST (16-25) are hardcoded inline arrays; the topic cards (line 44) are focusable (tabIndex={0}, role=\"article\") but have no handler and navigate nowhere.",
+      "suggestedFix": "Source topics from parenting.resources; either make cards navigate to detail or remove the interactive affordances."
+    },
+    {
+      "file": "apps/web/src/features/parenting/parenting.css",
+      "line": 60,
+      "severity": "P2",
+      "category": "a11y",
+      "description": ".pr-topic-row (used with tabIndex={0} across DisabledParentsHub, ParentsOfPWDHub, ParentalRightsHub, ParentCommunity) has cursor:pointer and a :hover style but NO :focus-visible style. Keyboard users get no visible focus indicator on these focusable rows — WCAG 2.4.7 (and AAA 2.4.13 Focus Appearance) violation. .pr-community-card and .pr-audience-card likewise lack focus styles.",
+      "suggestedFix": "Add :focus-visible outline rules for .pr-topic-row, .pr-community-card, .pr-audience-card (mirror the .pr-card:focus-visible rule on line 30). Better: make these non-interactive if they have no handler."
+    },
+    {
+      "file": "apps/web/src/features/parenting/parenting.css",
+      "line": 67,
+      "severity": "P2",
+      "category": "a11y",
+      "description": ".pr-chat-input:focus { ... outline: none } removes the keyboard focus indicator on the coach chat input, relying only on a border-color change (var(--pr-400) light rose on white) which is a weak, low-contrast focus cue — WCAG 2.4.7 / AAA Focus Appearance concern.",
+      "suggestedFix": "Replace outline:none with a visible focus ring (e.g. outline 2px solid var(--pr-500) with offset, or box-shadow ring) meeting non-text contrast and focus-appearance size requirements."
+    },
+    {
+      "file": "apps/web/src/features/parenting/parenting.css",
+      "line": 28,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "No prefers-reduced-motion handling anywhere in the stylesheet. Cards/rows/buttons use transform translateY + scale transitions (lines 28-29, 50, 57, 61) and AIParentingCoach uses scrollIntoView({ behavior: 'smooth' }) (AIParentingCoach.tsx line 25). Users who request reduced motion still get movement — WCAG 2.3.3 (AAA Animation from Interactions).",
+      "suggestedFix": "Add a @media (prefers-reduced-motion: reduce) block disabling transforms/transitions, and guard scrollIntoView behavior with a reduced-motion check."
+    },
+    {
+      "file": "apps/web/src/features/parenting/AIParentingCoach.tsx",
+      "line": 57,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Chat message list (.pr-chat-messages, lines 57-61) has no aria-live region, so screen-reader users are not notified when the coach reply or the 'Javob yozilyapti...' (loading) message arrives. Async content updates are silent. Suggestion chips (line 66) truncate visible text with slice(0,40)+'...' but the button's accessible name is also the truncated string, so the full suggestion is never exposed.",
+      "suggestedFix": "Add role=\"log\" aria-live=\"polite\" to the messages container (or an aria-live status node for new messages and the typing indicator). Give suggestion buttons a full-text aria-label while showing the truncated label visually."
+    },
+    {
+      "file": "apps/web/src/features/parenting/ParentingLanding.tsx",
+      "line": 17,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Hero stats are hardcoded vanity numbers: '2 000+ oila' (line 17), '100+ maqola' (line 18), '24/7 yordam' (line 19). Audience cards also hardcode '50+ maqola' badges (lines 33, 42). These static counters imply real platform scale/content that does not exist behind this feature.",
+      "suggestedFix": "Either derive counts from real tables (parent_profiles count, resources count) or remove the numeric claims to avoid misrepresentation."
+    },
+    {
+      "file": "apps/web/src/features/parenting/ParentingLanding.tsx",
+      "line": 12,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "role=\"banner\" is applied to the in-page hero div (line 12). The app already provides a top-level banner landmark (header role=\"banner\" in App.tsx / DashboardLayout). Multiple banner landmarks on one page is a landmark misuse and confuses screen-reader landmark navigation.",
+      "suggestedFix": "Remove role=\"banner\" from the hero; use a plain section with an aria-labelledby tied to the h1 instead."
+    },
+    {
+      "file": "apps/web/src/features/parenting/ParentingPage.tsx",
+      "line": 22,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Screen switching is a useState machine (line 22) that swaps the entire view with no focus management. After navigating to a sub-screen or pressing 'Orqaga' (back), focus is not moved to the new view's heading and the heading change is not announced (no aria-live / no programmatic focus). Keyboard and screen-reader users lose their place — WCAG 2.4.3 Focus Order.",
+      "suggestedFix": "On screen change, move focus to the new screen's h1 (tabIndex=-1 + ref.focus()) or announce the view via an aria-live region; consider real routing so browser history/back works."
+    },
+    {
+      "file": "apps/web/src/features/parenting/ParentingLanding.tsx",
+      "line": 14,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships single-language hardcoded Uzbek-Latin strings with zero useTranslation/t() usage (confirmed: no react-i18next import anywhere in the folder). Every user-facing label, heading, AI response, legal text, and aria-label is a literal. Worst offenders: AI coach canned responses (AIParentingCoach.tsx 18-19, 27-34, 44, 78), all hub content arrays, hero copy (ParentingLanding.tsx 14-15), legal text incl. a phone number (ParentalRightsHub.tsx 79). Project supports en/ru/uz/uz-cyrl but only uz is shipped; ru, en, uz-cyrl users get untranslated UI.",
+      "suggestedFix": "Extract all strings into packages/i18n locale files and consume via useTranslation()/t(); content arrays should ultimately come from localized DB rows (parenting.resources with locale)."
+    },
+    {
+      "file": "apps/web/src/features/parenting/ParentingLanding.tsx",
+      "line": 1,
+      "severity": "P3",
+      "category": "other",
+      "description": "Heavy inline-style usage throughout the feature (dozens of style={{...}} objects per file) instead of the project's CSS-token approach (parenting.css already defines design tokens). Hurts maintainability/consistency and bypasses the design system. Also: AIParentingCoach imports AlertTriangle but the SUGGESTIONS list (line 7) and unused 'system' message styling overlap; ParentingLanding imports several lucide icons (MessageCircle, Scale, Baby, Bot, ChevronRight) that are unused.",
+      "suggestedFix": "Move repeated inline styles into parenting.css classes/tokens; remove unused imports (MessageCircle, Scale, Baby, Bot, ChevronRight in ParentingLanding)."
+    }
+  ],
+  "summary": "The parenting feature (P2/P3 tier, mounted at /dashboard/parenting via an in-component screen state machine) has NO data layer at all — zero Supabase, useAuth, or i18n usage — despite six dedicated live tables existing (parenting.resources, community_groups, community_posts, meetups, parent_profiles, coaching_conversations). Every screen renders hardcoded inline arrays with fabricated counts. The headline issue is AIParentingCoach, a fully simulated 'AI coach' (keyword map + setTimeout) presented to a vulnerable audience as real personalized advice; the community 'Join' and meetup 'Register' buttons are dead controls (no handlers), and the preparation checklist persists nothing. A11y gaps are concentrated in missing focus-visible styles on focusable rows, removed input focus outline, no prefers-reduced-motion support, no aria-live on the async chat, duplicate banner landmark, and no focus management on screen transitions. Everything is single-language Uzbek with no t() despite en/ru/uz-cyrl support. No P0 (not safety-critical, no RLS/secret exposure), but 3 P1 (fake AI coach + two dead join/register controls) and a broad P2 layer of mock data, dead affordances, and concrete WCAG violations."
+}

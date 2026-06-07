@@ -1,0 +1,132 @@
+{
+  "feature": "international",
+  "routes": ["/dashboard/international"],
+  "files": [
+    "apps/web/src/features/international/InternationalPage.tsx",
+    "apps/web/src/features/international/InternationalLanding.tsx",
+    "apps/web/src/features/international/PartnerDirectory.tsx",
+    "apps/web/src/features/international/TravelAssistance.tsx",
+    "apps/web/src/features/international/international.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "social_support.assistance_requests",
+    "social_support.assistance_interactions"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/international/TravelAssistance.tsx",
+      "line": 34,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Primary CTA 'So'rov yuborish' (Submit request) only calls setSubmitted(true). No Supabase mutation, no network call, no persistence. All collected form data (destination country, travel dates, needed services, free-text notes) is discarded. The submission is 100% fake — nothing is sent anywhere despite the success screen claiming 'Hamkor platformaga bog'lanyapsiz... 24-48 soat ichida... buddy tayinlanadi' (you're being connected to a partner platform; a buddy will be assigned within 24-48h).",
+      "suggestedFix": "Wire to useSupabaseMutation against a real table (e.g. social_support.assistance_requests). Capture controlled state for all fields, validate with zod + react-hook-form, insert the row on submit, show loading/error states, and only show success on a confirmed insert."
+    },
+    {
+      "file": "apps/web/src/features/international/TravelAssistance.tsx",
+      "line": 33,
+      "severity": "P0",
+      "category": "security",
+      "description": "Consent/privacy notice is fraudulent: '🔒 Ma'lumotlaringiz faqat sizning rozilisingiz bilan hamkor platformaga yuboriladi' (Your data is only sent to the partner platform with your consent) is shown next to a submit button that sends nothing and stores nothing. The form solicits sensitive disability-related PII (special needs in free-text 'Maxsus ehtiyojlaringiz', medical-info checkbox 'Tibbiy ma'lumotlar', travel dates, destination) under a false data-handling/consent promise. Presenting a fabricated security/consent guarantee on a disability-data intake flow is a trust and compliance violation.",
+      "suggestedFix": "Either remove the consent copy until a real backend with documented data flow + RLS exists, or implement a genuine consented submission: explicit consent checkbox bound to state, real insert into an RLS-protected table scoped to user_id, and accurate copy describing actual handling. Do not display a lock/consent guarantee for a no-op control."
+    },
+    {
+      "file": "apps/web/src/features/international/InternationalLanding.tsx",
+      "line": 16,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Hardcoded statistics counters ('12' Hamkor platformalar, '8' Mamlakatlar, '5' Birgalikdagi loyihalar, '3' MoU imzolangan) rendered as if real platform metrics. Static fabricated numbers presented as live partnership data.",
+      "suggestedFix": "Derive counts from real data (e.g. count of partner records) or remove. If partnerships are tracked, source from a real table; otherwise do not present fabricated metrics."
+    },
+    {
+      "file": "apps/web/src/features/international/InternationalLanding.tsx",
+      "line": 24,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Partnership map: 8 inline fake country/platform records (AccessKZ, ErisimTR, AccessKorea, AccessUAE, InklusionDE, DisabilityRightsUK, AccessJP, EqualIndia) with fabricated statuses (Faol/Muzokara/MoU imzolangan). Entirely hardcoded; no data source.",
+      "suggestedFix": "Move to a real backing table (no schema-qualified partner table currently exists — would need one in public schema since supabase-js only reaches public). If partner data is not yet real, mark the section as illustrative/coming-soon rather than presenting fake live partnerships."
+    },
+    {
+      "file": "apps/web/src/features/international/PartnerDirectory.tsx",
+      "line": 7,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Partner directory: 6 fully hardcoded partner records with fabricated user counts ('15,000+', '500,000+'), languages, partnership types, and 'since' years. No Supabase query; loading/error/empty states absent because there is no data layer.",
+      "suggestedFix": "Back with useSupabaseQuery against a real (public-schema) partners table, add loading/error/empty states. If data is not real, do not ship fabricated user counts as facts."
+    },
+    {
+      "file": "apps/web/src/features/international/InternationalLanding.tsx",
+      "line": 60,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Joint-projects section: 3 hardcoded fake projects ('Markaziy Osiyo Accessibility Tadqiqoti', 'Global PWD Summit 2026', 'Assistiv Texnologiya Open Source Loyiha') with fabricated statuses/years. Secondary mocked content.",
+      "suggestedFix": "Source from a real table or label as illustrative roadmap content."
+    },
+    {
+      "file": "apps/web/src/features/international/InternationalLanding.tsx",
+      "line": 33,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Country cards use onClick on a non-interactive <div> (role=button/keyboard not provided). The div has cursor:pointer and onClick={onGoDirectory} but no role, tabIndex, or onKeyDown handler, so the action is not keyboard-operable and not announced to assistive tech. Fails WCAG 2.1.1 (Keyboard) / 4.1.2 (Name, Role, Value).",
+      "suggestedFix": "Make each card a real <button> (or add role=\"button\", tabIndex={0}, onKeyDown for Enter/Space, and an aria-label). Prefer a semantic button to inherit focus and activation behavior."
+    },
+    {
+      "file": "apps/web/src/features/international/TravelAssistance.tsx",
+      "line": 18,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Form controls are not programmatically associated with their labels. The 'Manzil mamlakat' <label> (line 18) and its <select> (line 19), the date inputs (lines 24-25), and the textarea (line 32) use plain <label> elements without htmlFor / id pairing and the inputs have no id, name, or aria-label. Screen readers cannot reliably announce the field name. Fails WCAG 1.3.1 / 3.3.2 / 4.1.2.",
+      "suggestedFix": "Add id to each control and htmlFor on its label (or wrap input inside label / use aria-labelledby). Add name attributes for form semantics."
+    },
+    {
+      "file": "apps/web/src/features/international/TravelAssistance.tsx",
+      "line": 29,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Service checkboxes ('Mahalliy resurslar', 'Mahalliy buddy', etc.) are bare <input type=\"checkbox\"> with text only adjacent inside the label wrapper — acceptable association exists via wrapping label, but there is no group fieldset/legend for the 'Kerakli xizmatlar' set, and checkboxes carry no name/value, so selection has no semantic grouping. Minor WCAG 1.3.1 grouping gap.",
+      "suggestedFix": "Wrap the checkbox group in a <fieldset> with a <legend>, and give each checkbox a name/value so the group is conveyed to AT and usable in a real submission."
+    },
+    {
+      "file": "apps/web/src/features/international/TravelAssistance.tsx",
+      "line": 7,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Success state swap (submitted ? success : form) has no aria-live region, so screen-reader users get no announcement that the request 'succeeded'. There is also no loading or error state at all (because the submit is a no-op). Async feedback patterns required by the codebase canon are entirely missing.",
+      "suggestedFix": "When a real mutation is added, render success/error in an aria-live=\"polite\"/\"assertive\" region, disable the button during submit, and show error toast (sonner) on failure per codebase canon."
+    },
+    {
+      "file": "apps/web/src/features/international/InternationalLanding.tsx",
+      "line": 5,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "role=\"banner\" is applied to the in-page hero <div> on a sub-route screen. There should be only one banner landmark per page (the app header). Duplicating role=\"banner\" inside dashboard content creates a conflicting/duplicate landmark. Fails WCAG 1.3.1 landmark semantics.",
+      "suggestedFix": "Remove role=\"banner\" from the hero div; it is decorative page content, not the site header."
+    },
+    {
+      "file": "apps/web/src/features/international/international.css",
+      "line": 17,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Hover animation uses transform: translateY(-3px) and a 0.25s transition on .intl-card (and 0.2s on .intl-btn) with no prefers-reduced-motion guard. Users who request reduced motion still get movement. Fails WCAG 2.3.3 (AAA, Animation from Interactions) which the audit bar targets.",
+      "suggestedFix": "Add @media (prefers-reduced-motion: reduce) { .intl-card, .intl-btn { transition: none; } .intl-card:hover { transform: none; } }"
+    },
+    {
+      "file": "apps/web/src/features/international/InternationalLanding.tsx",
+      "line": 7,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships hardcoded single-language Uzbek strings with zero useTranslation/t() usage. No international.json locale file exists in packages/i18n for any of en/ru/uz/uz-cyrl. Every user-facing string across all 4 components is a literal (hero title/sub, badges, section titles, all card content, form labels, options, button text, consent notice, success copy). Worst offenders: InternationalLanding (lines 6-69), PartnerDirectory (lines 5-24), TravelAssistance (lines 9-34).",
+      "suggestedFix": "Create packages/i18n locale files (en/ru/uz/uz-cyrl) for an 'international' namespace and replace all literals with t() keys. Register the namespace and translate all four locales."
+    },
+    {
+      "file": "apps/web/src/features/international/InternationalLanding.tsx",
+      "line": 9,
+      "severity": "P3",
+      "category": "other",
+      "description": "Pervasive inline style objects instead of the codebase's CSS-token / className approach (the feature already has international.css with design tokens, yet most styling is inline literals with hardcoded colors and sizes). Inconsistent with web coding-style; harder to theme and to honor reduced-motion/contrast tokens.",
+      "suggestedFix": "Move repeated inline styles into international.css classes using the existing --intl-* tokens; reserve inline styles for truly dynamic values."
+    }
+  ],
+  "summary": "The international feature is a static, non-functional mockup. It has no data layer at all: no Supabase hooks, no auth, no i18n (zero t() calls and no international.json locale exists for any of the 4 languages). All content (stats, partner map, partner directory, joint projects) is hardcoded fabricated data presented as live partnership metrics. The most serious issue is the Travel Assistance form (P0/P1): its 'Submit request' button is a no-op that discards all collected disability-related PII (special needs, medical-info, travel dates, destination) while displaying a fake lock/consent guarantee and a success screen promising real partner follow-up within 24-48h. Secondary issues are concrete WCAG violations: non-keyboard-operable clickable cards, unlabeled form controls, a duplicate banner landmark, no aria-live feedback, and animations that ignore prefers-reduced-motion."
+}

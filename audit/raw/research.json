@@ -1,0 +1,115 @@
+{
+  "feature": "research",
+  "routes": ["/dashboard/research"],
+  "files": ["apps/web/src/features/research/ResearchLabPage.tsx"],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": ["public.research_projects"],
+  "findings": [
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 15,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "PROJECTS is a hardcoded inline array of 6 fake research projects (fabricated PIs 'Dr. Sarah Thompson', funding '$120,000', participant counts, etc.) rendered as the primary content of the page. A live table public.research_projects exists and should back this list. No Supabase query is made anywhere in the file (no import of useSupabaseQuery/useUserData/supabase).",
+      "suggestedFix": "Replace PROJECTS with useSupabaseQuery('research_projects', { orderBy: { column: 'created_at', ascending: false } }) and render loading/error/empty states. Map status/funding/participants from real columns."
+    },
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 25,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "PUBLICATIONS is a hardcoded array of 4 fake academic publications (fabricated DOIs '10.1080/xxx', citation counts, journals). No backing table exists in the live schema for publications, so this is secondary mocked data with no real source.",
+      "suggestedFix": "Either remove the publications section until a publications table/edge source exists, or wire to a real data source. Do not ship fabricated DOIs/citations as if real."
+    },
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 33,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "OPPORTUNITIES is a hardcoded array of 4 fake participation opportunities (survey/interview/focus_group/usability) with fabricated spots/filled counts and compensation. No backing table exists; the 'Ariza' (Apply) buttons act on this mock data.",
+      "suggestedFix": "Back with a real table (none currently exists) or remove. The fake filled/spots progress bars misrepresent real availability to users."
+    },
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 61,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero 'Nashrlar' (Publications) button has no onClick handler — it is a dead actionable control that does nothing when clicked. There is no anchor/scroll target wiring either.",
+      "suggestedFix": "Add an onClick that scrolls to the publications section (ref/anchor) or navigates, or remove the button."
+    },
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 62,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Hero 'Ishtirok etish' (Participate) button has no onClick handler — dead control, does nothing.",
+      "suggestedFix": "Wire to scroll/navigate to the participation section or open an application flow; otherwise remove."
+    },
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 71,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Static hardcoded stat counters '12' (partner universities) and '2,800+' (research participants) presented as platform metrics. These are fabricated numbers, not derived from any query (the other two cards use array .length of mock arrays, which is also misleading).",
+      "suggestedFix": "Derive stats from real Supabase counts (e.g. count from research_projects) or remove invented metrics. Do not ship hardcoded '12'/'2,800+'."
+    },
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 115,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Per-project 'Ishtirok' (Join) button (shown for recruiting projects) has no onClick handler — clicking does nothing. There is no enrollment mutation, confirmation, or feedback.",
+      "suggestedFix": "Wire to an enrollment mutation (useSupabaseMutation) with auth check, success/error toast (sonner), and confirmation; or remove."
+    },
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 138,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Per-opportunity 'Ariza' (Apply) button has no onClick handler — dead control on a primary call-to-action. Users believe they are applying to a research study but nothing is recorded.",
+      "suggestedFix": "Wire to an application mutation with auth gating, success/error feedback, and update of filled/spots; or remove until backend exists."
+    },
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 42,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation() is imported and destructured (t) but never used — every user-facing string on the page is a hardcoded literal. The page ships single-language Uzbek text exclusively.",
+      "suggestedFix": "Remove the unused t/useTranslation or (preferred) route all strings through it."
+    },
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 53,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Pervasive hardcoded user-facing strings not via t(): no research.json i18n namespace exists (only common.json key 'research' = 'Research Lab'). Worst offenders: hero badge 'Tadqiqot' (l.53), title 'IMKON Tadqiqot Laboratoriyasi' (l.55), hero paragraph (l.57-59), buttons 'Nashrlar'/'Ishtirok etish' (l.61-62), stat labels (l.69-72), section headers 'Tadqiqot loyihalari' (l.86), filter labels 'Barchasi/Faol/Ishtirok ochiq/Tugallangan' (l.89), status badges (l.103), 'Ishtirok etish imkoniyatlari' + subtitle (l.124), 'Ilmiy nashrlar' + subtitle (l.147), and the full ethics paragraph (l.165). RU/UZ-CYRL/EN users get untranslated Uzbek.",
+      "suggestedFix": "Create packages/i18n research namespace (en/ru/uz/uz-cyrl) and replace all literals with t() keys."
+    },
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 89,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Project status filter is a row of <button> toggles acting as a filter group with no ARIA grouping or selected state exposed to AT. The active button is signaled only by background color (bg-indigo-600) — color-only signaling — with no aria-pressed / aria-current / role=tab+aria-selected. Screen-reader and color-blind users cannot tell which filter is active.",
+      "suggestedFix": "Wrap in role='group' with an accessible label, add aria-pressed={projectFilter===f.key} to each button (or use a tablist pattern), and add a non-color active indicator."
+    },
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 135,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Opportunity capacity progress bar is a purely visual div with width:% and no ARIA role/values. The numeric '{filled}/{spots} joy' text below partially compensates, but the bar itself is not exposed as a progressbar to AT.",
+      "suggestedFix": "Add role='progressbar' with aria-valuenow/aria-valuemin/aria-valuemax and an aria-label, or aria-hidden=true since adjacent text conveys the value."
+    },
+    {
+      "file": "apps/web/src/features/research/ResearchLabPage.tsx",
+      "line": 45,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "No loading, error, or empty states exist anywhere — consistent with the page being fully static mock data. Once wired to Supabase, the project list (and the project-filter result) needs loading/error/empty handling; currently an empty filtered result silently renders nothing.",
+      "suggestedFix": "Add loading skeletons, an error message with retry, and an empty-state message (e.g. when a filter yields no projects), using aria-live for async updates."
+    }
+  ],
+  "summary": "ResearchLabPage is a single 169-line page mounted at /dashboard/research that is 100% mock: three inline hardcoded arrays (PROJECTS, PUBLICATIONS, OPPORTUNITIES) plus invented static stat counters, with zero Supabase usage despite a live public.research_projects table existing. Every actionable control is dead: the two hero buttons, the per-project 'Ishtirok' join button, and the per-opportunity 'Ariza' apply button all lack onClick handlers, so users who try to join studies or apply to opportunities silently accomplish nothing. The page ships exclusively hardcoded Uzbek strings (useTranslation is imported but unused and no research i18n namespace exists), and has concrete a11y gaps (color-only active filter signaling without aria-pressed, unlabeled progress bars) and no loading/error/empty states. Highest priorities: wire the fake apply/join controls and replace the primary projects mock with the real table."
+}

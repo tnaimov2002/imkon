@@ -1,0 +1,211 @@
+{
+  "feature": "health",
+  "routes": [
+    "/dashboard/health"
+  ],
+  "files": [
+    "apps/web/src/features/health/HealthPage.tsx",
+    "apps/web/src/features/health/HealthHub.tsx",
+    "apps/web/src/features/health/healthApi.ts",
+    "apps/web/src/features/health/vitek/VitekWelcomeScreen.tsx",
+    "apps/web/src/features/health/vitek/VitekConsentScreen.tsx",
+    "apps/web/src/features/health/vitek/VitekDocumentUpload.tsx",
+    "apps/web/src/features/health/vitek/VitekAnalysisProgress.tsx",
+    "apps/web/src/features/health/vitek/VitekAnalysisResults.tsx",
+    "apps/web/src/features/health/vitek/VitekDoctorShare.tsx"
+  ],
+  "dataLayer": "mixed",
+  "tablesReferenced": [
+    "hlth_medical_documents (public view, MISSING)",
+    "hlth_vitek_analyses (public view, MISSING)",
+    "hlth_vitek_share_links (public view, MISSING)",
+    "hlth_consent_audit (public view, MISSING)",
+    "identity.users",
+    "storage bucket: medical-documents"
+  ],
+  "tablesIntended": [
+    "health.medical_documents",
+    "health.vitek_analyses",
+    "health.vitek_share_links",
+    "health.consent_audit_log"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/health/HealthPage.tsx",
+      "line": 189,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "SAFETY-CRITICAL: When no real analysis data is available, the results screen renders a fully hardcoded `defaultAnalysis` object (classification 'B', fabricated summary, fabricated specialist recommendation, fabricated questions, and fabricated emergency warning signs) and presents it to the user as a real AI analysis of their uploaded medical documents. Because the edge function persists nothing (see ai-analyze-vitek finding) and getVitekAnalysis reads a non-existent view, this fallback is the DEFAULT path. A patient is shown invented medical 'warning signs' and 'recommendations' tied to documents the system never actually analyzed.",
+      "suggestedFix": "Never synthesize medical analysis content. If real analysis data is unavailable, show an explicit error/empty state ('Analysis could not be completed, please retry or contact support') with no fabricated classification, conditions, warnings, or recommendations. Gate the entire results screen on a verified, persisted analysis row."
+    },
+    {
+      "file": "apps/web/src/features/health/HealthPage.tsx",
+      "line": 100,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "SAFETY-CRITICAL: handleUploadComplete builds a `mockAnalysis` object that hardcodes warning_signs (e.g. chest pain, breathing difficulty, fainting), confidence_level 0.75, safety_validation_passed: true, and classification 'B' as defaults whenever the edge function omits them. safety_validation_passed is set to true client-side without any server validation. Hardcoded clinical warning signs are surfaced regardless of the patient's actual documents.",
+      "suggestedFix": "Remove client-side fabrication of warning_signs, confidence_level, classification, and safety_validation_passed. These must come from a server-validated, persisted analysis. Do not default safety_validation_passed to true on the client."
+    },
+    {
+      "file": "supabase/functions/ai-analyze-vitek/index.ts",
+      "line": 1,
+      "severity": "P0",
+      "category": "missing-backend",
+      "description": "SAFETY-CRITICAL backend drift: the ai-analyze-vitek edge function performs ZERO database writes (no .from/.insert/.upsert anywhere). The AI result is returned inline and never persisted to health.vitek_analyses. Consequently getVitekAnalysis()/getLatestAnalysis() can never retrieve a real record, doctor-share links reference an analysis_id that does not exist in the DB, and the results screen reliably falls back to the hardcoded mock. The end-to-end VITEK analysis pipeline is non-durable.",
+      "suggestedFix": "Persist the validated analysis to health.vitek_analyses (service-role insert) inside the edge function, return the real analysis_id, and have the client read that row. Ensure share links reference a persisted analysis."
+    },
+    {
+      "file": "apps/web/src/features/health/healthApi.ts",
+      "line": 236,
+      "severity": "P0",
+      "category": "missing-backend",
+      "description": "SAFETY-CRITICAL schema drift: createDocumentRecord/getUserDocuments/getVitekAnalysis/getLatestAnalysis/createShareLink/logConsent all read/write public views named hlth_medical_documents, hlth_vitek_analyses, hlth_vitek_share_links, hlth_consent_audit. None of these public views/tables exist in the live schema; the real tables are health.medical_documents, health.vitek_analyses, health.vitek_share_links, health.consent_audit_log (non-public schema, unreachable by supabase-js client). Every health DB write/read in this module targets a table that does not exist, so document records, share links, and consent audit entries silently fail to persist on a safety-critical, medico-legal flow.",
+      "suggestedFix": "Create public-schema views or RPCs that proxy the health.* tables (the supabase-js client cannot reach non-public schemas), then point the API layer at the correct, existing objects. Verify each call against the live table list before shipping."
+    },
+    {
+      "file": "apps/web/src/features/health/healthApi.ts",
+      "line": 365,
+      "severity": "P0",
+      "category": "security",
+      "description": "SAFETY-CRITICAL consent integrity: logConsent writes the medico-legal consent audit using a non-cryptographic 32-bit string hash (DJB-like, line 370-379) labeled 'Simple hash for audit'. This is trivially forgeable/collidable and unsuitable as tamper-evidence for legally-required medical consent. It also writes to the missing hlth_consent_audit view (so it fails entirely), and the function returns a boolean that the caller ignores.",
+      "suggestedFix": "Use crypto.subtle.digest (SHA-256) for consent item hashing, persist to the real health.consent_audit_log, and surface failures (do not proceed past consent if the audit write fails)."
+    },
+    {
+      "file": "apps/web/src/features/health/vitek/VitekConsentScreen.tsx",
+      "line": 40,
+      "severity": "P0",
+      "category": "state-feedback",
+      "description": "SAFETY-CRITICAL: handleAccept awaits logConsent but ignores its return value and proceeds to onAccept() unconditionally even when the consent audit write fails (which it always does given the missing table). The user advances into medical document analysis with no recorded, verifiable consent. No error is shown.",
+      "suggestedFix": "Block progression if consent logging fails; show an error and require retry. Treat a failed consent-audit write as a hard stop on this flow."
+    },
+    {
+      "file": "apps/web/src/features/health/vitek/VitekAnalysisResults.tsx",
+      "line": 300,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Dead control on a core/safety flow: the 'Xotirada saqlash' (Save) button has no onClick handler and mutates nothing. It implies the user is saving their analysis but does nothing.",
+      "suggestedFix": "Wire to a real persistence action (save analysis to the user's health record via a real table/RPC) or remove the button."
+    },
+    {
+      "file": "apps/web/src/features/health/HealthPage.tsx",
+      "line": 252,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The hub advertises three primary modules (Telemedicine, Medical Facilities, Medications) as navigable cards, but all three route to a hardcoded 'Tez kunda' (Coming soon) placeholder screen. These are presented as available features (clickable cards with full descriptions) on a health hub; they have no backend despite live tables existing (health.telemedicine_consultations, health.facilities, health.medications).",
+      "suggestedFix": "Either implement against the existing health.* tables or clearly mark the cards as disabled/upcoming (non-actionable) rather than routing to a dead placeholder."
+    },
+    {
+      "file": "apps/web/src/features/health/HealthPage.tsx",
+      "line": 256,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Coming-soon placeholder hardcodes Uzbek strings ('Tez kunda', 'Bu bo\\'lim hozirda ishlab chiqilmoqda...', 'Orqaga qaytish') even though a fully-populated health.json 'coming_soon' i18n namespace (title/desc/back) exists in en/ru/uz/uz-cyrl. Existing translations are bypassed.",
+      "suggestedFix": "Use t('coming_soon.title'), t('coming_soon.desc'), t('coming_soon.back') from the health namespace."
+    },
+    {
+      "file": "apps/web/src/features/health/vitek/VitekWelcomeScreen.tsx",
+      "line": 24,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire VITEK welcome screen ships single-language hardcoded Uzbek (title, descriptions, AI-can/cannot copy, security copy, mandatory legal disclaimer at line 84) with no useTranslation. The health.json 'vitek.welcome' keys exist in all 4 locales but are unused. Worst offender for i18n drift along with the other vitek screens.",
+      "suggestedFix": "Replace literals with t('vitek.welcome.*') and add missing keys; render disclaimer via the locale-specific MANDATORY_DISCLAIMER constants based on active language."
+    },
+    {
+      "file": "apps/web/src/features/health/vitek/VitekConsentScreen.tsx",
+      "line": 12,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All 6 legally-significant consent items and UI labels ('AI tahlil uchun rozilik', 'Keyingi', etc.) are hardcoded Uzbek with no t(). Consent text is medico-legal and must be available/auditable in every supported language; only Uzbek is shipped.",
+      "suggestedFix": "Move CONSENT_ITEMS and labels into the i18n health namespace per locale; log the resolved-language consent text in the audit record."
+    },
+    {
+      "file": "apps/web/src/features/health/vitek/VitekDocumentUpload.tsx",
+      "line": 57,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All upload UI strings, validation error messages, and the file-category labels (FILE_CATEGORIES in healthApi.ts lines 424-431) are hardcoded Uzbek. Validation messages shown to users (file too large, wrong type, duplicate) are single-language.",
+      "suggestedFix": "Route all user-facing strings and FILE_CATEGORIES labels through i18n."
+    },
+    {
+      "file": "apps/web/src/features/health/vitek/VitekAnalysisResults.tsx",
+      "line": 138,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Results screen (classification banner copy, section titles, chips like 'Yengil'/'O\\'rtacha'/'Og\\'ir', emergency-call banner '...darhol 103 ga qo\\'ng\\'iroq qiling', all buttons) is hardcoded Uzbek with no t(). health.json 'vitek.results' keys exist but are unused.",
+      "suggestedFix": "Translate all results UI via the health namespace; keep emergency numbers configurable."
+    },
+    {
+      "file": "apps/web/src/features/health/vitek/VitekDoctorShare.tsx",
+      "line": 42,
+      "severity": "P2",
+      "category": "missing-backend",
+      "description": "handleGenerate builds a share URL `${origin}/share/vitek/${share_token}` but no /share/vitek/:token route exists in App.tsx (the catch-all redirects to '/'). Even if createShareLink succeeded, the generated link is a dead route. Combined with the missing hlth_vitek_share_links table, the share feature is non-functional end-to-end.",
+      "suggestedFix": "Add a public /share/vitek/:token route + viewer, persist share links to health.vitek_share_links via a reachable view/RPC, and validate token + expiry server-side."
+    },
+    {
+      "file": "apps/web/src/features/health/vitek/VitekAnalysisProgress.tsx",
+      "line": 37,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "The 9-stage progress display is purely simulated on a fixed timer (3-5s per stage) and is decoupled from any real analysis status. It auto-calls onComplete after the last fake stage regardless of whether the edge function actually finished or errored. The 'tayyor bo\\'lganda bildirishnoma olasiz' (you'll get a notification) message is also unbacked. Users see fabricated progress for a medical analysis.",
+      "suggestedFix": "Drive progress from real analysis status (Supabase Realtime subscription or polling the persisted analysis row); handle the error/timeout case explicitly instead of always completing."
+    },
+    {
+      "file": "apps/web/src/features/health/vitek/VitekDoctorShare.tsx",
+      "line": 50,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Copy-to-clipboard success ('Nusxalandi!') and the generated-link success state are not announced to assistive tech (no aria-live region). The async share-link generation result and copy confirmation are purely visual.",
+      "suggestedFix": "Wrap the success/copied confirmation in an aria-live='polite' region and announce errors via role='alert'."
+    },
+    {
+      "file": "apps/web/src/features/health/vitek/VitekDocumentUpload.tsx",
+      "line": 336,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Upload progress (overall % and per-file %) and upload error blocks (lines 336-342, 394-401) are rendered visually only with no aria-live announcement, so screen-reader users get no feedback during/after upload of medical documents. Inline error containers lack role='alert'.",
+      "suggestedFix": "Add aria-live='polite' to the progress region and role='alert' to error containers; expose progress via aria-valuenow on a progressbar role."
+    },
+    {
+      "file": "apps/web/src/features/health/vitek/VitekConsentScreen.tsx",
+      "line": 60,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Consent items use role='checkbox' on a div with aria-checked, but each checkbox lacks an associated accessible label/labelledby linking the visible text, and there is no group role/legend tying the 6 checkboxes to the question. The checked-count progress ('3 / 6 tasdiqlangan') is not in an aria-live region. For a legal consent gate this is a concrete WCAG name/role/value gap.",
+      "suggestedFix": "Add aria-labelledby pointing to each item's text, wrap the list in role='group' with an aria-label, and announce the count via aria-live."
+    },
+    {
+      "file": "apps/web/src/features/health/HealthHub.tsx",
+      "line": 42,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Module cards use role='button' on a div with onKeyDown handling Enter/Space, which is acceptable, but the 'Coming soon' cards expose a badge with class 'hlth-module-card__badge--broken' yet remain fully focusable/actionable and route to a dead placeholder, with no aria-disabled. Non-functional controls are presented as enabled buttons to AT users.",
+      "suggestedFix": "Mark unavailable module cards aria-disabled='true' (or remove from tab order) and prevent navigation, or convey 'coming soon' state in the accessible name."
+    },
+    {
+      "file": "apps/web/src/features/health/healthApi.ts",
+      "line": 168,
+      "severity": "P2",
+      "category": "security",
+      "description": "uploadMedicalDocument reads VITE_SUPABASE_URL and POSTs the raw medical file to the storage REST endpoint via hand-rolled XHR with the user's access token. While the token is the user's own, bypassing the supabase-js storage client forgoes built-in ret/validation and relies on x-upsert:true with a client-chosen path (`${userId}/${fileId}.${ext}`). If storage RLS path-prefix enforcement is ever misconfigured this is the only guard for cross-user overwrite of medical files.",
+      "suggestedFix": "Prefer supabase.storage.from('medical-documents').upload() (which the codebase canon supports via useSupabaseStorage) or, if XHR progress is required, ensure storage RLS strictly enforces the auth.uid() folder prefix and reject client-supplied paths server-side."
+    },
+    {
+      "file": "apps/web/src/features/health/HealthPage.tsx",
+      "line": 40,
+      "severity": "P2",
+      "category": "missing-backend",
+      "description": "Internal user id resolution queries supabase.schema('identity').from('users'). Per codebase canon the supabase-js 'schema' selection cannot reach non-public schemas (the schema option is silently ignored / non-public unreachable), so this lookup will fail and fall back to the raw auth uid. Downstream rows are then keyed by auth uid while the real health.* tables likely expect identity.users.id, creating an ownership mismatch on a safety-critical flow.",
+      "suggestedFix": "Resolve internal user id via a public view or RPC reachable by the client; align the user_id used for all health writes with whatever the (reachable) health tables expect."
+    },
+    {
+      "file": "apps/web/src/features/health/vitek/VitekAnalysisResults.tsx",
+      "line": 297,
+      "severity": "P3",
+      "category": "state-feedback",
+      "description": "Print button calls window.print() with no print-optimized stylesheet shown; share/save/find-doctor actions give no loading/disabled feedback. Minor polish on a results page that prints medical info.",
+      "suggestedFix": "Provide a print stylesheet and add pending/disabled states to async actions."
+    }
+  ],
+  "summary": "The Health module's VITEK AI medical-analysis flow is P0 SAFETY-CRITICAL and substantially broken end-to-end. The edge function persists nothing, every DB call targets non-existent public hlth_* views (real data lives in the client-unreachable health.* schema), and as a result the results screen reliably renders fabricated medical content (hardcoded classification, invented 'warning signs', faked confidence and safety_validation_passed=true) as if it were a real analysis of the patient's documents. Consent is recorded with a forgeable non-crypto hash to a missing table, its failure is ignored, and progress is a pure timer simulation. Secondary modules (telemedicine, facilities, medications) are coming-soon placeholders despite live tables, the doctor-share link points to a non-existent route, and 7 of 9 files ship single-language hardcoded Uzbek despite complete en/ru/uz/uz-cyrl locales existing. Concrete a11y gaps (no aria-live for async upload/consent/share, actionable coming-soon cards) compound the issues."
+}

@@ -1,0 +1,181 @@
+{
+  "feature": "services-marketplace",
+  "routes": [
+    "/dashboard/services-marketplace"
+  ],
+  "files": [
+    "apps/web/src/features/services-marketplace/ServicesMarketplacePage.tsx",
+    "apps/web/src/features/services-marketplace/MarketplaceLanding.tsx",
+    "apps/web/src/features/services-marketplace/MarketplaceBrowse.tsx",
+    "apps/web/src/features/services-marketplace/ServiceDetail.tsx",
+    "apps/web/src/features/services-marketplace/BecomeProvider.tsx",
+    "apps/web/src/features/services-marketplace/MyServices.tsx",
+    "apps/web/src/features/services-marketplace/MarketplaceOrders.tsx",
+    "apps/web/src/features/services-marketplace/marketplace.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "marketplace.products",
+    "marketplace.sellers",
+    "marketplace.orders",
+    "marketplace.reviews",
+    "marketplace.categories",
+    "marketplace.custom_requests"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/services-marketplace/ServicesMarketplacePage.tsx",
+      "line": 11,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "The entire feature is driven by local useState screen navigation with zero data layer. No file in this folder imports useSupabaseQuery/useSupabaseMutation/useUserData, the supabase client, or useAuth. This is the root container; every child screen renders hardcoded data. The marketplace is a primary P1 core flow (browse services, order, become a provider, view orders) and none of it touches the database.",
+      "suggestedFix": "Wire screens to Supabase. NOTE: target tables live in the non-public 'marketplace' schema (marketplace.products/sellers/orders/reviews/categories), which the supabase-js client cannot reach through useSupabaseQuery (the 'schema' option is silently ignored - known bug). Either expose public views/RPCs for marketplace data or migrate the needed tables/views into the public schema before wiring hooks."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/MarketplaceLanding.tsx",
+      "line": 14,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Platform stat counters ('200+' services, '80+' providers, '8%' commission, '4.8' avg rating) are a hardcoded inline array rendered as if real. Should reflect live aggregates from marketplace.products/sellers/reviews. Static counters on the primary landing surface mislead users about real activity.",
+      "suggestedFix": "Derive counts/averages from Supabase aggregates (or public.platform_statistics) instead of literal strings; show a loading skeleton and a zero/empty fallback."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/MarketplaceLanding.tsx",
+      "line": 21,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Eight service categories with fixed per-category counts (e.g. 35, 20, 15) are hardcoded. Intended source: marketplace.categories. Category cards are also clickable but only call onGoBrowse without passing the selected category, so the filter is not applied (dead intent).",
+      "suggestedFix": "Load categories from marketplace.categories; pass the chosen category id to MarketplaceBrowse so the browse list filters by it."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/MarketplaceLanding.tsx",
+      "line": 30,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "'Top services' grid is a hardcoded inline array of fake providers/prices/ratings (Kamola D., Sardor M., etc.). This is the primary content of the landing page and should come from marketplace.products joined with marketplace.sellers/reviews.",
+      "suggestedFix": "Replace with useSupabaseQuery against a public marketplace products view ordered by rating/orders; add loading/empty/error states."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/MarketplaceLanding.tsx",
+      "line": 37,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Every 'top service' card button calls onOpenService which always navigates to a single static ServiceDetail (no service id is passed). Clicking any of the 6 distinct cards opens the identical hardcoded 'Logo dizayn' detail. The control mutates no selection state and ignores which service was clicked.",
+      "suggestedFix": "Pass the selected service id through onOpenService(id) and have ServiceDetail load that record; ServicesMarketplacePage must carry the id in state instead of just switching to 'detail'."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/MarketplaceBrowse.tsx",
+      "line": 4,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "SERVICES is a 15-item hardcoded array of fake listings (titles, providers, prices, ratings, order counts). This is the core browse/search dataset and should be marketplace.products. Search and category filtering operate purely client-side over this fake array.",
+      "suggestedFix": "Fetch listings from Supabase with server-side search/filter/pagination; keep client filtering only as a refinement. Add loading/empty/error UI."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/MarketplaceBrowse.tsx",
+      "line": 38,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Each result card button calls onOpenService() with no service identifier, so every card opens the same static ServiceDetail regardless of which listing was clicked. The selection is not propagated.",
+      "suggestedFix": "Wire onOpenService(service.id) and load the matching record in ServiceDetail."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/MarketplaceBrowse.tsx",
+      "line": 30,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Search input has only a placeholder and no associated <label> or aria-label. The decorative Search icon is not labeled. The results-count line (line 35) updates as you filter but is not an aria-live region, so screen-reader users get no announcement of how many results matched. Fails WCAG 2.2 (3.3.2 labels, 4.1.3 status messages); the AAA bar requires accessible names and live status.",
+      "suggestedFix": "Add aria-label (via t()) to the input, aria-hidden on the icon, and wrap the count in role=\"status\"/aria-live=\"polite\"."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/ServiceDetail.tsx",
+      "line": 4,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "ServiceDetail takes no service id and renders a fully hardcoded single service ('Professional logo dizayn' by Kamola Davlatova) across all tabs: description, pricing tiers, reviews, portfolio, FAQ are all inline literal arrays. The detail page can never show a real or distinct service.",
+      "suggestedFix": "Accept a serviceId prop, load the product + seller + reviews + pricing from Supabase, and render real data with loading/error/empty states per tab."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/ServiceDetail.tsx",
+      "line": 16,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "Primary 'Buyurtma berish - 150,000 UZS' (Place order) button has no onClick handler. The single most important conversion/transaction control on a core commerce flow does nothing. On a P1 commerce surface a non-functional checkout control is treated as P0.",
+      "suggestedFix": "Implement an order mutation (insert into marketplace.orders via a public RPC/view, gated by useAuth), with confirmation, loading, success toast, and error handling. Until backend exists, the control must not appear functional."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/ServiceDetail.tsx",
+      "line": 38,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Each pricing-tier 'Tanlash' (Select / choose package) button has no onClick handler. These purchase-path controls mutate nothing and provide no feedback.",
+      "suggestedFix": "Wire each tier button to start an order for that tier (carry tier into order state), or disable with an explained reason if checkout is not yet available."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/ServiceDetail.tsx",
+      "line": 18,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Tabs are implemented as plain buttons with no ARIA tab semantics: missing role=\"tablist\"/role=\"tab\"/role=\"tabpanel\", aria-selected, aria-controls, and no roving-tabindex/arrow-key handling. The active tab is signaled only by color (border/text color), which is color-only signaling. Fails WCAG 2.2 (1.4.1 use of color, 4.1.2 name/role/value, 2.1.1 keyboard) and the AAA bar.",
+      "suggestedFix": "Adopt a proper tabs pattern (roles, aria-selected, aria-controls, arrow-key navigation) and add a non-color indicator (e.g. bold weight + underline already present must be paired with aria-selected)."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/BecomeProvider.tsx",
+      "line": 19,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "The 5-step provider onboarding wizard (qualification -> profile -> first service -> payout -> finish) collects profile, service, and PAYOUT/bank/tax data via uncontrolled inputs (no value/onChange, no react-hook-form, no zod) and never persists anything. 'Davom etish/Keyingi' only advance local step state; the final 'Bosh sahifaga' just navigates back. A primary flow (onboarding a seller) writes nothing to marketplace.sellers.",
+      "suggestedFix": "Make inputs controlled, validate with zod + react-hook-form, and on completion insert/upsert into marketplace.sellers (and payout records) via Supabase, gated by useAuth; show submit loading/success/error."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/BecomeProvider.tsx",
+      "line": 34,
+      "severity": "P0",
+      "category": "security",
+      "description": "The payout step collects bank card number, bank name, and tax information ('Bank karta raqami', 'Soliq ma'lumotlari') in plain uncontrolled inputs with no validation, no consent text, no masking, and no secure submission path. Financial PII is gathered with nowhere to go and no protection. On a core flow this is a data-handling/security defect.",
+      "suggestedFix": "Do not collect raw card numbers client-side; use a vetted payment/payout provider or tokenization. If any financial data is stored, validate, mask, gate behind auth, transmit only over the secure backend, and add explicit consent. Until then, do not present these fields as functional capture."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/BecomeProvider.tsx",
+      "line": 24,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Step inputs use <label> elements that are not associated with their inputs (no htmlFor / id, no aria-labelledby). The label and input are siblings only by DOM order, so the accessible name is not reliably linked. The multi-step progress indicator (line 10) conveys current step via color/weight only with no aria-current or aria-live announcement. Fails WCAG 2.2 (1.3.1, 3.3.2, 4.1.2).",
+      "suggestedFix": "Associate labels via htmlFor/id, add aria-current=\"step\" to the active step, and announce step changes with an aria-live region."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/MyServices.tsx",
+      "line": 3,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "'Mening xizmatlarim' (My services) is a static promo card only. It never queries the current seller's listings from marketplace.products, has no create/edit/delete controls, and no loading/empty/error states tied to real data. A core provider-management screen is non-functional.",
+      "suggestedFix": "Query the authenticated seller's products (useAuth + Supabase), render a real list with manage actions, and show genuine loading/empty/error states; keep the promo only as the true-empty state."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/MarketplaceOrders.tsx",
+      "line": 8,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Orders screen hardcodes an 'Hali buyurtmalar mavjud emas' (No orders yet) empty state unconditionally. It never queries marketplace.orders for the current user, so a user with real orders always sees an empty list. No loading or error state exists.",
+      "suggestedFix": "Fetch the user's orders via Supabase (gated by useAuth), render the list, and reserve this empty card for the genuine empty result; add loading and error states."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/MarketplaceLanding.tsx",
+      "line": 6,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "All user-facing copy across the entire feature is hardcoded Uzbek-Latin string literals with zero useTranslation/t() usage anywhere in the folder (Grep found no react-i18next imports). The app ships en/ru/uz/uz-cyrl locales, so this feature is single-language only. Worst offenders: MarketplaceLanding hero/stats/categories (lines 5-53), MarketplaceBrowse SERVICES + labels (lines 4-44), ServiceDetail all tabs (lines 6-64), BecomeProvider all step labels (lines 6-42).",
+      "suggestedFix": "Replace literals with t() keys and add entries to packages/i18n locales (en/ru/uz/uz-cyrl)."
+    },
+    {
+      "file": "apps/web/src/features/services-marketplace/MarketplaceLanding.tsx",
+      "line": 8,
+      "severity": "P3",
+      "category": "other",
+      "description": "Pervasive inline style objects across all files (hero, grids, cards, buttons) instead of using the existing marketplace.css design tokens/classes. This is a maintainability/consistency concern and makes responsive/a11y adjustments error-prone; some interactive cards (e.g. MarketplaceLanding category divs at line 22) are clickable <div>s rather than buttons.",
+      "suggestedFix": "Move repeated inline styles into marketplace.css classes; convert clickable <div>s to <button> for keyboard operability."
+    }
+  ],
+  "summary": "The entire services-marketplace feature (route /dashboard/services-marketplace) is a static prototype with NO data layer: no file imports useSupabase, the supabase client, useAuth, or react-i18next. Every screen renders hardcoded inline arrays/counters that should come from the marketplace.* schema (products, sellers, orders, reviews, categories) - which, per the codebase canon, the supabase-js client cannot even reach because those tables are non-public and the hooks' schema option is silently ignored, so real wiring requires public views/RPCs first. Two P0 issues stand out on this core commerce flow: the 'Place order' button has no handler, and the provider onboarding wizard collects raw bank-card/tax PII with no validation, masking, consent, or secure backend. Numerous P1 fake controls (service cards that all open the same static detail, non-persisting onboarding, empty-by-default My Services/Orders), plus P2 a11y violations (unlabeled search/inputs, color-only tab/step signaling, missing ARIA tabs and aria-live) and a blanket P3 i18n gap (all copy hardcoded Uzbek)."
+}

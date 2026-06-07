@@ -1,0 +1,129 @@
+{
+  "feature": "mygov-sso",
+  "routes": ["/dashboard/mygov-sso"],
+  "files": ["apps/web/src/features/mygov-sso/MyGovSSOPage.tsx"],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "identity.users",
+    "identity.disability_profiles",
+    "documents.user_profile_data",
+    "business.applications",
+    "audit.log"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 44,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "MyGovConnection — the entire government SSO (MyGov.uz) link/unlink flow is fake. `isLinked` is React local state initialized to `true` (line 45). 'MyGov bilan ulash' (link) just calls setIsLinked(true) (line 146) and 'Uzish' (unlink) just calls setIsLinked(false) (line 118). No OAuth/OIDC redirect, no token exchange, no backend call, no persistence. On a P0 government identity-binding flow this falsely tells the user their account is bound to the official state portal when nothing happened — an identity/trust safety hole.",
+      "suggestedFix": "Implement a real MyGov.uz OAuth2/OIDC authorization-code flow on the server (redirect to gov IdP, exchange code for tokens server-side, never in client). Persist the binding (provider, masked external id, consent scope, linked_at) and reflect link state from that record (e.g. identity.users / a federated-identity table). Disable controls and show pending/error states during the real round-trip."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 48,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "handleSync — 'Sinxronlash' (Sync official profile data) is a pure setTimeout(2000) animation: setSyncing(true) then setSyncing(false) after 2s (lines 48-51, button lines 114-117). No fetch of government data, no write to any table, no error/success feedback. Users believe verified state data (disability category, benefits status) was refreshed when nothing was synced. Safety-critical because downstream eligibility decisions rely on this 'verified' data.",
+      "suggestedFix": "Wire to a real server-side sync against the MyGov API (server holds the gov token), then upsert results into documents.user_profile_data / identity.disability_profiles and surface real loading/error/success + last-sync timestamp from the persisted record via useUserData."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 16,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "GOV_SERVICES — hardcoded inline array of 8 government services (disability certificate, benefits, special equipment, healthcare, pension, housing subsidy, education grants, complaint filing) with fabricated availability statuses. Rendered as the primary 'Davlat xizmatlari' catalog (lines 173-190). No Supabase source. On a P0 government-services portal, presenting fabricated service availability/status can mislead disabled users about real entitlement options.",
+      "suggestedFix": "Source the government services catalog from a real table (e.g. business.applications service catalog or content.help_articles-backed registry), with real availability/status driven by backend, plus loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 208,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "'Ariza boshlash' (Start application) button has NO onClick handler — it is a dead primary CTA on the government-services detail panel. The core action of the entire page (actually applying for a government service such as a disability certificate or benefits) does nothing. Safety-critical dead control: a disabled user attempting to file a real application gets no submission and no error.",
+      "suggestedFix": "Wire to a real application-creation flow: insert into business.applications (or route to a real form), with a mutation via useSupabaseMutation, success toast (sonner), error handling, and confirmation of the reference number."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 28,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "ACTIVE_APPLICATIONS — hardcoded inline array of 2 fabricated government applications with fake reference numbers (GOV-2026-04-1234), submission dates and statuses, rendered as the user's real 'Famol arizalar' (active applications) list (lines 234-257). No per-user query. Should come from business.applications filtered by user_id. Presenting fabricated application statuses (e.g. 'Tasdiqlandi — 28 aprelda qabul') on a government flow can cause a user to rely on a non-existent approval.",
+      "suggestedFix": "Replace with useUserData('applications', { schema: 'business' }) — note the known schema bug: useSupabaseQuery cannot reach non-public schemas, so a public view/RPC is required. Render real loading/empty/error states; remove all fabricated reference numbers and statuses."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 34,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "SYNCED_FIELDS — hardcoded array claiming six PII fields (full name, DOB, address, JSHSHIR national ID, disability category, benefits status) are 'verified: true' and synced from MyGov on 2026-04-23 (rendered lines 102-108 with green check / ShieldCheck 'verified' badges). All fabricated; no data layer. Falsely asserting government-verified identity attributes on a P0 identity page is a trust/integrity issue.",
+      "suggestedFix": "Drive synced-field list and their verified flags + last-sync timestamps from the persisted sync record (documents.user_profile_data / identity tables). Do not show a 'verified' badge unless the backend attests verification."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 79,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Hardcoded connection metadata rendered as if live: masked MyGov ID '••••••4567' (line 79), 'Ulangan sana' 2026-01-15 (line 83), 'Oxirgi sinxronizatsiya' 2026-04-23 09:30 (line 87), 'Rozilik: Toliq profilga' / full-profile consent (line 91). Static fabricated values, no source. Misrepresents both the binding and the consent scope the user has supposedly granted to a government portal.",
+      "suggestedFix": "Render these from the real federated-identity / consent record. Consent scope in particular must reflect an actual stored, user-granted consent (with a revoke path), not a hardcoded 'full profile' string."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 118,
+      "severity": "P1",
+      "category": "state-feedback",
+      "description": "Destructive action 'Uzish' (unlink government account) executes immediately on click (setIsLinked(false)) with no confirmation dialog and no aria-live announcement. Even once wired to a real unbind, severing a government identity binding is destructive and must be confirmed.",
+      "suggestedFix": "Add an accessible confirmation dialog (focus-trapped, Escape to close) before unlinking; announce the result via an aria-live region; show pending/error feedback for the real unbind call."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 1,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Whole page has zero data layer: no import of useSupabaseQuery/useUserData/useSupabaseMutation/useSupabaseStorage, no '@/lib/supabase', no useAuth. Every section (connection, synced fields, services, applications) is static. dataLayer = mock. No loading, error, or empty states exist anywhere because there is nothing async backing them.",
+      "suggestedFix": "Introduce real data hooks for each section as detailed in the per-section findings, and implement loading/error/empty states throughout."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 266,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Pervasive hardcoded Uzbek (Latin) user-facing strings despite `const { t } = useTranslation()` being imported (line 266) and never used — `t` is dead. Every visible label is a literal: page title 'MyGov.uz integratsiyasi' (line 274), 'Davlat xizmatlari' (166), 'Sinxronlash'/'Sinxronlanmoqda...' (116), 'Uzish' (120), 'Ariza boshlash' (208), all GOV_SERVICES names/ministries (16-24), all SYNCED_FIELDS labels (34-40), benefit cards (283-287), accessibility note (312-313). Ships single-language UI; breaks en/ru/uz-cyrl locales. Worst offenders: the data arrays (GOV_SERVICES, SYNCED_FIELDS, ACTIVE_APPLICATIONS) and all section headers/buttons.",
+      "suggestedFix": "Move all user-facing copy to i18n keys (packages/i18n en/ru/uz/uz-cyrl) and render via t(). For the data arrays, store i18n keys (or fetch localized values) rather than literal Uzbek strings. Remove the unused t import or actually use it."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 102,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Decorative emoji used as the only icon/label carrier in multiple actionable/info contexts without aria-hidden or text alternative: GOV_SERVICES service icons (line 180, emoji from data), benefit-card emojis (line 290), connection benefit emojis (line 141). Screen readers may announce raw emoji or nothing meaningful. The service list buttons (lines 174-190) convey status only via a colored Badge ('Mavjud'/'Jarayonda') which is text, but the leading emoji adds noise. Also the status Badge color (success/warning) is the primary visual status signal alongside text — acceptable, but emoji icons need aria-hidden.",
+      "suggestedFix": "Mark purely decorative emojis aria-hidden=\"true\" (or wrap in role=\"img\" with an aria-label). Ensure each interactive service row has an accessible name independent of emoji."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 114,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Async 'Sinxronlash' action has no aria-live region: when syncing toggles, the spinner (Loader2) and label change visually but the state change is not announced to assistive tech. The page never uses role=\"status\"/aria-live for any of its async-looking actions (sync, link, unlink). On a P0 flow, blind users get no confirmation that a sync/link occurred.",
+      "suggestedFix": "Add an aria-live=\"polite\" status region that announces 'Syncing…' / 'Synced' (and error) states; set aria-busy on the in-progress button (the shared Button supports isLoading/aria-busy — pass isLoading instead of hand-rolling the spinner)."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 193,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Service detail disclosure: clicking a service button (lines 174-190) toggles a detail panel (lines 193-210) but the trigger buttons have no aria-expanded / aria-controls relationship to the revealed panel, and focus is not moved or announced. Screen-reader/keyboard users get no indication the activation expanded content elsewhere in the DOM.",
+      "suggestedFix": "Add aria-expanded={selectedService===service.id} and aria-controls pointing to the detail panel id on each service button; manage focus or use an aria-live announcement when the panel opens."
+    },
+    {
+      "file": "apps/web/src/features/mygov-sso/MyGovSSOPage.tsx",
+      "line": 79,
+      "severity": "P2",
+      "category": "security",
+      "description": "PII handling on a P0 identity page: JSHSHIR (Uzbek national ID) is presented as a synced verified field (line 38) and a masked MyGov ID is shown (line 79). Currently fabricated, but the design renders sensitive government identifiers client-side. When wired for real, national ID / MyGov ID must never be sent to or logged on the client beyond a masked form, and the gov OAuth token must stay server-side. Note also useSupabaseQuery logs full query errors to console (useSupabase.ts lines 111/119) — when this page is wired, ensure no PII leaks into those console error payloads.",
+      "suggestedFix": "Keep full national ID / gov tokens server-side; expose only masked values to the client. Avoid logging any PII; scrub error payloads. Enforce RLS so a user can only read their own identity/sync records."
+    }
+  ],
+  "summary": "MyGovSSOPage is a single-file, P0 safety-critical government SSO/identity surface that is 100% mock: there is no Supabase/auth wiring at all. The core government-identity controls are fake — link/unlink toggle React local state (setIsLinked true/false), 'Sinxronlash' is a 2s setTimeout with no backend, the primary 'Ariza boshlash' (start application) CTA has no handler, and connection metadata, synced PII fields (incl. JSHSHIR national ID marked 'verified'), the services catalog, and active applications are all hardcoded inline arrays. This falsely asserts a binding to the official state portal and fabricated application/approval statuses that disabled users may rely on. All user-facing copy is hardcoded Uzbek despite an unused useTranslation import, and the page lacks any loading/error/empty/confirmation states plus several concrete a11y gaps (no aria-live for async, no aria-expanded on disclosures, decorative emoji without aria-hidden, unlink without confirmation)."
+}

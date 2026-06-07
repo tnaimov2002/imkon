@@ -1,0 +1,291 @@
+{
+  "feature": "pages",
+  "routesNote": "Despite the task brief stating routes mount under /dashboard/*, these pages mount at ROOT paths per apps/web/src/App.tsx (lines 148-173). They are public, non-authenticated pages.",
+  "routes": [
+    "/legal/privacy",
+    "/legal/terms",
+    "/legal/cookies",
+    "/legal/accessibility-statement",
+    "/about",
+    "/partnership",
+    "/careers",
+    "/press",
+    "/help",
+    "/faq",
+    "/contact",
+    "/legal-aid",
+    "/modules/education",
+    "/modules/employment",
+    "/modules/health",
+    "/modules/social",
+    "/modules/accessibility"
+  ],
+  "files": [
+    "apps/web/src/features/pages/legal/AccessibilityStatementPage.tsx",
+    "apps/web/src/features/pages/legal/CookiePolicyPage.tsx",
+    "apps/web/src/features/pages/legal/PrivacyPolicyPage.tsx",
+    "apps/web/src/features/pages/legal/TermsOfServicePage.tsx",
+    "apps/web/src/features/pages/modules/AccessibilityModulePage.tsx",
+    "apps/web/src/features/pages/modules/EducationModulePage.tsx",
+    "apps/web/src/features/pages/modules/EmploymentModulePage.tsx",
+    "apps/web/src/features/pages/modules/HealthModulePage.tsx",
+    "apps/web/src/features/pages/modules/SocialSupportModulePage.tsx",
+    "apps/web/src/features/pages/organization/AboutPage.tsx",
+    "apps/web/src/features/pages/organization/CareersPage.tsx",
+    "apps/web/src/features/pages/organization/PartnershipPage.tsx",
+    "apps/web/src/features/pages/organization/PressPage.tsx",
+    "apps/web/src/features/pages/support/ContactPage.tsx",
+    "apps/web/src/features/pages/support/FAQPage.tsx",
+    "apps/web/src/features/pages/support/HelpCenterPage.tsx",
+    "apps/web/src/features/pages/support/LegalAidPage.tsx",
+    "apps/web/src/features/pages/_shared/AccordionGroup.tsx",
+    "apps/web/src/features/pages/_shared/BackToTop.tsx",
+    "apps/web/src/features/pages/_shared/Breadcrumbs.tsx",
+    "apps/web/src/features/pages/_shared/ContactCTA.tsx",
+    "apps/web/src/features/pages/_shared/DeveloperContactCard.tsx",
+    "apps/web/src/features/pages/_shared/FeedbackWidget.tsx",
+    "apps/web/src/features/pages/_shared/index.ts",
+    "apps/web/src/features/pages/_shared/LastUpdatedBadge.tsx",
+    "apps/web/src/features/pages/_shared/PageHeader.tsx",
+    "apps/web/src/features/pages/_shared/PageLayout.tsx",
+    "apps/web/src/features/pages/_shared/RelatedLinks.tsx",
+    "apps/web/src/features/pages/_shared/ShareButtons.tsx",
+    "apps/web/src/features/pages/_shared/TableOfContents.tsx"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [
+    "content.page_feedback (FeedbackWidget.tsx via raw fetch — broken, see findings)"
+  ],
+  "tablesIntended": [
+    "content.page_feedback",
+    "support.contact_submissions",
+    "support.partnership_inquiries",
+    "support.job_postings",
+    "support.job_applications",
+    "content.help_articles",
+    "content.faq_items",
+    "content.press_releases",
+    "social_support.legal_consultations",
+    "employment.leadership (or a team table — none exists for About team)",
+    "public.platform_statistics (for marketing counters)"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/pages/_shared/FeedbackWidget.tsx",
+      "line": 22,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Page-feedback write is broken. It POSTs to `${SUPABASE_URL}/rest/v1/page_feedback?schema=content`. PostgREST does NOT select schema via a `?schema=` query param — non-default schemas require the `Accept-Profile`/`Content-Profile` HTTP header. As written, PostgREST treats `schema` as a column filter on `public.page_feedback`, which does not exist, so every request 404s. The catch block swallows the error and still shows the success state, so the FeedbackWidget on ALL 17 pages silently records nothing while telling the user 'Thank you for your feedback'. This is a fake control surfaced site-wide.",
+      "suggestedFix": "Send `Content-Profile: content` (and `Accept-Profile: content`) headers instead of the query param, and target `/rest/v1/page_feedback`. Better: route through a Supabase Edge Function or a `public` view, since the anon supabase-js client cannot reach the `content` schema anyway. Surface a real error toast on failure instead of always showing success."
+    },
+    {
+      "file": "apps/web/src/features/pages/_shared/FeedbackWidget.tsx",
+      "line": 21,
+      "severity": "P2",
+      "category": "security",
+      "description": "Uses the Supabase anon key (VITE_SUPABASE_ANON_KEY) in a hand-rolled fetch with both `apikey` and `Authorization: Bearer <anon>` headers. While the anon key is publishable, this bypasses the project's standard data hooks/RLS-aware client and writes unauthenticated rows with no rate limiting or validation, enabling trivial feedback spam against content.page_feedback.",
+      "suggestedFix": "Insert via the shared supabase client or an Edge Function with rate limiting and basic validation; do not duplicate auth header wiring per component."
+    },
+    {
+      "file": "apps/web/src/features/pages/support/ContactPage.tsx",
+      "line": 37,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Contact form submit is fake: handleSubmit does `await new Promise(r => setTimeout(r, 1500))` then sets submitted=true. Comment on line 37 says 'TODO: Submit to contact-submit Edge Function'. Nothing is sent anywhere. Live table support.contact_submissions exists and is intended but never written. Users get a fabricated confirmation ('Murojaat raqamingiz: IMKON-...') and a fake reference id generated from Date.now() (line 132).",
+      "suggestedFix": "Wire the form to support.contact_submissions (via Edge Function or supabase client) using react-hook-form + zod per codebase canon. Capture and persist the input values, return a real reference id, and show a real error state on failure."
+    },
+    {
+      "file": "apps/web/src/features/pages/support/ContactPage.tsx",
+      "line": 136,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Contact form inputs are uncontrolled and have no `name` attributes, no value bindings, and no onChange capture (Input/Select/Textarea at lines 140-173). Even if a backend existed, no field values would be collected — the form cannot submit user data. Only the 'needs interpreter' checkbox has state (line 179).",
+      "suggestedFix": "Use react-hook-form to register every field (name, email, phone, topic, message, language, interpreter) and pass collected values to the mutation."
+    },
+    {
+      "file": "apps/web/src/features/pages/organization/PartnershipPage.tsx",
+      "line": 30,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Partnership application form is fake: handleSubmit does setTimeout(1500) only, with comment 'TODO: Submit to partnership-inquiry-submit Edge Function'. Live table support.partnership_inquiries exists and is intended but never written. Inputs (lines 124-162) are also uncontrolled with no name/value/onChange, so no data is captured. User sees a fabricated 'Ariza qabul qilindi!' success.",
+      "suggestedFix": "Wire to support.partnership_inquiries via Edge Function/supabase client with react-hook-form + zod validation; persist all fields and show real success/error states."
+    },
+    {
+      "file": "apps/web/src/features/pages/support/HelpCenterPage.tsx",
+      "line": 164,
+      "severity": "P1",
+      "category": "dead-link",
+      "description": "All 18 help-article cards link to `/help/${article.slug}` (e.g. /help/parol-tiklash). App.tsx defines only `/help` (line 163) and no `/help/:slug` route. The catch-all `<Route path=\"*\" element={<Navigate to=\"/\" replace />} />` (App.tsx line 240) redirects every article click to the landing page. The entire Help Center is a list of dead links.",
+      "suggestedFix": "Add a `/help/:slug` route + ArticleDetailPage, or render article content inline. Source articles from content.help_articles instead of the hardcoded HELP_ARTICLES array (line 25)."
+    },
+    {
+      "file": "apps/web/src/features/pages/support/HelpCenterPage.tsx",
+      "line": 25,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "HELP_ARTICLES is a hardcoded inline array of 18 fake articles (titles, excerpts, reading times). Intended table: content.help_articles. No loading/error/empty states from a data source — search/filter operate purely on static data.",
+      "suggestedFix": "Fetch from content.help_articles via useSupabaseQuery (note: schema option is ignored — expose a public view or Edge Function), with loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/pages/support/FAQPage.tsx",
+      "line": 11,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "FAQ_DATA is a hardcoded inline array (7 categories, ~40 Q&A). Intended table: content.faq_items. Page advertises '50+ savol' in meta (line 108) but actually ships ~40. No data-layer states.",
+      "suggestedFix": "Source FAQ from content.faq_items; keep client search/filter over fetched rows."
+    },
+    {
+      "file": "apps/web/src/features/pages/support/LegalAidPage.tsx",
+      "line": 156,
+      "severity": "P2",
+      "category": "dead-link",
+      "description": "Key-laws reference list renders 6 entries each with `link: \"#\"` (lines 156-161). These are placeholder anchors; clicking does nothing meaningful (jumps to top). Dead links presented as legal references.",
+      "suggestedFix": "Provide real URLs to the laws (e.g., lex.uz) or remove the link affordance and render as plain text."
+    },
+    {
+      "file": "apps/web/src/features/pages/support/LegalAidPage.tsx",
+      "line": 25,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "LAWYER_PROFILES (4 fabricated lawyers with names, specialties, years of experience) and LAW_PRIMER Q&A are hardcoded. Presented as real partner lawyers ('Barcha huquqshunoslarimiz O'zbekiston advokatlar kollegiyasi a'zolari'). Intended table: social_support.legal_consultations / a therapists/lawyers directory. Misleading because it asserts real credentialed people.",
+      "suggestedFix": "Source lawyer profiles from a real table or clearly mark as illustrative until populated; do not assert bar-association membership for fabricated profiles."
+    },
+    {
+      "file": "apps/web/src/features/pages/organization/CareersPage.tsx",
+      "line": 15,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "JOB_POSTINGS is a hardcoded array of 6 fake vacancies. Live tables support.job_postings and support.job_applications exist and are intended. 'Ochiq pozitsiyalar' count (line 203) reflects static data only; no loading/error/empty states.",
+      "suggestedFix": "Fetch open roles from support.job_postings; wire the apply CTA to support.job_applications."
+    },
+    {
+      "file": "apps/web/src/features/pages/organization/CareersPage.tsx",
+      "line": 260,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Interactive nesting violation: a react-router <Link> (an <a> element) is rendered INSIDE a native <button> (the expandable job card opens at line 228, Link at line 260). Nesting an anchor inside a button is invalid HTML and breaks keyboard/AT semantics (focus order, Enter activation ambiguity, screen-reader role confusion). The inner content also relies on onClick stopPropagation (line 247) as a workaround.",
+      "suggestedFix": "Make the card header a <button> for expand/collapse and place the apply <Link> OUTSIDE the button (sibling), or use a disclosure pattern with the trigger separate from the link."
+    },
+    {
+      "file": "apps/web/src/features/pages/organization/CareersPage.tsx",
+      "line": 261,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Apply CTA links to `/contact?subject=Karyera ariza: ${job.title}`, but ContactPage never reads query params and its form is itself fake (see ContactPage findings). So 'Ariza topshirish' leads to a non-functional form with the subject silently dropped. Same dead pattern in PressPage line 71 (/contact?subject=Intervyu so'rovi).",
+      "suggestedFix": "Have ContactPage read the `subject` search param and prefill the topic/message; wire the form to a real backend (support.job_applications for careers)."
+    },
+    {
+      "file": "apps/web/src/features/pages/organization/PressPage.tsx",
+      "line": 55,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Press-kit download buttons ('PDF yuklab olish' line 55, 'ZIP yuklab olish' line 63) are plain <button> elements with NO onClick handler and no href — they do nothing. Presented as functional downloads of org overview / logo+media kit.",
+      "suggestedFix": "Link to real asset URLs (Supabase Storage public bucket) via <a download> / point to actual files, or remove until assets exist."
+    },
+    {
+      "file": "apps/web/src/features/pages/organization/PressPage.tsx",
+      "line": 14,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "PRESS_RELEASES (6 entries) and MEDIA_COVERAGE (4 entries) are hardcoded. MEDIA_COVERAGE items all use `url: \"#\"` (lines 15-18) — dead external links opened with target=_blank. Intended table: content.press_releases. Press releases are also not clickable to any detail.",
+      "suggestedFix": "Source press releases from content.press_releases; give media-coverage items real article URLs or remove the link affordance for placeholder entries."
+    },
+    {
+      "file": "apps/web/src/features/pages/organization/AboutPage.tsx",
+      "line": 14,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "TEAM is a hardcoded array of 8 fabricated team members (names, roles, bios). Presented as the real organization team. No backing table exists in the live DB; this is pure mock content asserting real people.",
+      "suggestedFix": "Back team data with a real table (e.g., reuse an org/leadership table) or clearly mark as placeholder; avoid presenting fabricated individuals as staff."
+    },
+    {
+      "file": "apps/web/src/features/pages/organization/AboutPage.tsx",
+      "line": 84,
+      "severity": "P3",
+      "category": "mock-data",
+      "description": "Impact stats are hardcoded marketing counters ('2.5M+ potential users', '5 modules', '4 languages', '100% free'). Same pattern of static stat rows appears across module pages (EducationModulePage lines 56-59 '40+ Kurslar'; EmploymentModulePage lines 48-51 '50+ Vakansiyalar / 30+ ish beruvchilar'; HealthModulePage lines 56-59 '100+ Bepul dorilar'; SocialSupportModulePage lines 43-46 '100+ Volontyorlar'; PressPage lines 84-99). Several are verifiable counts (courses, vacancies, volunteers) that should reflect real data (public.platform_statistics or count queries) rather than static claims.",
+      "suggestedFix": "Drive count-based stats from public.platform_statistics or live COUNT queries; keep purely qualitative claims static but ensure they are accurate."
+    },
+    {
+      "file": "apps/web/src/features/pages/support/FAQPage.tsx",
+      "line": 151,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Category tabs use role=\"tablist\" / role=\"tab\" with aria-selected (lines 151-162) but there is no role=\"tabpanel\", no aria-controls linking tabs to panels, and no roving-tabindex / ArrowLeft-ArrowRight keyboard handling. Per WAI-ARIA Tabs pattern this is an incomplete/incorrect tab implementation; AT users get announced 'tab' roles that don't behave as tabs. Same incomplete pattern in CareersPage filter tabs (lines 207-222) and the ContactPage isn't affected but HelpCenterPage uses page-tab styling on plain buttons (acceptable, not role=tab).",
+      "suggestedFix": "Either use the existing components/ui Tabs primitive (exported, WCAG-oriented) or add tabpanel roles, aria-controls, and arrow-key roving focus; or drop the tab roles and treat them as a simple button filter group."
+    },
+    {
+      "file": "apps/web/src/features/pages/support/ContactPage.tsx",
+      "line": 204,
+      "severity": "P3",
+      "category": "mock-data",
+      "description": "Map section is a static placeholder box (icon + text 'Buxoro shahri') with a link to an OpenStreetMap search, not an embedded/interactive map. Labeled in source as 'Map placeholder' (line 203). Acceptable as interim but presented as 'Bizning manzil' map.",
+      "suggestedFix": "Embed a real map (e.g., OSM/Leaflet) or relabel as a location link; low priority."
+    },
+    {
+      "file": "apps/web/src/features/pages/legal/PrivacyPolicyPage.tsx",
+      "line": 62,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Systemic i18n drift across the entire pages tier. A complete `pages` i18n namespace exists with en/ru/uz/uz-cyrl translations (packages/i18n/src/locales/*/pages.json — includes titles, subtitles, form labels, module copy, careers filters, etc.), yet the page components hardcode Uzbek-Latin strings directly in JSX and ignore t(). Examples: PrivacyPolicyPage passes literal title/subtitle and all body text (lines 12-280); TermsOfServicePage doesn't even import useTranslation; ContactPage hardcodes all labels/options (lines 6-27, 139-189); module pages hardcode every FEATURE/FAQ/stat string. Only the shared widgets (FeedbackWidget, ShareButtons, ContactCTA, RelatedLinks, BackToTop, TableOfContents) call t(). Net effect: switching language leaves the whole pages tier in Uzbek-Latin despite translations being shipped.",
+      "suggestedFix": "Route all user-facing strings through useTranslation('pages') using the existing keys; move data arrays (FEATURES, FAQ, etc.) to i18n resources or fetch translated content. This is the single highest-volume i18n gap in the folder."
+    },
+    {
+      "file": "apps/web/src/features/pages/legal/AccessibilityStatementPage.tsx",
+      "line": 96,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Compliance/AT tables (also CookiePolicyPage table at line 90) use status conveyed via emoji ('✅ To'liq') and color-coded text without a text-only equivalent in some cells; emoji checkmarks are read inconsistently by screen readers and rely partly on visual glyph. The page itself claims WCAG 2.2 AAA. Minor but ironic given the page subject.",
+      "suggestedFix": "Replace emoji status with text + an aria-label (e.g., 'Fully supported'); ensure status isn't color/glyph-only."
+    },
+    {
+      "file": "apps/web/src/features/pages/legal/AccessibilityStatementPage.tsx",
+      "line": 51,
+      "severity": "P3",
+      "category": "other",
+      "description": "Content-accuracy / overstatement risk on legal+accessibility pages: AccessibilityStatementPage asserts full WCAG 2.2 AA conformance, specific audit dates (2026-04-10), CI/CD axe-core auditing, and 8 fully-supported assistive technologies — none verifiable in-code and contradicted by the actual a11y findings in this folder (incomplete tab pattern, button-in-button, emoji-only status). All four legal pages carry 'LEGAL-REVIEW-REQUIRED' / 'huquqiy ekspertiza jarayonidan o'tmagan' banners and placeholder contact data ('+998 (XX) XXX-XX-XX'). The accessibility statement TODO at line 207 ('CEO/CTO imzosi qo'shilishi kerak') confirms it is unfinished but is published with a definite approval claim (line 206).",
+      "suggestedFix": "Reconcile the accessibility statement with actual conformance (downgrade claims to match reality), complete legal review, and replace placeholder phone/contact tokens before production."
+    },
+    {
+      "file": "apps/web/src/features/pages/_shared/DeveloperContactCard.tsx",
+      "line": 8,
+      "severity": "P2",
+      "category": "other",
+      "description": "Hardcoded external image dependency: developer photo loads from https://i.ibb.co/mrBk8SGv/06-01.jpg with a TODO (lines 5-8) to migrate to Supabase Storage. External free-image-host URL is fragile and may break (there is an onError fallback to initials, so not fully broken, but it is an off-platform asset with referrerPolicy=no-referrer). Also hardcodes a personal phone/email/Telegram as the platform's developer contact and renders the full DeveloperContactCard on the public /contact page.",
+      "suggestedFix": "Move the photo to a Supabase Storage public bucket per the TODO; consider whether a personal contact should be the public platform contact."
+    },
+    {
+      "file": "apps/web/src/features/pages/_shared/LastUpdatedBadge.tsx",
+      "line": 13,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "LastUpdatedBadge hardcodes the Uzbek label 'Oxirgi yangilanish:' directly (line 13) and does not use t(), even though a pages.last_updated key exists in the i18n bundle. Used on all legal pages.",
+      "suggestedFix": "Use t('last_updated') from the pages namespace and format the date per locale."
+    },
+    {
+      "file": "apps/web/src/features/pages/_shared/ShareButtons.tsx",
+      "line": 57,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "ShareButtons title attribute hardcodes Uzbek ('Nusxalandi!' / 'Havolani nusxalash', line 57) for the copy button tooltip even though aria-label correctly uses t(). Minor mixed-language leak; the visible tooltip stays Uzbek in all locales.",
+      "suggestedFix": "Use the translated values for the title attribute as well."
+    },
+    {
+      "file": "apps/web/src/features/pages/_shared/PageLayout.tsx",
+      "line": 41,
+      "severity": "P3",
+      "category": "other",
+      "description": "SEO meta handling mutates document.title and the description meta tag directly in an effect, appending ' | IMKON' (line 43). Titles passed in are hardcoded Uzbek literals (see each page), so document.title is single-language and never reset/cleaned on unmount. Minor; works but bypasses any head-management lib and isn't locale-aware.",
+      "suggestedFix": "Centralize titles via i18n keys and a head manager; ensure title reflects active locale."
+    },
+    {
+      "file": "apps/web/src/features/pages/_shared/TableOfContents.tsx",
+      "line": 23,
+      "severity": "P3",
+      "category": "state-feedback",
+      "description": "TableOfContents reads headings once on mount via querySelectorAll against a CSS selector (line 23) with no MutationObserver; if legal content renders/changes after mount (e.g., async i18n swap) the TOC can desync. Also the active-section IntersectionObserver picks the first intersecting entry which can flicker. Low impact for current static content.",
+      "suggestedFix": "Re-scan headings when content/locale changes; refine active-heading selection logic."
+    }
+  ],
+  "summary": "The pages tier (17 public root-mounted pages: legal, organization, support, module-landing) is overwhelmingly mock/static with no real data layer — dataLayer=mock. The only DB touchpoint, FeedbackWidget, is broken: it POSTs with `?schema=content` (PostgREST ignores this; the table is in a non-public schema the anon client can't reach) and swallows the error while always showing success, so feedback on every page silently fails (P1). Three primary flows are fake controls: the Contact form (setTimeout + uncontrolled inputs, fabricated reference id), the Partnership application form (setTimeout, uncontrolled inputs), and the Press-kit download buttons (no handlers) — all with live target tables (support.contact_submissions, support.partnership_inquiries) that are never written; the entire Help Center links to a non-existent /help/:slug route so every article click redirects home (P1). Secondary content (team, lawyers, jobs, press releases, FAQ, help articles, stat counters) is hardcoded inline where Supabase tables exist. Concrete a11y violations include an anchor nested inside a button on CareersPage and incomplete WAI-ARIA tab patterns (role=tab without tabpanels/keyboard handling) on FAQ and Careers. The largest systemic issue is i18n: a complete en/ru/uz/uz-cyrl `pages` namespace ships in packages/i18n but the components hardcode Uzbek-Latin throughout and ignore t(), so the whole tier is effectively single-language."
+}

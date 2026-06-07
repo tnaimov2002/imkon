@@ -1,0 +1,115 @@
+{
+  "feature": "premium",
+  "routes": ["/dashboard/premium"],
+  "files": [
+    "apps/web/src/features/premium/PremiumPage.tsx",
+    "apps/web/src/features/premium/PremiumLanding.tsx",
+    "apps/web/src/features/premium/PremiumPlans.tsx",
+    "apps/web/src/features/premium/PremiumBilling.tsx",
+    "apps/web/src/features/premium/premium.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "(none exist) subscriptions / billing_plans / invoices / payment_methods / discount_applications - NO such tables exist in the live DB; this entire feature has no backing schema"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/premium/PremiumPlans.tsx",
+      "line": 27,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Plan 'Sinov boshlash' (Start trial) / 'Hozirgi reja' (Current plan) CTA buttons on every pricing card have NO onClick handler. The single most important conversion action in a paid-subscription feature does nothing. There is no checkout, no mutation, no navigation, no state change.",
+      "suggestedFix": "Wire to a real subscription/checkout flow. No subscriptions/billing table exists in the live DB, so this requires a payment-provider integration + a subscriptions table. Until then the control is non-functional and should be disabled with an explicit 'coming soon' state or removed."
+    },
+    {
+      "file": "apps/web/src/features/premium/PremiumBilling.tsx",
+      "line": 10,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Yangilash' (Upgrade) button on the Current Plan card has no onClick handler. The primary upgrade action in the billing screen mutates nothing and navigates nowhere.",
+      "suggestedFix": "Connect to a real upgrade/checkout flow or, lacking backend, navigate to the plans screen (onBack-style nav) and disable with explanation. Requires a subscriptions backend that does not currently exist."
+    },
+    {
+      "file": "apps/web/src/features/premium/PremiumBilling.tsx",
+      "line": 21,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "All six payment-method buttons (Click, Payme, Uzcard, Humo, Stripe, PayPal) are rendered as <button> elements with cursor:pointer but NO onClick handler. They look interactive and signal an actionable payment-setup flow but do nothing.",
+      "suggestedFix": "Either implement payment-method onboarding per provider, or render as non-interactive informational chips (not <button>). Requires payment_methods backend table which does not exist."
+    },
+    {
+      "file": "apps/web/src/features/premium/PremiumBilling.tsx",
+      "line": 28,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Ariza berish' (Apply) button for the PWD/low-income discount application has no onClick handler. This is a safety-/equity-relevant flow (disability and low-income users applying for free or 50%-off access) that is presented as functional but submits nothing.",
+      "suggestedFix": "Wire to a real discount-application form + mutation (e.g. a documents.user_forms / business.applications-style flow with reviewer pipeline). No discount-application table exists; implement backend or clearly mark as not-yet-available."
+    },
+    {
+      "file": "apps/web/src/features/premium/PremiumBilling.tsx",
+      "line": 15,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "'Joriy reja: Bepul' (Current plan: Free) and the empty 'Hali to'lovlar mavjud emas' (No payments yet) payment-history block are hardcoded static UI, not read from any user subscription/invoice record. Every user sees an identical fake 'Free plan / no invoices' state regardless of actual account status.",
+      "suggestedFix": "Load the user's real subscription + invoice history via useUserData once a subscriptions/invoices schema exists. Show loading/error/empty states driven by real data. Currently no such tables exist."
+    },
+    {
+      "file": "apps/web/src/features/premium/PremiumPlans.tsx",
+      "line": 13,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "All pricing tiers, prices (50,000 / 41,700 / 120,000 / 200,000 UZS), feature lists and badges are hardcoded inline arrays. Pricing for a billing product should come from a server-side billing_plans table so it is auditable and changeable without a deploy, and so displayed prices match what is actually charged.",
+      "suggestedFix": "Source plans/pricing from a server-side billing_plans table via useSupabaseQuery. No such table exists in the live DB; this is intended-but-missing backend."
+    },
+    {
+      "file": "apps/web/src/features/premium/PremiumLanding.tsx",
+      "line": 46,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "'14 kunlik bepul sinov boshlash' (Start 14-day free trial) full-width CTA only flips local component state to the plans screen (onGoPlans); it does not start any trial. Combined with the no-op buttons on the plans screen (line 27), there is no path from this advertised trial to an actual trial being created.",
+      "suggestedFix": "Either relabel to 'View plans' (matches actual behavior) or implement a real trial-start mutation against a subscriptions backend."
+    },
+    {
+      "file": "apps/web/src/features/premium/PremiumLanding.tsx",
+      "line": 4,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "role=\"banner\" is applied to the in-page hero <div>. role=\"banner\" is a top-level landmark intended for the page/site header; the app shell already provides the banner landmark (App.tsx header role=\"banner\"). Duplicate/nested banner landmarks confuse screen-reader landmark navigation.",
+      "suggestedFix": "Remove role=\"banner\" from the hero div; use a plain <section aria-labelledby> with the h1 as its heading."
+    },
+    {
+      "file": "apps/web/src/features/premium/PremiumPlans.tsx",
+      "line": 10,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Monthly/Annual billing toggle is built from two plain <button>s with no role=\"tablist\"/role=\"tab\"/aria-pressed/aria-selected. The selected state is conveyed only by background color and text color (color-only signaling), with no programmatic state for assistive tech.",
+      "suggestedFix": "Use a radiogroup or tablist pattern with aria-pressed/aria-selected on each option and a non-color indicator of the active choice."
+    },
+    {
+      "file": "apps/web/src/features/premium/PremiumBilling.tsx",
+      "line": 21,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Payment-provider buttons label the provider only via an emoji + provider name string (e.g. '🔵 Click'). Emoji color dots carry no accessible meaning and there are no aria-labels; provider identity relies partly on a decorative colored emoji. Also see fake-control finding for the missing handlers.",
+      "suggestedFix": "Provide explicit text labels / aria-labels and treat emoji as decorative (aria-hidden). Make the elements non-interactive if no action is wired."
+    },
+    {
+      "file": "apps/web/src/features/premium/PremiumLanding.tsx",
+      "line": 2,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature is hardcoded single-language (Uzbek Latin) text with NO useTranslation/t() usage anywhere across PremiumLanding, PremiumPlans, PremiumBilling. The app ships en/ru/uz/uz-cyrl locales (packages/i18n) and other shells use t(); premium is shipped Uzbek-only. Worst offenders: hero title/sub (PremiumLanding.tsx:6-7), all benefit/plan/feature arrays (PremiumLanding.tsx:21-43, PremiumPlans.tsx:13-16), billing copy and payment notes (PremiumBilling.tsx:5-28, PremiumPlans.tsx:31-32).",
+      "suggestedFix": "Introduce useTranslation and move all user-facing strings into the i18n catalogs for en/ru/uz/uz-cyrl. Currency/price formatting should also be locale-aware."
+    },
+    {
+      "file": "apps/web/src/features/premium/premium.css",
+      "line": 1,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "No prefers-reduced-motion handling. The hero uses a large decorative radial-gradient overlay and .prem-btn uses transition: all 0.2s; while motion is light, there is no @media (prefers-reduced-motion: reduce) block consistent with the WCAG 2.2 AAA bar requested for this audit.",
+      "suggestedFix": "Add a prefers-reduced-motion media query that disables transitions/decorative animation. (Touch targets are adequately handled: prem-btn/prem-back set min-height:44px.)"
+    }
+  ],
+  "summary": "The premium feature is a four-file paid-subscription/billing UI (landing, plans, billing) mounted at /dashboard/premium with ZERO data layer and ZERO functional backend. dataLayer is 'none': no Supabase hooks are imported, and no subscriptions/billing/invoices/payment_methods/discount-application tables exist in the live DB, so every record shown (current plan = Free, empty payment history, all prices and feature lists) is hardcoded mock UI. Every primary action is a fake control: the plan 'Start trial'/'Current plan' buttons, the billing 'Upgrade' button, all six payment-method buttons, and the PWD/low-income discount 'Apply' button all lack onClick handlers and mutate nothing — the advertised 14-day free trial leads only to a screen of dead buttons. Secondary issues include no i18n (hardcoded Uzbek-only text despite 4 shipped locales), a duplicate role=\"banner\" landmark, color-only signaling on the billing toggle, and missing prefers-reduced-motion handling."
+}

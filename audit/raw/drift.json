@@ -1,0 +1,168 @@
+{
+  "_meta": {
+    "scope": "Web supabase-js client reaches ONLY the public schema (PostgREST default). Non-public-schema tables are BROKEN at runtime unless the schema is added to PostgREST exposed schemas. The useSupabaseQuery/useUserData/useSupabaseMutation hooks accept a `schema` option but IGNORE it (always supabase.from(table) against public) — but in practice those hooks are referenced only in tests, so no production table refs flow through them.",
+    "liveDbNote": "Authoritative runtime table list provided by task (schema-qualified). emp_* and hlth_* prefixed objects (intended as public views) do NOT appear in the live DB list and were never created — references to them fail at runtime (missing).",
+    "schemaMethodNote": "supabase.schema('identity').from('users') in useProfile.ts/HealthPage.tsx targets identity.users. identity.users EXISTS in the DB but is NOT in the public schema; reaching it requires PostgREST to expose the identity schema. Under the stated default (public only) these are wrong-schema / broken. HealthPage already wraps it in try/catch with a fallback; useProfile.ts does not."
+  },
+  "tableRefs": [
+    { "name": "payment_orders", "file": "supabase/functions/payment-webhook/index.ts", "line": 89, "status": "edge-function-service-role-out-of-web-scope" },
+    { "name": "payment_transactions", "file": "supabase/functions/payment-webhook/index.ts", "line": 124, "status": "edge-function-service-role-out-of-web-scope" },
+    { "name": "user_subscriptions", "file": "supabase/functions/payment-webhook/index.ts", "line": 418, "status": "edge-function-service-role-out-of-web-scope" },
+    { "name": "vacancies", "file": "supabase/functions/ai-employment-chat/index.ts", "line": 113, "status": "ok" },
+
+    { "name": "vacancies", "file": "apps/mobile/src/screens/EmploymentScreen.tsx", "line": 44, "status": "ok" },
+    { "name": "institutions", "file": "apps/mobile/src/screens/EducationScreen.tsx", "line": 40, "status": "ok" },
+
+    { "name": "notifications", "file": "apps/web/src/hooks/useRealtimeNotifications.ts", "line": 47, "status": "missing" },
+    { "name": "notifications", "file": "apps/web/src/hooks/useRealtimeNotifications.ts", "line": 122, "status": "missing" },
+    { "name": "notifications", "file": "apps/web/src/hooks/useRealtimeNotifications.ts", "line": 131, "status": "missing" },
+    { "name": "notifications", "file": "apps/web/src/hooks/useRealtimeNotifications.ts", "line": 139, "status": "missing" },
+
+    { "name": "forum_comments", "file": "apps/web/src/hooks/useRealtimeForum.ts", "line": 77, "status": "missing" },
+    { "name": "forum_posts", "file": "apps/web/src/hooks/useRealtimeForum.ts", "line": 86, "status": "ok" },
+    { "name": "forum_posts", "file": "apps/web/src/hooks/useRealtimeForum.ts", "line": 186, "status": "ok" },
+    { "name": "forum_comments", "file": "apps/web/src/hooks/useRealtimeForum.ts", "line": 206, "status": "missing" },
+    { "name": "forum_comments", "file": "apps/web/src/hooks/useRealtimeForum.ts", "line": 237, "status": "missing" },
+    { "name": "forum_posts", "file": "apps/web/src/hooks/useRealtimeForum.ts", "line": 248, "status": "ok" },
+
+    { "name": "chat_messages", "file": "apps/web/src/hooks/useRealtimeChat.ts", "line": 65, "status": "missing" },
+    { "name": "chat_messages", "file": "apps/web/src/hooks/useRealtimeChat.ts", "line": 178, "status": "missing" },
+    { "name": "chat_messages", "file": "apps/web/src/hooks/useRealtimeChat.ts", "line": 219, "status": "missing" },
+    { "name": "chat_messages", "file": "apps/web/src/hooks/useRealtimeChat.ts", "line": 248, "status": "missing" },
+
+    { "name": "users (via .schema('identity'))", "file": "apps/web/src/features/auth/useProfile.ts", "line": 36, "status": "wrong-schema" },
+    { "name": "users (via .schema('identity'))", "file": "apps/web/src/features/auth/useProfile.ts", "line": 69, "status": "wrong-schema" },
+    { "name": "users (via .schema('identity'))", "file": "apps/web/src/features/health/HealthPage.tsx", "line": 46, "status": "wrong-schema" },
+
+    { "name": "events", "file": "apps/web/src/features/dashboard/DashboardOverview.tsx", "line": 106, "status": "ok" },
+    { "name": "platform_statistics", "file": "apps/web/src/features/dashboard/DashboardOverview.tsx", "line": 144, "status": "ok" },
+
+    { "name": "institutions", "file": "apps/web/src/features/education/educationApi.ts", "line": 219, "status": "ok" },
+
+    { "name": "emp_skills_assessments", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 129, "status": "missing" },
+    { "name": "emp_cv_profiles", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 131, "status": "missing" },
+    { "name": "emp_applications", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 132, "status": "missing" },
+    { "name": "emp_organizations", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 160, "status": "missing" },
+    { "name": "emp_leadership", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 165, "status": "missing" },
+    { "name": "emp_testimonials", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 170, "status": "missing" },
+    { "name": "emp_vacancies_full", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 192, "status": "missing" },
+    { "name": "vacancies", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 217, "status": "ok" },
+    { "name": "emp_vacancies_full", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 258, "status": "missing" },
+    { "name": "emp_vacancies_full", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 267, "status": "missing" },
+    { "name": "emp_skills_assessments", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 290, "status": "missing" },
+    { "name": "emp_skills_assessments", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 294, "status": "missing" },
+    { "name": "emp_applications", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 357, "status": "missing" },
+    { "name": "emp_saved_items", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 371, "status": "missing" },
+    { "name": "emp_saved_items", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 379, "status": "missing" },
+    { "name": "emp_saved_items", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 383, "status": "missing" },
+    { "name": "emp_saved_items", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 395, "status": "missing" },
+
+    { "name": "hlth_medical_documents", "file": "apps/web/src/features/health/healthApi.ts", "line": 237, "status": "missing" },
+    { "name": "hlth_vitek_analyses", "file": "apps/web/src/features/health/healthApi.ts", "line": 290, "status": "missing" },
+    { "name": "hlth_vitek_analyses", "file": "apps/web/src/features/health/healthApi.ts", "line": 304, "status": "missing" },
+    { "name": "hlth_medical_documents", "file": "apps/web/src/features/health/healthApi.ts", "line": 320, "status": "missing" },
+    { "name": "hlth_vitek_share_links", "file": "apps/web/src/features/health/healthApi.ts", "line": 345, "status": "missing" },
+    { "name": "hlth_consent_audit", "file": "apps/web/src/features/health/healthApi.ts", "line": 382, "status": "missing" }
+  ],
+  "tableStatusByName": {
+    "ok": ["vacancies", "institutions", "events", "platform_statistics", "forum_posts"],
+    "wrong-schema": ["users (identity.users via .schema('identity'))"],
+    "missing": [
+      "notifications (only notifications.queue exists in non-public schema, different name)",
+      "forum_comments (public has forum_posts + forum_replies, not forum_comments)",
+      "chat_messages (no such table in any schema)",
+      "emp_skills_assessments", "emp_cv_profiles", "emp_applications", "emp_organizations",
+      "emp_leadership", "emp_testimonials", "emp_vacancies_full", "emp_saved_items",
+      "hlth_medical_documents", "hlth_vitek_analyses", "hlth_vitek_share_links", "hlth_consent_audit"
+    ],
+    "out-of-web-scope": [
+      "payment_orders (edge function, service-role)",
+      "payment_transactions (edge function, service-role)",
+      "user_subscriptions (edge function, service-role)"
+    ]
+  },
+  "buckets": [
+    { "name": "medical-documents", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 107, "note": "storage.from('medical-documents').upload" },
+    { "name": "medical-documents", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 116, "note": "storage.from('medical-documents').getPublicUrl" },
+    { "name": "medical-documents", "file": "apps/web/src/features/health/healthApi.ts", "line": 169, "note": "raw XHR POST to /storage/v1/object/medical-documents/ (same bucket, not via supabase.storage.from)" }
+  ],
+  "rpcs": [
+    { "name": "increment_post_upvotes", "file": "apps/web/src/hooks/useRealtimeForum.ts", "line": 227 },
+    { "name": "get_my_accessibility_prefs", "file": "apps/web/src/hooks/useAccessibility.ts", "line": 182 },
+    { "name": "save_my_accessibility_prefs", "file": "apps/web/src/hooks/useAccessibility.ts", "line": 279 },
+    { "name": "get_vacancy", "file": "apps/web/src/features/employment/VacancyDetailPage.tsx", "line": 110 },
+    { "name": "apply_to_vacancy", "file": "apps/web/src/features/employment/VacancyDetailPage.tsx", "line": 123 },
+    { "name": "list_courses", "file": "apps/web/src/features/education/CourseCatalog.tsx", "line": 78 },
+    { "name": "get_course_by_slug", "file": "apps/web/src/features/education/CourseDetailPage.tsx", "line": 82 },
+    { "name": "enroll_in_course", "file": "apps/web/src/features/education/CourseDetailPage.tsx", "line": 102 },
+    { "name": "get_education_status", "file": "apps/web/src/features/education/educationApi.ts", "line": 164 },
+    { "name": "save_interest_assessment", "file": "apps/web/src/features/education/educationApi.ts", "line": 181 },
+    { "name": "list_institutions", "file": "apps/web/src/features/education/educationApi.ts", "line": 206 },
+    { "name": "get_institution_by_slug", "file": "apps/web/src/features/education/educationApi.ts", "line": 252 },
+    { "name": "save_quiz_response", "file": "apps/web/src/features/education/educationApi.ts", "line": 265 },
+    { "name": "toggle_education_bookmark", "file": "apps/web/src/features/education/educationApi.ts", "line": 278 },
+    { "name": "get_recommended_institutions", "file": "apps/web/src/features/education/educationApi.ts", "line": 289 },
+    { "name": "upvote_community_post", "file": "apps/web/src/features/social/forum/ForumPage.tsx", "line": 78 },
+    { "name": "create_community_post", "file": "apps/web/src/features/social/forum/ForumPage.tsx", "line": 86 },
+    { "name": "submit_social_request", "file": "apps/web/src/features/social/socialApi.ts", "line": 141 },
+    { "name": "get_internal_user_id", "file": "apps/web/src/features/social/SocialSupportPage.tsx", "line": 59 },
+    { "name": "submit_legal_question", "file": "apps/web/src/features/social/legal/LegalAidPage.tsx", "line": 36 },
+    { "name": "record_recovery_consent", "file": "apps/web/src/features/recovery/RecoveryConsentScreen.tsx", "line": 55 },
+    { "name": "get_recovery_status", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 72 },
+    { "name": "save_medical_history", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 84 },
+    { "name": "submit_recovery_document", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 121 },
+    { "name": "start_recovery_analysis", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 136 },
+    { "name": "get_analysis_status", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 154 },
+    { "name": "create_doctor_share_link", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 169 },
+    { "name": "revoke_share_link", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 182 },
+    { "name": "get_share_links", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 191 },
+    { "name": "save_progress_entry", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 206 },
+    { "name": "get_progress_entries", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 219 }
+  ],
+  "edgeFunctions": [
+    { "name": "ai-employment-chat", "type": "functions.invoke", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 314, "deployed": true, "note": "directory exists under supabase/functions/" },
+    { "name": "ai-employment-discovery-chat", "type": "functions.invoke", "file": "apps/web/src/features/employment/employmentApi.ts", "line": 323, "deployed": false, "note": "legacy fallback; NO matching supabase/functions/ directory — likely missing" },
+    { "name": "ai-chat", "type": "fetch /functions/v1/", "file": "apps/web/src/features/education/educationApi.ts", "line": 302, "deployed": false, "note": "NO matching supabase/functions/ai-chat directory — likely missing" },
+    { "name": "ai-analyze-vitek", "type": "fetch /functions/v1/", "file": "apps/web/src/features/health/healthApi.ts", "line": 267, "deployed": true, "note": "directory exists under supabase/functions/ (ai-analyze-vitek)" },
+    { "name": "analyze-recovery", "type": "functions.invoke", "file": "apps/web/src/features/recovery/recoveryApi.ts", "line": 142, "deployed": false, "note": "NO matching supabase/functions/ directory (only ai-analyze-vitek, ai-employment-chat, payment-webhook, voice-intent-classify exist) — likely missing" }
+  ],
+  "channels": [
+    { "name": "chat:${conversationId}", "file": "apps/web/src/hooks/useRealtimeChat.ts", "line": 87, "boundTable": "chat_messages (missing)" },
+    { "name": "${table}_changes", "file": "apps/web/src/hooks/useSupabase.ts", "line": 137, "boundTable": "dynamic (test-only usage)" },
+    { "name": "notifications:${user.id}", "file": "apps/web/src/hooks/useRealtimeNotifications.ts", "line": 68, "boundTable": "notifications (missing)" },
+    { "name": "forum-comments:${postId}", "file": "apps/web/src/hooks/useRealtimeForum.ts", "line": 117, "boundTable": "forum_comments (missing)" },
+    { "name": "forum-posts:${categoryId||'all'}", "file": "apps/web/src/hooks/useRealtimeForum.ts", "line": 140, "boundTable": "forum_posts (ok)" }
+  ],
+  "orphanTables": [
+    "accessibility.usage_telemetry", "accessibility.user_preferences",
+    "ai_memory.conversations", "ai_memory.messages", "ai_memory.user_facts",
+    "ar_navigation.buildings", "ar_navigation.navigation_sessions", "ar_navigation.obstacle_reports", "ar_navigation.routes", "ar_navigation.waypoints",
+    "audit.log",
+    "business.applications", "business.audit_results", "business.companies", "business.tax_calculations", "business.training_courses", "business.training_enrollments", "business.vacancies",
+    "content.faq_items", "content.help_articles", "content.page_feedback", "content.press_releases",
+    "culture.artists", "culture.artworks", "culture.event_registrations", "culture.events", "culture.films", "culture.virtual_tours", "culture.workshop_enrollments", "culture.workshops",
+    "documents.certificates", "documents.form_analytics", "documents.templates", "documents.user_forms", "documents.user_profile_data",
+    "education.ai_recommendations", "education.courses", "education.enrollments", "education.institutions", "education.instructors", "education.interest_assessments", "education.lesson_progress", "education.lessons", "education.quiz_responses", "education.reviews", "education.saved_items",
+    "emotion_aware.adaptations_log", "emotion_aware.state_inferences", "emotion_aware.user_config", "emotion_aware.user_feedback",
+    "employment.applications", "employment.company_reviews", "employment.cover_letters", "employment.cv_profiles", "employment.employee_testimonials", "employment.interview_sessions", "employment.leadership", "employment.organizations", "employment.saved_items", "employment.skills_assessments", "employment.vacancies",
+    "enterprise.api_keys", "enterprise.compliance_reports", "enterprise.tenant_users", "enterprise.tenants", "enterprise.webhooks",
+    "health.consent_audit_log", "health.facilities", "health.medical_documents", "health.medications", "health.telemedicine_consultations", "health.vitek_analyses", "health.vitek_share_links",
+    "housing.adaptation_services", "housing.favorites", "housing.inquiries", "housing.properties",
+    "identity.disability_profiles", "identity.roles", "identity.user_roles",
+    "marketplace.cart_items", "marketplace.categories", "marketplace.custom_requests", "marketplace.orders", "marketplace.products", "marketplace.reviews", "marketplace.sellers", "marketplace.wishlist_items",
+    "mental_health.assessments", "mental_health.crisis_events", "mental_health.journal_entries", "mental_health.mood_entries", "mental_health.safety_plans", "mental_health.support_groups", "mental_health.therapists",
+    "notifications.queue",
+    "parenting.coaching_conversations", "parenting.community_groups", "parenting.community_posts", "parenting.meetups", "parenting.parent_profiles", "parenting.resources",
+    "predictive_health.appointments", "predictive_health.medication_log", "predictive_health.medications", "predictive_health.risk_assessments", "predictive_health.symptom_sessions", "predictive_health.vital_records", "predictive_health.wearable_devices",
+    "public.artisan_products", "public.buddy_matches", "public.campaigns", "public.chapter_memberships", "public.chapters", "public.children_profiles", "public.courses", "public.donations", "public.emergency_contacts", "public.emergency_plans", "public.enrollments", "public.estate_documents", "public.event_registrations", "public.family_goals", "public.family_members", "public.forum_replies", "public.health_records", "public.job_applications", "public.medications", "public.mentor_conversations", "public.podcast_episodes", "public.recovery_plans", "public.research_projects", "public.resumes", "public.support_requests", "public.therapy_animals", "public.time_bank_accounts", "public.time_bank_transactions", "public.user_profiles", "public.voice_commands", "public.voice_sessions",
+    "recovery.analyses", "recovery.consent_records", "recovery.crisis_detections", "recovery.doctor_share_links", "recovery.document_submissions", "recovery.medical_histories", "recovery.progress_entries",
+    "social_support.assistance_interactions", "social_support.assistance_requests", "social_support.assistance_reviews", "social_support.community_posts", "social_support.donations", "social_support.fundraising_campaigns", "social_support.legal_consultations", "social_support.volunteer_matches", "social_support.volunteer_references", "social_support.volunteers",
+    "sports.activities", "sports.events", "sports.programs", "sports.team_members", "sports.teams", "sports.trainers", "sports.user_programs", "sports.workout_sessions",
+    "support.contact_submissions", "support.job_applications", "support.job_postings", "support.partnership_inquiries",
+    "tourism.bookings", "tourism.destinations", "tourism.hotels", "tourism.transport", "tourism.travel_guides",
+    "twin.advocacy_prep", "twin.family_interactions", "twin.practice_sessions", "twin.profiles", "twin.scenarios",
+    "usl_translator.contributions", "usl_translator.learning_progress", "usl_translator.sign_attempts", "usl_translator.signs", "usl_translator.translation_sessions"
+  ],
+  "orphanNote": "Orphans are tables in the live DB never referenced by web supabase.from() / hook table refs. Flagged only — NEVER drop. NOTE: many are reached indirectly via RPC functions (e.g., education.* via list_courses/get_course_by_slug/enroll_in_course; recovery.* via get_recovery_status/save_medical_history; employment.* via get_vacancy/apply_to_vacancy; identity.user_roles/roles via get_internal_user_id) so 'orphan' here means 'no direct PostgREST table ref', not 'unused'. public.* orphans (artisan_products, buddy_matches, campaigns, chapters, courses, donations, family_*, health_records, medications, podcast_episodes, resumes, support_requests, therapy_animals, time_bank_*, user_profiles, voice_*, etc.) ARE web-reachable but currently have NO data-access code wiring them up.",
+  "summary": "47 table references across web + mobile + edge code. ok=10 refs (5 distinct tables: vacancies, institutions, events, platform_statistics, forum_posts). wrong-schema=3 refs (identity.users via .schema('identity') in useProfile.ts x2 + HealthPage.tsx x1 — exists only in identity schema, broken under default public-only PostgREST). missing=30 refs spanning 14 distinct names: 8 emp_* views, 4 hlth_* views (intended public views never created), notifications (only notifications.queue exists, different name), forum_comments (only forum_posts/forum_replies exist), chat_messages (no table anywhere). 4 payment/subscription refs are edge-function service-role (out of web scope, not counted as broken). 1 storage bucket: medical-documents (used in recovery + health). 31 RPC functions invoked from web. 5 edge functions invoked: ai-employment-chat + ai-analyze-vitek deployed; ai-employment-discovery-chat, ai-chat, analyze-recovery have NO matching supabase/functions/ directory (likely missing). 5 realtime channels — 3 bound to missing tables (chat_messages, notifications, forum_comments). ~190 live DB tables have no direct web table ref (most non-public ones are reached indirectly via RPC; many public.* tables are simply unwired). The dominant runtime drift: entire Employment and Health modules query emp_*/hlth_* public views that do not exist, and Forum/Chat/Notifications realtime hooks query forum_comments/chat_messages/notifications tables that do not exist."
+}
