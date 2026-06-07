@@ -1,5 +1,173 @@
 {
   "quick_actions": "Quick Actions",
   "featured_events": "Featured Events",
-  "featured_art": "Featured Artworks"
+  "featured_art": "Featured Artworks",
+  "see_all": "See all",
+  "go_gallery": "Go to gallery",
+  "back": "Back",
+  "free": "Free",
+  "online": "Online",
+  "soum": "UZS",
+  "minutes_short": "min",
+  "location_tbd": "Location to be announced",
+  "keep": "No, keep it",
+  "hero": {
+    "badge": "IMKON Culture & Arts",
+    "title": "Art — nourishment for the soul",
+    "subtitle": "Culture and art should be open to everyone. Adapted exhibitions, concerts and creative workshops.",
+    "stat_events": "events",
+    "stat_artists": "artists",
+    "stat_tours": "virtual tours"
+  },
+  "nav": {
+    "events": "Events",
+    "museums": "Virtual museums",
+    "films": "Films",
+    "gallery": "Gallery",
+    "artists": "Artists",
+    "workshops": "Workshops"
+  },
+  "filter": {
+    "all": "All"
+  },
+  "state": {
+    "loading": "Loading",
+    "saving": "Saving…",
+    "retry": "Try again",
+    "error_title": "Couldn't load data",
+    "error_desc": "Please try again later."
+  },
+  "events": {
+    "title": "Adapted cultural events",
+    "subtitle": "Every event includes accessibility information",
+    "filter_label": "Filter by event type",
+    "register": "Register",
+    "registered": "Registered",
+    "updating": "Updating",
+    "cancel_title": "Cancel your registration?",
+    "cancel_desc": "Event: {{name}}",
+    "cancel_confirm": "Yes, cancel",
+    "location_tbd": "Location to be announced",
+    "empty_title": "No events yet",
+    "empty_desc": "New events will appear here as they are added.",
+    "empty_filter": "No events found for the selected type."
+  },
+  "museums": {
+    "title": "Virtual museums",
+    "subtitle": "Explore Uzbekistan's museums from home — every tour is adapted for people with disabilities",
+    "start_tour": "Start virtual tour",
+    "digitizing": "Tour is being digitized — available soon",
+    "tour_count": "{{count}} tours",
+    "empty_title": "No virtual tours yet"
+  },
+  "films": {
+    "title": "Adapted films",
+    "subtitle": "Films with subtitles, audio description and sign-language interpretation",
+    "filter_label": "Filter by genre",
+    "watch": "Watch",
+    "unavailable": "Available to watch soon",
+    "rating_label": "Rating {{rating}}",
+    "empty_title": "No films yet",
+    "empty_filter": "No films found for the selected genre."
+  },
+  "gallery": {
+    "title": "Art gallery",
+    "subtitle": "Unique works by artists and craftspeople with disabilities",
+    "filter_label": "Filter by category",
+    "not_for_sale": "Not for sale",
+    "empty_title": "No artworks yet",
+    "empty_filter": "No artworks found for the selected category."
+  },
+  "artists": {
+    "title": "IMKON artists community",
+    "subtitle": "Inspiring stories of creators from Uzbekistan",
+    "verified": "Verified artist",
+    "website": "Website",
+    "stat_works": "Works",
+    "stat_awards": "Awards",
+    "stat_exhibitions": "Exhibitions",
+    "empty_title": "No artists yet"
+  },
+  "workshops": {
+    "title": "Creative workshops",
+    "subtitle": "Adapted creative classes led by professional mentors",
+    "sign_in_note": "Sign in to enroll in a workshop.",
+    "enroll": "Enroll",
+    "enrolled": "Enrolled",
+    "full": "Full",
+    "adaptive_tools": "Adaptive tools provided",
+    "updating": "Updating",
+    "leave_title": "Cancel your enrollment?",
+    "leave_desc": "Workshop: {{title}}",
+    "leave_confirm": "Yes, cancel",
+    "empty_title": "No workshops yet",
+    "empty_desc": "New workshops will appear here as they are added."
+  },
+  "event_type": {
+    "exhibition": "Exhibition",
+    "theatre": "Theatre",
+    "festival": "Festival",
+    "concert": "Concert"
+  },
+  "genre": {
+    "documentary": "Documentary",
+    "drama": "Drama",
+    "family": "Family"
+  },
+  "category": {
+    "painting": "Painting",
+    "ceramics": "Ceramics",
+    "textile": "Textile",
+    "woodwork": "Woodwork",
+    "miniature": "Miniature"
+  },
+  "art_form": {
+    "painting": "Painting",
+    "ceramics": "Ceramics",
+    "textile": "Textile",
+    "woodwork": "Woodwork",
+    "miniature_painting": "Miniature painting",
+    "suzani_embroidery": "Suzani embroidery"
+  },
+  "a11y": {
+    "list_label": "Accessibility features",
+    "wheelchair": "Wheelchair accessible",
+    "sign_language": "Sign-language interpretation",
+    "audio_description": "Audio description",
+    "braille": "Braille",
+    "loop_system": "Induction loop system",
+    "quiet_room": "Quiet room",
+    "subtitles": "Subtitles",
+    "open_captions": "Open captions",
+    "tactile": "Tactile version",
+    "tour_3d": "3D tour"
+  },
+  "disability": {
+    "hearing": "Has a hearing impairment",
+    "visual": "Has a visual impairment",
+    "mobility": "Has a mobility impairment",
+    "cognitive": "Has a cognitive condition",
+    "speech": "Has a speech impairment",
+    "chronic_illness": "Lives with a chronic illness"
+  },
+  "content_warning": {
+    "mild_distress": "Mildly distressing scenes",
+    "emotional_themes": "Emotional themes"
+  },
+  "errors": {
+    "sign_in_required": "Sign in to enroll",
+    "sign_in_required_event": "Sign in to register",
+    "enroll_failed": "Couldn't enroll",
+    "unenroll_failed": "Couldn't cancel",
+    "register_failed": "Couldn't register",
+    "cancel_failed": "Couldn't cancel",
+    "enrollments_load": "Couldn't load your enrollments",
+    "registrations_load": "Couldn't load your registrations"
+  },
+  "toasts": {
+    "enrolled": "You enrolled in the workshop",
+    "unenrolled": "Enrollment cancelled",
+    "registered": "You registered for the event",
+    "registration_cancelled": "Registration cancelled"
+  }
 }

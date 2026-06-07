@@ -1,5 +1,173 @@
 {
   "quick_actions": "Tez harakatlar",
   "featured_events": "Tanlangan tadbirlar",
-  "featured_art": "Diqqatga sazovor asarlar"
+  "featured_art": "Diqqatga sazovor asarlar",
+  "see_all": "Barchasini ko'rish",
+  "go_gallery": "Galeriyaga o'tish",
+  "back": "Orqaga",
+  "free": "Bepul",
+  "online": "Onlayn",
+  "soum": "so'm",
+  "minutes_short": "daq",
+  "location_tbd": "Joyi aniqlanmoqda",
+  "keep": "Yo'q, qoldirish",
+  "hero": {
+    "badge": "IMKON Madaniyat va San'at",
+    "title": "San'at — ruhning oziq-ovqati",
+    "subtitle": "Madaniyat va san'at har bir inson uchun ochiq bo'lishi kerak. Moslashtirilgan ko'rgazmalar, konsertlar va ijodiy ustaxonalar.",
+    "stat_events": "tadbir",
+    "stat_artists": "rassom",
+    "stat_tours": "virtual sayohat"
+  },
+  "nav": {
+    "events": "Tadbirlar",
+    "museums": "Virtual muzeylar",
+    "films": "Filmlar",
+    "gallery": "Galeriya",
+    "artists": "Rassomlar",
+    "workshops": "Ustaxonalar"
+  },
+  "filter": {
+    "all": "Barchasi"
+  },
+  "state": {
+    "loading": "Yuklanmoqda",
+    "saving": "Saqlanmoqda…",
+    "retry": "Qayta urinish",
+    "error_title": "Ma'lumotni yuklab bo'lmadi",
+    "error_desc": "Iltimos, keyinroq qayta urinib ko'ring."
+  },
+  "events": {
+    "title": "Moslashtirilgan madaniy tadbirlar",
+    "subtitle": "Barcha tadbirlar maxsus imkoniyatlar to'g'risidagi ma'lumot bilan ta'minlangan",
+    "filter_label": "Tadbir turi bo'yicha filtrlash",
+    "register": "Ro'yxatdan o'tish",
+    "registered": "Ro'yxatdan o'tilgan",
+    "updating": "Yangilanmoqda",
+    "cancel_title": "Ro'yxatdan o'tishni bekor qilasizmi?",
+    "cancel_desc": "Tadbir: {{name}}",
+    "cancel_confirm": "Ha, bekor qilish",
+    "location_tbd": "Joyi aniqlanmoqda",
+    "empty_title": "Hozircha tadbirlar yo'q",
+    "empty_desc": "Yangi tadbirlar qo'shilishi bilan shu yerda ko'rinadi.",
+    "empty_filter": "Tanlangan tur bo'yicha tadbir topilmadi."
+  },
+  "museums": {
+    "title": "Virtual muzeylar",
+    "subtitle": "Uyingizdan turib O'zbekiston muzeylarini kezib chiqing — barcha turlar maxsus imkoniyatlarga moslashtirilgan",
+    "start_tour": "Virtual turni boshlash",
+    "digitizing": "Sayohat raqamlashtirilmoqda — tez orada mavjud bo'ladi",
+    "tour_count": "{{count}} sayohat",
+    "empty_title": "Hozircha virtual sayohatlar yo'q"
+  },
+  "films": {
+    "title": "Moslashtirilgan filmlar",
+    "subtitle": "Subtitr, audio tavsif va imo-ishora tarjimasi bilan filmlar",
+    "filter_label": "Janr bo'yicha filtrlash",
+    "watch": "Tomosha qilish",
+    "unavailable": "Tez orada tomosha uchun ochiladi",
+    "rating_label": "Reyting {{rating}}",
+    "empty_title": "Hozircha filmlar yo'q",
+    "empty_filter": "Tanlangan janr bo'yicha film topilmadi."
+  },
+  "gallery": {
+    "title": "San'at galeriyasi",
+    "subtitle": "Imkoniyati cheklangan rassom va hunarmandlarning noyob asarlari",
+    "filter_label": "Toifa bo'yicha filtrlash",
+    "not_for_sale": "Sotuvda emas",
+    "empty_title": "Hozircha asarlar yo'q",
+    "empty_filter": "Tanlangan toifa bo'yicha asar topilmadi."
+  },
+  "artists": {
+    "title": "IMKON rassomlar jamoasi",
+    "subtitle": "O'zbekistonlik ijodkorlarning ilhomlantiruvchi hikoyalari",
+    "verified": "Tasdiqlangan rassom",
+    "website": "Veb-sayt",
+    "stat_works": "Asar",
+    "stat_awards": "Mukofot",
+    "stat_exhibitions": "Ko'rgazma",
+    "empty_title": "Hozircha rassomlar yo'q"
+  },
+  "workshops": {
+    "title": "Ijodiy ustaxonalar",
+    "subtitle": "Professional murabbiylar boshchiligida moslashtirilgan ijodiy darslar",
+    "sign_in_note": "Ustaxonaga yozilish uchun tizimga kiring.",
+    "enroll": "Yozilish",
+    "enrolled": "Yozilgan",
+    "full": "Joylar to'lgan",
+    "adaptive_tools": "Moslashtirilgan asboblar",
+    "updating": "Yangilanmoqda",
+    "leave_title": "Yozilishni bekor qilasizmi?",
+    "leave_desc": "Ustaxona: {{title}}",
+    "leave_confirm": "Ha, bekor qilish",
+    "empty_title": "Hozircha ustaxonalar yo'q",
+    "empty_desc": "Yangi ustaxonalar qo'shilishi bilan shu yerda ko'rinadi."
+  },
+  "event_type": {
+    "exhibition": "Ko'rgazma",
+    "theatre": "Teatr",
+    "festival": "Festival",
+    "concert": "Konsert"
+  },
+  "genre": {
+    "documentary": "Hujjatli",
+    "drama": "Drama",
+    "family": "Oilaviy"
+  },
+  "category": {
+    "painting": "Rangtasvir",
+    "ceramics": "Kulolchilik",
+    "textile": "To'qimachilik",
+    "woodwork": "Yog'och o'ymakorligi",
+    "miniature": "Miniatyura"
+  },
+  "art_form": {
+    "painting": "Rangtasvir",
+    "ceramics": "Kulolchilik",
+    "textile": "To'qimachilik",
+    "woodwork": "Yog'och o'ymakorligi",
+    "miniature_painting": "Miniatyura rangtasviri",
+    "suzani_embroidery": "Suzani kashtachiligi"
+  },
+  "a11y": {
+    "list_label": "Maxsus imkoniyatlar",
+    "wheelchair": "Aravachaga mos",
+    "sign_language": "Imo-ishora tarjimasi",
+    "audio_description": "Audio tavsif",
+    "braille": "Brayl",
+    "loop_system": "Induksion halqa tizimi",
+    "quiet_room": "Sokin xona",
+    "subtitles": "Subtitr",
+    "open_captions": "Ochiq subtitr",
+    "tactile": "Sensorli nusxa",
+    "tour_3d": "3D sayohat"
+  },
+  "disability": {
+    "hearing": "Eshitish qobiliyati cheklangan",
+    "visual": "Ko'rish qobiliyati cheklangan",
+    "mobility": "Harakatlanish qobiliyati cheklangan",
+    "cognitive": "Kognitiv xususiyatlarga ega",
+    "speech": "Nutq qobiliyati cheklangan",
+    "chronic_illness": "Surunkali kasallik bilan"
+  },
+  "content_warning": {
+    "mild_distress": "Yengil tashvishli sahnalar",
+    "emotional_themes": "His-tuyg'uli mavzular"
+  },
+  "errors": {
+    "sign_in_required": "Yozilish uchun tizimga kiring",
+    "sign_in_required_event": "Ro'yxatdan o'tish uchun tizimga kiring",
+    "enroll_failed": "Yozilishda xatolik yuz berdi",
+    "unenroll_failed": "Bekor qilishda xatolik yuz berdi",
+    "register_failed": "Ro'yxatdan o'tishda xatolik yuz berdi",
+    "cancel_failed": "Bekor qilishda xatolik yuz berdi",
+    "enrollments_load": "Yozilishlaringizni yuklab bo'lmadi",
+    "registrations_load": "Ro'yxatdan o'tganlaringizni yuklab bo'lmadi"
+  },
+  "toasts": {
+    "enrolled": "Ustaxonaga yozildingiz",
+    "unenrolled": "Yozilish bekor qilindi",
+    "registered": "Tadbirga ro'yxatdan o'tdingiz",
+    "registration_cancelled": "Ro'yxatdan o'tish bekor qilindi"
+  }
 }

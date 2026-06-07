@@ -1,90 +1,130 @@
 /**
- * ArtistShowcase — PWD artist profiles
+ * ArtistShowcase — Profiles of artists, from real data.
+ *
+ * Artists come from cul_artists. bio is localized jsonb; stats (artwork/award/
+ * exhibition counts) are real columns.
+ *
+ * RESPECTFUL DISABILITY DISPLAY (intentional, documented in remlog):
+ * The accessibility/medical context badge is rendered ONLY when the row has an
+ * explicit, non-null `disability_type` value that the artist themselves declared
+ * in their public bio. We never infer, default, or assume a disability for an
+ * artist whose field is null (e.g. Gulnora Rasulova). The code value is mapped
+ * to a respectful, person-first localized label via i18n (`disability.<code>`);
+ * unknown codes are not shown rather than leaking a raw machine code.
  */
-import { ArrowLeft, Award, Star, ExternalLink } from 'lucide-react';
+import { ArrowLeft, BadgeCheck, Globe } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useCultureArtists, useDisabilityLabel } from './useCultureData';
+import { localized } from './localized';
+import { CultureGridSkeleton, CultureErrorState, CultureEmptyState } from './CultureStates';
 
-interface Props { onBack: () => void; }
+interface Props {
+  onBack: () => void;
+}
 
-const ARTISTS = [
-  {
-    name: "Nilufar Karimova", initials: "NK", form: "Rassomlik",
-    disability: "Serebral falaj", bio: "Og'iz bilan rasm chizuvchi rassom. 50+ ko'rgazma qatnashchisi. Xalqaro mukofot sohibi.",
-    works: 42, awards: 5, exhibitions: 12,
-  },
-  {
-    name: "Sardor Aliyev", initials: "SA", form: "Haykaltaroshlik",
-    disability: "Qo'l amputatsiyasi", bio: "Bir qo'l bilan loydan noyob haykaltaroshlik asarlari yaratadi. UNESCO tan olgan.",
-    works: 28, awards: 3, exhibitions: 8,
-  },
-  {
-    name: "Dilnoza Rashidova", initials: "DR", form: "Fotografiya",
-    disability: "Ko'rish zaif", bio: "Xira ko'radigan fotograf. Nur va ranglarning nozik o'yinini his qilish orqali suratga oladi.",
-    works: 120, awards: 7, exhibitions: 15,
-  },
-  {
-    name: "Gulbahor Xolmatova", initials: "GX", form: "Kashtachilik",
-    disability: "Oyoq falaji", bio: "An'anaviy o'zbek kashtachiligini zamonaviy san'at bilan uyg'unlashtiradi.",
-    works: 65, awards: 4, exhibitions: 10,
-  },
-  {
-    name: "Aziz Nurmatov", initials: "AN", form: "Digital Art",
-    disability: "Orqa miya jarohati", bio: "Maxsus dastur yordamida og'iz bilan raqamli san'at asarlari yaratadi. NFT hamjamiyat asoschisi.",
-    works: 200, awards: 2, exhibitions: 5,
-  },
-  {
-    name: "Malika Saidova", initials: "MS", form: "Teatr san'ati",
-    disability: "Eshitish zaif", bio: "Kar rejissyor va aktrisa. 'Jimjitlik Teatri' loyihasi asoschisi.",
-    works: 15, awards: 6, exhibitions: 20,
-  },
-  {
-    name: "Rustam Abdullayev", initials: "RA", form: "Musiqa asboblari",
-    disability: "Qo'l harakati cheklangan", bio: "Yog'ochdan noyob musiqa asboblari yasaydi. Maxsus moslashtirilgan asboblar ixtirochisi.",
-    works: 30, awards: 3, exhibitions: 7,
-  },
-  {
-    name: "Shaxlo Umarova", initials: "SU", form: "Foto-jurnalistika",
-    disability: "Aravachada harakatlanuvchi", bio: "Moslashtirilgan kamera jihozlari bilan tabiat va inson mavzuidagi foto-reportajlar.",
-    works: 500, awards: 8, exhibitions: 18,
-  },
-];
+/** Known disability_type codes we have a respectful localized label for. */
+const KNOWN_DISABILITY_CODES = new Set(['hearing', 'visual', 'mobility', 'cognitive', 'speech', 'chronic_illness']);
+
+function initialsOf(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '–';
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return (parts[0]![0]! + parts[parts.length - 1]![0]!).toUpperCase();
+}
 
 export function ArtistShowcase({ onBack }: Props) {
+  const { t, i18n } = useTranslation('culture');
+  const lang = i18n.language;
+  const { data: artists, loading, error, refetch } = useCultureArtists();
+  const disabilityLabel = useDisabilityLabel();
+
   return (
     <div>
-      <button className="cu-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
+      <button className="cu-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('back', 'Orqaga')}
+      </button>
 
-      <h1 className="cu-section-title" style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>
-        🎨 IMKON rassomlar jamoasi
+      <h1 className="cu-section-title cu-page-title">
+        <span aria-hidden="true">🎨</span> {t('artists.title', 'IMKON rassomlar jamoasi')}
       </h1>
-      <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-        O'zbekistonlik nogiron ijodkorlarning ilhomlantiruvchi hikoyalari
+      <p className="cu-page-sub">
+        {t('artists.subtitle', "O'zbekistonlik ijodkorlarning ilhomlantiruvchi hikoyalari")}
       </p>
 
-      <div className="cu-grid">
-        {ARTISTS.map(a => (
-          <div key={a.name} className="cu-artist-card" tabIndex={0} role="article" aria-label={a.name}>
-            <div className="cu-artist-avatar">{a.initials}</div>
-            <div className="cu-artist-name">{a.name}</div>
-            <div className="cu-artist-form">{a.form}</div>
-            <span className="cu-badge cu-badge-fuchsia" style={{ margin: '0 auto 0.5rem' }}>{a.disability}</span>
-            <p style={{ fontSize: '0.8rem', color: '#6b7280', lineHeight: 1.4, marginBottom: '0.75rem', textAlign: 'left' }}>{a.bio}</p>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', paddingTop: '0.5rem', borderTop: '1px solid #f3f4f6' }}>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontWeight: 800, color: '#111827' }}>{a.works}</div>
-                <div style={{ fontSize: '0.65rem', color: '#9ca3af' }}>Asar</div>
+      {loading ? (
+        <CultureGridSkeleton count={5} />
+      ) : error ? (
+        <CultureErrorState message={error} onRetry={refetch} />
+      ) : artists.length === 0 ? (
+        <CultureEmptyState
+          emoji="🎨"
+          title={t('artists.empty_title', 'Hozircha rassomlar yoʻq')}
+        />
+      ) : (
+        <div className="cu-grid">
+          {artists.map((a) => {
+            const bio = localized(a.bio, lang);
+            // Only resolve a label for an explicitly declared, recognised code.
+            const showDisability =
+              Boolean(a.disability_type) && KNOWN_DISABILITY_CODES.has(a.disability_type as string);
+            const disabilityText = showDisability ? disabilityLabel(a.disability_type) : null;
+
+            return (
+              <div key={a.id} className="cu-artist-card" role="article" aria-label={a.full_name}>
+                <div className="cu-artist-avatar" aria-hidden="true">
+                  {initialsOf(a.full_name)}
+                </div>
+                <div className="cu-artist-name">
+                  {a.full_name}
+                  {a.is_verified && (
+                    <BadgeCheck
+                      size={15}
+                      className="cu-artist-verified"
+                      aria-label={t('artists.verified', 'Tasdiqlangan rassom')}
+                    />
+                  )}
+                </div>
+                {a.art_form && (
+                  <div className="cu-artist-form">{t(`art_form.${a.art_form}`, a.art_form)}</div>
+                )}
+
+                {/* Respectful, opt-in context badge — only when self-declared. */}
+                {disabilityText && (
+                  <span className="cu-badge cu-badge-fuchsia cu-artist-context">{disabilityText}</span>
+                )}
+
+                {bio && <p className="cu-artist-bio">{bio}</p>}
+
+                {a.website_url && (
+                  <a
+                    className="cu-artist-link"
+                    href={a.website_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Globe size={13} aria-hidden="true" /> {t('artists.website', 'Veb-sayt')}
+                  </a>
+                )}
+
+                <div className="cu-artist-stats">
+                  <div className="cu-artist-stat">
+                    <div className="cu-artist-stat-num">{a.artwork_count ?? 0}</div>
+                    <div className="cu-artist-stat-label">{t('artists.stat_works', 'Asar')}</div>
+                  </div>
+                  <div className="cu-artist-stat">
+                    <div className="cu-artist-stat-num cu-stat-amber">{a.award_count ?? 0}</div>
+                    <div className="cu-artist-stat-label">{t('artists.stat_awards', 'Mukofot')}</div>
+                  </div>
+                  <div className="cu-artist-stat">
+                    <div className="cu-artist-stat-num cu-stat-indigo">{a.exhibition_count ?? 0}</div>
+                    <div className="cu-artist-stat-label">{t('artists.stat_exhibitions', 'Koʻrgazma')}</div>
+                  </div>
+                </div>
               </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontWeight: 800, color: '#f59e0b' }}>{a.awards}</div>
-                <div style={{ fontSize: '0.65rem', color: '#9ca3af' }}>Mukofot</div>
-              </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontWeight: 800, color: '#4f46e5' }}>{a.exhibitions}</div>
-                <div style={{ fontSize: '0.65rem', color: '#9ca3af' }}>Ko'rgazma</div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

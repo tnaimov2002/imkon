@@ -1,8 +1,29 @@
 /**
- * CultureLanding — Landing dashboard for Culture & Arts
+ * CultureLanding — Landing dashboard for Culture & Arts.
+ *
+ * Hero stats and featured rows are derived from the real seeded catalogue
+ * (cul_events / cul_artworks / cul_artists). No fabricated counts: when a read
+ * fails or returns nothing the surface degrades to honest empty/error states.
  */
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Palette, Music, Film, GalleryVerticalEnd, Users, Brush, Calendar, ChevronRight, Sparkles, Globe } from 'lucide-react';
+import {
+  Palette,
+  Calendar,
+  ChevronRight,
+  Sparkles,
+  Globe,
+  MapPin,
+} from 'lucide-react';
+import {
+  useCultureEvents,
+  useCultureArtworks,
+  useCultureArtists,
+  useCultureTours,
+} from './useCultureData';
+import { localized } from './localized';
+import { formatUzs } from './cultureLabels';
+import { CultureListSkeleton, CultureEmptyState } from './CultureStates';
 
 interface Props {
   onGoEvents: () => void;
@@ -14,29 +35,36 @@ interface Props {
 }
 
 const QUICK_CARDS = [
-  { key: 'events', emoji: '🎭', label: "Tadbirlar" },
-  { key: 'museums', emoji: '🏛️', label: "Virtual muzeylar" },
-  { key: 'films', emoji: '🎬', label: "Filmlar" },
-  { key: 'gallery', emoji: '🖼️', label: "Galeriya" },
-  { key: 'artists', emoji: '🎨', label: "Rassomlar" },
-  { key: 'workshops', emoji: '🎶', label: "Ustaxonalar" },
+  { key: 'events', emoji: '🎭', labelKey: 'nav.events' },
+  { key: 'museums', emoji: '🏛️', labelKey: 'nav.museums' },
+  { key: 'films', emoji: '🎬', labelKey: 'nav.films' },
+  { key: 'gallery', emoji: '🖼️', labelKey: 'nav.gallery' },
+  { key: 'artists', emoji: '🎨', labelKey: 'nav.artists' },
+  { key: 'workshops', emoji: '🎶', labelKey: 'nav.workshops' },
 ] as const;
 
-const FEATURED_EVENTS = [
-  { day: '25', month: 'Apr', title: "Nogiron rassomlar ko'rgazmasi", loc: 'Toshkent San\'at Markazi', type: "Ko'rgazma" },
-  { day: '1', month: 'May', title: "Moslashtirilgan musiqa festivali", loc: 'Alisher Navoiy Teatri', type: 'Festival' },
-  { day: '8', month: 'May', title: "Inkluziv raqslari ko'rgazmasi", loc: 'Yoshlar Ijod Saroyi', type: 'Shou' },
-];
-
-const FEATURED_ART = [
-  { emoji: '🎨', title: "Ranglar va his-tuyg'ular", artist: "Nilufar Karimova", medium: "Moy bo'yoq" },
-  { emoji: '🎭', title: "Erkinlik qushlari", artist: "Sardor Aliyev", medium: "Skulptura" },
-  { emoji: '📷', title: "Har bir kun — yangi imkoniyat", artist: "Dilnoza Rashidova", medium: "Fotosurat" },
-  { emoji: '🧶', title: "Ipak yo'llari", artist: "Gulbahor Xolmatova", medium: "Kashtachilik" },
-];
+function monthShort(dateStr: string | null, lang: string): { day: string; month: string } {
+  if (!dateStr) return { day: '—', month: '' };
+  const d = new Date(dateStr);
+  if (Number.isNaN(d.getTime())) return { day: '—', month: '' };
+  const locale = lang.startsWith('ru') ? 'ru-RU' : lang.startsWith('en') ? 'en-US' : 'uz-UZ';
+  return {
+    day: String(d.getDate()),
+    month: new Intl.DateTimeFormat(locale, { month: 'short' }).format(d),
+  };
+}
 
 export function CultureLanding(props: Props) {
-  const { t } = useTranslation('culture');
+  const { t, i18n } = useTranslation('culture');
+  const lang = i18n.language;
+
+  const events = useCultureEvents();
+  const artworks = useCultureArtworks();
+  const artists = useCultureArtists();
+  const tours = useCultureTours();
+
+  const featuredEvents = useMemo(() => events.data.slice(0, 3), [events.data]);
+  const featuredArt = useMemo(() => artworks.data.slice(0, 4), [artworks.data]);
 
   const handlers: Record<string, () => void> = {
     events: props.onGoEvents,
@@ -50,16 +78,42 @@ export function CultureLanding(props: Props) {
   return (
     <div>
       {/* Hero */}
-      <div className="cu-hero" role="banner">
-        <div className="cu-hero-badge"><Palette size={14} /> IMKON Madaniyat va San'at</div>
-        <h1 className="cu-hero-title">San'at — ruhning oziq-ovqati 🎨</h1>
+      <div className="cu-hero">
+        <div className="cu-hero-badge">
+          <Palette size={14} aria-hidden="true" /> {t('hero.badge', "IMKON Madaniyat va San'at")}
+        </div>
+        <h1 className="cu-hero-title">
+          {t('hero.title', "San'at — ruhning oziq-ovqati")}{' '}
+          <span aria-hidden="true">🎨</span>
+        </h1>
         <p className="cu-hero-sub">
-          Madaniyat va san'at har bir inson uchun ochiq bo'lishi kerak. Moslashtirilgan ko'rgazmalar, kontsertlar va ijodiy ustaxonalar.
+          {t(
+            'hero.subtitle',
+            "Madaniyat va san'at har bir inson uchun ochiq bo'lishi kerak. Moslashtirilgan ko'rgazmalar, konsertlar va ijodiy ustaxonalar.",
+          )}
         </p>
         <div className="cu-hero-stats">
-          <div className="cu-hero-stat"><Calendar size={16} /> <div><strong>15</strong> tadbir</div></div>
-          <div className="cu-hero-stat"><Sparkles size={16} /> <div><strong>40+</strong> rassom</div></div>
-          <div className="cu-hero-stat"><Globe size={16} /> <div><strong>8</strong> virtual muzey</div></div>
+          <div className="cu-hero-stat">
+            <Calendar size={16} aria-hidden="true" />
+            <div>
+              <strong>{events.loading ? '…' : events.data.length}</strong>{' '}
+              {t('hero.stat_events', 'tadbir')}
+            </div>
+          </div>
+          <div className="cu-hero-stat">
+            <Sparkles size={16} aria-hidden="true" />
+            <div>
+              <strong>{artists.loading ? '…' : artists.data.length}</strong>{' '}
+              {t('hero.stat_artists', 'rassom')}
+            </div>
+          </div>
+          <div className="cu-hero-stat">
+            <Globe size={16} aria-hidden="true" />
+            <div>
+              <strong>{tours.loading ? '…' : tours.data.length}</strong>{' '}
+              {t('hero.stat_tours', 'virtual sayohat')}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -68,62 +122,121 @@ export function CultureLanding(props: Props) {
         <div className="cu-section-header">
           <h2 className="cu-section-title">{t('quick_actions', 'Tez harakatlar')}</h2>
         </div>
-        <div className="cu-grid cu-grid-sm" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))' }}>
-          {QUICK_CARDS.map(({ key, emoji, label }) => (
-            <button
-              key={key}
-              className="cu-card"
-              onClick={handlers[key]}
-              style={{ padding: '1.25rem', textAlign: 'center', border: '1.5px solid #f3f4f6' }}
-              aria-label={label}
-            >
-              <div style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>{emoji}</div>
-              <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#111827' }}>{label}</div>
-              <ChevronRight size={14} style={{ margin: '0.35rem auto 0', color: '#9ca3af' }} />
-            </button>
-          ))}
-        </div>
+        <nav aria-label={t('quick_actions', 'Tez harakatlar')}>
+          <div
+            className="cu-grid cu-grid-sm"
+            style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))' }}
+          >
+            {QUICK_CARDS.map(({ key, emoji, labelKey }) => {
+              const label = t(labelKey);
+              return (
+                <button
+                  key={key}
+                  className="cu-card cu-card-quick"
+                  onClick={handlers[key]}
+                  aria-label={label}
+                >
+                  <div className="cu-quick-emoji" aria-hidden="true">
+                    {emoji}
+                  </div>
+                  <div className="cu-quick-label">{label}</div>
+                  <ChevronRight size={14} className="cu-quick-chevron" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+        </nav>
       </div>
 
       {/* Featured Events */}
       <div className="cu-section">
         <div className="cu-section-header">
-          <h2 className="cu-section-title">🎭 {t('featured_events', 'Tanlangan tadbirlar')}</h2>
-          <button className="cu-section-link" onClick={props.onGoEvents}>Barchasini ko'rish →</button>
+          <h2 className="cu-section-title">
+            <span aria-hidden="true">🎭</span> {t('featured_events', 'Tanlangan tadbirlar')}
+          </h2>
+          <button className="cu-section-link" onClick={props.onGoEvents}>
+            {t('see_all', "Barchasini ko'rish")} →
+          </button>
         </div>
-        {FEATURED_EVENTS.map((e, i) => (
-          <div key={i} className="cu-event-card" tabIndex={0} role="article">
-            <div className="cu-event-date">
-              <span className="day">{e.day}</span>
-              <span className="month">{e.month}</span>
-            </div>
-            <div style={{ flex: 1 }}>
-              <div className="cu-event-title">{e.title}</div>
-              <div className="cu-event-loc">📍 {e.loc}</div>
-            </div>
-            <span className="cu-badge cu-badge-violet">{e.type}</span>
-          </div>
-        ))}
+
+        {events.loading ? (
+          <CultureListSkeleton count={3} />
+        ) : featuredEvents.length === 0 ? (
+          <CultureEmptyState
+            emoji="🎭"
+            title={t('events.empty_title', 'Hozircha tadbirlar yoʻq')}
+            description={t('events.empty_desc', 'Yangi tadbirlar qoʻshilishi bilan shu yerda koʻrinadi.')}
+          />
+        ) : (
+          featuredEvents.map((e) => {
+            const { day, month } = monthShort(e.start_at, lang);
+            return (
+              <div key={e.id} className="cu-event-card">
+                <div className="cu-event-date" aria-hidden="true">
+                  <span className="day">{day}</span>
+                  <span className="month">{month}</span>
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div className="cu-event-title">{localized(e.name, lang)}</div>
+                  <div className="cu-event-loc">
+                    <MapPin size={12} aria-hidden="true" style={{ verticalAlign: '-2px' }} />{' '}
+                    {e.venue_name || e.location || t('events.location_tbd', 'Joʻyi aniqlanmoqda')}
+                  </div>
+                </div>
+                {e.event_type && (
+                  <span className="cu-badge cu-badge-violet">
+                    {t(`event_type.${e.event_type}`, e.event_type)}
+                  </span>
+                )}
+              </div>
+            );
+          })
+        )}
       </div>
 
       {/* Featured Art */}
       <div className="cu-section">
         <div className="cu-section-header">
-          <h2 className="cu-section-title">🖼️ {t('featured_art', "Diqqatga sazovor asarlar")}</h2>
-          <button className="cu-section-link" onClick={props.onGoGallery}>Galeriyaga o'tish →</button>
+          <h2 className="cu-section-title">
+            <span aria-hidden="true">🖼️</span> {t('featured_art', 'Diqqatga sazovor asarlar')}
+          </h2>
+          <button className="cu-section-link" onClick={props.onGoGallery}>
+            {t('go_gallery', "Galeriyaga o'tish")} →
+          </button>
         </div>
-        <div className="cu-gallery-grid">
-          {FEATURED_ART.map(a => (
-            <div key={a.title} className="cu-gallery-item" tabIndex={0}>
-              <div className="cu-gallery-img">{a.emoji}</div>
-              <div className="cu-gallery-info">
-                <div className="cu-gallery-title">{a.title}</div>
-                <div className="cu-gallery-artist">{a.artist}</div>
-                <div className="cu-gallery-medium">{a.medium}</div>
+
+        {artworks.loading ? (
+          <CultureListSkeleton count={2} />
+        ) : featuredArt.length === 0 ? (
+          <CultureEmptyState
+            emoji="🖼️"
+            title={t('gallery.empty_title', 'Hozircha asarlar yoʻq')}
+          />
+        ) : (
+          <div className="cu-gallery-grid">
+            {featuredArt.map((a) => (
+              <div key={a.id} className="cu-gallery-item">
+                <div className="cu-gallery-img" aria-hidden="true">
+                  🖼️
+                </div>
+                <div className="cu-gallery-info">
+                  <div className="cu-gallery-title">{localized(a.title, lang)}</div>
+                  {a.category && (
+                    <div className="cu-gallery-medium">
+                      {t(`category.${a.category}`, a.category)}
+                      {a.year_created ? ` · ${a.year_created}` : ''}
+                    </div>
+                  )}
+                  {a.is_for_sale && a.price_uzs ? (
+                    <div className="cu-gallery-price">
+                      {formatUzs(a.price_uzs)} {t('soum', "so'm")}
+                    </div>
+                  ) : null}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

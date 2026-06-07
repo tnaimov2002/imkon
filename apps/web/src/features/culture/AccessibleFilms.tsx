@@ -1,120 +1,175 @@
 /**
- * AccessibleFilms — Films with accessibility features
+ * AccessibleFilms — Films with real accessibility features.
+ *
+ * Films come from cul_films (localized jsonb). Accessibility badges derive from
+ * the real boolean columns. 'Tomosha qilish' opens stream_url when present; for
+ * every currently seeded film stream_url is NULL, so we show an honest disabled
+ * "not yet available" state rather than a dead play button.
  */
-import { useState } from 'react';
-import { ArrowLeft, Star, Clock, Eye, Ear, Volume2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowLeft, Star, Play, Hourglass } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useCultureFilms } from './useCultureData';
+import { localized } from './localized';
+import { FILM_GENRES, FILM_A11Y_FLAGS, A11Y_EMOJI, formatRating } from './cultureLabels';
+import { CultureListSkeleton, CultureErrorState, CultureEmptyState } from './CultureStates';
 
-interface Props { onBack: () => void; }
+interface Props {
+  onBack: () => void;
+}
 
-const FILMS = [
-  {
-    emoji: '🎬', title: "Shahar va osmon", year: 2024, genre: 'Drama',
-    desc: "Nogironlar aravachasida yashovchi yosh rassomning Toshkent osmonini suratga olish orzusi.",
-    a11y: ['subtitles', 'audio_desc', 'sign'], rating: 4.8, dur: '105 daq',
-    director: "Bobur Ismoilov",
-  },
-  {
-    emoji: '🎭', title: "Jimjitlik melodiyasi", year: 2023, genre: 'Musiqiy',
-    desc: "Kar musiqachi tebranishlar orqali musiqa his qilishni o'rganadi va konsert beradi.",
-    a11y: ['subtitles', 'sign', 'no_flickr'], rating: 4.9, dur: '92 daq',
-    director: "Nargiza Karimova",
-  },
-  {
-    emoji: '🏔️', title: "Tog'lar ortida", year: 2024, genre: 'Sarguzasht',
-    desc: "Ko'zi ojiz alpinist Markaziy Osiyo cho'qqilarini zabt etish haqida hujjatli film.",
-    a11y: ['audio_desc', 'subtitles', 'open_captions'], rating: 4.7, dur: '88 daq',
-    director: "Sanjar Tursunov",
-  },
-  {
-    emoji: '🎨', title: "Ranglarning tili", year: 2023, genre: 'Hujjatli',
-    desc: "Dunyoning turli mamlakatlaridan nogiron rassomlar hayoti haqida hujjatli film.",
-    a11y: ['subtitles', 'audio_desc', 'multi_lang'], rating: 4.6, dur: '74 daq',
-    director: "Dilnoza Rashidova",
-  },
-  {
-    emoji: '⚽', title: "G'oliblar", year: 2024, genre: 'Sport',
-    desc: "O'zbekiston paralimpik jamoasining Tokio O'yinlariga tayyorgarlik haqida.",
-    a11y: ['subtitles', 'audio_desc', 'sign'], rating: 4.9, dur: '110 daq',
-    director: "Rustam Sadikov",
-  },
-  {
-    emoji: '🌸', title: "Bahor navo", year: 2022, genre: 'Romantika',
-    desc: "Eshitish qobiliyati zaif ikki yosh insanning sevgi hikoyasi. Imo-ishora tili orqali.",
-    a11y: ['subtitles', 'sign', 'open_captions'], rating: 4.5, dur: '96 daq',
-    director: "Sevara Mirzayeva",
-  },
-  {
-    emoji: '🏠', title: "Uyga yo'l", year: 2023, genre: 'Drama',
-    desc: "Urush veterani uyga qaytib, yangi hayot boshlash haqida. Moslashtirilgan ko'rish imkoniyatlari.",
-    a11y: ['audio_desc', 'subtitles', 'no_flickr', 'content_warning'], rating: 4.8, dur: '118 daq',
-    director: "Farhod Abdullayev",
-  },
-  {
-    emoji: '🎹', title: "So'nggi nota", year: 2024, genre: 'Triller',
-    desc: "Ko'zi ojiz pianistka yoshirin jinoyatni kashf etadi. Audio tavsif yordamida to'liq tajriba.",
-    a11y: ['audio_desc', 'subtitles', 'content_warning'], rating: 4.7, dur: '102 daq',
-    director: "Otabek Normatov",
-  },
-];
-
-const A11Y_LABELS: Record<string, { emoji: string; label: string }> = {
-  subtitles: { emoji: '📝', label: 'Subtitr' },
-  audio_desc: { emoji: '🔊', label: 'Audio tavsif' },
-  sign: { emoji: '🤟', label: 'Imo-ishora' },
-  open_captions: { emoji: '💬', label: "Ochiq subtitr" },
-  no_flickr: { emoji: '✨', label: "Chaqnashsiz" },
-  multi_lang: { emoji: '🌐', label: "Ko'p tilli" },
-  content_warning: { emoji: '⚠️', label: 'Ogohlantirish' },
-};
-
-const GENRE_FILTERS = ['Barchasi', 'Drama', 'Hujjatli', 'Musiqiy', 'Sport', 'Sarguzasht', 'Romantika', 'Triller'];
+const ALL = 'all';
 
 export function AccessibleFilms({ onBack }: Props) {
-  const [filter, setFilter] = useState('Barchasi');
+  const { t, i18n } = useTranslation('culture');
+  const lang = i18n.language;
+  const { data: films, loading, error, refetch } = useCultureFilms();
+  const [filter, setFilter] = useState<string>(ALL);
 
-  const filtered = filter === 'Barchasi' ? FILMS : FILMS.filter(f => f.genre === filter);
+  const availableGenres = useMemo(() => {
+    const present = new Set(films.map((f) => f.genre).filter(Boolean) as string[]);
+    return FILM_GENRES.filter((g) => present.has(g));
+  }, [films]);
+
+  const filtered = useMemo(
+    () => (filter === ALL ? films : films.filter((f) => f.genre === filter)),
+    [films, filter],
+  );
 
   return (
     <div>
-      <button className="cu-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
+      <button className="cu-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('back', 'Orqaga')}
+      </button>
 
-      <h1 className="cu-section-title" style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>
-        🎬 Moslashtirilgan filmlar
+      <h1 className="cu-section-title cu-page-title">
+        <span aria-hidden="true">🎬</span> {t('films.title', 'Moslashtirilgan filmlar')}
       </h1>
-      <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-        Subtitr, audio tavsif va imo-ishora tarjimasi bilan filmlar
+      <p className="cu-page-sub">
+        {t('films.subtitle', 'Subtitr, audio tavsif va imo-ishora tarjimasi bilan filmlar')}
       </p>
 
-      <div className="cu-filters" style={{ marginBottom: '1.5rem' }}>
-        {GENRE_FILTERS.map(f => (
-          <button key={f} className={`cu-filter-chip ${filter === f ? 'active' : ''}`} onClick={() => setFilter(f)}>{f}</button>
-        ))}
-      </div>
+      {!loading && !error && films.length > 0 && (
+        <div
+          className="cu-filters"
+          role="group"
+          aria-label={t('films.filter_label', 'Janr boʻyicha filtrlash')}
+          style={{ marginBottom: '1.5rem' }}
+        >
+          <button
+            className={`cu-filter-chip ${filter === ALL ? 'active' : ''}`}
+            aria-pressed={filter === ALL}
+            onClick={() => setFilter(ALL)}
+          >
+            {t('filter.all', 'Barchasi')}
+          </button>
+          {availableGenres.map((g) => (
+            <button
+              key={g}
+              className={`cu-filter-chip ${filter === g ? 'active' : ''}`}
+              aria-pressed={filter === g}
+              onClick={() => setFilter(g)}
+            >
+              {t(`genre.${g}`, g)}
+            </button>
+          ))}
+        </div>
+      )}
 
-      {filtered.map(f => (
-        <div key={f.title} className="cu-film-card" tabIndex={0} role="article" aria-label={f.title}>
-          <div className="cu-film-poster">{f.emoji}</div>
-          <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.15rem' }}>
-              <div className="cu-film-title">{f.title}</div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.2rem', fontSize: '0.8rem', color: '#f59e0b', fontWeight: 700 }}>
-                <Star size={13} fill="#f59e0b" /> {f.rating}
+      {loading ? (
+        <CultureListSkeleton count={4} />
+      ) : error ? (
+        <CultureErrorState message={error} onRetry={refetch} />
+      ) : filtered.length === 0 ? (
+        <CultureEmptyState
+          emoji="🎬"
+          title={t('films.empty_title', 'Hozircha filmlar yoʻq')}
+          description={t('films.empty_filter', 'Tanlangan janr boʻyicha film topilmadi.')}
+        />
+      ) : (
+        filtered.map((f) => {
+          const title = localized(f.title, lang);
+          const ratingStr = formatRating(f.rating);
+          const a11yBadges = FILM_A11Y_FLAGS.filter((flag) => f[flag.field]);
+          const canWatch = Boolean(f.stream_url);
+
+          return (
+            <div key={f.id} className="cu-film-card" role="article" aria-label={title}>
+              <div className="cu-film-poster" aria-hidden="true">
+                🎬
+              </div>
+              <div style={{ flex: 1 }}>
+                <div className="cu-film-head">
+                  <div className="cu-film-title">{title}</div>
+                  {ratingStr && (
+                    <div className="cu-film-rating">
+                      <Star size={13} fill="#f59e0b" stroke="#f59e0b" aria-hidden="true" />{' '}
+                      <span aria-label={t('films.rating_label', 'Reyting {{rating}}', { rating: ratingStr })}>
+                        {ratingStr}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <div className="cu-film-meta">
+                  {[
+                    f.year,
+                    f.genre ? t(`genre.${f.genre}`, f.genre) : null,
+                    f.duration_minutes ? `${f.duration_minutes} ${t('minutes_short', 'daq')}` : null,
+                    f.director,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </div>
+                {localized(f.description, lang) && (
+                  <p className="cu-film-desc">{localized(f.description, lang)}</p>
+                )}
+
+                {(f.content_warnings ?? []).length > 0 && (
+                  <div className="cu-card-meta" style={{ marginBottom: '0.5rem' }}>
+                    {(f.content_warnings ?? []).map((cw) => (
+                      <span key={cw} className="cu-badge cu-badge-amber">
+                        <span aria-hidden="true">⚠️</span> {t(`content_warning.${cw}`, cw)}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {a11yBadges.length > 0 && (
+                  <ul className="cu-a11y-badges" aria-label={t('a11y.list_label', 'Maxsus imkoniyatlar')}>
+                    {a11yBadges.map((flag) => {
+                      const label = t(`a11y.${flag.code}`, flag.code);
+                      return (
+                        <li key={flag.code} className="cu-a11y-badge" title={label}>
+                          <span aria-hidden="true">{A11Y_EMOJI[flag.code] ?? '•'}</span>
+                          <span className="cu-sr-only">{label}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+
+                <div className="cu-event-actions">
+                  {canWatch ? (
+                    <a
+                      className="cu-btn cu-btn-primary cu-btn-sm"
+                      href={f.stream_url as string}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Play size={14} aria-hidden="true" /> {t('films.watch', 'Tomosha qilish')}
+                    </a>
+                  ) : (
+                    <div className="cu-tour-pending" role="note">
+                      <Hourglass size={14} aria-hidden="true" />{' '}
+                      <span>{t('films.unavailable', 'Tez orada tomosha uchun ochiladi')}</span>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
-            <div className="cu-film-meta">
-              {f.year} · {f.genre} · <Clock size={11} style={{ display: 'inline', verticalAlign: '-1px' }} /> {f.dur} · {f.director}
-            </div>
-            <p style={{ fontSize: '0.8rem', color: '#6b7280', margin: '0.3rem 0 0.5rem', lineHeight: 1.4 }}>{f.desc}</p>
-            <div className="cu-a11y-badges">
-              {f.a11y.map(a => (
-                <span key={a} className="cu-a11y-badge" title={A11Y_LABELS[a]?.label} aria-label={A11Y_LABELS[a]?.label}>
-                  {A11Y_LABELS[a]?.emoji}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      ))}
+          );
+        })
+      )}
     </div>
   );
 }

@@ -617,8 +617,300 @@
 .cu-empty {
   text-align: center;
   padding: 3rem 2rem;
-  color: #6b7280;
+  color: #4b5563;
 }
 
 .cu-empty-emoji { font-size: 3rem; margin-bottom: 1rem; }
 .cu-empty-title { font-size: 1rem; font-weight: 700; color: #111827; margin-bottom: 0.5rem; }
+.cu-state-icon { color: var(--cu-600); margin: 0 auto 0.75rem; display: block; }
+
+/* ── Screen-reader-only utility ───────── */
+.cu-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Page headings ────────────────────── */
+.cu-page-title { font-size: 1.4rem; margin-bottom: 0.5rem; }
+.cu-page-sub {
+  color: #4b5563;
+  font-size: 0.9rem;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+.cu-note {
+  background: var(--cu-50);
+  border: 1px solid var(--cu-200);
+  color: var(--cu-800);
+  border-radius: 12px;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
+  margin-bottom: 1rem;
+}
+
+/* ── Quick action cards ───────────────── */
+.cu-card-quick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem;
+  text-align: center;
+  border: 1.5px solid #f3f4f6;
+}
+.cu-quick-emoji { font-size: 2rem; margin-bottom: 0.5rem; }
+.cu-quick-label { font-weight: 700; font-size: 0.85rem; color: #111827; }
+.cu-quick-chevron { margin: 0.35rem auto 0; color: #6b7280; }
+
+/* ── Buttons (additions) ──────────────── */
+.cu-btn-sm { padding: 0.45rem 0.9rem; font-size: 0.78rem; min-height: 40px; }
+.cu-btn-block { width: 100%; margin-top: 0.75rem; }
+.cu-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.cu-btn:focus-visible {
+  outline: 3px solid var(--cu-700);
+  outline-offset: 2px;
+}
+.cu-btn-danger {
+  background: #b91c1c;
+  color: white;
+}
+.cu-btn-danger:hover { background: #991b1b; }
+
+a.cu-btn { text-decoration: none; }
+
+/* Generic focus-visible for interactive culture controls */
+.cu-filter-chip:focus-visible,
+.cu-tab:focus-visible,
+.cu-section-link:focus-visible,
+.cu-back:focus-visible,
+.cu-artist-link:focus-visible {
+  outline: 3px solid var(--cu-700);
+  outline-offset: 2px;
+}
+
+/* ── Event card additions ─────────────── */
+.cu-event-card-lg { flex-wrap: wrap; }
+.cu-event-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 0.25rem;
+}
+.cu-event-desc {
+  font-size: 0.8rem;
+  color: #4b5563;
+  margin: 0.35rem 0;
+  line-height: 1.45;
+}
+.cu-event-actions { margin-top: 0.6rem; }
+
+/* ── Workshop card additions ──────────── */
+.cu-card-static { cursor: default; }
+.cu-card-static:hover { transform: none; }
+.cu-card-banner-violet { background: var(--cu-gradient-warm); height: 80px; font-size: 2.4rem; }
+.cu-card-trainer {
+  font-size: 0.8rem;
+  color: #6d28d9;
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+.cu-card-line {
+  font-size: 0.75rem;
+  color: #4b5563;
+  margin-bottom: 0.5rem;
+  line-height: 1.5;
+}
+.cu-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.cu-card-capacity { font-size: 0.75rem; color: #4b5563; }
+
+/* ── Tour / film pending + descriptions ── */
+.cu-tour-desc,
+.cu-film-desc {
+  font-size: 0.8rem;
+  color: #4b5563;
+  margin: 0.5rem 0;
+  line-height: 1.45;
+}
+.cu-tour-pending {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ── Film head/rating ─────────────────── */
+.cu-film-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.15rem;
+  flex-wrap: wrap;
+}
+.cu-film-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.8rem;
+  color: #b45309;
+  font-weight: 700;
+}
+
+/* ── Gallery additions ────────────────── */
+.cu-gallery-price { font-size: 0.8rem; font-weight: 700; color: var(--cu-700); }
+.cu-gallery-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* ── Artist additions ─────────────────── */
+.cu-artist-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  justify-content: center;
+}
+.cu-artist-verified { color: var(--cu-600); }
+.cu-artist-context { margin: 0 auto 0.5rem; }
+.cu-artist-bio {
+  font-size: 0.8rem;
+  color: #4b5563;
+  line-height: 1.45;
+  margin-bottom: 0.75rem;
+  text-align: left;
+}
+.cu-artist-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cu-700);
+  margin-bottom: 0.75rem;
+}
+.cu-artist-stats {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #f3f4f6;
+}
+.cu-artist-stat { text-align: center; }
+.cu-artist-stat-num { font-weight: 800; color: #111827; }
+.cu-artist-stat-label { font-size: 0.65rem; color: #6b7280; }
+.cu-stat-amber { color: #b45309; }
+.cu-stat-indigo { color: var(--cu-700); }
+
+/* a11y badge as list items */
+ul.cu-a11y-badges,
+ul.cu-tour-features { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.cu-a11y-badge { box-sizing: border-box; }
+
+/* ── Dialog actions ───────────────────── */
+.cu-dialog-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+/* ── Skeletons ────────────────────────── */
+.cu-skeleton-card {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid #f3f4f6;
+}
+.cu-skeleton-banner {
+  height: 110px;
+  background: linear-gradient(90deg, #eef2ff 25%, #e0e7ff 37%, #eef2ff 63%);
+  background-size: 400% 100%;
+  animation: cu-shimmer 1.4s ease infinite;
+}
+.cu-skeleton-row {
+  display: flex;
+  gap: 1rem;
+  background: white;
+  border-radius: 14px;
+  padding: 1.25rem;
+  border: 1.5px solid #f3f4f6;
+  margin-bottom: 0.75rem;
+}
+.cu-skeleton-thumb {
+  width: 72px;
+  height: 96px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #eef2ff 25%, #e0e7ff 37%, #eef2ff 63%);
+  background-size: 400% 100%;
+  animation: cu-shimmer 1.4s ease infinite;
+}
+.cu-skeleton-body { padding: 1rem; display: flex; flex-direction: column; gap: 0.55rem; }
+.cu-skeleton-line {
+  height: 0.85rem;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef2ff 25%, #e0e7ff 37%, #eef2ff 63%);
+  background-size: 400% 100%;
+  animation: cu-shimmer 1.4s ease infinite;
+  width: 100%;
+}
+.cu-skeleton-line-lg { width: 70%; height: 1.05rem; }
+.cu-skeleton-line-sm { width: 40%; }
+
+@keyframes cu-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+/* ── Reduced motion ───────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .cu-card,
+  .cu-tour-card,
+  .cu-gallery-item,
+  .cu-event-card,
+  .cu-film-card,
+  .cu-artist-card,
+  .cu-btn,
+  .cu-btn-primary,
+  .cu-tab,
+  .cu-filter-chip {
+    transition: none !important;
+  }
+  .cu-card:hover,
+  .cu-tour-card:hover,
+  .cu-gallery-item:hover,
+  .cu-artist-card:hover,
+  .cu-btn-primary:hover {
+    transform: none !important;
+  }
+  .cu-skeleton-banner,
+  .cu-skeleton-thumb,
+  .cu-skeleton-line {
+    animation: none !important;
+    background: #e5e7eb;
+  }
+}

@@ -918,7 +918,7 @@
 .sp-empty {
   text-align: center;
   padding: 3rem 2rem;
-  color: #6b7280;
+  color: #4b5563;
 }
 
 .sp-empty-emoji {
@@ -938,4 +938,212 @@
   max-width: 400px;
   margin: 0 auto;
   line-height: 1.5;
+}
+
+/* ── Skeleton placeholders ────────────── */
+@keyframes sp-shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.sp-skeleton-card {
+  height: 150px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 37%, #f3f4f6 63%);
+  background-size: 400px 100%;
+  animation: sp-shimmer 1.4s ease-in-out infinite;
+}
+
+.sp-skeleton-row {
+  height: 72px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 37%, #f3f4f6 63%);
+  background-size: 400px 100%;
+  animation: sp-shimmer 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-skeleton-card,
+  .sp-skeleton-row,
+  .sp-streak-icon {
+    animation: none;
+  }
+  .sp-activity-card,
+  .sp-program-card,
+  .sp-trainer-card,
+  .sp-team-card,
+  .sp-event-card {
+    transition: none;
+  }
+}
+
+/* ── Activity expandable detail ───────── */
+.sp-activity-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  min-height: 44px;
+  color: inherit;
+}
+
+.sp-activity-toggle:focus-visible {
+  outline: 3px solid var(--sp-700);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.sp-activity-detail {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sp-detail-block { text-align: left; }
+
+.sp-detail-h {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sp-700);
+  margin-bottom: 0.3rem;
+}
+
+.sp-detail-p {
+  font-size: 0.8rem;
+  color: #374151;
+  line-height: 1.45;
+}
+
+.sp-detail-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  color: #374151;
+  line-height: 1.5;
+}
+
+/* ── Team contact reveal ──────────────── */
+.sp-team-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  background: var(--sp-50);
+  border: 1px solid var(--sp-200);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.78rem;
+}
+
+.sp-team-contact-label {
+  font-weight: 700;
+  color: var(--sp-800);
+}
+
+.sp-team-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--sp-700);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sp-team-contact-link:hover { text-decoration: underline; }
+
+.sp-team-contact-link:focus-visible {
+  outline: 3px solid var(--sp-700);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ── Icon button (delete etc.) ────────── */
+.sp-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1.5px solid #e5e7eb;
+  background: white;
+  color: #b91c1c;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.sp-icon-btn:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.sp-icon-btn:focus-visible {
+  outline: 3px solid #b91c1c;
+  outline-offset: 2px;
+}
+
+/* ── Form fields (dialogs) ────────────── */
+.sp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.sp-field-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.sp-field-input {
+  width: 100%;
+  padding: 0.6rem 0.85rem;
+  border-radius: 10px;
+  border: 1.5px solid #d1d5db;
+  font-size: 0.9rem;
+  min-height: 44px;
+  background: white;
+  color: #111827;
+  outline: none;
+}
+
+.sp-field-input:focus-visible {
+  border-color: var(--sp-600);
+  outline: 3px solid var(--sp-200);
+  outline-offset: 0;
+}
+
+textarea.sp-field-input {
+  min-height: 64px;
+  resize: vertical;
+}
+
+/* ── Danger button + global focus ─────── */
+.sp-btn-danger {
+  background: #b91c1c;
+  color: white;
+}
+
+.sp-btn-danger:hover {
+  background: #991b1b;
+}
+
+.sp-btn:focus-visible,
+.sp-filter-chip:focus-visible,
+.sp-back:focus-visible,
+.sp-section-link:focus-visible {
+  outline: 3px solid var(--sp-700);
+  outline-offset: 2px;
 }
