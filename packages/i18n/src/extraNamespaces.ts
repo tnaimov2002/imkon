@@ -1,0 +1,147 @@
+﻿/**
+ * Auto-registered feature namespaces (additive вЂ” one JSON per feature per locale).
+ * Feature batches fill their own namespace files; this module is the single
+ * registration point so packages/i18n/src/index.ts stays conflict-free.
+ */
+import uzAcademy from './locales/uz/academy.json';
+import uzAccessibility from './locales/uz/accessibility.json';
+import uzAnimals from './locales/uz/animals.json';
+import uzArtisanal from './locales/uz/artisanal.json';
+import uzBolalar from './locales/uz/bolalar.json';
+import uzBuddy from './locales/uz/buddy.json';
+import uzCertifications from './locales/uz/certifications.json';
+import uzChapters from './locales/uz/chapters.json';
+import uzCrisis from './locales/uz/crisis.json';
+import uzDataPortability from './locales/uz/data-portability.json';
+import uzEImzo from './locales/uz/e-imzo.json';
+import uzEmbedWidgets from './locales/uz/embed-widgets.json';
+import uzEstate from './locales/uz/estate.json';
+import uzEvents from './locales/uz/events.json';
+import uzFoundation from './locales/uz/foundation.json';
+import uzGaming from './locales/uz/gaming.json';
+import uzGarden from './locales/uz/garden.json';
+import uzGovStatistics from './locales/uz/gov-statistics.json';
+import uzInternational from './locales/uz/international.json';
+import uzMentor from './locales/uz/mentor.json';
+import uzMultiAccount from './locales/uz/multi-account.json';
+import uzMygovSso from './locales/uz/mygov-sso.json';
+import uzOffline from './locales/uz/offline.json';
+import uzOila from './locales/uz/oila.json';
+import uzOralHistory from './locales/uz/oral-history.json';
+import uzPodcasts from './locales/uz/podcasts.json';
+import uzPremium from './locales/uz/premium.json';
+import uzResearch from './locales/uz/research.json';
+import uzServicesMarketplace from './locales/uz/services-marketplace.json';
+import uzSocial from './locales/uz/social.json';
+import uzSpeakersBureau from './locales/uz/speakers-bureau.json';
+import uzThemeSettings from './locales/uz/theme-settings.json';
+import uzTimeBank from './locales/uz/time-bank.json';
+import uzCyrlAcademy from './locales/uz-cyrl/academy.json';
+import uzCyrlAccessibility from './locales/uz-cyrl/accessibility.json';
+import uzCyrlAnimals from './locales/uz-cyrl/animals.json';
+import uzCyrlArtisanal from './locales/uz-cyrl/artisanal.json';
+import uzCyrlBolalar from './locales/uz-cyrl/bolalar.json';
+import uzCyrlBuddy from './locales/uz-cyrl/buddy.json';
+import uzCyrlCertifications from './locales/uz-cyrl/certifications.json';
+import uzCyrlChapters from './locales/uz-cyrl/chapters.json';
+import uzCyrlCrisis from './locales/uz-cyrl/crisis.json';
+import uzCyrlDataPortability from './locales/uz-cyrl/data-portability.json';
+import uzCyrlEImzo from './locales/uz-cyrl/e-imzo.json';
+import uzCyrlEmbedWidgets from './locales/uz-cyrl/embed-widgets.json';
+import uzCyrlEstate from './locales/uz-cyrl/estate.json';
+import uzCyrlEvents from './locales/uz-cyrl/events.json';
+import uzCyrlFoundation from './locales/uz-cyrl/foundation.json';
+import uzCyrlGaming from './locales/uz-cyrl/gaming.json';
+import uzCyrlGarden from './locales/uz-cyrl/garden.json';
+import uzCyrlGovStatistics from './locales/uz-cyrl/gov-statistics.json';
+import uzCyrlInternational from './locales/uz-cyrl/international.json';
+import uzCyrlMentor from './locales/uz-cyrl/mentor.json';
+import uzCyrlMultiAccount from './locales/uz-cyrl/multi-account.json';
+import uzCyrlMygovSso from './locales/uz-cyrl/mygov-sso.json';
+import uzCyrlOffline from './locales/uz-cyrl/offline.json';
+import uzCyrlOila from './locales/uz-cyrl/oila.json';
+import uzCyrlOralHistory from './locales/uz-cyrl/oral-history.json';
+import uzCyrlPodcasts from './locales/uz-cyrl/podcasts.json';
+import uzCyrlPremium from './locales/uz-cyrl/premium.json';
+import uzCyrlResearch from './locales/uz-cyrl/research.json';
+import uzCyrlServicesMarketplace from './locales/uz-cyrl/services-marketplace.json';
+import uzCyrlSocial from './locales/uz-cyrl/social.json';
+import uzCyrlSpeakersBureau from './locales/uz-cyrl/speakers-bureau.json';
+import uzCyrlThemeSettings from './locales/uz-cyrl/theme-settings.json';
+import uzCyrlTimeBank from './locales/uz-cyrl/time-bank.json';
+import ruAcademy from './locales/ru/academy.json';
+import ruAccessibility from './locales/ru/accessibility.json';
+import ruAnimals from './locales/ru/animals.json';
+import ruArtisanal from './locales/ru/artisanal.json';
+import ruBolalar from './locales/ru/bolalar.json';
+import ruBuddy from './locales/ru/buddy.json';
+import ruCertifications from './locales/ru/certifications.json';
+import ruChapters from './locales/ru/chapters.json';
+import ruCrisis from './locales/ru/crisis.json';
+import ruDataPortability from './locales/ru/data-portability.json';
+import ruEImzo from './locales/ru/e-imzo.json';
+import ruEmbedWidgets from './locales/ru/embed-widgets.json';
+import ruEstate from './locales/ru/estate.json';
+import ruEvents from './locales/ru/events.json';
+import ruFoundation from './locales/ru/foundation.json';
+import ruGaming from './locales/ru/gaming.json';
+import ruGarden from './locales/ru/garden.json';
+import ruGovStatistics from './locales/ru/gov-statistics.json';
+import ruInternational from './locales/ru/international.json';
+import ruMentor from './locales/ru/mentor.json';
+import ruMultiAccount from './locales/ru/multi-account.json';
+import ruMygovSso from './locales/ru/mygov-sso.json';
+import ruOffline from './locales/ru/offline.json';
+import ruOila from './locales/ru/oila.json';
+import ruOralHistory from './locales/ru/oral-history.json';
+import ruPodcasts from './locales/ru/podcasts.json';
+import ruPremium from './locales/ru/premium.json';
+import ruResearch from './locales/ru/research.json';
+import ruServicesMarketplace from './locales/ru/services-marketplace.json';
+import ruSocial from './locales/ru/social.json';
+import ruSpeakersBureau from './locales/ru/speakers-bureau.json';
+import ruThemeSettings from './locales/ru/theme-settings.json';
+import ruTimeBank from './locales/ru/time-bank.json';
+import enAcademy from './locales/en/academy.json';
+import enAccessibility from './locales/en/accessibility.json';
+import enAnimals from './locales/en/animals.json';
+import enArtisanal from './locales/en/artisanal.json';
+import enBolalar from './locales/en/bolalar.json';
+import enBuddy from './locales/en/buddy.json';
+import enCertifications from './locales/en/certifications.json';
+import enChapters from './locales/en/chapters.json';
+import enCrisis from './locales/en/crisis.json';
+import enDataPortability from './locales/en/data-portability.json';
+import enEImzo from './locales/en/e-imzo.json';
+import enEmbedWidgets from './locales/en/embed-widgets.json';
+import enEstate from './locales/en/estate.json';
+import enEvents from './locales/en/events.json';
+import enFoundation from './locales/en/foundation.json';
+import enGaming from './locales/en/gaming.json';
+import enGarden from './locales/en/garden.json';
+import enGovStatistics from './locales/en/gov-statistics.json';
+import enInternational from './locales/en/international.json';
+import enMentor from './locales/en/mentor.json';
+import enMultiAccount from './locales/en/multi-account.json';
+import enMygovSso from './locales/en/mygov-sso.json';
+import enOffline from './locales/en/offline.json';
+import enOila from './locales/en/oila.json';
+import enOralHistory from './locales/en/oral-history.json';
+import enPodcasts from './locales/en/podcasts.json';
+import enPremium from './locales/en/premium.json';
+import enResearch from './locales/en/research.json';
+import enServicesMarketplace from './locales/en/services-marketplace.json';
+import enSocial from './locales/en/social.json';
+import enSpeakersBureau from './locales/en/speakers-bureau.json';
+import enThemeSettings from './locales/en/theme-settings.json';
+import enTimeBank from './locales/en/time-bank.json';
+
+export const EXTRA_NS = ['academy', 'accessibility', 'animals', 'artisanal', 'bolalar', 'buddy', 'certifications', 'chapters', 'crisis', 'data-portability', 'e-imzo', 'embed-widgets', 'estate', 'events', 'foundation', 'gaming', 'garden', 'gov-statistics', 'international', 'mentor', 'multi-account', 'mygov-sso', 'offline', 'oila', 'oral-history', 'podcasts', 'premium', 'research', 'services-marketplace', 'social', 'speakers-bureau', 'theme-settings', 'time-bank'] as const;
+
+export const EXTRA_RESOURCES = {
+  'uz': { 'academy': uzAcademy, 'accessibility': uzAccessibility, 'animals': uzAnimals, 'artisanal': uzArtisanal, 'bolalar': uzBolalar, 'buddy': uzBuddy, 'certifications': uzCertifications, 'chapters': uzChapters, 'crisis': uzCrisis, 'data-portability': uzDataPortability, 'e-imzo': uzEImzo, 'embed-widgets': uzEmbedWidgets, 'estate': uzEstate, 'events': uzEvents, 'foundation': uzFoundation, 'gaming': uzGaming, 'garden': uzGarden, 'gov-statistics': uzGovStatistics, 'international': uzInternational, 'mentor': uzMentor, 'multi-account': uzMultiAccount, 'mygov-sso': uzMygovSso, 'offline': uzOffline, 'oila': uzOila, 'oral-history': uzOralHistory, 'podcasts': uzPodcasts, 'premium': uzPremium, 'research': uzResearch, 'services-marketplace': uzServicesMarketplace, 'social': uzSocial, 'speakers-bureau': uzSpeakersBureau, 'theme-settings': uzThemeSettings, 'time-bank': uzTimeBank },
+  'uz-cyrl': { 'academy': uzCyrlAcademy, 'accessibility': uzCyrlAccessibility, 'animals': uzCyrlAnimals, 'artisanal': uzCyrlArtisanal, 'bolalar': uzCyrlBolalar, 'buddy': uzCyrlBuddy, 'certifications': uzCyrlCertifications, 'chapters': uzCyrlChapters, 'crisis': uzCyrlCrisis, 'data-portability': uzCyrlDataPortability, 'e-imzo': uzCyrlEImzo, 'embed-widgets': uzCyrlEmbedWidgets, 'estate': uzCyrlEstate, 'events': uzCyrlEvents, 'foundation': uzCyrlFoundation, 'gaming': uzCyrlGaming, 'garden': uzCyrlGarden, 'gov-statistics': uzCyrlGovStatistics, 'international': uzCyrlInternational, 'mentor': uzCyrlMentor, 'multi-account': uzCyrlMultiAccount, 'mygov-sso': uzCyrlMygovSso, 'offline': uzCyrlOffline, 'oila': uzCyrlOila, 'oral-history': uzCyrlOralHistory, 'podcasts': uzCyrlPodcasts, 'premium': uzCyrlPremium, 'research': uzCyrlResearch, 'services-marketplace': uzCyrlServicesMarketplace, 'social': uzCyrlSocial, 'speakers-bureau': uzCyrlSpeakersBureau, 'theme-settings': uzCyrlThemeSettings, 'time-bank': uzCyrlTimeBank },
+  'ru': { 'academy': ruAcademy, 'accessibility': ruAccessibility, 'animals': ruAnimals, 'artisanal': ruArtisanal, 'bolalar': ruBolalar, 'buddy': ruBuddy, 'certifications': ruCertifications, 'chapters': ruChapters, 'crisis': ruCrisis, 'data-portability': ruDataPortability, 'e-imzo': ruEImzo, 'embed-widgets': ruEmbedWidgets, 'estate': ruEstate, 'events': ruEvents, 'foundation': ruFoundation, 'gaming': ruGaming, 'garden': ruGarden, 'gov-statistics': ruGovStatistics, 'international': ruInternational, 'mentor': ruMentor, 'multi-account': ruMultiAccount, 'mygov-sso': ruMygovSso, 'offline': ruOffline, 'oila': ruOila, 'oral-history': ruOralHistory, 'podcasts': ruPodcasts, 'premium': ruPremium, 'research': ruResearch, 'services-marketplace': ruServicesMarketplace, 'social': ruSocial, 'speakers-bureau': ruSpeakersBureau, 'theme-settings': ruThemeSettings, 'time-bank': ruTimeBank },
+  'en': { 'academy': enAcademy, 'accessibility': enAccessibility, 'animals': enAnimals, 'artisanal': enArtisanal, 'bolalar': enBolalar, 'buddy': enBuddy, 'certifications': enCertifications, 'chapters': enChapters, 'crisis': enCrisis, 'data-portability': enDataPortability, 'e-imzo': enEImzo, 'embed-widgets': enEmbedWidgets, 'estate': enEstate, 'events': enEvents, 'foundation': enFoundation, 'gaming': enGaming, 'garden': enGarden, 'gov-statistics': enGovStatistics, 'international': enInternational, 'mentor': enMentor, 'multi-account': enMultiAccount, 'mygov-sso': enMygovSso, 'offline': enOffline, 'oila': enOila, 'oral-history': enOralHistory, 'podcasts': enPodcasts, 'premium': enPremium, 'research': enResearch, 'services-marketplace': enServicesMarketplace, 'social': enSocial, 'speakers-bureau': enSpeakersBureau, 'theme-settings': enThemeSettings, 'time-bank': enTimeBank },
+} as const;
+

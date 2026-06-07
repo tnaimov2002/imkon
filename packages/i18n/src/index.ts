@@ -1,5 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { EXTRA_NS, EXTRA_RESOURCES } from './extraNamespaces';
 
 // Import translation files
 import uzCommon from './locales/uz/common.json';
@@ -121,12 +122,20 @@ const resources = {
   en: { common: enCommon, auth: enAuth, landing: enLanding, pages: enPages, recovery: enRecovery, education: enEducation, employment: enEmployment, voice: enVoice, sports: enSports, culture: enCulture, marketplace: enMarketplace, tourism: enTourism, housing: enHousing, parenting: enParenting, 'mental-health': enMentalHealth, 'ar-navigation': enARNav, 'usl-translator': enUSL, 'predictive-health': enPH, documents: enDocs, 'emotion-aware': enEmo, 'digital-twin': enTwin, 'business-portal': enBiz, enterprise: enEnt, dashboard: enDashboard, health: enHealth },
 };
 
+/* Merge auto-registered feature namespaces (see extraNamespaces.ts) */
+const mergedResources = Object.fromEntries(
+  SUPPORTED_LANGUAGES.map((lng) => [
+    lng,
+    { ...resources[lng], ...EXTRA_RESOURCES[lng] },
+  ]),
+) as typeof resources;
+
 i18n.use(initReactI18next).init({
-  resources,
+  resources: mergedResources,
   lng: DEFAULT_LANGUAGE,
   fallbackLng: ['uz', 'uz-cyrl', 'ru', 'en'],
   defaultNS: 'common',
-  ns: ['common', 'auth', 'landing', 'pages', 'recovery', 'education', 'employment', 'voice', 'sports', 'culture', 'marketplace', 'tourism', 'housing', 'parenting', 'mental-health', 'ar-navigation', 'usl-translator', 'predictive-health', 'documents', 'emotion-aware', 'digital-twin', 'business-portal', 'enterprise', 'dashboard', 'health'],
+  ns: ['common', 'auth', 'landing', 'pages', 'recovery', 'education', 'employment', 'voice', 'sports', 'culture', 'marketplace', 'tourism', 'housing', 'parenting', 'mental-health', 'ar-navigation', 'usl-translator', 'predictive-health', 'documents', 'emotion-aware', 'digital-twin', 'business-portal', 'enterprise', 'dashboard', 'health', ...EXTRA_NS],
   interpolation: {
     escapeValue: false, // React already escapes
   },
