@@ -26,6 +26,15 @@ Seed run duplicated rows in 6 public catalog tables (`list_tables` row counts ar
 | `apps/web/tsconfig.json` | `lucide-react`/`react-router` d.ts resolved react types from the pnpm virtual-store fallback (v19) → 500+ cascading JSX errors | `paths` pin: `react`, `react/jsx-runtime`, `react-dom` → app-local @types (web-scoped, additive) |
 | typecheck status | 500+ errors (all JSX/ReactNode noise) | 82 real errors remain → dispatched to build-error-resolver (in flight) |
 
+## Batch 1 — DB enablement (P0 health pages) (2026-06-07)
+| Fix | Before | After |
+|---|---|---|
+| `bridge_views_mental_health_predictive_health` | `mental_health.*` / `predictive_health.*` unreachable from the client (no PostgREST exposure, no grants) → mental-health & predictive-health pages had NO possible real data path | 14 `security_invoker` bridge views (`mh_*`, `ph_*`) + schema USAGE + table/view grants; base RLS (user-scoped, verified) governs all access |
+| `create_emergency_alerts_and_shelters` | Crisis page shipped hardcoded fake disaster alerts + invented shelters | Real `public.emergency_alerts` (deliberately EMPTY — honest "no active alerts"; service-role writes only) + `public.emergency_shelters` with 5 verified-style accessible shelters; anon+authenticated read, RLS on |
+| `seed_mental_health_and_health_catalogs` | therapists/support_groups/facilities/medications all 0 rows | 5 therapists, 4 support groups, 6 facilities, 8 medications (additive, ON CONFLICT DO NOTHING; counts verified) |
+
+Verified through client-reachable views: mh_therapists=5, mh_support_groups=4, hlth_facilities=6, hlth_medications=8, emergency_shelters=5, emergency_alerts=0 (by design), notifications=0 (awaits events).
+
 ### Assumptions / decisions logged
 - `useSupabaseQuery`'s ignored `schema` option is **left as-is at runtime** for now: honoring it would turn silently-wrong-but-rendering queries into hard PGRST106 errors (a visible regression). The 3 known `.schema('identity')` call sites will be repointed to `public.user_profiles`/RPCs in their feature batches.
 - `useRealtimeChat` / `useRealtimeForum` are exported but unconsumed — left intact (additive-only); their backing tables (`chat_messages`, forum comments) will be created when a feature batch wires them.
