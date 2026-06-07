@@ -1,0 +1,96 @@
+-- ════════════════════════════════════════════════════════════════════
+-- db-requests-parenting.sql  (DRAFT — DO NOT EXECUTE without DBA review)
+-- Feature: parenting  (/dashboard/parenting)
+-- Author: parenting remediation agent
+--
+-- These are OPTIONAL, additive improvements. The feature already works
+-- against the existing live schema (par_* public bridge views over
+-- parenting.* base tables, security_invoker=true, RLS via auth.uid()=user_id).
+-- Nothing below is required for the shipped remediation to function.
+-- ════════════════════════════════════════════════════════════════════
+
+
+-- ─────────────────────────────────────────────────────────────────────
+-- 1. (PREFERRED) Dedicated preparation-checklist column
+--
+-- WHY: PreparingForParenthood currently persists the checklist into the
+--      existing `support_network` jsonb under a namespaced key
+--      ('_preparation_checklist') via read-modify-write merge. That works
+--      today but overloads the column's semantic meaning. A dedicated
+--      jsonb column is cleaner. If applied, also update the
+--      public.par_parent_profiles view to expose it, and switch
+--      CHECKLIST_KEY logic in parentingApi.ts to read/write the column.
+-- ─────────────────────────────────────────────────────────────────────
+-- ALTER TABLE parenting.parent_profiles
+--   ADD COLUMN IF NOT EXISTS preparation_checklist JSONB DEFAULT '{}'::jsonb;
+--
+-- -- View must be recreated to surface the new column (view enumerates cols):
+-- CREATE OR REPLACE VIEW public.par_parent_profiles
+--   WITH (security_invoker = true) AS
+--   SELECT id, user_id, parent_type, children, partner_disabled,
+--          single_parent, grandparent_involvement, household_composition,
+--          support_network, main_challenges, biggest_wins,
+--          preparation_checklist,
+--          created_at, updated_at
+--   FROM parenting.parent_profiles;
+
+
+-- ─────────────────────────────────────────────────────────────────────
+-- 2. (OPTIONAL) Community group membership table
+--
+-- WHY: "Join group" is currently an honest "request recorded" notification
+--      (no membership table exists for parenting — same pattern as
+--      mental-health groups). A real membership table would let us track
+--      and display actual membership and accurate member_count.
+-- ─────────────────────────────────────────────────────────────────────
+-- CREATE TABLE IF NOT EXISTS parenting.group_memberships (
+--   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+--   group_id UUID NOT NULL REFERENCES parenting.community_groups(id) ON DELETE CASCADE,
+--   user_id UUID NOT NULL,
+--   status TEXT NOT NULL DEFAULT 'requested', -- requested | active | left
+--   created_at TIMESTAMPTZ DEFAULT NOW(),
+--   UNIQUE (group_id, user_id)
+-- );
+-- ALTER TABLE parenting.group_memberships ENABLE ROW LEVEL SECURITY;
+-- CREATE POLICY "Users view own memberships" ON parenting.group_memberships
+--   FOR SELECT USING (auth.uid() = user_id);
+-- CREATE POLICY "Users create own membership" ON parenting.group_memberships
+--   FOR INSERT WITH CHECK (auth.uid() = user_id);
+-- CREATE POLICY "Users update own membership" ON parenting.group_memberships
+--   FOR UPDATE USING (auth.uid() = user_id);
+-- -- + public bridge view par_group_memberships (security_invoker=true).
+
+
+-- ─────────────────────────────────────────────────────────────────────
+-- 3. (OPTIONAL) Meetup registration table
+--
+-- WHY: "Register for meetup" is currently an honest "request recorded"
+--      notification (no registrations table exists for parenting). A real
+--      table would let us track attendees and enforce max_participants.
+-- ─────────────────────────────────────────────────────────────────────
+-- CREATE TABLE IF NOT EXISTS parenting.meetup_registrations (
+--   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+--   meetup_id UUID NOT NULL REFERENCES parenting.meetups(id) ON DELETE CASCADE,
+--   user_id UUID NOT NULL,
+--   status TEXT NOT NULL DEFAULT 'registered', -- registered | cancelled | attended
+--   created_at TIMESTAMPTZ DEFAULT NOW(),
+--   UNIQUE (meetup_id, user_id)
+-- );
+-- ALTER TABLE parenting.meetup_registrations ENABLE ROW LEVEL SECURITY;
+-- CREATE POLICY "Users view own registrations" ON parenting.meetup_registrations
+--   FOR SELECT USING (auth.uid() = user_id);
+-- CREATE POLICY "Users create own registration" ON parenting.meetup_registrations
+--   FOR INSERT WITH CHECK (auth.uid() = user_id);
+-- CREATE POLICY "Users cancel own registration" ON parenting.meetup_registrations
+--   FOR UPDATE USING (auth.uid() = user_id);
+-- -- + public bridge view par_meetup_registrations (security_invoker=true).
+
+
+-- ─────────────────────────────────────────────────────────────────────
+-- 4. (OPTIONAL) UPDATE policy for coaching conversations (was_helpful)
+--
+-- WHY: par_coaching_conversations is currently INSERT/SELECT only. A future
+--      "Was this helpful?" thumbs-up/down on coach turns would need UPDATE.
+-- ─────────────────────────────────────────────────────────────────────
+-- CREATE POLICY "Users rate own conversations" ON parenting.coaching_conversations
+--   FOR UPDATE USING (auth.uid() = user_id);

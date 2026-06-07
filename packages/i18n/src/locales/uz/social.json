@@ -1,1 +1,390 @@
-﻿{}
+{
+  "common": {
+    "back": "Orqaga",
+    "back_to_hub": "Bosh sahifaga",
+    "next": "Keyingi",
+    "cancel": "Bekor qilish",
+    "retry": "Qayta urinish",
+    "loading": "Yuklanmoqda…",
+    "free": "Bepul",
+    "yes": "Ha",
+    "no": "Yo'q",
+    "optional": "ixtiyoriy",
+    "required_mark": "*",
+    "currency": "so'm",
+    "sign_in_required": "Davom etish uchun tizimga kiring"
+  },
+  "hub": {
+    "title": "Ijtimoiy yordam",
+    "subtitle": "Ko'ngillilar, xayriya kampaniyalar, huquqiy maslahat va jamiyat forumi",
+    "modules": {
+      "volunteer": {
+        "title": "Ko'ngilli yordam",
+        "desc": "Ko'ngillilardan transport, xarid, hamrohlik va texnik yordam so'rang"
+      },
+      "campaigns": {
+        "title": "Xayriya kampaniyalar",
+        "desc": "Tibbiy, ta'lim va reabilitatsiya kampaniyalarini ko'ring va qo'llab-quvvatlang"
+      },
+      "legal": {
+        "title": "Huquqiy maslahat",
+        "desc": "Bepul huquqiy konsultatsiya. Mehnat, nafaqalar, diskriminatsiya masalalari"
+      },
+      "forum": {
+        "title": "Jamiyat forumi",
+        "desc": "Tajriba ulashing, savol bering, jamiyat bilan bog'laning"
+      }
+    },
+    "active_volunteers_short": "{{count}} faol ko'ngilli",
+    "stats": {
+      "active_volunteers": "Faol ko'ngillilar",
+      "completed_requests": "Bajarilgan so'rovlar",
+      "avg_rating": "O'rtacha baho",
+      "load_error": "Statistikani yuklab bo'lmadi",
+      "loading": "Statistika yuklanmoqda…"
+    }
+  },
+  "landing": {
+    "title": "Ko'ngilli yordam",
+    "subtitle": "Yordam so'rang yoki ko'ngilli sifatida boshqalarga yordam bering",
+    "request_help": {
+      "title": "Yordam so'rayman",
+      "desc": "Transport, xarid, hamrohlik yoki boshqa turdagi yordam uchun so'rov yuboring"
+    },
+    "become_volunteer": {
+      "title": "Ko'ngilli bo'laman",
+      "desc": "O'z vaqtingiz va ko'nikmalaringiz bilan boshqalarga yordam bering"
+    },
+    "safety_note": "<strong>Xavfsizlik:</strong> Barcha ko'ngillilar tekshiruvdan o'tkaziladi. Shaxsiy ma'lumotlaringiz ko'ngilli tomonidan faqat siz tasdiqlangandan keyin ko'rinadi. Uchrashuv paytida \"Ishonchli shaxs\" funksiyasi orqali yaqinlaringizga joylashuvingizni yuborishingiz mumkin."
+  },
+  "types": {
+    "title": "Qanday yordam kerak?",
+    "subtitle": "Yordam turini tanlang — biz sizga mos ko'ngillilarni topamiz",
+    "transport": { "label": "Transport", "desc": "Shifokorga olib borish, oziq-ovqat xarid" },
+    "shopping": { "label": "Xarid", "desc": "Oziq-ovqat, dori, kiyim" },
+    "sign_language": { "label": "Imo-ishora tarjimoni", "desc": "Tibbiy va davlat uchrashuvlari" },
+    "reading_help": { "label": "O'qish yordami", "desc": "Hujjatlar, kitoblar, xatlar" },
+    "tech_support": { "label": "Texnik yordam", "desc": "Kompyuter, telefon, ekran o'qish" },
+    "companionship": { "label": "Hamrohlik", "desc": "Sayr, suhbat, dam olish" },
+    "home_repair": { "label": "Uy ishlari", "desc": "Ta'mirlash, tozalash, bog'dorchilik" },
+    "translation": { "label": "Tarjima", "desc": "Til yordami" },
+    "government_office": { "label": "Davlat idoralari", "desc": "MFY, hokimiyat, notarius" },
+    "emergency": { "label": "Favqulodda", "desc": "Shoshilinch yordam" },
+    "teaching": { "label": "O'qitish", "desc": "Ko'nikma o'rgatish, kurs" },
+    "language_practice": { "label": "Til mashqi", "desc": "Xorijiy til amaliyoti" },
+    "document_help": { "label": "Hujjat to'ldirish", "desc": "Arizalar, shakllar" },
+    "listening": { "label": "Quloq solish", "desc": "Ruhiy yordam, gaplashish" },
+    "medical_escort": { "label": "Shifokorga kuzatish", "desc": "Tibbiy kuzatuv" },
+    "other": { "label": "Boshqa", "desc": "Maxsus yordam turi" }
+  },
+  "request_form": {
+    "title": "{{type}} — so'rov",
+    "steps": {
+      "description": "Tavsif",
+      "time": "Vaqt",
+      "place": "Joy",
+      "safety": "Xavfsizlik",
+      "review": "Tekshirish"
+    },
+    "step1": {
+      "title": "Aniq nima kerak?",
+      "subtitle": "Batafsil yozing — ko'ngilli sizning ehtiyojingizni yaxshi tushunsin",
+      "description_label": "Tavsif",
+      "description_placeholder": "Masalan: Ertalab shifokorga borishim kerak, lekin o'zim yura olmayman. Nogironlar aravachasi bor, mashina kerak…",
+      "char_count": "{{count}} / 500 (kamida 20)",
+      "helper_label": "Ko'ngilli bilishi kerak",
+      "helper_placeholder": "Allergiyalar, uy hayvonlari, oila holati…"
+    },
+    "step2": {
+      "title": "Qachon yordam kerak?",
+      "subtitle": "Vaqt va shoshilinchlik darajasini tanlang",
+      "urgency_label": "Shoshilinchlik",
+      "timing_label": "Vaqt turi",
+      "exact_time": "Aniq sana va vaqt",
+      "flexible": "Moslashuvchan",
+      "datetime_label": "Sana va vaqt",
+      "duration_label": "Taxminiy davomiylik"
+    },
+    "step3": {
+      "title": "Qayerda yordam kerak?",
+      "subtitle": "Joy turini tanlang",
+      "location_label": "Joy turi",
+      "address_label": "Manzil",
+      "address_placeholder": "Toshkent, Chilonzor tumani, 7-mavze…",
+      "address_hint": "To'liq manzil ko'ngilli tasdiqlangandan keyin ko'rsatiladi",
+      "address_required": "Yuzma-yuz so'rov uchun manzilni kiriting"
+    },
+    "step4": {
+      "title": "Xavfsizlik va maxfiylik",
+      "subtitle": "Sizning xavfsizligingiz — birinchi o'rinda",
+      "anonymous_title": "Anonim so'rov",
+      "anonymous_desc": "Ismingiz ko'ngilli tasdiqlangunga qadar yashiriladi",
+      "bg_check_title": "Faqat tekshiruvdan o'tgan ko'ngillilar",
+      "bg_check_desc": "Shaxsi tasdiqlangan va jinoyat tekshiruvidan o'tgan",
+      "tips_title": "Xavfsizlik maslahatlar",
+      "tip_public": "Birinchi uchrashuvni ommaviy joyda belgilang",
+      "tip_trusted": "\"Ishonchli shaxs\" funksiyasidan foydalaning",
+      "tip_uncomfortable": "Noqulay his qilsangiz — uchrashuv tugatish tugmasini bosing",
+      "tip_emergency": "Shoshilinch holatlarda 112 ga qo'ng'iroq qiling"
+    },
+    "step5": {
+      "title": "So'rovni tekshiring",
+      "subtitle": "Barcha ma'lumotlar to'g'ri ekanini tekshiring",
+      "type": "Yordam turi",
+      "urgency": "Shoshilinchlik",
+      "duration": "Davomiylik",
+      "place": "Joy",
+      "anonymous": "Anonim",
+      "bg_check": "Tekshiruv talab",
+      "description": "Tavsif"
+    },
+    "submit": "So'rov yuborish",
+    "submit_error": "So'rovni yuborib bo'lmadi. Qayta urinib ko'ring."
+  },
+  "urgency": {
+    "urgent": "Shoshilinch (24 soat)",
+    "this_week": "Bu hafta",
+    "flexible": "Moslashuvchan",
+    "recurring": "Muntazam"
+  },
+  "duration": {
+    "30": "30 daqiqa",
+    "60": "1 soat",
+    "120": "2 soat",
+    "180": "3-4 soat",
+    "480": "Butun kun"
+  },
+  "location": {
+    "home": "Mening uyim",
+    "other": "Boshqa joy",
+    "online": "Onlayn"
+  },
+  "matching": {
+    "title": "Mos ko'ngillilarni topmoqdamiz…",
+    "desc": "Sizning ehtiyojlaringizga mos keluvchi, tekshiruvdan o'tgan ko'ngillilarni tanlamoqdamiz",
+    "results_title": "Mos ko'ngillilar",
+    "results_count": "{{count}} ta mos ko'ngilli topildi — birini tanlang",
+    "empty_title": "Hozircha mos ko'ngilli topilmadi",
+    "empty_desc": "Boshqa turdagi yordamni sinab ko'ring yoki keyinroq qayta urinib ko'ring",
+    "load_error": "Ko'ngillilarni yuklab bo'lmadi. Qayta urinib ko'ring.",
+    "match_label": "moslik",
+    "rating_reviews": "{{rating}} ({{count}} baho)",
+    "completed": "{{count}} bajarilgan",
+    "response_time": "~{{count}} daqiqa",
+    "reasons_title": "Mos kelish sababi:",
+    "reason": {
+      "skill": "{{value}} bo'yicha tajribali",
+      "rating": "Yuqori baho: {{value}}/5",
+      "completed": "{{value}} so'rov bajargan",
+      "cleared": "Tekshiruvdan o'tgan",
+      "default": "Mos ko'ngilli"
+    },
+    "select": "Tanlash",
+    "details": "Batafsil ko'rish",
+    "persisting": "Mosligingiz saqlanmoqda…",
+    "persist_error": "Mosligingizni saqlab bo'lmadi. Qayta urinib ko'ring."
+  },
+  "volunteer_detail": {
+    "title": "Ko'ngilli profili",
+    "occupation": "Kasb",
+    "rating": "Baho",
+    "completed": "Bajarilgan so'rovlar",
+    "completion_rate": "Bajarish darajasi",
+    "response_rate": "Javob berish darajasi",
+    "response_time": "O'rtacha javob vaqti",
+    "region": "Hudud",
+    "languages": "Tillar",
+    "skills": "Ko'nikmalar",
+    "motivation": "Maqsad",
+    "verified": "Tasdiqlangan",
+    "bg_checked": "Tekshirilgan",
+    "select": "Bu ko'ngillini tanlash",
+    "minutes": "{{count}} daqiqa",
+    "default_occupation": "Ko'ngilli"
+  },
+  "confirm": {
+    "title": "Moslik saqlandi",
+    "desc": "So'rovingiz <strong>{{name}}</strong> ga yuborildi. Ko'ngilli javob berishi kutilmoqda.",
+    "volunteer": "Ko'ngilli",
+    "occupation": "Kasb",
+    "rating": "Baho",
+    "rating_value": "{{rating}} ({{count}} baho)",
+    "response_time": "Javob vaqti",
+    "response_time_value": "~{{count}} daqiqa",
+    "status": "Holat",
+    "status_pending": "Javob kutilmoqda",
+    "notify_title": "Bildirishnoma",
+    "notify_desc": "Yangiliklar ilovada ko'rinadi. So'rov va taklif qilingan moslik hisobingizda saqlanadi.",
+    "default_occupation": "Ko'ngilli"
+  },
+  "onboard": {
+    "title": "Ko'ngilli bo'lish",
+    "subtitle": "Ma'lumotlaringizni to'ldiring — jamoamiz har bir arizani ko'rib chiqadi",
+    "already_title": "Sizda allaqachon ko'ngilli profili mavjud",
+    "already_desc": "Ariza holati: {{status}}",
+    "steps": {
+      "about": "O'zingiz haqida",
+      "skills": "Ko'nikmalar",
+      "review": "Tekshirish"
+    },
+    "name_label": "To'liq ism",
+    "name_placeholder": "Ismingiz va familiyangiz",
+    "occupation_label": "Kasb",
+    "occupation_placeholder": "Masalan: Talaba, Haydovchi, O'qituvchi",
+    "region_label": "Hudud",
+    "region_placeholder": "Masalan: Toshkent",
+    "district_label": "Tuman",
+    "district_placeholder": "Masalan: Chilonzor",
+    "vehicle_label": "Transport vositam bor",
+    "vehicle_desc": "Transport so'rovlari uchun foydali",
+    "vehicle_type_label": "Transport turi",
+    "vehicle_type_placeholder": "Masalan: Yengil avtomobil, Mikroavtobus",
+    "languages_label": "Bilgan tillaringiz",
+    "skills_label": "Qanday yordam bera olasiz?",
+    "skills_hint": "Kamida bittasini tanlang",
+    "motivation_label": "Nega ko'ngilli bo'lmoqchisiz? (ixtiyoriy)",
+    "motivation_placeholder": "Maqsadingizni yozing…",
+    "review_title": "Arizangizni tekshiring",
+    "review_name": "Ism",
+    "review_occupation": "Kasb",
+    "review_region": "Hudud",
+    "review_vehicle": "Transport",
+    "review_languages": "Tillar",
+    "review_skills": "Ko'nikmalar",
+    "submit": "Ariza yuborish",
+    "submit_error": "Arizani yuborib bo'lmadi. Qayta urinib ko'ring.",
+    "submitting": "Ariza yuborilmoqda…",
+    "success_title": "Ariza yuborildi",
+    "success_desc": "Rahmat! Jamoamiz arizangizni ko'rib chiqadi va siz bilan bog'lanadi. Profil holatingiz hozir ko'rib chiqilmoqda.",
+    "validation_name": "To'liq ismingizni kiriting",
+    "validation_region": "Hudud va tumaningizni kiriting",
+    "validation_skills": "Kamida bitta ko'nikma tanlang"
+  },
+  "campaigns": {
+    "title": "Xayriya kampaniyalar",
+    "count": "{{count}} ta faol kampaniya",
+    "search_placeholder": "Kampaniya qidirish…",
+    "filter_all": "Hammasi",
+    "loading": "Kampaniyalar yuklanmoqda…",
+    "load_error": "Kampaniyalarni yuklab bo'lmadi. Qayta urinib ko'ring.",
+    "empty": "Kampaniya topilmadi",
+    "verified": "Tasdiqlangan",
+    "days_left": "{{count}} kun qoldi",
+    "raised": "{{amount}} so'm",
+    "goal": "maqsad: {{amount}}",
+    "progress_pct": "{{pct}}% yig'ildi",
+    "donors": "{{count}} homiy",
+    "donate": "Homiylik qilish",
+    "details": "Batafsil",
+    "category": {
+      "medical": "Tibbiy",
+      "equipment": "Jihozlar",
+      "education": "Ta'lim",
+      "housing": "Uy-joy"
+    },
+    "detail": {
+      "title": "Kampaniya tafsilotlari",
+      "beneficiary": "Yordam oluvchi",
+      "verified_note": "Ushbu kampaniya va uning hujjatlari tekshirilgan.",
+      "raised_of_goal": "{{goal}} so'mdan {{raised}} yig'ildi",
+      "close": "Yopish",
+      "donate": "Homiylik qilish"
+    },
+    "donate_dialog": {
+      "title": "{{title}} ga homiylik",
+      "amount_label": "Summa (so'm)",
+      "amount_placeholder": "Masalan: 50000",
+      "preset": "{{amount}}",
+      "anonymous_label": "Anonim homiylik",
+      "anonymous_desc": "Ismingiz boshqalarga ko'rsatilmaydi",
+      "note": "Homiyligingiz darhol qayd etiladi. To'lov jarayonini jamoamiz alohida amalga oshiradi.",
+      "confirm": "Homiylikni tasdiqlash",
+      "submitting": "Homiyligingiz qayd etilmoqda…",
+      "amount_invalid": "To'g'ri summa kiriting",
+      "success": "Rahmat! Homiyligingiz qayd etildi.",
+      "error": "Homiyligingizni qayd etib bo'lmadi. Qayta urinib ko'ring.",
+      "donor_error": "Hisobingizni tasdiqlab bo'lmadi. Qaytadan tizimga kiring."
+    }
+  },
+  "forum": {
+    "title": "Jamiyat forumi",
+    "count": "{{count}} ta mavzu",
+    "new_topic": "Yangi mavzu",
+    "filter_all": "Hammasi",
+    "sort_popular": "Ommabop",
+    "sort_recent": "Yangi",
+    "loading": "Forum yuklanmoqda…",
+    "load_error": "Forumni yuklab bo'lmadi. Qayta urinib ko'ring.",
+    "empty": "Topilmadi",
+    "time": {
+      "minutes": "{{count}} daqiqa oldin",
+      "hours": "{{count}} soat oldin",
+      "days": "{{count}} kun oldin"
+    },
+    "upvote_label": "Ovoz berish, {{count}} ovoz",
+    "upvoted_label": "Ovoz berilgan, {{count}} ovoz",
+    "upvote_error": "Ovozingizni qayd etib bo'lmadi. Qayta urinib ko'ring.",
+    "category": {
+      "daily_life": "Kundalik",
+      "legal": "Huquqiy",
+      "career": "Karera",
+      "health": "Sog'liq",
+      "education": "Ta'lim"
+    },
+    "new_post": {
+      "title": "Yangi mavzu ochish",
+      "title_label": "Sarlavha",
+      "title_placeholder": "Savolingiz yoki mavzuingiz…",
+      "content_label": "Matn",
+      "content_placeholder": "Tajribangizni yozing, savol bering yoki maslahat so'rang…",
+      "char_count": "{{count}} / 3000",
+      "category_label": "Kategoriya",
+      "anonymous_label": "Anonim yuborish",
+      "anonymous_desc": "Ismingiz ko'rinmaydi",
+      "create": "Yaratish",
+      "submitting": "Mavzu yuborilmoqda…",
+      "submit_error": "Mavzuni yaratib bo'lmadi. Qayta urinib ko'ring."
+    },
+    "success": {
+      "title": "Mavzu yaratildi",
+      "desc": "Moderatorlar tekshirgandan keyin barcha foydalanuvchilarga ko'rinadi. Bu odatda 1-2 soat oladi."
+    }
+  },
+  "legal": {
+    "title": "Huquqiy maslahat",
+    "subtitle": "Bepul konsultatsiya — 24 soat ichida javob",
+    "choose_topic": "Mavzuni tanlang — savol yozish sahifasiga o'tasiz",
+    "topics": {
+      "labor": { "label": "Mehnat huquqlari", "desc": "Kvota, ish sharoitlari, ishdan bo'shatish himoyasi" },
+      "benefits": { "label": "Ijtimoiy nafaqalar", "desc": "Nogironlik nafaqasi, pensiya, subsidiyalar" },
+      "education": { "label": "Ta'lim huquqlari", "desc": "Inklyuziv ta'lim, maxsus dasturlar" },
+      "transport": { "label": "Transport va qulay muhit", "desc": "Imkoniyatli transport, rampa, lift" },
+      "medical": { "label": "Tibbiy xizmatlar", "desc": "Bepul tibbiy yordam, reabilitatsiya" },
+      "housing": { "label": "Uy-joy huquqlari", "desc": "Uy-joy navbati, moslashtirilgan uy-joy" },
+      "discrimination": { "label": "Diskriminatsiya", "desc": "Huquqiy himoya va da'volar" },
+      "family": { "label": "Oilaviy huquq", "desc": "Vasiylik, nikoh, aliment" }
+    },
+    "form": {
+      "subtitle": "Bepul huquqiy maslahat",
+      "question_label": "Savolingiz",
+      "question_placeholder": "Holatni batafsil tushuntiring. Qancha ko'p ma'lumot bersangiz, huquqshunos shuncha aniq javob beradi…",
+      "char_count": "{{count}} / 2000 (kamida 20)",
+      "anonymous_label": "Anonim savol",
+      "anonymous_desc": "Ismingiz huquqshunos ko'rmaydi",
+      "privacy": "<strong>Maxfiylik:</strong> Barcha ma'lumotlar shifrlangan va faqat tayinlangan huquqshunos ko'radi. Hech qanday ma'lumot uchinchi shaxslarga berilmaydi.",
+      "submit": "Savol yuborish"
+    },
+    "submitting": "Savol yuborilmoqda…",
+    "submitting_desc": "Huquqshunosga yo'naltirilmoqda",
+    "submit_error": "Savolni yuborib bo'lmadi. Qayta urinib ko'ring — matningiz saqlandi.",
+    "success": {
+      "title": "Savol yuborildi",
+      "desc": "Huquqshunoslar savolingizni ko'rib chiqadi va <strong>24 soat ichida</strong> javob beradi. Javob ilovada keladi.",
+      "topic": "Mavzu",
+      "price": "Narx",
+      "reply_time": "Javob muddati",
+      "reply_time_value": "24 soat",
+      "note": "<strong>Eslatma:</strong> Bu bepul konsultatsiya umumiy huquqiy ma'lumot beradi. Ayrim murakkab holatlarda shaxsiy huquqshunos yollash tavsiya etiladi."
+    }
+  }
+}

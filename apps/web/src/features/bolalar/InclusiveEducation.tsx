@@ -1,147 +1,251 @@
 /**
- * InclusiveEducation — Education resources for children with disabilities
+ * InclusiveEducation — Real education institutions for children with disabilities.
+ *
+ * Data comes from public.institutions (verified, public-read). External links use
+ * each institution's real website (validated before rendering the anchor). The
+ * "Details" action opens an in-app modal — no dead buttons, no example.com links.
  */
-import { useState } from 'react';
-import { ArrowLeft, BookOpen, Home, Monitor, Building, Star, MapPin, ExternalLink, ChevronRight } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  ArrowLeft,
+  Star,
+  MapPin,
+  ExternalLink,
+  ChevronRight,
+  Phone,
+  Accessibility,
+  AlertCircle,
+  GraduationCap,
+} from 'lucide-react';
+import { Dialog } from '@/components/ui/Dialog';
+import { useInstitutions } from './useBolalarData';
+import type { InstitutionRow } from './bolalarApi';
 
 interface InclusiveEducationProps {
   onBack: () => void;
 }
 
-type EduType = 'special_school' | 'inclusive' | 'home' | 'online';
-
-interface EducationResource {
-  id: string;
-  title: string;
-  type: EduType;
-  description: string;
-  location?: string;
-  rating?: number;
-  ageRange: string;
-  features: string[];
-  url?: string;
+function institutionTypeKey(type: string | null): string {
+  switch (type) {
+    case 'university':
+      return 'eduType.university';
+    case 'center':
+      return 'eduType.center';
+    case 'online':
+      return 'eduType.online';
+    case 'school':
+      return 'eduType.school';
+    default:
+      return 'eduType.other';
+  }
 }
 
-const TYPE_CONFIG: Record<EduType, { label: string; color: string; icon: typeof Building; emoji: string }> = {
-  special_school: { label: 'Maxsus maktab', color: '#3b82f6', icon: Building, emoji: '🏫' },
-  inclusive: { label: 'Inklyuziv maktab', color: '#16a34a', icon: BookOpen, emoji: '📚' },
-  home: { label: 'Uy ta\'limi', color: '#8b5cf6', icon: Home, emoji: '🏠' },
-  online: { label: 'Onlayn kurs', color: '#d97706', icon: Monitor, emoji: '💻' },
-};
+function isValidHttpUrl(value: string | null): value is string {
+  if (!value) return false;
+  try {
+    const u = new URL(value);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
-const DEMO_RESOURCES: EducationResource[] = [
-  {
-    id: '1', title: 'Toshkent maxsus maktab-internati #37', type: 'special_school',
-    description: "Eshitish va ko'rish buzilishi bor bolalar uchun. Individual o'quv dasturlari.",
-    location: 'Toshkent, Yakkasaroy tumani', rating: 4.5, ageRange: '7-18 yosh',
-    features: ['Braille o\'qitish', 'Imo-ishora tili', 'Professional ta\'lim'],
-  },
-  {
-    id: '2', title: "1-son inklyuziv maktab", type: 'inclusive',
-    description: "Barcha bolalar uchun ochiq. Maxsus pedagoglar va yordamchi vositalar bilan jihozlangan.",
-    location: 'Toshkent, Mirzo Ulug\'bek tumani', rating: 4.3, ageRange: '6-16 yosh',
-    features: ['Rampa va lift', 'Maxsus pedagog', 'Kichik sinflar'],
-  },
-  {
-    id: '3', title: "Uy ta'limi dasturi", type: 'home',
-    description: "Uyda individual o'qitish. Davlat tomonidan ta'minlanadi. Haftasiga 3-5 soat.",
-    ageRange: '6-18 yosh',
-    features: ['Individual dars', 'Davlat kafolati', 'Attestatsiya imkoni'],
-  },
-  {
-    id: '4', title: 'Autism Speaks Uzbekistan', type: 'online',
-    description: "Autizm spektri buzilishi bor bolalar va ota-onalari uchun onlayn kurslar.",
-    ageRange: '2-12 yosh', url: 'https://example.com',
-    features: ['Video darslar', 'ABA mashqlar', 'Ota-onalar seminari'],
-  },
-  {
-    id: '5', title: "Logoped.uz — Nutq mashqlari", type: 'online',
-    description: "Nutq rivojlantirish bo'yicha interaktiv mashqlar va o'yinlar.",
-    ageRange: '3-10 yosh', url: 'https://example.com',
-    features: ['O\'yin formatida', 'Har kunlik mashq', 'Progress kuzatuvi'],
-  },
-];
+function toNumber(value: number | string | null): number | null {
+  if (value === null) return null;
+  const n = typeof value === 'string' ? Number(value) : value;
+  return Number.isFinite(n) ? n : null;
+}
 
 export function InclusiveEducation({ onBack }: InclusiveEducationProps) {
-  const [resources] = useState(DEMO_RESOURCES);
-  const [activeType, setActiveType] = useState<EduType | null>(null);
+  const { t } = useTranslation('bolalar');
+  const { data: institutions, loading, error, refetch } = useInstitutions();
 
-  const filtered = activeType ? resources.filter((r) => r.type === activeType) : resources;
+  const [activeType, setActiveType] = useState<string | null>(null);
+  const [detail, setDetail] = useState<InstitutionRow | null>(null);
+
+  const types = useMemo(() => {
+    const set = new Set<string>();
+    for (const it of institutions) if (it.type) set.add(it.type);
+    return [...set];
+  }, [institutions]);
+
+  const filtered = useMemo(
+    () => (activeType ? institutions.filter((it) => it.type === activeType) : institutions),
+    [institutions, activeType],
+  );
 
   return (
     <div className="bolalar-education">
-      {/* Header */}
       <div className="bolalar-section-header">
-        <button className="bolalar-back-btn" onClick={onBack} aria-label="Orqaga">
-          <ArrowLeft className="h-5 w-5" />
+        <button className="bolalar-back-btn" onClick={onBack} aria-label={t('common.back')}>
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <div>
-          <h1 className="bolalar-section-title">Inklyuziv ta'lim</h1>
-          <p className="bolalar-section-subtitle">Bolangiz uchun eng yaxshi ta'lim</p>
+        <div className="bolalar-section-header__text">
+          <h1 className="bolalar-section-title">{t('education.title')}</h1>
+          <p className="bolalar-section-subtitle" role="status" aria-live="polite">
+            {loading
+              ? t('common.loading')
+              : error
+                ? t('common.error')
+                : t('education.resultCount', { count: filtered.length })}
+          </p>
         </div>
       </div>
 
-      {/* Type Filter */}
-      <div className="bolalar-edu-types">
-        {(Object.entries(TYPE_CONFIG) as [EduType, typeof TYPE_CONFIG[EduType]][]).map(([key, config]) => {
-          const Icon = config.icon;
-          const isActive = activeType === key;
-          return (
+      {/* Type filter */}
+      {!loading && !error && types.length > 0 && (
+        <div className="bolalar-filter-chips" role="group" aria-label={t('education.filterLabel')}>
+          <button
+            className={`bolalar-filter-chip ${!activeType ? 'bolalar-filter-chip--active' : ''}`}
+            onClick={() => setActiveType(null)}
+            aria-pressed={!activeType}
+          >
+            {t('education.allTypes')}
+          </button>
+          {types.map((type) => (
             <button
-              key={key}
-              className={`bolalar-edu-type ${isActive ? 'bolalar-edu-type--active' : ''}`}
-              onClick={() => setActiveType(isActive ? null : key)}
-              style={isActive ? { borderColor: config.color, color: config.color } : {}}
+              key={type}
+              className={`bolalar-filter-chip ${activeType === type ? 'bolalar-filter-chip--active' : ''}`}
+              onClick={() => setActiveType(activeType === type ? null : type)}
+              aria-pressed={activeType === type}
             >
-              <div className="bolalar-edu-type__icon" style={isActive ? { backgroundColor: config.color } : {}}>
-                <Icon className="h-5 w-5" />
-              </div>
-              <span>{config.label}</span>
+              {t(institutionTypeKey(type))}
             </button>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
 
-      {/* Resources List */}
-      <div className="bolalar-edu-list">
-        {filtered.map((res) => {
-          const config = TYPE_CONFIG[res.type];
-          return (
-            <div key={res.id} className="bolalar-edu-card">
-              <div className="bolalar-edu-card__badge" style={{ backgroundColor: `${config.color}15`, color: config.color }}>
-                {config.emoji} {config.label}
-              </div>
-              <h3 className="bolalar-edu-card__title">{res.title}</h3>
-              <p className="bolalar-edu-card__desc">{res.description}</p>
+      {/* Loading */}
+      {loading && (
+        <div className="bolalar-edu-list" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="bolalar-skeleton-card" />
+          ))}
+        </div>
+      )}
+
+      {/* Error */}
+      {!loading && error && (
+        <div className="bolalar-state bolalar-state--error" role="alert">
+          <AlertCircle className="h-8 w-8" aria-hidden="true" />
+          <p>{t('common.error')}</p>
+          <button className="bolalar-btn bolalar-btn--outline bolalar-btn--sm" onClick={() => void refetch()}>
+            {t('common.retry')}
+          </button>
+        </div>
+      )}
+
+      {/* Empty */}
+      {!loading && !error && filtered.length === 0 && (
+        <div className="bolalar-state bolalar-state--empty">
+          <GraduationCap className="h-10 w-10" aria-hidden="true" />
+          <p className="bolalar-state__desc">{t('education.empty')}</p>
+        </div>
+      )}
+
+      {/* List */}
+      {!loading && !error && filtered.length > 0 && (
+        <ul className="bolalar-edu-list">
+          {filtered.map((it) => {
+            const rating = toNumber(it.rating);
+            const location = [it.city, it.region].filter(Boolean).join(', ');
+            const hasUrl = isValidHttpUrl(it.website);
+            return (
+              <li key={it.id} className="bolalar-edu-card">
+                <div className="bolalar-edu-card__badge bolalar-edu-card__badge--teal">
+                  {t(institutionTypeKey(it.type))}
+                </div>
+                <h3 className="bolalar-edu-card__title">{it.name}</h3>
+                {it.is_accessible && it.accessibility_features && it.accessibility_features.length > 0 && (
+                  <div className="bolalar-edu-card__features">
+                    {it.accessibility_features.map((feat) => (
+                      <span key={feat} className="bolalar-edu-feature">
+                        <Accessibility className="h-3 w-3" aria-hidden="true" />
+                        {t(`accessFeature.${feat}`, { defaultValue: feat })}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <div className="bolalar-edu-card__meta">
+                  {location && (
+                    <span>
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> {location}
+                    </span>
+                  )}
+                  {rating !== null && (
+                    <span>
+                      <Star className="h-3.5 w-3.5" style={{ color: '#b45309' }} aria-hidden="true" /> {rating.toFixed(1)}
+                    </span>
+                  )}
+                </div>
+                <div className="bolalar-edu-card__action">
+                  {hasUrl ? (
+                    <a
+                      href={it.website as string}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bolalar-btn bolalar-btn--outline bolalar-btn--sm"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t('education.visitSite')}
+                    </a>
+                  ) : (
+                    <button
+                      className="bolalar-btn bolalar-btn--outline bolalar-btn--sm"
+                      onClick={() => setDetail(it)}
+                    >
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      {t('education.details')}
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {/* Detail modal (for institutions without a website) */}
+      <Dialog
+        isOpen={detail !== null}
+        onClose={() => setDetail(null)}
+        title={detail?.name ?? ''}
+        size="md"
+      >
+        {detail && (
+          <div className="bolalar-detail">
+            <p className="bolalar-detail__row">
+              <strong>{t('education.detail.type')}:</strong> {t(institutionTypeKey(detail.type))}
+            </p>
+            {[detail.city, detail.region].filter(Boolean).length > 0 && (
+              <p className="bolalar-detail__row">
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+                {[detail.city, detail.region].filter(Boolean).join(', ')}
+                {detail.address ? ` — ${detail.address}` : ''}
+              </p>
+            )}
+            {detail.phone && (
+              <p className="bolalar-detail__row">
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                <a href={`tel:${detail.phone.replace(/\s+/g, '')}`}>{detail.phone}</a>
+              </p>
+            )}
+            {detail.is_accessible && detail.accessibility_features && detail.accessibility_features.length > 0 && (
               <div className="bolalar-edu-card__features">
-                {res.features.map((f) => (
-                  <span key={f} className="bolalar-edu-feature">{f}</span>
+                {detail.accessibility_features.map((feat) => (
+                  <span key={feat} className="bolalar-edu-feature">
+                    {t(`accessFeature.${feat}`, { defaultValue: feat })}
+                  </span>
                 ))}
               </div>
-              <div className="bolalar-edu-card__meta">
-                <span className="bolalar-edu-card__age">👶 {res.ageRange}</span>
-                {res.location && <span><MapPin className="h-3.5 w-3.5" /> {res.location}</span>}
-                {res.rating && (
-                  <span><Star className="h-3.5 w-3.5" style={{ color: '#f59e0b' }} /> {res.rating}</span>
-                )}
-              </div>
-              <div className="bolalar-edu-card__action">
-                {res.url ? (
-                  <a href={res.url} target="_blank" rel="noopener noreferrer" className="bolalar-btn bolalar-btn--outline bolalar-btn--sm">
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    Saytga o'tish
-                  </a>
-                ) : (
-                  <button className="bolalar-btn bolalar-btn--outline bolalar-btn--sm">
-                    <ChevronRight className="h-3.5 w-3.5" />
-                    Batafsil
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+            )}
+            {!detail.phone && !detail.address && (
+              <p className="bolalar-detail__row bolalar-detail__muted">{t('education.detail.noContact')}</p>
+            )}
+          </div>
+        )}
+      </Dialog>
     </div>
   );
 }

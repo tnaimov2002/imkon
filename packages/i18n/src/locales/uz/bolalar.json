@@ -1,1 +1,280 @@
-﻿{}
+{
+  "hero": {
+    "badge": "IMKON Bolalar",
+    "title": "Har bir bola — alohida olam",
+    "subtitle": "Nogironligi bor bolalarni qo'llab-quvvatlash platformasi. Rivojlanish kuzatuvi, terapiya, inklyuziv ta'lim va ota-onalar hamjamiyati — barchasi bir joyda.",
+    "featuresLabel": "Bolalar xususiyatlari",
+    "stats": {
+      "children": "Mening bolalarim",
+      "groups": "Qo'llab-quvvatlash guruhlari",
+      "resources": "Ota-onalar uchun manbalar"
+    }
+  },
+  "areas": {
+    "general": "Umumiy",
+    "speech": "Nutq",
+    "motor": "Harakat",
+    "social": "Ijtimoiy",
+    "cognitive": "Kognitiv",
+    "self_care": "O'z-o'ziga xizmat"
+  },
+  "cards": {
+    "profiles": {
+      "title": "Bolalar profillari",
+      "desc": "Farzandingiz profilini yarating: tug'ilgan sana, nogironlik turi, maktab va terapevt ma'lumotlari.",
+      "cta": "Profillarni boshqarish"
+    },
+    "tracker": {
+      "title": "Rivojlanish kuzatuvi",
+      "desc": "Bolangizning rivojlanish bosqichlarini kuzating. Nutq, harakat, ijtimoiy ko'nikmalar — har bir bola uchun alohida.",
+      "cta": "Kuzatuvni boshlash"
+    },
+    "therapy": {
+      "title": "Terapiya va markazlar",
+      "desc": "Reabilitatsiya markazlari, shifoxonalar va poliklinikalar — tasdiqlangan tibbiy muassasalar ro'yxati.",
+      "cta": "Markaz topish",
+      "tag1": "Reabilitatsiya",
+      "tag2": "Fizioterapiya",
+      "tag3": "Davlat markazlari"
+    },
+    "education": {
+      "title": "Inklyuziv ta'lim",
+      "desc": "Inklyuziv maktablar, universitetlar va ta'lim markazlari — bolangiz uchun mos ta'lim muassasalari.",
+      "cta": "Ta'lim resurslari",
+      "tag1": "Maktab",
+      "tag2": "Universitet",
+      "tag3": "Onlayn"
+    },
+    "community": {
+      "title": "Ota-onalar hamjamiyati",
+      "desc": "Tajriba almashing, bir-birini qo'llab-quvvatlang. Siz yolg'iz emassiz.",
+      "cta": "Hamjamiyatga qo'shilish",
+      "tag1": "Forum",
+      "tag2": "Guruhlar",
+      "tag3": "Maslahat"
+    }
+  },
+  "privacy": {
+    "label": "Maxfiylik",
+    "title": "Ma'lumotlaringiz sizning nazoratingizda",
+    "desc": "Bolangiz haqidagi ma'lumotlarni faqat siz qo'shasiz va ko'rasiz. Profil va kuzatuv ma'lumotlari hisobingizga bog'langan va istalgan vaqtda tahrirlash yoki o'chirish mumkin."
+  },
+  "common": {
+    "back": "Orqaga",
+    "save": "Saqlash",
+    "saving": "Saqlanmoqda...",
+    "cancel": "Bekor qilish",
+    "delete": "O'chirish",
+    "deleting": "O'chirilmoqda...",
+    "loading": "Yuklanmoqda...",
+    "error": "Ma'lumotni yuklab bo'lmadi",
+    "retry": "Qayta urinish",
+    "empty": "Ma'lumot topilmadi",
+    "signInRequired": "Davom etish uchun tizimga kiring"
+  },
+  "profiles": {
+    "title": "Bolalar profillari",
+    "subtitle": "Farzandlaringiz ma'lumotlarini boshqaring",
+    "add": "Bola qo'shish",
+    "addTitle": "Yangi bola qo'shish",
+    "editTitle": "Profilni tahrirlash",
+    "emptyTitle": "Hali bola qo'shilmagan",
+    "emptyDesc": "Rivojlanishni kuzatish va xizmatlardan foydalanish uchun farzandingiz profilini yarating.",
+    "editAria": "{{name}} profilini tahrirlash",
+    "deleteAria": "{{name}} profilini o'chirish",
+    "deleteTitle": "Profilni o'chirish",
+    "deleteConfirm": "{{name}} profilini o'chirmoqchimisiz? Bu amalni bekor qilib bo'lmaydi.",
+    "deleteAction": "Ha, o'chirish",
+    "form": {
+      "name": "Bola ismi",
+      "nameRequired": "Iltimos, ism kiriting",
+      "birthDate": "Tug'ilgan sana",
+      "disabilityType": "Nogironlik turi",
+      "disabilityPlaceholder": "Masalan: nutq buzilishi, autizm spektri",
+      "school": "Maktab",
+      "therapist": "Terapevt",
+      "notes": "Qo'shimcha izohlar"
+    },
+    "toast": {
+      "created": "Profil qo'shildi",
+      "createFailed": "Profilni qo'shib bo'lmadi",
+      "updated": "Profil yangilandi",
+      "updateFailed": "Profilni yangilab bo'lmadi",
+      "deleted": "Profil o'chirildi",
+      "deleteFailed": "Profilni o'chirib bo'lmadi"
+    }
+  },
+  "tracker": {
+    "title": "Rivojlanish kuzatuvi",
+    "subtitle": "Bolangizning rivojlanish bosqichlari",
+    "selectChild": "Bolani tanlang",
+    "progressSummary": "{{done}}/{{total}} bosqich bajarildi",
+    "overall": "Umumiy",
+    "overallAria": "Umumiy rivojlanish: {{percent}} foiz",
+    "filterLabel": "Sohalar bo'yicha filtr",
+    "noChildTitle": "Avval bola qo'shing",
+    "noChildDesc": "Rivojlanishni kuzatish uchun avval farzandingiz profilini yarating.",
+    "addChildCta": "Bola qo'shish",
+    "ageMonths": "{{range}} oy",
+    "checkAria": "\"{{title}}\" bosqichini bajarilgan deb belgilash",
+    "uncheckAria": "\"{{title}}\" bosqichi belgisini olib tashlash",
+    "achievedOn": "Bajarilgan: {{date}}",
+    "toast": {
+      "marked": "Bosqich bajarilgan deb belgilandi",
+      "unmarked": "Belgi olib tashlandi",
+      "saveFailed": "Saqlab bo'lmadi. Qayta urinib ko'ring."
+    }
+  },
+  "milestoneDefs": {
+    "speech_first_words": {
+      "title": "Birinchi so'zlar",
+      "desc": "Bola 1-2 ta so'z aniq ayta oladi."
+    },
+    "speech_two_word": {
+      "title": "Ikki so'zli jumlalar",
+      "desc": "Ikki so'zdan iborat oddiy jumlalar tuzadi."
+    },
+    "speech_three_word": {
+      "title": "Uch so'zli jumlalar",
+      "desc": "Uch va undan ko'p so'zli jumlalar tuzadi."
+    },
+    "motor_independent_walk": {
+      "title": "Mustaqil yurish",
+      "desc": "Yordamsiz mustaqil yura oladi."
+    },
+    "motor_stairs": {
+      "title": "Zinapoyadan chiqish",
+      "desc": "Zinapoyadan tutinib chiqa oladi."
+    },
+    "motor_run": {
+      "title": "Yugurish",
+      "desc": "Muvozanatni saqlab yugura oladi."
+    },
+    "social_smile_response": {
+      "title": "Tabassumga javob",
+      "desc": "Kattalar tabassumiga javob beradi."
+    },
+    "social_peer_play": {
+      "title": "Tengdoshlari bilan o'yin",
+      "desc": "Boshqa bolalar bilan birga o'ynaydi."
+    },
+    "cognitive_colors": {
+      "title": "Ranglarni ajratish",
+      "desc": "Asosiy 4 ta rangni ajrata oladi."
+    },
+    "self_care_spoon": {
+      "title": "Qoshiq bilan ovqatlanish",
+      "desc": "Qoshiq bilan mustaqil ovqatlanadi."
+    }
+  },
+  "therapy": {
+    "title": "Terapiya va markazlar",
+    "searchLabel": "Markaz qidirish",
+    "searchPlaceholder": "Nomi, hudud yoki yo'nalish bo'yicha qidirish...",
+    "filterLabel": "Markaz turi bo'yicha filtr",
+    "allTypes": "Barchasi",
+    "resultCount": "{{count}} ta markaz topildi",
+    "emptyAll": "Hozircha markazlar mavjud emas.",
+    "emptyFiltered": "So'rovingiz bo'yicha hech narsa topilmadi.",
+    "resetFilters": "Filtrlarni tozalash",
+    "favoritesNote": "Saralangan markazlar faqat shu qurilmada saqlanadi.",
+    "favoriteAria": "{{name}}ni saralanganlarga qo'shish",
+    "unfavoriteAria": "{{name}}ni saralanganlardan olib tashlash",
+    "accessScore": "Nogironlar uchun qulaylik bahosi",
+    "stateOwned": "Davlat markazi",
+    "website": "Sayt",
+    "call": "Qo'ng'iroq"
+  },
+  "facilityType": {
+    "rehab": "Reabilitatsiya markazi",
+    "hospital": "Shifoxona",
+    "clinic": "Poliklinika",
+    "other": "Boshqa"
+  },
+  "specialization": {
+    "rehabilitation": "Reabilitatsiya",
+    "physiotherapy": "Fizioterapiya",
+    "prosthetics": "Protezlash",
+    "general": "Umumiy",
+    "therapy": "Terapiya",
+    "cardiology": "Kardiologiya",
+    "neurology": "Nevrologiya",
+    "surgery": "Jarrohlik",
+    "pediatrics": "Pediatriya"
+  },
+  "education": {
+    "title": "Inklyuziv ta'lim",
+    "filterLabel": "Muassasa turi bo'yicha filtr",
+    "allTypes": "Barchasi",
+    "resultCount": "{{count}} ta muassasa topildi",
+    "empty": "Hozircha ta'lim muassasalari mavjud emas.",
+    "visitSite": "Saytga o'tish",
+    "details": "Batafsil",
+    "detail": {
+      "type": "Turi",
+      "noContact": "Bog'lanish ma'lumotlari hozircha kiritilmagan."
+    }
+  },
+  "eduType": {
+    "university": "Universitet",
+    "center": "Ta'lim markazi",
+    "online": "Onlayn",
+    "school": "Maktab",
+    "other": "Boshqa"
+  },
+  "accessFeature": {
+    "ramp": "Rampa",
+    "elevator": "Lift",
+    "braille": "Brayl",
+    "sign_language": "Imo-ishora tili",
+    "wifi": "Wi-Fi",
+    "parking": "To'xtash joyi",
+    "screen_reader": "Ekran o'quvchi",
+    "captions": "Subtitrlar"
+  },
+  "community": {
+    "title": "Ota-onalar hamjamiyati",
+    "subtitle": "Siz yolg'iz emassiz",
+    "tabsLabel": "Hamjamiyat bo'limlari",
+    "forumTab": "Forum",
+    "groupsTab": "Guruhlar",
+    "parent": "Ota-ona",
+    "now": "Hozirgina",
+    "minsAgo": "{{count}} daqiqa oldin",
+    "hoursAgo": "{{count}} soat oldin",
+    "daysAgo": "{{count}} kun oldin",
+    "newPost": "Yangi mavzu",
+    "postTitle": "Mavzu sarlavhasi",
+    "postContent": "Matn",
+    "publish": "E'lon qilish",
+    "postValidation": "Sarlavha (kamida 3 belgi) va matn kiriting",
+    "postCreated": "Mavzu e'lon qilindi",
+    "postFailed": "Mavzuni e'lon qilib bo'lmadi",
+    "forumEmptyTitle": "Hali mavzular yo'q",
+    "forumEmptyDesc": "Birinchi bo'lib savol bering yoki tajribangizni ulashing.",
+    "likesAria": "{{count}} ta yoqtirish",
+    "repliesCount": "{{count}} javob",
+    "noReplies": "Hali javoblar yo'q. Birinchi bo'lib javob bering.",
+    "replyLabel": "Javob yozish",
+    "replyPlaceholder": "Javobingizni yozing...",
+    "replyPosted": "Javob qo'shildi",
+    "replyFailed": "Javobni yuborib bo'lmadi",
+    "send": "Yuborish",
+    "groupsEmpty": "Hozircha guruhlar mavjud emas.",
+    "memberCount": "{{count}} a'zo",
+    "join": "Qo'shilish",
+    "joinRequested": "So'rov yuborildi. Tasdiqlanishini kuting.",
+    "joinFailed": "So'rovni yuborib bo'lmadi",
+    "requested": "So'rov yuborilgan",
+    "member": "A'zo"
+  },
+  "weekday": {
+    "monday": "Dushanba",
+    "tuesday": "Seshanba",
+    "wednesday": "Chorshanba",
+    "thursday": "Payshanba",
+    "friday": "Juma",
+    "saturday": "Shanba",
+    "sunday": "Yakshanba"
+  }
+}

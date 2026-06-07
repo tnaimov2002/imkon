@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ParentingLanding } from './ParentingLanding';
 import { DisabledParentsHub } from './DisabledParentsHub';
 import { ParentsOfPWDHub } from './ParentsOfPWDHub';
@@ -19,18 +20,39 @@ const PR_COMMANDS: VoiceCommand[] = [
 ];
 
 export function ParentingPage() {
+  const { t } = useTranslation('parenting');
   const [screen, setScreen] = useState<Screen>('landing');
   useVoiceCommands(PR_COMMANDS, '/dashboard/parenting');
   const go = useCallback((s: Screen) => () => setScreen(s), []);
 
-  switch (screen) {
-    case 'landing': return <ParentingLanding onGoDisabledParents={go('disabled-parents')} onGoParentsOfPWD={go('parents-of-pwd')} onGoCoach={go('coach')} onGoCommunity={go('community')} onGoRights={go('rights')} onGoPreparing={go('preparing')} />;
-    case 'disabled-parents': return <DisabledParentsHub onBack={go('landing')} onGoCoach={go('coach')} />;
-    case 'parents-of-pwd': return <ParentsOfPWDHub onBack={go('landing')} onGoCoach={go('coach')} />;
-    case 'coach': return <AIParentingCoach onBack={go('landing')} />;
-    case 'community': return <ParentCommunity onBack={go('landing')} />;
-    case 'rights': return <ParentalRightsHub onBack={go('landing')} />;
-    case 'preparing': return <PreparingForParenthood onBack={go('landing')} />;
-    default: return null;
-  }
+  const screenName: Record<Screen, string> = {
+    'landing': t('landing.title'),
+    'disabled-parents': t('disabledParents'),
+    'parents-of-pwd': t('parentsOfPWD'),
+    'coach': t('coach'),
+    'community': t('community'),
+    'rights': t('rights'),
+    'preparing': t('preparing'),
+  };
+
+  const renderScreen = () => {
+    switch (screen) {
+      case 'landing': return <ParentingLanding onGoDisabledParents={go('disabled-parents')} onGoParentsOfPWD={go('parents-of-pwd')} onGoCoach={go('coach')} onGoCommunity={go('community')} onGoRights={go('rights')} onGoPreparing={go('preparing')} />;
+      case 'disabled-parents': return <DisabledParentsHub onBack={go('landing')} onGoCoach={go('coach')} />;
+      case 'parents-of-pwd': return <ParentsOfPWDHub onBack={go('landing')} onGoCoach={go('coach')} />;
+      case 'coach': return <AIParentingCoach onBack={go('landing')} />;
+      case 'community': return <ParentCommunity onBack={go('landing')} />;
+      case 'rights': return <ParentalRightsHub onBack={go('landing')} />;
+      case 'preparing': return <PreparingForParenthood onBack={go('landing')} />;
+      default: return null;
+    }
+  };
+
+  return (
+    <>
+      {/* Announce screen changes for screen-reader users; each screen also moves focus to its heading. */}
+      <div aria-live="polite" className="pr-visually-hidden">{t('common.viewScreen', { name: screenName[screen] })}</div>
+      {renderScreen()}
+    </>
+  );
 }

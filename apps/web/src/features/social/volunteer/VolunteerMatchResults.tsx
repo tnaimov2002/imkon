@@ -1,17 +1,16 @@
-import { ArrowLeft, Star, ShieldCheck, BadgeCheck, MapPin, Clock, Users } from 'lucide-react';
-import type { Volunteer } from '../socialApi';
+import { useTranslation } from 'react-i18next';
+import { ArrowLeft, Star, ShieldCheck, BadgeCheck, MapPin, Clock, Users, AlertCircle } from 'lucide-react';
+import type { ScoredVolunteer } from '../socialApi';
 import '../social.css';
 
-interface VolunteerWithScore extends Volunteer {
-  match_score: number;
-  match_reasoning: string;
-}
-
 interface Props {
-  volunteers: VolunteerWithScore[];
-  onSelect: (v: VolunteerWithScore) => void;
+  volunteers: ScoredVolunteer[];
+  onSelect: (v: ScoredVolunteer) => void;
+  onViewDetails: (v: ScoredVolunteer) => void;
   onBack: () => void;
   loading: boolean;
+  error: boolean;
+  onRetry: () => void;
 }
 
 function Initials({ name }: { name: string }) {
@@ -21,61 +20,53 @@ function Initials({ name }: { name: string }) {
 
 function Stars({ rating }: { rating: number }) {
   const full = Math.floor(rating);
-  const arr = [];
-  for (let i = 0; i < 5; i++) {
-    arr.push(
-      <Star
-        key={i}
-        style={{ width: 14, height: 14 }}
-        className={i < full ? 'soc-star' : 'soc-star--empty'}
-        fill={i < full ? 'currentColor' : 'none'}
-      />
-    );
-  }
-  return <span className="soc-stars">{arr}</span>;
+  return (
+    <span className="soc-stars" aria-hidden="true">
+      {Array.from({ length: 5 }, (_, i) => (
+        <Star
+          key={i}
+          style={{ width: 14, height: 14 }}
+          className={i < full ? 'soc-star' : 'soc-star--empty'}
+          fill={i < full ? 'currentColor' : 'none'}
+        />
+      ))}
+    </span>
+  );
 }
 
-const SKILL_LABELS: Record<string, string> = {
-  transport: '🚗 Transport',
-  shopping: '🛒 Xarid',
-  sign_language: '🤟 Imo-ishora',
-  reading_help: "📖 O'qish",
-  tech_support: '💻 Texnik',
-  companionship: '👥 Hamrohlik',
-  home_repair: '🏠 Uy ishlari',
-  translation: '🌐 Tarjima',
-  government_office: '📋 Davlat',
-  emergency: '⚡ Shoshilinch',
-  teaching: "🎓 O'qitish",
-  language_practice: '🗣️ Til mashqi',
-  document_help: '✍️ Hujjat',
-  listening: '👂 Quloq solish',
-  medical_escort: '🏥 Tibbiy',
-  other: '🔧 Boshqa',
-};
+export function VolunteerMatchResults({ volunteers, onSelect, onViewDetails, onBack, loading, error, onRetry }: Props) {
+  const { t } = useTranslation('social');
 
-export function VolunteerMatchResults({ volunteers, onSelect, onBack, loading }: Props) {
   if (loading) {
     return (
-      <div className="soc-matching">
-        <div className="soc-matching__anim">
-          <Users />
-        </div>
-        <h2 className="soc-matching__title">Mos ko'ngillilarni topmoqdamiz...</h2>
-        <p className="soc-matching__desc">
-          Sizning ehtiyojlaringizga mos keluvchi, tekshiruvdan o'tgan ko'ngillilarni tanlamoqdamiz
-        </p>
-        <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', marginTop: '1rem' }}>
+      <div className="soc-matching" aria-live="polite" aria-busy="true">
+        <div className="soc-matching__anim"><Users aria-hidden="true" /></div>
+        <h2 className="soc-matching__title">{t('matching.title')}</h2>
+        <p className="soc-matching__desc">{t('matching.desc')}</p>
+        <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', marginTop: '1rem' }} aria-hidden="true">
           {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              style={{
-                width: 10, height: 10, borderRadius: '50%',
-                background: '#f59e0b',
-                animation: `soc-pulse 1.5s ${i * 0.3}s infinite`,
-              }}
-            />
+            <div key={i} style={{ width: 10, height: 10, borderRadius: '50%', background: '#f59e0b', animation: `soc-pulse 1.5s ${i * 0.3}s infinite` }} />
           ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="soc-vol-cards" aria-live="assertive">
+        <div className="soc-types__header" style={{ marginBottom: '1rem' }}>
+          <button type="button" className="soc-types__back" onClick={onBack} aria-label={t('common.back')}>
+            <ArrowLeft style={{ width: 18, height: 18 }} aria-hidden="true" />
+          </button>
+          <h2 className="soc-types__title">{t('matching.results_title')}</h2>
+        </div>
+        <div className="soc-state">
+          <AlertCircle style={{ width: 48, height: 48, margin: '0 auto', color: 'var(--soc-rose-500)' }} aria-hidden="true" />
+          <p className="soc-state__title">{t('matching.load_error')}</p>
+          <button type="button" className="soc-btn soc-btn--secondary soc-btn--sm" style={{ marginTop: '0.75rem' }} onClick={onRetry}>
+            {t('common.retry')}
+          </button>
         </div>
       </div>
     );
@@ -84,98 +75,98 @@ export function VolunteerMatchResults({ volunteers, onSelect, onBack, loading }:
   return (
     <div className="soc-vol-cards">
       <div className="soc-types__header" style={{ marginBottom: '1rem' }}>
-        <button className="soc-types__back" onClick={onBack} aria-label="Orqaga">
-          <ArrowLeft style={{ width: 18, height: 18 }} />
+        <button type="button" className="soc-types__back" onClick={onBack} aria-label={t('common.back')}>
+          <ArrowLeft style={{ width: 18, height: 18 }} aria-hidden="true" />
         </button>
         <div>
-          <h2 className="soc-types__title">Mos ko'ngillilar</h2>
-          <p style={{ fontSize: '0.8125rem', color: '#6b7280', marginTop: '0.125rem' }}>
-            {volunteers.length} ta mos ko'ngilli topildi — birini tanlang
+          <h2 className="soc-types__title">{t('matching.results_title')}</h2>
+          <p style={{ fontSize: '0.8125rem', color: '#6b7280', marginTop: '0.125rem' }} aria-live="polite">
+            {t('matching.results_count', { count: volunteers.length })}
           </p>
         </div>
       </div>
 
       {volunteers.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '3rem 1rem', color: '#6b7280' }}>
-          <Users style={{ width: 48, height: 48, margin: '0 auto 1rem', color: '#d1d5db' }} />
-          <p style={{ fontWeight: 600, color: '#111827' }}>Hozircha mos ko'ngilli topilmadi</p>
-          <p style={{ fontSize: '0.875rem', marginTop: '0.375rem' }}>
-            Boshqa turdagi yordamni sinab ko'ring yoki keyinroq qayta urinib ko'ring
-          </p>
+        <div className="soc-state" aria-live="polite">
+          <Users style={{ width: 48, height: 48, margin: '0 auto', color: '#d1d5db' }} aria-hidden="true" />
+          <p className="soc-state__title">{t('matching.empty_title')}</p>
+          <p className="soc-state__desc">{t('matching.empty_desc')}</p>
         </div>
       ) : (
         volunteers.map((v) => (
           <div key={v.id} className="soc-vol-card">
             <div className="soc-vol-card__top">
-              <div className="soc-vol-card__avatar">
+              <div className="soc-vol-card__avatar" aria-hidden="true">
                 <Initials name={v.full_name} />
               </div>
               <div className="soc-vol-card__info">
                 <div className="soc-vol-card__name">{v.full_name}</div>
-                <div className="soc-vol-card__occupation">{v.occupation ?? 'Ko\'ngilli'}</div>
+                <div className="soc-vol-card__occupation">{v.occupation ?? t('volunteer_detail.default_occupation')}</div>
                 <div className="soc-vol-card__badges">
                   {v.id_verified && (
-                    <span className="soc-badge soc-badge--verified">
-                      <BadgeCheck /> Tasdiqlangan
-                    </span>
+                    <span className="soc-badge soc-badge--verified"><BadgeCheck aria-hidden="true" /> {t('volunteer_detail.verified')}</span>
                   )}
                   {v.background_check_status === 'cleared' && (
-                    <span className="soc-badge soc-badge--bg-check">
-                      <ShieldCheck /> Tekshirilgan
-                    </span>
+                    <span className="soc-badge soc-badge--bg-check"><ShieldCheck aria-hidden="true" /> {t('volunteer_detail.bg_checked')}</span>
                   )}
                 </div>
               </div>
               <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#f59e0b' }}>
-                  {v.match_score}%
-                </div>
-                <div style={{ fontSize: '0.6875rem', color: '#9ca3af' }}>moslik</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#f59e0b' }}>{v.match_score}%</div>
+                <div style={{ fontSize: '0.6875rem', color: '#9ca3af' }}>{t('matching.match_label')}</div>
               </div>
             </div>
 
-            {/* Stats */}
             <div className="soc-vol-card__stats">
               <span className="soc-vol-card__stat">
-                <Stars rating={v.rating} /> <strong>{v.rating}</strong> ({v.review_count} baho)
+                <Stars rating={v.rating} /> <strong>{v.rating}</strong> {t('matching.rating_reviews', { rating: '', count: v.review_count }).trim()}
               </span>
+              <span className="soc-vol-card__stat">{t('matching.completed', { count: v.requests_completed })}</span>
               <span className="soc-vol-card__stat">
-                <strong>{v.requests_completed}</strong> bajarilgan
-              </span>
-              <span className="soc-vol-card__stat">
-                <Clock style={{ width: 12, height: 12, display: 'inline' }} /> ~{v.response_time_avg_minutes} min
+                <Clock style={{ width: 12, height: 12, display: 'inline' }} aria-hidden="true" /> {t('matching.response_time', { count: v.response_time_avg_minutes })}
               </span>
               {v.region && (
                 <span className="soc-vol-card__stat">
-                  <MapPin style={{ width: 12, height: 12, display: 'inline' }} /> {v.district}, {v.region}
+                  <MapPin style={{ width: 12, height: 12, display: 'inline' }} aria-hidden="true" /> {v.district}, {v.region}
                 </span>
               )}
             </div>
 
-            {/* Skills */}
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', marginBottom: '0.75rem' }}>
               {v.skills.slice(0, 5).map((skill) => (
-                <span key={skill} className="soc-badge soc-badge--skill">
-                  {SKILL_LABELS[skill] ?? skill}
-                </span>
+                <span key={skill} className="soc-badge soc-badge--skill">{t(`types.${skill}.label`, { defaultValue: skill })}</span>
               ))}
             </div>
 
-            {/* Match reasoning */}
-            <div className="soc-vol-card__match">
-              <strong>Mos kelish sababi:</strong> {v.match_reasoning}
-            </div>
+            {v.match_reasons.length > 0 && (
+              <div className="soc-vol-card__match">
+                <strong>{t('matching.reasons_title')}</strong>{' '}
+                {v.match_reasons
+                  .map((r) => {
+                    const value = r.key === 'skill' && typeof r.value === 'string'
+                      ? t(`types.${r.value}.label`, { defaultValue: r.value })
+                      : r.value;
+                    return t(`matching.reason.${r.key}`, { value, defaultValue: t('matching.reason.default') });
+                  })
+                  .join('. ')}
+              </div>
+            )}
 
             <div className="soc-vol-card__actions">
               <button
+                type="button"
                 className="soc-btn soc-btn--primary soc-btn--sm"
                 onClick={() => onSelect(v)}
                 style={{ flex: 1 }}
               >
-                ✓ Tanlash
+                {t('matching.select')}
               </button>
-              <button className="soc-btn soc-btn--secondary soc-btn--sm">
-                Batafsil ko'rish
+              <button
+                type="button"
+                className="soc-btn soc-btn--secondary soc-btn--sm"
+                onClick={() => onViewDetails(v)}
+              >
+                {t('matching.details')}
               </button>
             </div>
           </div>

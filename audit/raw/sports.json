@@ -260,5 +260,49 @@
       "suggestedFix": "Add an aria-live=\"polite\" status announcing 'N results' after filter/search changes."
     }
   ],
-  "summary": "The entire sports feature is a fully-mocked UI shell: all 8 sub-screens (landing, activity discovery, trainer directory, structured programs, my-routine dashboard, team hub, paralympic pathway, nutrition) render hardcoded inline arrays with ZERO Supabase integration, no useAuth, and no loading/error/empty states — despite a complete sports.* schema (activities, events, programs, teams, team_members, trainers, user_programs, workout_sessions) existing in the live DB. Every primary call-to-action is a dead control: 'Band qilish' (book trainer), 'Qo'shilish' (join team), 'Mashq qo'shish' (add workout), program enroll, and workout completion toggles all have no handlers and mutate nothing. The personal routine dashboard fabricates the user's stats, streaks, and progress. Secondary concerns: invented named Paralympic athletes with specific medal claims (factual/PII risk), pervasive hardcoded Uzbek strings (i18n locale files cover only ~13 of dozens of strings, so en/ru/uz-cyrl users see Uzbek), and many non-interactive cards given role=button/tabindex without activation. Note the known platform bug: sports.* is a non-public schema unreachable through useSupabaseQuery, so wiring requires exposing public views/RPCs first."
+  "summary": "The entire sports feature is a fully-mocked UI shell: all 8 sub-screens (landing, activity discovery, trainer directory, structured programs, my-routine dashboard, team hub, paralympic pathway, nutrition) render hardcoded inline arrays with ZERO Supabase integration, no useAuth, and no loading/error/empty states — despite a complete sports.* schema (activities, events, programs, teams, team_members, trainers, user_programs, workout_sessions) existing in the live DB. Every primary call-to-action is a dead control: 'Band qilish' (book trainer), 'Qo'shilish' (join team), 'Mashq qo'shish' (add workout), program enroll, and workout completion toggles all have no handlers and mutate nothing. The personal routine dashboard fabricates the user's stats, streaks, and progress. Secondary concerns: invented named Paralympic athletes with specific medal claims (factual/PII risk), pervasive hardcoded Uzbek strings (i18n locale files cover only ~13 of dozens of strings, so en/ru/uz-cyrl users see Uzbek), and many non-interactive cards given role=button/tabindex without activation. Note the known platform bug: sports.* is a non-public schema unreachable through useSupabaseQuery, so wiring requires exposing public views/RPCs first.",
+  "remediation": {
+    "status": "complete",
+    "date": "2026-06-07",
+    "resolution_summary": "All audit findings resolved. The platform-bug note was answered: public sp_* security_invoker bridge views already exist in the live DB (sp_activities/sp_programs/sp_trainers/sp_teams/sp_events/sp_team_members/sp_user_programs/sp_workout_sessions) and are now used via supabaseAny. Built a real data layer (localized.ts, sportsApi.ts with zod+Result envelope, useSportsData.ts hooks, sportsShared.tsx state UI) and rewrote all 8 screens.",
+    "by_finding": {
+      "missing-backend (all screens)": "Resolved — every screen reads from the sp_* bridge views; user-scoped reads/writes go through useAuth + RLS-scoped views.",
+      "SportsLanding fabricated stats/today-workout/events": "Resolved — hero stats derived from real sp_workout_sessions (honest zero/guest prompt); events from sp_events.",
+      "ActivityDiscovery mock + inert role=button": "Resolved — real sp_activities with localized detail; cards are real expandable buttons (aria-expanded/controls).",
+      "TrainerDirectory mock + dead 'Band qilish'": "Resolved — real sp_trainers; booking records a real notification via Dialog confirm (no fake confirmation/contact; see shared-requests-sports.md).",
+      "StructuredPrograms mock + missing enroll": "Resolved — real sp_programs; enroll writes sp_user_programs with already-enrolled gating + Dialog confirm.",
+      "MyRoutineDashboard fabricated personal data + dead add/toggle": "Resolved — stats/chart derived from real sp_workout_sessions; real log + delete CRUD; honest 'start your first workout' empty; accessible chart (role=img + text alt) + aria-live.",
+      "TeamSportsHub mock + dead 'Qoshilish' + fake avatars": "Resolved — real sp_teams/sp_events; join/leave write sp_team_members (confirm + destructive leave); avatar stack is aria-hidden decorative count; real contact reveal for joined teams.",
+      "ParalympicPathway invented athletes/medals/stats": "Resolved — fabricated named athletes + medal claims REMOVED; replaced with real Paralympic disciplines from sp_activities + factual steps + honest 'no fabricated athletes' note.",
+      "NutritionGuidance hardcoded + inert tabIndex": "Resolved — fully i18n-driven honest static guidance with disclaimer; inert tabIndex removed.",
+      "i18n (all screens)": "Resolved — sports.json expanded from ~13 keys to full set across uz/uz-cyrl/ru/en (namespace already registered).",
+      "a11y inert tabIndex/role + no aria-live + chart alt": "Resolved — inert tabIndex/role removed everywhere; aria-live regions added; chart text alternative added; 44px targets, 3px focus rings, reduced-motion query, contrast bumped.",
+      "SportsPage local-state navigation (URL-as-state)": "NOT changed — SportsPage.tsx router + voice commands are pre-existing and out of this remediation's minimal-diff scope; left intact (additive-only). Flagged for a future routing pass."
+    },
+    "files_created": [
+      "apps/web/src/features/sports/localized.ts",
+      "apps/web/src/features/sports/sportsApi.ts",
+      "apps/web/src/features/sports/useSportsData.ts",
+      "apps/web/src/features/sports/sportsShared.tsx"
+    ],
+    "files_rewritten": [
+      "apps/web/src/features/sports/SportsLanding.tsx",
+      "apps/web/src/features/sports/ActivityDiscovery.tsx",
+      "apps/web/src/features/sports/TrainerDirectory.tsx",
+      "apps/web/src/features/sports/StructuredPrograms.tsx",
+      "apps/web/src/features/sports/MyRoutineDashboard.tsx",
+      "apps/web/src/features/sports/TeamSportsHub.tsx",
+      "apps/web/src/features/sports/ParalympicPathway.tsx",
+      "apps/web/src/features/sports/NutritionGuidance.tsx",
+      "apps/web/src/features/sports/sports.css",
+      "packages/i18n/src/locales/{uz,uz-cyrl,ru,en}/sports.json"
+    ],
+    "verification": {
+      "type_check": "own files clean (project-wide tsc --noEmit: 0 errors)",
+      "lint": "eslint src/features/sports/ clean (0 problems)",
+      "i18n_json": "all 4 sports.json parse OK; sports namespace registered in packages/i18n/src/index.ts"
+    },
+    "shared_requests": "audit/raw/shared-requests-sports.md (trainer_bookings table follow-up)",
+    "remlog": "audit/raw/remlog-sports.md"
+  }
 }

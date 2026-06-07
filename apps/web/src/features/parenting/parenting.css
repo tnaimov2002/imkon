@@ -27,7 +27,9 @@
 .pr-grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
 .pr-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s cubic-bezier(0.4,0,0.2,1); cursor: pointer; }
 .pr-card:hover { border-color: var(--pr-300); box-shadow: var(--pr-shadow); transform: translateY(-3px); }
-.pr-card:focus-visible { outline: 2px solid var(--pr-500); outline-offset: 2px; }
+.pr-card:focus-visible { outline: 3px solid var(--pr-600); outline-offset: 2px; }
+/* Static (non-interactive) variant of the card — no pointer cursor, no hover lift, not focusable. */
+.pr-card-static { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; }
 .pr-card-banner { height: 110px; display: flex; align-items: center; justify-content: center; font-size: 2.8rem; position: relative; }
 .pr-card-body { padding: 1.25rem; }
 .pr-card-title { font-size: 1rem; font-weight: 700; color: #111827; margin-bottom: 0.25rem; }
@@ -55,22 +57,71 @@
 
 .pr-audience-card { background: white; border-radius: 20px; padding: 2rem; border: 2px solid #f3f4f6; transition: all 0.3s; cursor: pointer; text-align: center; }
 .pr-audience-card:hover { border-color: var(--pr-400); box-shadow: var(--pr-shadow-lg); transform: translateY(-4px); }
+.pr-audience-card:focus-visible { outline: 3px solid var(--pr-600); outline-offset: 2px; }
 .pr-audience-card.selected { border-color: var(--pr-500); background: var(--pr-50); }
 
-.pr-topic-row { background: white; border-radius: 14px; padding: 1rem 1.25rem; border: 1.5px solid #f3f4f6; display: flex; gap: 1rem; align-items: center; margin-bottom: 0.6rem; transition: all 0.2s; cursor: pointer; }
-.pr-topic-row:hover { border-color: var(--pr-300); box-shadow: 0 2px 12px rgba(244,63,94,0.08); }
+/* Static informational row (rights, resources, meetups) — not focusable, no pointer cursor. */
+.pr-right-row { background: white; border-radius: 14px; padding: 1rem 1.25rem; border: 1.5px solid #f3f4f6; display: flex; gap: 1rem; align-items: center; margin-bottom: 0.6rem; }
+.pr-right-icon { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+
+.pr-meetup-row { background: white; border-radius: 14px; padding: 1rem 1.25rem; border: 1.5px solid #f3f4f6; display: flex; gap: 1rem; align-items: center; margin-bottom: 0.6rem; flex-wrap: wrap; }
+
+.pr-resource-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.75rem; }
+.pr-resource-row { background: white; border-radius: 14px; padding: 1rem 1.25rem; border: 1.5px solid #f3f4f6; display: flex; gap: 0.85rem; align-items: flex-start; height: 100%; }
+.pr-resource-icon { width: 40px; height: 40px; border-radius: 11px; background: var(--pr-50); color: var(--pr-700); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 
 .pr-chat-container { display: flex; flex-direction: column; height: 500px; background: white; border-radius: 16px; border: 1.5px solid #f3f4f6; overflow: hidden; }
 .pr-chat-messages { flex: 1; overflow-y: auto; padding: 1.25rem; display: flex; flex-direction: column; gap: 0.75rem; }
 .pr-chat-input-area { padding: 1rem; border-top: 1px solid #f3f4f6; display: flex; gap: 0.5rem; }
 .pr-chat-input { flex: 1; padding: 0.7rem 1rem; border-radius: 12px; border: 1.5px solid #e5e7eb; font-size: 0.9rem; min-height: 44px; }
-.pr-chat-input:focus { border-color: var(--pr-400); outline: none; }
+.pr-chat-input:focus-visible { border-color: var(--pr-500); outline: 3px solid var(--pr-600); outline-offset: 2px; }
+.pr-chat-input:disabled { background: #f9fafb; cursor: not-allowed; }
 .pr-msg { max-width: 80%; padding: 0.75rem 1rem; border-radius: 14px; font-size: 0.85rem; line-height: 1.5; }
 .pr-msg-user { align-self: flex-end; background: var(--pr-gradient); color: white; border-bottom-right-radius: 4px; }
 .pr-msg-ai { align-self: flex-start; background: #f9fafb; color: #111827; border: 1px solid #e5e7eb; border-bottom-left-radius: 4px; }
 .pr-msg-system { align-self: center; background: #fef3c7; color: #92400e; font-size: 0.75rem; padding: 0.4rem 0.8rem; border-radius: 8px; }
 
-.pr-community-card { background: white; border-radius: 16px; padding: 1.25rem; border: 1.5px solid #f3f4f6; transition: all 0.25s; }
+.pr-community-card { background: white; border-radius: 16px; padding: 1.25rem; border: 1.5px solid #f3f4f6; transition: all 0.25s; display: flex; flex-direction: column; }
 .pr-community-card:hover { border-color: var(--pr-300); box-shadow: var(--pr-shadow); }
 
-@media (max-width: 768px) { .pr-hero-title { font-size: 1.5rem; } .pr-grid { grid-template-columns: 1fr; } .pr-grid-2 { grid-template-columns: 1fr; } }
+/* Screen heading focus target (programmatic focus on view change). */
+.pr-screen-heading:focus-visible { outline: 3px solid var(--pr-600); outline-offset: 4px; border-radius: 6px; }
+.pr-screen-heading:focus { outline: none; }
+
+/* AI coach suggestion chips. */
+.pr-suggestion { background: var(--pr-50); color: var(--pr-800); border: 1px solid var(--pr-200); border-radius: 999px; font-size: 0.72rem; font-weight: 600; padding: 0.45rem 0.8rem; cursor: pointer; transition: background 0.2s, border-color 0.2s; text-align: left; min-height: 36px; }
+.pr-suggestion:hover { background: var(--pr-100); border-color: var(--pr-300); }
+.pr-suggestion:focus-visible { outline: 3px solid var(--pr-600); outline-offset: 2px; }
+.pr-suggestion:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Info / status / error blocks. */
+.pr-note { background: #eff6ff; border-radius: 12px; padding: 0.75rem 1rem; border: 1px solid #bfdbfe; display: flex; gap: 0.5rem; align-items: flex-start; margin-bottom: 1.25rem; font-size: 0.75rem; color: #1e40af; line-height: 1.5; }
+.pr-note svg { color: #1e40af; }
+.pr-error-box { background: #fee2e2; border-radius: 14px; padding: 1.25rem; border: 1.5px solid #fecaca; text-align: center; }
+.pr-error-box p { color: #991b1b; font-size: 0.85rem; margin: 0 0 0.75rem; }
+.pr-empty-box { background: white; border-radius: 14px; padding: 2rem; border: 1.5px solid #f3f4f6; text-align: center; color: #6b7280; font-size: 0.85rem; }
+
+/* Preparation checklist rows. */
+.pr-check-row { display: flex; gap: 0.75rem; align-items: center; padding: 0.6rem 0; cursor: pointer; }
+.pr-checkbox { width: 22px; height: 22px; min-width: 22px; accent-color: var(--pr-500); cursor: pointer; }
+.pr-checkbox:focus-visible { outline: 3px solid var(--pr-600); outline-offset: 2px; }
+.pr-checkbox:disabled { cursor: not-allowed; }
+
+/* Button focus-visible (shared). */
+.pr-btn:focus-visible, .pr-back:focus-visible { outline: 3px solid var(--pr-600); outline-offset: 2px; }
+
+/* Visually-hidden live regions. */
+.pr-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media (max-width: 768px) { .pr-hero-title { font-size: 1.5rem; } .pr-grid { grid-template-columns: 1fr; } .pr-grid-2 { grid-template-columns: 1fr; } .pr-resource-list { grid-template-columns: 1fr; } }
+
+/* Respect reduced-motion: disable transforms and transitions. */
+@media (prefers-reduced-motion: reduce) {
+  .pr-card, .pr-card:hover,
+  .pr-audience-card, .pr-audience-card:hover,
+  .pr-btn, .pr-btn-primary:hover,
+  .pr-community-card, .pr-suggestion {
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -1,1 +1,390 @@
-﻿{}
+{
+  "common": {
+    "back": "Back",
+    "back_to_hub": "Back to home",
+    "next": "Next",
+    "cancel": "Cancel",
+    "retry": "Try again",
+    "loading": "Loading…",
+    "free": "Free",
+    "yes": "Yes",
+    "no": "No",
+    "optional": "optional",
+    "required_mark": "*",
+    "currency": "so'm",
+    "sign_in_required": "Please sign in to continue"
+  },
+  "hub": {
+    "title": "Social support",
+    "subtitle": "Volunteers, charity campaigns, legal advice and the community forum",
+    "modules": {
+      "volunteer": {
+        "title": "Volunteer help",
+        "desc": "Ask volunteers for transport, shopping, companionship and tech help"
+      },
+      "campaigns": {
+        "title": "Charity campaigns",
+        "desc": "Browse and support medical, education and rehabilitation campaigns"
+      },
+      "legal": {
+        "title": "Legal advice",
+        "desc": "Free legal consultation on labour, benefits and discrimination matters"
+      },
+      "forum": {
+        "title": "Community forum",
+        "desc": "Share experience, ask questions and connect with the community"
+      }
+    },
+    "active_volunteers_short": "{{count}} active volunteers",
+    "stats": {
+      "active_volunteers": "Active volunteers",
+      "completed_requests": "Completed requests",
+      "avg_rating": "Average rating",
+      "load_error": "Could not load statistics",
+      "loading": "Loading statistics…"
+    }
+  },
+  "landing": {
+    "title": "Volunteer help",
+    "subtitle": "Ask for help, or become a volunteer and help others",
+    "request_help": {
+      "title": "I need help",
+      "desc": "Send a request for transport, shopping, companionship or other help"
+    },
+    "become_volunteer": {
+      "title": "I want to volunteer",
+      "desc": "Help others with your time and skills"
+    },
+    "safety_note": "<strong>Safety:</strong> All volunteers are vetted. Your personal details are shown to a volunteer only after you confirm. During a meeting you can share your location with loved ones via the \"Trusted contact\" feature."
+  },
+  "types": {
+    "title": "What help do you need?",
+    "subtitle": "Choose a help type — we will find matching volunteers",
+    "transport": { "label": "Transport", "desc": "Doctor visits, grocery runs" },
+    "shopping": { "label": "Shopping", "desc": "Food, medicine, clothes" },
+    "sign_language": { "label": "Sign language interpreter", "desc": "Medical and government meetings" },
+    "reading_help": { "label": "Reading help", "desc": "Documents, books, letters" },
+    "tech_support": { "label": "Tech support", "desc": "Computer, phone, screen reader" },
+    "companionship": { "label": "Companionship", "desc": "Walks, conversation, leisure" },
+    "home_repair": { "label": "Home tasks", "desc": "Repairs, cleaning, gardening" },
+    "translation": { "label": "Translation", "desc": "Language help" },
+    "government_office": { "label": "Government offices", "desc": "Mahalla, hokimiyat, notary" },
+    "emergency": { "label": "Emergency", "desc": "Urgent help" },
+    "teaching": { "label": "Teaching", "desc": "Skill training, courses" },
+    "language_practice": { "label": "Language practice", "desc": "Foreign language practice" },
+    "document_help": { "label": "Document filling", "desc": "Applications, forms" },
+    "listening": { "label": "Listening", "desc": "Emotional support, talking" },
+    "medical_escort": { "label": "Medical escort", "desc": "Medical accompaniment" },
+    "other": { "label": "Other", "desc": "Special help type" }
+  },
+  "request_form": {
+    "title": "{{type}} — request",
+    "steps": {
+      "description": "Description",
+      "time": "Time",
+      "place": "Place",
+      "safety": "Safety",
+      "review": "Review"
+    },
+    "step1": {
+      "title": "What exactly do you need?",
+      "subtitle": "Describe it in detail so the volunteer understands your need",
+      "description_label": "Description",
+      "description_placeholder": "e.g. I need to visit the doctor in the morning but cannot walk by myself. I have a wheelchair and need a car…",
+      "char_count": "{{count}} / 500 (min 20)",
+      "helper_label": "What the volunteer should know",
+      "helper_placeholder": "Allergies, pets, family situation…"
+    },
+    "step2": {
+      "title": "When do you need help?",
+      "subtitle": "Choose the time and urgency",
+      "urgency_label": "Urgency",
+      "timing_label": "Timing type",
+      "exact_time": "Exact date and time",
+      "flexible": "Flexible",
+      "datetime_label": "Date and time",
+      "duration_label": "Estimated duration"
+    },
+    "step3": {
+      "title": "Where do you need help?",
+      "subtitle": "Choose the location type",
+      "location_label": "Location type",
+      "address_label": "Address",
+      "address_placeholder": "Tashkent, Chilonzor district, block 7…",
+      "address_hint": "The full address is shown only after the volunteer is confirmed",
+      "address_required": "Please enter an address for an in-person request"
+    },
+    "step4": {
+      "title": "Safety and privacy",
+      "subtitle": "Your safety comes first",
+      "anonymous_title": "Anonymous request",
+      "anonymous_desc": "Your name is hidden until the volunteer is confirmed",
+      "bg_check_title": "Only vetted volunteers",
+      "bg_check_desc": "Identity confirmed and criminal background checked",
+      "tips_title": "Safety tips",
+      "tip_public": "Arrange the first meeting in a public place",
+      "tip_trusted": "Use the \"Trusted contact\" feature",
+      "tip_uncomfortable": "If you feel uncomfortable, press the end-meeting button",
+      "tip_emergency": "In an emergency call 112"
+    },
+    "step5": {
+      "title": "Review your request",
+      "subtitle": "Check that all the details are correct",
+      "type": "Help type",
+      "urgency": "Urgency",
+      "duration": "Duration",
+      "place": "Place",
+      "anonymous": "Anonymous",
+      "bg_check": "Background check required",
+      "description": "Description"
+    },
+    "submit": "Send request",
+    "submit_error": "Could not send your request. Please try again."
+  },
+  "urgency": {
+    "urgent": "Urgent (24h)",
+    "this_week": "This week",
+    "flexible": "Flexible",
+    "recurring": "Recurring"
+  },
+  "duration": {
+    "30": "30 minutes",
+    "60": "1 hour",
+    "120": "2 hours",
+    "180": "3–4 hours",
+    "480": "All day"
+  },
+  "location": {
+    "home": "My home",
+    "other": "Another place",
+    "online": "Online"
+  },
+  "matching": {
+    "title": "Finding matching volunteers…",
+    "desc": "We are selecting vetted volunteers that fit your needs",
+    "results_title": "Matching volunteers",
+    "results_count": "{{count}} matching volunteers found — choose one",
+    "empty_title": "No matching volunteers yet",
+    "empty_desc": "Try a different help type or check back later",
+    "load_error": "Could not load volunteers. Please try again.",
+    "match_label": "match",
+    "rating_reviews": "{{rating}} ({{count}} reviews)",
+    "completed": "{{count}} completed",
+    "response_time": "~{{count}} min",
+    "reasons_title": "Why this match:",
+    "reason": {
+      "skill": "Experienced in {{value}}",
+      "rating": "High rating: {{value}}/5",
+      "completed": "Completed {{value}} requests",
+      "cleared": "Passed background check",
+      "default": "Suitable volunteer"
+    },
+    "select": "Select",
+    "details": "View details",
+    "persisting": "Saving your match…",
+    "persist_error": "Could not save your match. Please try again."
+  },
+  "volunteer_detail": {
+    "title": "Volunteer profile",
+    "occupation": "Occupation",
+    "rating": "Rating",
+    "completed": "Completed requests",
+    "completion_rate": "Completion rate",
+    "response_rate": "Response rate",
+    "response_time": "Average response time",
+    "region": "Region",
+    "languages": "Languages",
+    "skills": "Skills",
+    "motivation": "Motivation",
+    "verified": "Verified",
+    "bg_checked": "Background checked",
+    "select": "Select this volunteer",
+    "minutes": "{{count}} min",
+    "default_occupation": "Volunteer"
+  },
+  "confirm": {
+    "title": "Match saved",
+    "desc": "Your request has been sent to <strong>{{name}}</strong>. The volunteer is expected to respond.",
+    "volunteer": "Volunteer",
+    "occupation": "Occupation",
+    "rating": "Rating",
+    "rating_value": "{{rating}} ({{count}} reviews)",
+    "response_time": "Response time",
+    "response_time_value": "~{{count}} min",
+    "status": "Status",
+    "status_pending": "Awaiting response",
+    "notify_title": "Notifications",
+    "notify_desc": "You will see updates in the app. The request and proposed match are saved in your account.",
+    "default_occupation": "Volunteer"
+  },
+  "onboard": {
+    "title": "Become a volunteer",
+    "subtitle": "Fill in your details — our team reviews every application",
+    "already_title": "You already have a volunteer profile",
+    "already_desc": "Your application status: {{status}}",
+    "steps": {
+      "about": "About you",
+      "skills": "Skills",
+      "review": "Review"
+    },
+    "name_label": "Full name",
+    "name_placeholder": "Your full name",
+    "occupation_label": "Occupation",
+    "occupation_placeholder": "e.g. Student, Driver, Teacher",
+    "region_label": "Region",
+    "region_placeholder": "e.g. Tashkent",
+    "district_label": "District",
+    "district_placeholder": "e.g. Chilonzor",
+    "vehicle_label": "I have a vehicle",
+    "vehicle_desc": "Useful for transport requests",
+    "vehicle_type_label": "Vehicle type",
+    "vehicle_type_placeholder": "e.g. Car, Minivan",
+    "languages_label": "Languages you speak",
+    "skills_label": "What help can you provide?",
+    "skills_hint": "Choose at least one",
+    "motivation_label": "Why do you want to volunteer? (optional)",
+    "motivation_placeholder": "Share your motivation…",
+    "review_title": "Review your application",
+    "review_name": "Name",
+    "review_occupation": "Occupation",
+    "review_region": "Region",
+    "review_vehicle": "Vehicle",
+    "review_languages": "Languages",
+    "review_skills": "Skills",
+    "submit": "Submit application",
+    "submit_error": "Could not submit your application. Please try again.",
+    "submitting": "Submitting your application…",
+    "success_title": "Application submitted",
+    "success_desc": "Thank you! Our team will review your application and contact you. Your profile status is now pending.",
+    "validation_name": "Please enter your full name",
+    "validation_region": "Please enter your region and district",
+    "validation_skills": "Please choose at least one skill"
+  },
+  "campaigns": {
+    "title": "Charity campaigns",
+    "count": "{{count}} active campaigns",
+    "search_placeholder": "Search campaigns…",
+    "filter_all": "All",
+    "loading": "Loading campaigns…",
+    "load_error": "Could not load campaigns. Please try again.",
+    "empty": "No campaigns found",
+    "verified": "Verified",
+    "days_left": "{{count}} days left",
+    "raised": "{{amount}} so'm",
+    "goal": "goal: {{amount}}",
+    "progress_pct": "{{pct}}% raised",
+    "donors": "{{count}} donors",
+    "donate": "Donate",
+    "details": "Details",
+    "category": {
+      "medical": "Medical",
+      "equipment": "Equipment",
+      "education": "Education",
+      "housing": "Housing"
+    },
+    "detail": {
+      "title": "Campaign details",
+      "beneficiary": "Beneficiary",
+      "verified_note": "This campaign and its documents have been verified.",
+      "raised_of_goal": "{{raised}} of {{goal}} so'm raised",
+      "close": "Close",
+      "donate": "Donate"
+    },
+    "donate_dialog": {
+      "title": "Donate to {{title}}",
+      "amount_label": "Amount (so'm)",
+      "amount_placeholder": "e.g. 50000",
+      "preset": "{{amount}}",
+      "anonymous_label": "Donate anonymously",
+      "anonymous_desc": "Your name will not be shown to others",
+      "note": "Your donation is recorded immediately. Payment processing is handled separately by our team.",
+      "confirm": "Confirm donation",
+      "submitting": "Recording your donation…",
+      "amount_invalid": "Please enter a valid amount",
+      "success": "Thank you! Your donation has been recorded.",
+      "error": "Could not record your donation. Please try again.",
+      "donor_error": "We could not verify your account. Please sign in again."
+    }
+  },
+  "forum": {
+    "title": "Community forum",
+    "count": "{{count}} topics",
+    "new_topic": "New topic",
+    "filter_all": "All",
+    "sort_popular": "Popular",
+    "sort_recent": "Recent",
+    "loading": "Loading forum…",
+    "load_error": "Could not load the forum. Please try again.",
+    "empty": "Nothing found",
+    "time": {
+      "minutes": "{{count}} min ago",
+      "hours": "{{count}} h ago",
+      "days": "{{count}} d ago"
+    },
+    "upvote_label": "Upvote, {{count}} votes",
+    "upvoted_label": "Upvoted, {{count}} votes",
+    "upvote_error": "Could not register your upvote. Please try again.",
+    "category": {
+      "daily_life": "Daily life",
+      "legal": "Legal",
+      "career": "Career",
+      "health": "Health",
+      "education": "Education"
+    },
+    "new_post": {
+      "title": "Open a new topic",
+      "title_label": "Title",
+      "title_placeholder": "Your question or topic…",
+      "content_label": "Text",
+      "content_placeholder": "Write your experience, ask a question or request advice…",
+      "char_count": "{{count}} / 3000",
+      "category_label": "Category",
+      "anonymous_label": "Post anonymously",
+      "anonymous_desc": "Your name will not be shown",
+      "create": "Create",
+      "submitting": "Submitting your topic…",
+      "submit_error": "Could not create your topic. Please try again."
+    },
+    "success": {
+      "title": "Topic created",
+      "desc": "After moderators review it, it becomes visible to all users. This usually takes 1–2 hours."
+    }
+  },
+  "legal": {
+    "title": "Legal advice",
+    "subtitle": "Free consultation — a reply within 24 hours",
+    "choose_topic": "Choose a topic — you will go to the question page",
+    "topics": {
+      "labor": { "label": "Labour rights", "desc": "Quota, working conditions, protection from dismissal" },
+      "benefits": { "label": "Social benefits", "desc": "Disability benefit, pension, subsidies" },
+      "education": { "label": "Education rights", "desc": "Inclusive education, special programmes" },
+      "transport": { "label": "Transport and accessibility", "desc": "Accessible transport, ramps, lifts" },
+      "medical": { "label": "Medical services", "desc": "Free medical care, rehabilitation" },
+      "housing": { "label": "Housing rights", "desc": "Housing queue, adapted housing" },
+      "discrimination": { "label": "Discrimination", "desc": "Legal protection and claims" },
+      "family": { "label": "Family law", "desc": "Guardianship, marriage, alimony" }
+    },
+    "form": {
+      "subtitle": "Free legal advice",
+      "question_label": "Your question",
+      "question_placeholder": "Describe your situation in detail. The more information you give, the more precise the lawyer's answer…",
+      "char_count": "{{count}} / 2000 (min 20)",
+      "anonymous_label": "Anonymous question",
+      "anonymous_desc": "The lawyer will not see your name",
+      "privacy": "<strong>Privacy:</strong> All information is encrypted and only the assigned lawyer can see it. No information is shared with third parties.",
+      "submit": "Send question"
+    },
+    "submitting": "Sending your question…",
+    "submitting_desc": "Routing to a lawyer",
+    "submit_error": "Could not send your question. Please try again — your text has been kept.",
+    "success": {
+      "title": "Question sent",
+      "desc": "A lawyer will review your question and reply <strong>within 24 hours</strong>. The reply will arrive in the app.",
+      "topic": "Topic",
+      "price": "Price",
+      "reply_time": "Reply time",
+      "reply_time_value": "24 hours",
+      "note": "<strong>Note:</strong> This free consultation gives general legal information. For some complex cases hiring a personal lawyer is recommended."
+    }
+  }
+}

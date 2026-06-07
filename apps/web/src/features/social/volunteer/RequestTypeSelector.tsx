@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
 import { REQUEST_TYPES } from '../socialApi';
 import '../social.css';
@@ -10,47 +11,49 @@ interface Props {
 }
 
 export function RequestTypeSelector({ selected, onSelect, onBack, onNext }: Props) {
+  const { t } = useTranslation('social');
+
   return (
     <div className="soc-types">
       <div className="soc-types__header">
-        <button className="soc-types__back" onClick={onBack} aria-label="Orqaga">
-          <ArrowLeft style={{ width: 18, height: 18 }} />
+        <button type="button" className="soc-types__back" onClick={onBack} aria-label={t('common.back')}>
+          <ArrowLeft style={{ width: 18, height: 18 }} aria-hidden="true" />
         </button>
-        <h2 className="soc-types__title">Qanday yordam kerak?</h2>
+        <h2 className="soc-types__title">{t('types.title')}</h2>
       </div>
 
       <p style={{ fontSize: '0.875rem', color: '#6b7280', marginBottom: '1.25rem' }}>
-        Yordam turini tanlang — biz sizga mos ko'ngillilarni topamiz
+        {t('types.subtitle')}
       </p>
 
-      <div className="soc-types__grid">
-        {REQUEST_TYPES.map((t) => (
-          <div
-            key={t.value}
-            className={`soc-type-card ${selected === t.value ? 'soc-type-card--selected' : ''}`}
-            role="button"
-            tabIndex={0}
-            onClick={() => onSelect(t.value)}
-            onKeyDown={(e) => e.key === 'Enter' && onSelect(t.value)}
-            aria-pressed={selected === t.value}
+      <div className="soc-types__grid" role="radiogroup" aria-label={t('types.title')}>
+        {REQUEST_TYPES.map((rt) => (
+          <button
+            key={rt.value}
+            type="button"
+            role="radio"
+            aria-checked={selected === rt.value}
+            className={`soc-card-button soc-type-card ${selected === rt.value ? 'soc-type-card--selected' : ''}`}
+            onClick={() => onSelect(rt.value)}
           >
-            <div className="soc-type-card__emoji">{t.emoji}</div>
-            <div className="soc-type-card__label">{t.label}</div>
-          </div>
+            <span className="soc-type-card__emoji" aria-hidden="true">{rt.emoji}</span>
+            <span className="soc-type-card__label">{t(`types.${rt.value}.label`)}</span>
+          </button>
         ))}
       </div>
 
       <div className="soc-form__actions" style={{ marginTop: '1.5rem' }}>
-        <button className="soc-btn soc-btn--secondary" onClick={onBack}>
-          ← Orqaga
+        <button type="button" className="soc-btn soc-btn--secondary" onClick={onBack}>
+          {t('common.back')}
         </button>
         <button
+          type="button"
           className="soc-btn soc-btn--primary"
           onClick={onNext}
           disabled={!selected}
           style={{ flex: 1 }}
         >
-          Keyingi →
+          {t('common.next')}
         </button>
       </div>
     </div>

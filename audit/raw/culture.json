@@ -185,5 +185,38 @@
       "suggestedFix": "Treat disability/health category as sensitive: make its display opt-in by the artist, govern via RLS, and avoid presenting it as a default public attribute keyed to a real person."
     }
   ],
-  "summary": "The culture feature (/dashboard/culture) is a fully mocked UI: all six sub-screens (events, museums, films, gallery, artists, workshops) plus the landing page render hardcoded inline arrays, with zero Supabase usage despite eight matching live tables in the culture schema (events, films, artworks, artists, workshops, virtual_tours and their registration/enrollment tables). The two primary actionable controls — 'Yozilish' (enroll) and 'Virtual turni boshlash' (start tour) — have no handlers and do nothing, and gallery prices imply commerce with no purchase path. Because there is no async data, there are no loading/error/empty states, and concrete a11y gaps exist (filter chips lack aria-pressed, no aria-live on filtered results, no focus management between screens, non-interactive cards made focusable, decorative emoji not hidden, no prefers-reduced-motion). i18n coverage is near-zero (3 keys total) so the entire feature ships only in Uzbek-Latin; a fabricated disability/medical category badge on named artist profiles is a sensitive-data pattern to fix before wiring real data."
+  "summary": "The culture feature (/dashboard/culture) is a fully mocked UI: all six sub-screens (events, museums, films, gallery, artists, workshops) plus the landing page render hardcoded inline arrays, with zero Supabase usage despite eight matching live tables in the culture schema (events, films, artworks, artists, workshops, virtual_tours and their registration/enrollment tables). The two primary actionable controls — 'Yozilish' (enroll) and 'Virtual turni boshlash' (start tour) — have no handlers and do nothing, and gallery prices imply commerce with no purchase path. Because there is no async data, there are no loading/error/empty states, and concrete a11y gaps exist (filter chips lack aria-pressed, no aria-live on filtered results, no focus management between screens, non-interactive cards made focusable, decorative emoji not hidden, no prefers-reduced-motion). i18n coverage is near-zero (3 keys total) so the entire feature ships only in Uzbek-Latin; a fabricated disability/medical category badge on named artist profiles is a sensitive-data pattern to fix before wiring real data.",
+  "remediation": {
+    "status": "completed",
+    "remlog": "audit/raw/remlog-culture.md",
+    "dataLayerNow": "real — public.cul_* security_invoker bridge views (already existed; no migration)",
+    "tablesReferenced": [
+      "cul_events", "cul_virtual_tours", "cul_artworks", "cul_artists",
+      "cul_films", "cul_workshops", "cul_event_registrations", "cul_workshop_enrollments"
+    ],
+    "resolved": {
+      "fake_controls": "RESOLVED — 'Yozilish' now inserts into cul_workshop_enrollments (toggle + confirm un-enroll); event registration inserts into cul_event_registrations (toggle + confirm cancel); 'Virtual turni boshlash' opens real tour_url when present else honest disabled 'being digitized' (all seeded tour_url NULL).",
+      "mock_data": "RESOLVED — all 7 screens read real seeded rows via cultureApi over the cul_* views; localized JSONB resolved per active language; hero stats are real counts.",
+      "film_action": "RESOLVED — 'Tomosha qilish' opens stream_url when present else honest 'available soon' (all seeded stream_url NULL).",
+      "gallery_price": "RESOLVED — price shown only when is_for_sale && price_uzs; otherwise honest 'not for sale' badge; no fake purchase path implied.",
+      "aria_pressed": "RESOLVED — all filter groups use aria-pressed in a labelled role=group.",
+      "aria_live": "RESOLVED — aria-live regions announce enroll/register updates; honest empty states on no-match filters.",
+      "empty_states": "RESOLVED — skeleton/error(retry)/empty primitives on every screen.",
+      "decorative_emoji": "RESOLVED — decorative emoji aria-hidden; a11y feature icons are li with sr-only label + title.",
+      "reduced_motion": "RESOLVED — prefers-reduced-motion block added (transitions/transforms/shimmer disabled).",
+      "non_interactive_focusable_cards": "RESOLVED — removed tabIndex from non-interactive cards; focus lands only on real controls.",
+      "i18n": "RESOLVED — culture namespace expanded 3 -> 133 keys in uz, uz-cyrl, ru, en (parity verified).",
+      "disability_badge_sensitive_data": "RESOLVED — badge rendered ONLY when cul_artists.disability_type is a non-null allow-listed code (self-declared public-bio field), mapped to respectful person-first i18n labels; NULL artist shows no badge; never inferred or defaulted."
+    },
+    "notFixed": {
+      "focus_management_between_subscreens": "Out of scope for this pass — CulturePage local-state screen switch focus management (P2) left unchanged; documented for a follow-up as it touches the shared router component pattern, not data/honesty."
+    },
+    "verification": {
+      "typecheck_own_files": "clean (0 errors in features/culture/**)",
+      "lint_own_files": "clean",
+      "i18n_parity": "133/133/133/133"
+    },
+    "shared_requests": "none",
+    "db_requests": "none"
+  }
 }

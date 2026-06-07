@@ -1,1 +1,280 @@
-﻿{}
+{
+  "hero": {
+    "badge": "IMKON Children",
+    "title": "Every child is a world of their own",
+    "subtitle": "A support platform for children with disabilities. Development tracking, therapy, inclusive education and a parent community — all in one place.",
+    "featuresLabel": "Children section features",
+    "stats": {
+      "children": "My children",
+      "groups": "Support groups",
+      "resources": "Parenting resources"
+    }
+  },
+  "areas": {
+    "general": "General",
+    "speech": "Speech",
+    "motor": "Motor",
+    "social": "Social",
+    "cognitive": "Cognitive",
+    "self_care": "Self-care"
+  },
+  "cards": {
+    "profiles": {
+      "title": "Child profiles",
+      "desc": "Create your child's profile: birth date, disability type, school and therapist details.",
+      "cta": "Manage profiles"
+    },
+    "tracker": {
+      "title": "Development tracking",
+      "desc": "Track your child's developmental milestones. Speech, motor and social skills — kept per child.",
+      "cta": "Start tracking"
+    },
+    "therapy": {
+      "title": "Therapy & centers",
+      "desc": "Rehabilitation centers, hospitals and clinics — a list of verified medical facilities.",
+      "cta": "Find a center",
+      "tag1": "Rehabilitation",
+      "tag2": "Physiotherapy",
+      "tag3": "State centers"
+    },
+    "education": {
+      "title": "Inclusive education",
+      "desc": "Inclusive schools, universities and learning centers — institutions suited to your child.",
+      "cta": "Education resources",
+      "tag1": "School",
+      "tag2": "University",
+      "tag3": "Online"
+    },
+    "community": {
+      "title": "Parent community",
+      "desc": "Share experiences and support one another. You are not alone.",
+      "cta": "Join the community",
+      "tag1": "Forum",
+      "tag2": "Groups",
+      "tag3": "Advice"
+    }
+  },
+  "privacy": {
+    "label": "Privacy",
+    "title": "Your data stays under your control",
+    "desc": "Only you add and see information about your child. Profiles and tracking data are linked to your account and can be edited or deleted at any time."
+  },
+  "common": {
+    "back": "Back",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "deleting": "Deleting...",
+    "loading": "Loading...",
+    "error": "Could not load data",
+    "retry": "Retry",
+    "empty": "No data found",
+    "signInRequired": "Sign in to continue"
+  },
+  "profiles": {
+    "title": "Child profiles",
+    "subtitle": "Manage your children's details",
+    "add": "Add child",
+    "addTitle": "Add a child",
+    "editTitle": "Edit profile",
+    "emptyTitle": "No children added yet",
+    "emptyDesc": "Create your child's profile to track development and use the services.",
+    "editAria": "Edit {{name}}'s profile",
+    "deleteAria": "Delete {{name}}'s profile",
+    "deleteTitle": "Delete profile",
+    "deleteConfirm": "Delete {{name}}'s profile? This action cannot be undone.",
+    "deleteAction": "Yes, delete",
+    "form": {
+      "name": "Child's name",
+      "nameRequired": "Please enter a name",
+      "birthDate": "Birth date",
+      "disabilityType": "Disability type",
+      "disabilityPlaceholder": "e.g. speech disorder, autism spectrum",
+      "school": "School",
+      "therapist": "Therapist",
+      "notes": "Additional notes"
+    },
+    "toast": {
+      "created": "Profile added",
+      "createFailed": "Could not add profile",
+      "updated": "Profile updated",
+      "updateFailed": "Could not update profile",
+      "deleted": "Profile deleted",
+      "deleteFailed": "Could not delete profile"
+    }
+  },
+  "tracker": {
+    "title": "Development tracking",
+    "subtitle": "Your child's developmental milestones",
+    "selectChild": "Select a child",
+    "progressSummary": "{{done}}/{{total}} milestones completed",
+    "overall": "Overall",
+    "overallAria": "Overall development: {{percent}} percent",
+    "filterLabel": "Filter by area",
+    "noChildTitle": "Add a child first",
+    "noChildDesc": "To track development, first create your child's profile.",
+    "addChildCta": "Add child",
+    "ageMonths": "{{range}} mo",
+    "checkAria": "Mark milestone \"{{title}}\" as achieved",
+    "uncheckAria": "Unmark milestone \"{{title}}\"",
+    "achievedOn": "Achieved: {{date}}",
+    "toast": {
+      "marked": "Milestone marked as achieved",
+      "unmarked": "Mark removed",
+      "saveFailed": "Could not save. Please try again."
+    }
+  },
+  "milestoneDefs": {
+    "speech_first_words": {
+      "title": "First words",
+      "desc": "The child clearly says 1–2 words."
+    },
+    "speech_two_word": {
+      "title": "Two-word phrases",
+      "desc": "Puts together simple two-word phrases."
+    },
+    "speech_three_word": {
+      "title": "Three-word phrases",
+      "desc": "Forms phrases of three or more words."
+    },
+    "motor_independent_walk": {
+      "title": "Independent walking",
+      "desc": "Walks independently without support."
+    },
+    "motor_stairs": {
+      "title": "Climbing stairs",
+      "desc": "Climbs stairs while holding on."
+    },
+    "motor_run": {
+      "title": "Running",
+      "desc": "Runs while keeping balance."
+    },
+    "social_smile_response": {
+      "title": "Responsive smile",
+      "desc": "Smiles back at an adult's smile."
+    },
+    "social_peer_play": {
+      "title": "Playing with peers",
+      "desc": "Plays together with other children."
+    },
+    "cognitive_colors": {
+      "title": "Distinguishing colors",
+      "desc": "Tells apart the 4 basic colors."
+    },
+    "self_care_spoon": {
+      "title": "Eating with a spoon",
+      "desc": "Eats independently using a spoon."
+    }
+  },
+  "therapy": {
+    "title": "Therapy & centers",
+    "searchLabel": "Search centers",
+    "searchPlaceholder": "Search by name, region or specialization...",
+    "filterLabel": "Filter by center type",
+    "allTypes": "All",
+    "resultCount": "{{count}} centers found",
+    "emptyAll": "No centers are available yet.",
+    "emptyFiltered": "Nothing matched your search.",
+    "resetFilters": "Reset filters",
+    "favoritesNote": "Saved centers are stored on this device only.",
+    "favoriteAria": "Add {{name}} to favorites",
+    "unfavoriteAria": "Remove {{name}} from favorites",
+    "accessScore": "Accessibility score for people with disabilities",
+    "stateOwned": "State center",
+    "website": "Website",
+    "call": "Call"
+  },
+  "facilityType": {
+    "rehab": "Rehabilitation center",
+    "hospital": "Hospital",
+    "clinic": "Clinic",
+    "other": "Other"
+  },
+  "specialization": {
+    "rehabilitation": "Rehabilitation",
+    "physiotherapy": "Physiotherapy",
+    "prosthetics": "Prosthetics",
+    "general": "General",
+    "therapy": "Therapy",
+    "cardiology": "Cardiology",
+    "neurology": "Neurology",
+    "surgery": "Surgery",
+    "pediatrics": "Pediatrics"
+  },
+  "education": {
+    "title": "Inclusive education",
+    "filterLabel": "Filter by institution type",
+    "allTypes": "All",
+    "resultCount": "{{count}} institutions found",
+    "empty": "No education institutions are available yet.",
+    "visitSite": "Visit site",
+    "details": "Details",
+    "detail": {
+      "type": "Type",
+      "noContact": "Contact details are not available yet."
+    }
+  },
+  "eduType": {
+    "university": "University",
+    "center": "Learning center",
+    "online": "Online",
+    "school": "School",
+    "other": "Other"
+  },
+  "accessFeature": {
+    "ramp": "Ramp",
+    "elevator": "Elevator",
+    "braille": "Braille",
+    "sign_language": "Sign language",
+    "wifi": "Wi-Fi",
+    "parking": "Parking",
+    "screen_reader": "Screen reader",
+    "captions": "Captions"
+  },
+  "community": {
+    "title": "Parent community",
+    "subtitle": "You are not alone",
+    "tabsLabel": "Community sections",
+    "forumTab": "Forum",
+    "groupsTab": "Groups",
+    "parent": "Parent",
+    "now": "Just now",
+    "minsAgo": "{{count}} min ago",
+    "hoursAgo": "{{count}}h ago",
+    "daysAgo": "{{count}}d ago",
+    "newPost": "New topic",
+    "postTitle": "Topic title",
+    "postContent": "Text",
+    "publish": "Publish",
+    "postValidation": "Enter a title (at least 3 characters) and text",
+    "postCreated": "Topic published",
+    "postFailed": "Could not publish the topic",
+    "forumEmptyTitle": "No topics yet",
+    "forumEmptyDesc": "Be the first to ask a question or share your experience.",
+    "likesAria": "{{count}} likes",
+    "repliesCount": "{{count}} replies",
+    "noReplies": "No replies yet. Be the first to reply.",
+    "replyLabel": "Write a reply",
+    "replyPlaceholder": "Write your reply...",
+    "replyPosted": "Reply added",
+    "replyFailed": "Could not send the reply",
+    "send": "Send",
+    "groupsEmpty": "No groups are available yet.",
+    "memberCount": "{{count}} members",
+    "join": "Join",
+    "joinRequested": "Request sent. Awaiting approval.",
+    "joinFailed": "Could not send the request",
+    "requested": "Request sent",
+    "member": "Member"
+  },
+  "weekday": {
+    "monday": "Monday",
+    "tuesday": "Tuesday",
+    "wednesday": "Wednesday",
+    "thursday": "Thursday",
+    "friday": "Friday",
+    "saturday": "Saturday",
+    "sunday": "Sunday"
+  }
+}
