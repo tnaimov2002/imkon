@@ -1,1 +1,183 @@
-﻿{}
+{
+  "common": {
+    "min": "daqiqa",
+    "minShort": "{{min}} daq"
+  },
+  "hero": {
+    "badge": "Shifo Makoni",
+    "title": "IMKON Bog'i",
+    "subtitle": "Tinchlik va shifo uchun virtual makon. O'zbek bog' an'anasini raqamli dunyoda davom ettiring — yo'naltirilgan nafas mashqlari, tinch muhitlar va o'zingiz o'stiradigan shaxsiy bog'.",
+    "start": "Boshlash",
+    "meditation": "Meditatsiya"
+  },
+  "mood": {
+    "prompt": "Hozirgi kayfiyatingiz qanday?",
+    "groupLabel": "Kayfiyatni tanlang",
+    "saving": "Saqlanmoqda...",
+    "saved": "Kayfiyat saqlandi",
+    "saveError": "Saqlab bo'lmadi. Qaytadan urinib ko'ring.",
+    "loginRequired": "Kayfiyatni saqlash uchun tizimga kiring",
+    "labels": {
+      "1": "Juda yomon",
+      "2": "Yomon",
+      "3": "O'rtacha",
+      "4": "Yaxshi",
+      "5": "A'lo"
+    }
+  },
+  "player": {
+    "guidedTimer": "Yo'naltirilgan nafas mashqi",
+    "play": "Boshlash",
+    "pause": "To'xtatib turish",
+    "paused": "To'xtatildi",
+    "restart": "Boshidan boshlash",
+    "skipPhase": "Keyingi bosqichga o'tish",
+    "mute": "Ovozni o'chirish",
+    "unmute": "Ovozni yoqish",
+    "progressLabel": "Mashq jarayoni",
+    "done": "Tayyor",
+    "completeAnnounce": "Mashq tugadi. O'zingizni qanday his qilyapsiz?",
+    "phaseAnnounce": "{{phase}} — {{seconds}} soniya",
+    "phases": {
+      "inhale": "Nafas oling",
+      "hold": "Ushlab turing",
+      "exhale": "Nafas chiqaring",
+      "rest": "Dam oling"
+    }
+  },
+  "session": {
+    "plantGrown": "Tabriklaymiz! Mashqni yakunladingiz — bog'ingizda yangi o'simlik o'sdi.",
+    "completeNoSave": "Mashq tugadi. Bog'ingizda saqlash uchun tizimga kiring."
+  },
+  "environments": {
+    "title": "Muhitlar",
+    "filterLabel": "Muhitlarni saralash",
+    "selected": "Tanlandi",
+    "note": "Bu muhitlar — tinchlik uchun mo'ljallangan vizual makonlar. Tanlang va sevimlingizni belgilang.",
+    "filters": {
+      "all": "Barchasi",
+      "uzbek": "O'zbek",
+      "nature": "Tabiat",
+      "abstract": "Abstrakt"
+    },
+    "moods": {
+      "peaceful": "Tinch",
+      "spiritual": "Ma'naviy",
+      "intimate": "Iliq",
+      "majestic": "Ulug'vor",
+      "flowing": "Oqar",
+      "sheltered": "Panohli",
+      "dreamy": "Xayoliy",
+      "deep": "Chuqur",
+      "wonder": "Hayrat",
+      "soft": "Yumshoq"
+    },
+    "items": {
+      "samarqand": { "name": "Samarqand bog'i", "desc": "Temuriylar bog'i — fontan shovqini va gul hidi" },
+      "registon": { "name": "Registon oqshomi", "desc": "Quyosh botishi — ma'naviy tinchlik va ulug'vorlik" },
+      "bukhara": { "name": "Buxoro hovlisi", "desc": "Yopiq hovli — sukunat, xavfsizlik va iliqlik" },
+      "tianshan": { "name": "Tyanshan tog'lari", "desc": "Baland tog'lar — kenglik, erkinlik va toza havo" },
+      "amudaryo": { "name": "Amudaryo sohili", "desc": "Oqar suv — tinchlik, harakat va hayot" },
+      "chimgan": { "name": "Chimg'on o'rmoni", "desc": "Yashil daraxtzor — soya, qushlar va tabiat" },
+      "islands": { "name": "Suzuvchi orollar", "desc": "Og'irliksiz olamda suzish — xayol va tinchlik" },
+      "underwater": { "name": "Suv osti bog'i", "desc": "Moviy sukunat — chuqur nafas va osoyishtalik" },
+      "starscape": { "name": "Yulduzli osmon", "desc": "Cheksiz koinot — hayrat, kichiklik va kenglik" },
+      "mist": { "name": "Ertalabki tuman", "desc": "Noaniq chegaralar — yumshoqlik va yangi boshlanish" }
+    }
+  },
+  "library": {
+    "title": "Meditatsiya kutubxonasi",
+    "subtitle": "Yo'naltirilgan nafas mashqlari. Ovozli hikoyalar hozir tayyorlanmoqda.",
+    "count": "{{count}} mashq",
+    "levels": {
+      "beginner": "Oson",
+      "intermediate": "O'rta"
+    }
+  },
+  "meditations": {
+    "items": {
+      "breath478": { "title": "Nafas olish — 4-7-8", "desc": "Stressni kamaytirish uchun oddiy nafas texnikasi" },
+      "bodyScan": { "title": "Tana skaneri", "desc": "Boshdan oyoqqacha diqqatni yo'naltirish" },
+      "healingLight": { "title": "Shifo nuri", "desc": "Iliq nur tanangizda harakatlanadi" },
+      "selfCompassion": { "title": "O'ziga mehr", "desc": "O'zingizga sevgi va qabul qilish mashqi" },
+      "sleepStory": { "title": "Uxlash hikoyasi", "desc": "Tinch uxlash uchun yumshoq nafas mashqi" },
+      "painAcceptance": { "title": "Og'riqni qabul qilish", "desc": "Surunkali og'riq bilan yashash texnikasi" },
+      "safePlace": { "title": "Xavfsiz joy", "desc": "Xavotir paytida tinchlanish mashqi" },
+      "sunrise": { "title": "Quyosh chiqishi", "desc": "Qorong'ulikdan yorug'likka — umid mashqi" },
+      "griefLove": { "title": "Yo'qotish va sevgi", "desc": "Sevganlarni eslash — xotira mashqi" },
+      "hereNow": { "title": "Hozir va shu yer", "desc": "3 daqiqalik tez qaytish — shu lahzaga diqqat" }
+    }
+  },
+  "garden": {
+    "title": "Mening bog'im",
+    "subtitle": "Har bir yakunlangan mashq — yangi o'simlik. Bog'ingiz o'sib boradi.",
+    "planted": "Ekilgan o'simliklar",
+    "empty": "Bog'ingiz hali bo'sh. Birinchi mashqni yakunlang — birinchi o'simligingiz o'sadi.",
+    "localOnlyNote": "Bog' jarayoni hozircha faqat shu qurilmada saqlanadi va qurilmalar o'rtasida sinxronlanmaydi. Sinxronlanadigan saqlash tayyorlanmoqda.",
+    "stats": {
+      "plants": "O'simliklar",
+      "meditation": "Meditatsiya",
+      "streak": "Ketma-ket",
+      "hoursValue": "{{hours}} soat",
+      "daysValue": "{{days}} kun"
+    }
+  },
+  "plants": {
+    "species": {
+      "tulip": "Lola",
+      "rose": "Atirgul",
+      "sprout": "Niholcha",
+      "herb": "Rayhon",
+      "sunflower": "Kungaboqar",
+      "blossom": "Gul",
+      "tree": "Daraxt",
+      "cactus": "Kaktus"
+    },
+    "source": {
+      "meditation": "Meditatsiya orqali",
+      "streak": "Ketma-ket kunlar",
+      "mood": "Kayfiyat jurnali"
+    }
+  },
+  "group": {
+    "title": "Guruh meditatsiyalari",
+    "subtitle": "Birgalikda meditatsiya — birga nafas oling",
+    "comingSoon": "Jonli guruh seanslari hali ishga tushirilmagan. Tayyor bo'lganda sizga xabar beramiz — quyida ro'yxatdan o'ting.",
+    "plannedHeading": "Rejalashtirilgan seanslar",
+    "soon": "Tez orada",
+    "notifyMe": "Tayyor bo'lganda xabar bering",
+    "notifiedShort": "Ro'yxatdan o'tdingiz",
+    "notified": "Rahmat! Guruh seanslari tayyor bo'lganda sizga xabar beramiz.",
+    "notifyError": "So'rovni yuborib bo'lmadi. Qaytadan urinib ko'ring.",
+    "loginRequired": "Ro'yxatdan o'tish uchun tizimga kiring",
+    "notifyTitle": "Guruh meditatsiyalariga qiziqish",
+    "notifyBody": "Foydalanuvchi guruh meditatsiya seanslari ishga tushganda xabar olishni so'radi.",
+    "themes": {
+      "morning": { "title": "Ertalabki tinchlik", "time": "Reja: har kuni ertalab" },
+      "midday": { "title": "Tushlikdan keyin dam", "time": "Reja: har kuni tushda" },
+      "evening": { "title": "Kechki sukunat", "time": "Reja: har kuni kechqurun" },
+      "friday": { "title": "Juma — shukronalik", "time": "Reja: har juma" }
+    }
+  },
+  "sensory": {
+    "title": "Sezgi sozlamalari",
+    "subtitle": "Tajribani o'zingizga moslang — tanlovingiz saqlanadi",
+    "groupLabel": "Sezgi rejimini tanlang",
+    "saved": "Sezgi sozlamalari saqlandi",
+    "saveError": "Sozlamani saqlab bo'lmadi. Qaytadan urinib ko'ring.",
+    "loginRequired": "Sozlamani saqlash uchun tizimga kiring",
+    "appliesNote": "Bu rejimlar haqiqiy qulaylik sozlamalaringizga ta'sir qiladi (harakatni kamaytirish, chalg'ituvchi elementlarni yashirish, kontrast va sodda til) va butun platformada qo'llaniladi.",
+    "modes": {
+      "default": { "label": "Standart", "desc": "To'liq tajriba" },
+      "autism": { "label": "Autizm-qulay", "desc": "Kam stimulyatsiya, oldindan aytilgan" },
+      "adhd": { "label": "ADHD-qulay", "desc": "Kam chalg'ituvchi elementlar" },
+      "photophobia": { "label": "Yorug'lik sezgir", "desc": "Yumshoqroq kontrast, kam harakat" },
+      "anxiety": { "label": "Xavotir rejimi", "desc": "Sekin harakatlar, kam element" },
+      "sensory": { "label": "Sezgi qayta ishlash", "desc": "To'liq moslashtirilgan, tinch" }
+    }
+  },
+  "a11y": {
+    "title": "To'liq qulay dizayn",
+    "body": "IMKON Bog'i barcha sensorlar uchun moslashtirilgan: nafas bosqichlari ovozli e'lon qilinadi, harakatni kamaytirish hurmat qilinadi, barcha tugmalar klaviatura orqali boshqariladi va tanlovlar faqat rang bilan emas, balki holat bilan ham bildiriladi."
+  }
+}

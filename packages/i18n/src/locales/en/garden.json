@@ -1,1 +1,183 @@
-﻿{}
+{
+  "common": {
+    "min": "minutes",
+    "minShort": "{{min}} min"
+  },
+  "hero": {
+    "badge": "Healing Space",
+    "title": "IMKON Garden",
+    "subtitle": "A virtual space for calm and healing. Continue the Uzbek garden tradition in the digital world — guided breathing exercises, peaceful environments and a personal garden you grow yourself.",
+    "start": "Start",
+    "meditation": "Meditation"
+  },
+  "mood": {
+    "prompt": "How are you feeling right now?",
+    "groupLabel": "Select your mood",
+    "saving": "Saving...",
+    "saved": "Mood saved",
+    "saveError": "Could not save. Please try again.",
+    "loginRequired": "Sign in to save your mood",
+    "labels": {
+      "1": "Very bad",
+      "2": "Bad",
+      "3": "Okay",
+      "4": "Good",
+      "5": "Great"
+    }
+  },
+  "player": {
+    "guidedTimer": "Guided breathing exercise",
+    "play": "Start",
+    "pause": "Pause",
+    "paused": "Paused",
+    "restart": "Restart",
+    "skipPhase": "Skip to next phase",
+    "mute": "Mute sound",
+    "unmute": "Unmute sound",
+    "progressLabel": "Exercise progress",
+    "done": "Done",
+    "completeAnnounce": "Exercise complete. How do you feel?",
+    "phaseAnnounce": "{{phase}} — {{seconds}} seconds",
+    "phases": {
+      "inhale": "Breathe in",
+      "hold": "Hold",
+      "exhale": "Breathe out",
+      "rest": "Rest"
+    }
+  },
+  "session": {
+    "plantGrown": "Congratulations! You completed the exercise — a new plant has grown in your garden.",
+    "completeNoSave": "Exercise complete. Sign in to save it to your garden."
+  },
+  "environments": {
+    "title": "Environments",
+    "filterLabel": "Filter environments",
+    "selected": "Selected",
+    "note": "These environments are visual spaces designed for calm. Choose one and mark your favourite.",
+    "filters": {
+      "all": "All",
+      "uzbek": "Uzbek",
+      "nature": "Nature",
+      "abstract": "Abstract"
+    },
+    "moods": {
+      "peaceful": "Peaceful",
+      "spiritual": "Spiritual",
+      "intimate": "Warm",
+      "majestic": "Majestic",
+      "flowing": "Flowing",
+      "sheltered": "Sheltered",
+      "dreamy": "Dreamy",
+      "deep": "Deep",
+      "wonder": "Wonder",
+      "soft": "Soft"
+    },
+    "items": {
+      "samarqand": { "name": "Samarkand garden", "desc": "A Timurid garden — the sound of fountains and the scent of flowers" },
+      "registon": { "name": "Registan at dusk", "desc": "Sunset — spiritual calm and grandeur" },
+      "bukhara": { "name": "Bukhara courtyard", "desc": "An enclosed courtyard — silence, safety and warmth" },
+      "tianshan": { "name": "Tian Shan mountains", "desc": "High mountains — openness, freedom and fresh air" },
+      "amudaryo": { "name": "Amu Darya riverside", "desc": "Flowing water — calm, motion and life" },
+      "chimgan": { "name": "Chimgan forest", "desc": "Green woodland — shade, birdsong and nature" },
+      "islands": { "name": "Floating islands", "desc": "Drifting in a weightless world — dreams and calm" },
+      "underwater": { "name": "Underwater garden", "desc": "Blue silence — deep breathing and serenity" },
+      "starscape": { "name": "Starry sky", "desc": "The endless cosmos — wonder, smallness and vastness" },
+      "mist": { "name": "Morning mist", "desc": "Blurred edges — softness and a new beginning" }
+    }
+  },
+  "library": {
+    "title": "Meditation library",
+    "subtitle": "Guided breathing exercises. Voice narration is currently being recorded.",
+    "count": "{{count}} exercises",
+    "levels": {
+      "beginner": "Easy",
+      "intermediate": "Intermediate"
+    }
+  },
+  "meditations": {
+    "items": {
+      "breath478": { "title": "Breathing — 4-7-8", "desc": "A simple breathing technique to reduce stress" },
+      "bodyScan": { "title": "Body scan", "desc": "Guide your attention from head to toe" },
+      "healingLight": { "title": "Healing light", "desc": "A warm light moves through your body" },
+      "selfCompassion": { "title": "Self-compassion", "desc": "An exercise in love and acceptance toward yourself" },
+      "sleepStory": { "title": "Sleep story", "desc": "A gentle breathing exercise for restful sleep" },
+      "painAcceptance": { "title": "Accepting pain", "desc": "A technique for living with chronic pain" },
+      "safePlace": { "title": "Safe place", "desc": "A calming exercise for anxious moments" },
+      "sunrise": { "title": "Sunrise", "desc": "From darkness to light — an exercise in hope" },
+      "griefLove": { "title": "Loss and love", "desc": "Remembering loved ones — a memory exercise" },
+      "hereNow": { "title": "Here and now", "desc": "A 3-minute quick reset — attention on this moment" }
+    }
+  },
+  "garden": {
+    "title": "My garden",
+    "subtitle": "Every completed exercise grows a new plant. Your garden keeps growing.",
+    "planted": "Planted plants",
+    "empty": "Your garden is still empty. Complete your first exercise and your first plant will grow.",
+    "localOnlyNote": "Garden progress is currently stored only on this device and does not sync between devices. Synced storage is in preparation.",
+    "stats": {
+      "plants": "Plants",
+      "meditation": "Meditation",
+      "streak": "Streak",
+      "hoursValue": "{{hours}} hours",
+      "daysValue": "{{days}} days"
+    }
+  },
+  "plants": {
+    "species": {
+      "tulip": "Tulip",
+      "rose": "Rose",
+      "sprout": "Sprout",
+      "herb": "Basil",
+      "sunflower": "Sunflower",
+      "blossom": "Blossom",
+      "tree": "Tree",
+      "cactus": "Cactus"
+    },
+    "source": {
+      "meditation": "From meditation",
+      "streak": "From streak days",
+      "mood": "From mood journal"
+    }
+  },
+  "group": {
+    "title": "Group meditations",
+    "subtitle": "Meditating together — breathe as one",
+    "comingSoon": "Live group sessions have not launched yet. We will let you know when they are ready — sign up below.",
+    "plannedHeading": "Planned sessions",
+    "soon": "Coming soon",
+    "notifyMe": "Notify me when ready",
+    "notifiedShort": "Signed up",
+    "notified": "Thank you! We will notify you when group sessions are ready.",
+    "notifyError": "Could not send the request. Please try again.",
+    "loginRequired": "Sign in to register",
+    "notifyTitle": "Interest in group meditations",
+    "notifyBody": "The user asked to be notified when group meditation sessions launch.",
+    "themes": {
+      "morning": { "title": "Morning calm", "time": "Planned: every morning" },
+      "midday": { "title": "Midday rest", "time": "Planned: every day at noon" },
+      "evening": { "title": "Evening stillness", "time": "Planned: every evening" },
+      "friday": { "title": "Friday — gratitude", "time": "Planned: every Friday" }
+    }
+  },
+  "sensory": {
+    "title": "Sensory settings",
+    "subtitle": "Adapt the experience to yourself — your choice is saved",
+    "groupLabel": "Select a sensory mode",
+    "saved": "Sensory settings saved",
+    "saveError": "Could not save the setting. Please try again.",
+    "loginRequired": "Sign in to save the setting",
+    "appliesNote": "These modes affect your real accessibility settings (reduced motion, hiding distracting elements, contrast and simple language) and apply across the whole platform.",
+    "modes": {
+      "default": { "label": "Default", "desc": "Full experience" },
+      "autism": { "label": "Autism-friendly", "desc": "Low stimulation, predictable" },
+      "adhd": { "label": "ADHD-friendly", "desc": "Fewer distracting elements" },
+      "photophobia": { "label": "Light-sensitive", "desc": "Softer contrast, less motion" },
+      "anxiety": { "label": "Anxiety mode", "desc": "Slow movements, fewer elements" },
+      "sensory": { "label": "Sensory processing", "desc": "Fully adapted, calm" }
+    }
+  },
+  "a11y": {
+    "title": "Fully accessible design",
+    "body": "IMKON Garden is adapted for every sense: breathing phases are announced aloud, reduced motion is respected, every control is keyboard-operable, and selections are conveyed by state, never by colour alone."
+  }
+}
