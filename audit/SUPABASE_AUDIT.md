@@ -121,7 +121,8 @@ Advisors after all of the above: **98 findings, 0 ERROR, no new lint types** (Δ
 **Bridge coverage is now complete: every domain schema is client-reachable** through 100+ security_invoker views, all RLS-scoped. Edge functions deployed this session: analyze-recovery v2 (real, replaced fake simulator), ai-analyze-vitek v3 (superset merge), mygov-oauth v1 (honest unconfigured state).
 
 ## 5. Remaining DB backlog
-- [ ] Phase 4: create missing relations wired by code (`notifications` shim or repoint code to a new public notifications table; `chat_messages`; forum comments naming) — additive tables + RLS.
-- [ ] Phase 5 (perf): `auth_rls_initplan` rewrite ×197, consolidate `multiple_permissive_policies` ×122, add 70 FK indexes.
-- [ ] Owner actions: enable leaked-password protection (Auth settings); review `campaign-documents` bucket read-scope (S-5); decide on `course-assets` instructor-role check (S-6).
-- [ ] Fix `list_courses()` fabricated rating (S-11) when education pages are remediated.
+- [x] ~~Phase 4 missing relations~~ — notifications, chat_conversations/messages, goals, family_events/messages, child_milestones, time-bank, estate_progress, speakers, oral-history, games, embed_configs, delegations all created.
+- [x] ~~Phase 5 perf~~ — `perf_rls_initplan_rewrite_and_fk_indexes` migration: **auth_rls_initplan 197 → 0** (programmatic `(SELECT auth.x())` wrap, semantics-preserving); **unindexed FKs 70 → 0** (covering indexes). Post-pass advisors: 421 (was 606) — 301 `unused_index` INFO (young DB, expected), 120 `multiple_permissive_policies` WARN (intentional own-ALL + public-SELECT dual policies; consolidation risks semantic drift — declined, documented).
+- [x] ~~S-11 fabricated rating~~ — fixed (`fix_list_courses_fabricated_rating`).
+- [x] Batch-7 shared SQL applied: `social_volunteer_match_rpc_and_donation_rollup` (create_volunteer_match RPC + UNIQUE constraint + donation roll-up trigger); `add_voice_prefs_to_accessibility_preferences` (voice jsonb column, preserved on non-voice saves). bolalar/business-portal db-request drafts **declined with rationale**: they misdiagnosed security_invoker views as RLS-less tables; base-table RLS + defaults verified intact.
+- [ ] **Owner actions (cannot be done via MCP)**: enable leaked-password protection (Auth settings toggle); review `campaign-documents` bucket read-scope (S-5); `course-assets` instructor-role check (S-6); set `GROK_API_KEY`/`ANTHROPIC_API_KEY` function secrets for real AI output; configure Click/Payme + MyGov/E-IMZO credentials when accreditation lands.
