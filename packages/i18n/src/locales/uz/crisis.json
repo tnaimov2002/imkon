@@ -25,7 +25,13 @@
     "retry": "Qayta urinish",
     "locationDenied": "Joylashuvga ruxsat berilmadi — so'rov joylashuvsiz yuboriladi.",
     "callNow": "Hoziroq qo'ng'iroq qiling",
-    "authRequired": "Yordam so'rovini yuborish uchun tizimga kiring. Shoshilinch holatda quyidagi raqamlarga qo'ng'iroq qiling."
+    "authRequired": "Yordam so'rovini yuborish uchun tizimga kiring. Shoshilinch holatda quyidagi raqamlarga qo'ng'iroq qiling.",
+    "numbers": {
+      "ambulance": "Tez tibbiy yordam",
+      "police": "Militsiya",
+      "fire": "O't o'chirish",
+      "mes": "FVV (Favqulodda)"
+    }
   },
   "contacts": {
     "title": "Favqulodda aloqalaringiz",

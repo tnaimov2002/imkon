@@ -1,6 +1,7 @@
 {
   "module_name": "Recovery Pathway",
   "module_subtitle": "Exploring possibilities to improve your condition",
+  "loading": "Loading…",
 
   "welcome": {
     "headline": "Your path is yours",
@@ -12,7 +13,13 @@
     "card3_title": "Your next steps",
     "card3_desc": "Upload your documents, review the AI analysis, and discuss the results with your doctor.",
     "cta_start": "Get started",
-    "cta_learn_more": "Learn more"
+    "cta_learn_more": "Learn more",
+    "learn_title": "About the Recovery Pathway",
+    "learn_intro": "Here's how this process works and what to keep in mind.",
+    "learn_point_1": "You give consent, complete your medical history, and upload your documents.",
+    "learn_point_2": "AI suggests a general rehabilitation direction based on the available information.",
+    "learn_point_3": "All your data is stored encrypted and visible only to you.",
+    "learn_point_4": "Results are not a diagnosis — always discuss them with a specialist."
   },
 
   "crisis_banner": "You are not alone in difficult moments. Call 1187 — help is at hand.",
@@ -30,7 +37,12 @@
     "accept": "I agree and continue",
     "decline": "Decline",
     "decline_message": "You can return anytime. No data was saved.",
-    "all_required": "All terms must be confirmed to proceed"
+    "all_required": "All terms must be confirmed to proceed",
+    "save_error": "Failed to save consent. Please try again.",
+    "saved": "Consent saved.",
+    "auth_required": "Please sign in to continue.",
+    "back_to_dashboard": "Back to dashboard",
+    "reconsider": "Reconsider"
   },
 
   "readiness": {
@@ -49,7 +61,8 @@
     "gentle_prompt_resources": "Mental health resources",
     "continue_anyway": "I'm ready, let's continue",
     "wait_and_return": "I'll come back later",
-    "skip": "Skip"
+    "skip": "Skip",
+    "save_error": "Failed to save emotional readiness answers."
   },
 
   "landing": {
@@ -61,6 +74,7 @@
     "status_docs_uploaded": "Documents uploaded",
     "status_analysis_pending": "Analysis pending",
     "status_completed": "Analysis ready",
+    "status_step_done": "Completed",
     "cta_start": "Get started",
     "cta_continue": "Continue",
     "cta_view_results": "View results"
@@ -75,7 +89,7 @@
 
   "history": {
     "heading": "Medical History",
-    "sub": "AI will ask you questions and compile your medical history. You can skip any question you prefer not to answer.",
+    "sub": "Answer the following questions and we'll compile your medical history. You can skip any question you prefer not to answer.",
     "placeholder": "Type your answer...",
     "send": "Send",
     "topics_covered": "Topics covered",
@@ -83,7 +97,36 @@
     "save_draft": "Save draft",
     "finish": "Done, continue",
     "skip_question": "Skip",
-    "ai_greeting": "Hello! I'm here to help understand your medical history. This is not a doctor — we're only gathering information to analyze your medical documents.\n\nLet's begin. What is your primary diagnosis or condition?",
+    "typing": "Typing",
+    "greeting": "Hello! The following questions will help compile your medical history. This is not a doctor conversation — we're only gathering information for the analysis.\n\nLet's begin. What is your primary diagnosis or condition?",
+    "all_topics_done": "Thank you! All topics are covered. ✅\n\nYou can now move on to uploading your medical documents.",
+    "final_prompt": "✅ All topics are covered! Press the \"Done\" button.",
+    "ack_1": "Understood, thank you.",
+    "ack_2": "This is important information, thank you.",
+    "ack_3": "Noted.",
+    "ack_4": "I understand, let's continue.",
+    "q_diagnosis": "Tell us about your primary diagnosis or condition. When was it diagnosed?",
+    "q_onset": "When did your condition begin? Is it congenital or did it appear later?",
+    "q_treatments": "What treatments have you tried so far? Which ones helped?",
+    "q_surgeries": "Have you had any surgeries? When, and what was the outcome?",
+    "q_medications": "What medications do you take now? Any side effects?",
+    "q_daily_life": "What are the biggest challenges in your daily life? At home, work, or outside.",
+    "q_mobility": "What is your mobility like? Do you use assistive devices?",
+    "q_pain": "What is your pain level on a scale of 1-10? Where does it hurt most?",
+    "q_goals": "What is your main recovery goal? What do you want to achieve?",
+    "q_support": "Who helps you? Family members, friends, or specialists?",
+    "topic_diagnosis": "Diagnosis",
+    "topic_onset": "Onset",
+    "topic_treatments": "Treatments",
+    "topic_surgeries": "Surgeries",
+    "topic_medications": "Medications",
+    "topic_daily_life": "Daily life",
+    "topic_mobility": "Mobility",
+    "topic_pain": "Pain",
+    "topic_goals": "Goals",
+    "topic_support": "Support",
+    "save_error": "Failed to save medical history.",
+    "draft_saved": "Draft saved.",
     "progress": "{{current}} / {{total}} topics"
   },
 
@@ -114,10 +157,22 @@
     "status_unavailable": "Not available",
     "status_later": "Will add later",
     "upload_here": "Drop documents here or click to browse",
-    "upload_formats": "PDF, DOCX, JPG, PNG, HEIC — up to 20 MB",
+    "upload_formats": "PDF, JPG, PNG — up to 10 MB",
     "files_uploaded": "{{count}} file(s) uploaded",
     "continue": "Continue",
-    "why_needed": "Why is this needed"
+    "why_needed": "Why is this needed",
+    "status_uploading": "Uploading…",
+    "status_error": "Error",
+    "uploading_count": "Uploading {{count}} file(s)…",
+    "upload_success": "{{name}} uploaded.",
+    "upload_failed": "Failed to upload {{name}}. Please try again.",
+    "error_type": "{{name}}: only PDF, JPG, or PNG files are accepted.",
+    "error_size": "{{name}}: file size must not exceed 10 MB.",
+    "remove_file": "Remove file {{name}}",
+    "retry": "Retry",
+    "need_one": "Upload at least one document to continue.",
+    "wait_uploads": "Please wait for uploads to finish.",
+    "auth_required": "Please sign in to upload a document."
   },
 
   "analysis_init": {
@@ -148,7 +203,14 @@
     "stage_validating": "Validating results",
     "stage_completed": "Analysis complete!",
     "please_wait": "This process may take 3-5 minutes",
-    "do_not_close": "Please do not close this page"
+    "do_not_close": "Please do not close this page",
+    "progress_announce": "Analysis {{percent}}% complete. Current stage: {{stage}}.",
+    "error_heading": "Could not complete the analysis",
+    "error_generic": "An error occurred during analysis. Please try again.",
+    "error_timeout": "The analysis did not finish in the expected time. Please try again.",
+    "error_model_unavailable": "The analysis service is currently unavailable. Your data has been saved — please try again later.",
+    "retry": "Try again",
+    "start_failed": "Could not start the analysis. Please try again."
   },
 
   "results": {
@@ -172,7 +234,12 @@
     "download_pdf": "Download PDF",
     "new_analysis": "Start New Analysis",
     "viewed_at": "Viewed: {{date}}",
-    "confidence": "Confidence: {{value}}%"
+    "confidence": "Confidence: {{value}}%",
+    "retry": "Try again",
+    "load_error_heading": "Could not load results",
+    "load_error": "An error occurred while loading the analysis results. Please try again.",
+    "empty_heading": "No completed analysis found",
+    "empty_desc": "There is no completed analysis yet. Start a new analysis."
   },
 
   "share": {
@@ -191,7 +258,21 @@
     "active_links": "Active Links",
     "no_links": "No links created yet",
     "link_expired": "Expired",
-    "link_revoked": "Revoked"
+    "link_revoked": "Revoked",
+    "doctor_name_placeholder": "Dr. Abdullayev",
+    "doctor_email_placeholder": "doctor@example.com",
+    "name_required": "Enter the doctor's name.",
+    "link_created": "Link created.",
+    "create_error": "Failed to create the link.",
+    "load_error": "Failed to load links.",
+    "copied": "Link copied!",
+    "copy_error": "Could not copy the link. Please copy it manually.",
+    "revoked_toast": "Link revoked.",
+    "revoke_error": "Failed to revoke the link.",
+    "revoke_confirm_title": "Revoke link?",
+    "revoke_confirm_desc": "This action cannot be undone.",
+    "revoke_confirm_body": "Once revoked, the doctor will no longer be able to use this link.",
+    "revoke_cancel": "Cancel"
   },
 
   "progress": {
@@ -209,7 +290,14 @@
     "notes_placeholder": "What changes did you notice today?",
     "save_entry": "Save",
     "history": "History",
-    "no_entries": "No entries yet. Start your first weekly check-in!"
+    "no_entries": "No entries yet. Start your first weekly check-in!",
+    "mood_required": "Please select your mood.",
+    "saved": "Entry saved.",
+    "save_error": "Failed to save the entry.",
+    "load_error": "Failed to load entries.",
+    "generic_item_exercises": "Exercises completed",
+    "generic_item_medication": "Medications taken",
+    "generic_item_appointments": "Scheduled appointments attended"
   },
 
   "disclaimer": "This AI analysis cannot replace a doctor's diagnosis. Discuss all results with a qualified specialist. Results are not guaranteed."

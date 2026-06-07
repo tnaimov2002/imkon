@@ -4,27 +4,28 @@
  * PRE-LAUNCH LEGAL REVIEW REQUIRED: Category labels, data handling
  * descriptions, and privacy notices must be reviewed.
  *
- * Supports drag-and-drop, multi-file per category, status tracking.
- * Files are stored in a private Supabase storage bucket.
+ * Files are uploaded to a PRIVATE Supabase storage bucket and registered in
+ * recovery.document_submissions (real SHA-256 hash, storage path only) before
+ * the user can continue. Each file tracks real status transitions
+ * (uploading -> done | error) with per-file error handling and aria-live
+ * progress announcements.
  */
 import { useState, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import {
   Upload, FileText, X, CheckCircle, AlertCircle,
-  ShieldAlert, ChevronRight, Info, Loader2,
+  ShieldAlert, ChevronRight, Loader2,
   Stethoscope, TestTube, Image as ImageIcon, Scissors,
   HeartPulse, Pill, Building, Dna, Brain, FileUp,
 } from 'lucide-react';
+import { useAuth } from '@/features/auth/AuthProvider';
+import * as api from './recoveryApi';
 
-const ALLOWED_TYPES = [
-  'application/pdf',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-  'image/jpeg',
-  'image/png',
-  'image/heic',
-  'image/webp',
-];
-const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
+// Aligned with the private 'medical-documents' bucket policy (verified live):
+// allowed mimes pdf/png/jpeg, 10 MB limit.
+const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
 interface UploadedFile {
   id: string;
@@ -32,8 +33,10 @@ interface UploadedFile {
   size: number;
   type: string;
   category: string;
-  status: 'pending' | 'uploading' | 'done' | 'error';
-  file: File;
+  status: 'uploading' | 'done' | 'error';
+  errorKey?: string;
+  /** DB id once registered. */
+  documentId?: string;
 }
 
 const CATEGORIES = [
@@ -58,44 +61,83 @@ interface RecoveryDocumentUploadProps {
 
 export function RecoveryDocumentUpload({ onContinue, onBack }: RecoveryDocumentUploadProps) {
   const { t } = useTranslation('recovery');
+  const { user } = useAuth();
   const [files, setFiles] = useState<UploadedFile[]>([]);
   const [categoryStatuses, setCategoryStatuses] = useState<Record<string, CategoryStatus>>({});
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const [liveMessage, setLiveMessage] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const getFilesForCategory = (cat: string) => files.filter(f => f.category === cat);
-  const totalFiles = files.length;
+  const getFilesForCategory = (cat: string) => files.filter((f) => f.category === cat);
+  const successfulFiles = files.filter((f) => f.status === 'done').length;
+  const isUploading = files.some((f) => f.status === 'uploading');
 
-  const handleFiles = useCallback((fileList: FileList, category: string) => {
-    const newFiles: UploadedFile[] = [];
-    Array.from(fileList).forEach(file => {
-      if (!ALLOWED_TYPES.includes(file.type)) return;
-      if (file.size > MAX_FILE_SIZE) return;
-      newFiles.push({
-        id: `${category}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-        name: file.name,
-        size: file.size,
-        type: file.type,
-        category,
-        status: 'done', // In production, this would track real upload progress
-        file,
+  const setFileStatus = (id: string, patch: Partial<UploadedFile>) => {
+    setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, ...patch } : f)));
+  };
+
+  const uploadOne = useCallback(
+    async (entry: UploadedFile, file: File) => {
+      try {
+        const documentId = await api.uploadMedicalDocument(entry.category, file);
+        setFileStatus(entry.id, { status: 'done', documentId });
+        setLiveMessage(t('documents.upload_success', { name: entry.name }));
+      } catch {
+        setFileStatus(entry.id, { status: 'error', errorKey: 'documents.upload_failed' });
+        setLiveMessage(t('documents.upload_failed', { name: entry.name }));
+        toast.error(t('documents.upload_failed', { name: entry.name }));
+      }
+    },
+    [t],
+  );
+
+  const handleFiles = useCallback(
+    (fileList: FileList, category: string) => {
+      if (!user) {
+        toast.error(t('documents.auth_required'));
+        return;
+      }
+      const accepted: Array<{ entry: UploadedFile; file: File }> = [];
+      Array.from(fileList).forEach((file) => {
+        if (!ALLOWED_TYPES.includes(file.type)) {
+          toast.error(t('documents.error_type', { name: file.name }));
+          return;
+        }
+        if (file.size > MAX_FILE_SIZE) {
+          toast.error(t('documents.error_size', { name: file.name }));
+          return;
+        }
+        const entry: UploadedFile = {
+          id: `${category}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          name: file.name,
+          size: file.size,
+          type: file.type,
+          category,
+          status: 'uploading',
+        };
+        accepted.push({ entry, file });
       });
-    });
-    setFiles(prev => [...prev, ...newFiles]);
-    // Mark category as available
-    setCategoryStatuses(prev => ({ ...prev, [category]: 'available' }));
-  }, []);
+
+      if (accepted.length === 0) return;
+
+      setFiles((prev) => [...prev, ...accepted.map((a) => a.entry)]);
+      setCategoryStatuses((prev) => ({ ...prev, [category]: 'available' }));
+      setLiveMessage(t('documents.uploading_count', { count: accepted.length }));
+
+      // Kick off real uploads.
+      accepted.forEach(({ entry, file }) => void uploadOne(entry, file));
+    },
+    [user, t, uploadOne],
+  );
 
   const removeFile = (fileId: string) => {
-    setFiles(prev => {
-      const updated = prev.filter(f => f.id !== fileId);
-      // If no more files in this category, remove the status
-      const removedFile = prev.find(f => f.id === fileId);
+    setFiles((prev) => {
+      const removedFile = prev.find((f) => f.id === fileId);
+      const updated = prev.filter((f) => f.id !== fileId);
       if (removedFile) {
-        const remaining = updated.filter(f => f.category === removedFile.category);
+        const remaining = updated.filter((f) => f.category === removedFile.category);
         if (remaining.length === 0) {
-          setCategoryStatuses(s => {
+          setCategoryStatuses((s) => {
             const ns = { ...s };
             delete ns[removedFile.category];
             return ns;
@@ -106,13 +148,30 @@ export function RecoveryDocumentUpload({ onContinue, onBack }: RecoveryDocumentU
     });
   };
 
+  const retryFile = (entry: UploadedFile) => {
+    // Re-uploads require re-selecting the file (the File object is not retained
+    // after an error to avoid holding PHI in memory). Prompt re-selection.
+    removeFile(entry.id);
+    setExpandedCategory(entry.category);
+    inputRef.current?.setAttribute('data-category', entry.category);
+    inputRef.current?.click();
+  };
+
   const setCategoryUnavailable = (cat: string, status: 'unavailable' | 'later') => {
-    setCategoryStatuses(prev => ({ ...prev, [cat]: status }));
+    setCategoryStatuses((prev) => ({ ...prev, [cat]: status }));
     setExpandedCategory(null);
   };
 
   const handleContinue = () => {
-    onContinue(files, categoryStatuses);
+    if (successfulFiles === 0) {
+      toast.error(t('documents.need_one'));
+      return;
+    }
+    if (isUploading) {
+      toast.error(t('documents.wait_uploads'));
+      return;
+    }
+    onContinue(files.filter((f) => f.status === 'done'), categoryStatuses);
   };
 
   const formatSize = (bytes: number) => {
@@ -121,20 +180,24 @@ export function RecoveryDocumentUpload({ onContinue, onBack }: RecoveryDocumentU
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
-  // Can continue if at least 1 file uploaded OR all categories marked
-  const categoriesHandled = CATEGORIES.filter(c => categoryStatuses[c.key] || getFilesForCategory(c.key).length > 0).length;
-  const canContinue = totalFiles > 0;
+  const categoriesHandled = CATEGORIES.filter(
+    (c) => categoryStatuses[c.key] || getFilesForCategory(c.key).length > 0,
+  ).length;
+  const canContinue = successfulFiles > 0 && !isUploading;
 
   return (
     <div className="recovery-docs">
       <h1 className="recovery-consent__heading">{t('documents.heading')}</h1>
       <p className="recovery-consent__sub">{t('documents.sub')}</p>
 
+      {/* Live region for upload progress */}
+      <div role="status" aria-live="polite" className="sr-only">{liveMessage}</div>
+
       {/* Summary bar */}
       <div className="recovery-docs__summary">
         <div className="recovery-docs__summary-stat">
           <FileUp size={18} style={{ color: 'var(--recovery-primary)' }} aria-hidden="true" />
-          <span>{t('documents.files_uploaded', { count: totalFiles })}</span>
+          <span>{t('documents.files_uploaded', { count: successfulFiles })}</span>
         </div>
         <div className="recovery-docs__summary-progress">
           <span style={{ fontSize: '0.75rem', color: 'var(--recovery-fg-muted)' }}>
@@ -155,10 +218,10 @@ export function RecoveryDocumentUpload({ onContinue, onBack }: RecoveryDocumentU
           const catFiles = getFilesForCategory(key);
           const isExpanded = expandedCategory === key;
           const status = categoryStatuses[key];
+          const doneCount = catFiles.filter((f) => f.status === 'done').length;
 
           return (
             <div key={key} className={`recovery-docs__category ${isExpanded ? 'recovery-docs__category--expanded' : ''}`}>
-              {/* Category header */}
               <button
                 className="recovery-docs__category-header"
                 onClick={() => setExpandedCategory(isExpanded ? null : key)}
@@ -172,9 +235,9 @@ export function RecoveryDocumentUpload({ onContinue, onBack }: RecoveryDocumentU
                   <span className="recovery-docs__category-desc">{t(`documents.cat_${key}_desc`)}</span>
                 </div>
                 <div className="recovery-docs__category-status">
-                  {catFiles.length > 0 ? (
+                  {doneCount > 0 ? (
                     <span className="recovery-docs__badge recovery-docs__badge--done">
-                      <CheckCircle size={12} aria-hidden="true" /> {catFiles.length}
+                      <CheckCircle size={12} aria-hidden="true" /> {doneCount}
                     </span>
                   ) : status === 'unavailable' ? (
                     <span className="recovery-docs__badge recovery-docs__badge--na">{t('documents.status_unavailable')}</span>
@@ -184,23 +247,43 @@ export function RecoveryDocumentUpload({ onContinue, onBack }: RecoveryDocumentU
                 </div>
               </button>
 
-              {/* Expanded area */}
               {isExpanded && (
                 <div className="recovery-docs__category-body">
-                  {/* Uploaded files */}
                   {catFiles.length > 0 && (
                     <div className="recovery-docs__files-list">
-                      {catFiles.map(f => (
+                      {catFiles.map((f) => (
                         <div key={f.id} className="recovery-docs__file-item">
-                          <FileText size={14} style={{ color: 'var(--recovery-fg-muted)', flexShrink: 0 }} aria-hidden="true" />
+                          {f.status === 'uploading' ? (
+                            <Loader2 size={14} className="recovery-processing__spin" style={{ color: 'var(--recovery-primary)', flexShrink: 0 }} aria-hidden="true" />
+                          ) : f.status === 'error' ? (
+                            <AlertCircle size={14} style={{ color: '#dc2626', flexShrink: 0 }} aria-hidden="true" />
+                          ) : (
+                            <CheckCircle size={14} style={{ color: 'var(--recovery-primary)', flexShrink: 0 }} aria-hidden="true" />
+                          )}
                           <span className="recovery-docs__file-name">{f.name}</span>
-                          <span className="recovery-docs__file-size">{formatSize(f.size)}</span>
+                          <span className="recovery-docs__file-size">
+                            {f.status === 'uploading'
+                              ? t('documents.status_uploading')
+                              : f.status === 'error'
+                                ? t('documents.status_error')
+                                : formatSize(f.size)}
+                          </span>
+                          {f.status === 'error' && (
+                            <button
+                              type="button"
+                              className="recovery-docs__alt-btn"
+                              onClick={(e) => { e.stopPropagation(); retryFile(f); }}
+                            >
+                              {t('documents.retry')}
+                            </button>
+                          )}
                           <button
+                            type="button"
                             className="recovery-docs__file-remove"
                             onClick={(e) => { e.stopPropagation(); removeFile(f.id); }}
-                            aria-label={`Remove ${f.name}`}
+                            aria-label={t('documents.remove_file', { name: f.name })}
                           >
-                            <X size={14} />
+                            <X size={14} aria-hidden="true" />
                           </button>
                         </div>
                       ))}
@@ -224,6 +307,7 @@ export function RecoveryDocumentUpload({ onContinue, onBack }: RecoveryDocumentU
                     aria-label={t('documents.upload_here')}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
                         inputRef.current?.setAttribute('data-category', key);
                         inputRef.current?.click();
                       }
@@ -234,15 +318,16 @@ export function RecoveryDocumentUpload({ onContinue, onBack }: RecoveryDocumentU
                     <span style={{ fontSize: '0.6875rem', color: '#9ca3af' }}>{t('documents.upload_formats')}</span>
                   </div>
 
-                  {/* Mark as unavailable / later */}
                   <div className="recovery-docs__category-alt-actions">
                     <button
+                      type="button"
                       className="recovery-docs__alt-btn"
                       onClick={() => setCategoryUnavailable(key, 'unavailable')}
                     >
                       {t('documents.status_unavailable')}
                     </button>
                     <button
+                      type="button"
                       className="recovery-docs__alt-btn"
                       onClick={() => setCategoryUnavailable(key, 'later')}
                     >
@@ -265,28 +350,39 @@ export function RecoveryDocumentUpload({ onContinue, onBack }: RecoveryDocumentU
         className="hidden"
         style={{ display: 'none' }}
         onChange={(e) => {
-          if (e.target.files) {
+          if (e.target.files && e.target.files.length) {
             const cat = inputRef.current?.getAttribute('data-category') || 'vitek';
             handleFiles(e.target.files, cat);
           }
           if (inputRef.current) inputRef.current.value = '';
         }}
         aria-hidden="true"
+        tabIndex={-1}
       />
 
       {/* Actions */}
       <div className="recovery-consent__actions" style={{ marginTop: 24 }}>
-        <button className="recovery-btn recovery-btn--secondary" onClick={onBack}>
+        <button className="recovery-btn recovery-btn--secondary" onClick={onBack} disabled={isUploading}>
           {t('analysis_init.back')}
         </button>
         <button
           className="recovery-btn recovery-btn--primary"
           onClick={handleContinue}
           disabled={!canContinue}
+          aria-disabled={!canContinue}
           style={{ opacity: canContinue ? 1 : 0.5 }}
         >
-          {t('documents.continue')}
-          <ChevronRight size={16} aria-hidden="true" />
+          {isUploading ? (
+            <>
+              <span className="sr-only" role="status">{t('loading')}</span>
+              <Loader2 size={16} className="recovery-processing__spin" aria-hidden="true" />
+            </>
+          ) : (
+            <>
+              {t('documents.continue')}
+              <ChevronRight size={16} aria-hidden="true" />
+            </>
+          )}
         </button>
       </div>
 

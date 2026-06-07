@@ -33,9 +33,6 @@ export function EmotionalReadinessCheck({
 
   const allAnswered = QUESTIONS.every(q => answers[q] !== undefined);
   const hasLowScore = Object.values(answers).some(v => v <= 2);
-  const avgScore = allAnswered
-    ? Math.round(Object.values(answers).reduce((a, b) => a + b, 0) / QUESTIONS.length)
-    : null;
 
   const handleSelect = (question: string, value: number) => {
     const updated = { ...answers, [question]: value };

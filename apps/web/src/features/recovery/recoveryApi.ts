@@ -5,7 +5,8 @@
  * Components import functions from this module instead of calling
  * supabase directly.
  *
- * PRE-LAUNCH: Add error telemetry + retry logic.
+ * Privacy: this layer never logs PHI. Errors are surfaced to callers (which
+ * render honest UI states); only non-sensitive, redacted context is logged.
  */
 import { supabase } from '@/lib/supabase';
 
@@ -24,9 +25,11 @@ export interface RecoveryStatus {
   progress_entries_count: number;
 }
 
+export type AnalysisStatus = 'pending' | 'processing' | 'completed' | 'failed';
+
 export interface AnalysisResult {
   id: string;
-  status: string;
+  status: AnalysisStatus;
   classification: 'A' | 'B' | 'C' | null;
   classification_confidence: number | null;
   identified_conditions: Array<{ name: string; severity: string; notes: string }> | null;
@@ -64,6 +67,38 @@ export interface ProgressEntry {
   recorded_at: string;
 }
 
+export interface ConsentItem {
+  key: string;
+  text: string;
+  checked: boolean;
+  checked_at: string;
+}
+
+/** Result of attempting to kick off the analysis edge function. */
+export interface StartAnalysisResult {
+  analysisId: string;
+  /** true when the edge function acknowledged the request without an invoke error. */
+  invoked: boolean;
+  /** Set when the edge function reported a terminal failure (e.g. 'model_unavailable'). */
+  invokeError?: string;
+}
+
+// ── Internal helpers ──
+
+/** Compute a SHA-256 content hash (hex) for integrity / dedupe. */
+async function sha256Hex(file: File): Promise<string> {
+  const buffer = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', buffer);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+/** Sanitize a filename for use inside a storage key (no path traversal). */
+function safeFileName(name: string): string {
+  return name.replace(/[^\w.-]+/g, '_').slice(0, 120) || 'document';
+}
+
 // ── API Functions ──
 
 /** Get current recovery journey status */
@@ -72,6 +107,30 @@ export async function getRecoveryStatus(): Promise<RecoveryStatus> {
   const { data, error } = await (supabase.rpc as any)('get_recovery_status');
   if (error) throw error;
   return data as RecoveryStatus;
+}
+
+/**
+ * Record informed consent (and optional emotional-readiness assessment) in one
+ * call. Persisting readiness alongside consent matches the deployed RPC
+ * signature and avoids a second round-trip.
+ */
+export async function recordConsent(
+  consentItems: ConsentItem[],
+  readinessScore?: number,
+  readinessAnswers?: Record<string, number>,
+  consentVersion = '1.0',
+): Promise<string> {
+  const args: Record<string, unknown> = {
+    p_consent_items: consentItems,
+    p_consent_version: consentVersion,
+  };
+  if (typeof readinessScore === 'number') args.p_emotional_readiness_score = readinessScore;
+  if (readinessAnswers) args.p_emotional_readiness_answers = readinessAnswers;
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const { data, error } = await (supabase.rpc as any)('record_recovery_consent', args);
+  if (error) throw error;
+  return data as string;
 }
 
 /** Save or update medical history */
@@ -90,62 +149,95 @@ export async function saveMedicalHistory(
   return data as string;
 }
 
-/** Upload a medical document to storage + register in DB */
-export async function uploadMedicalDocument(
-  category: string,
-  file: File
-): Promise<string> {
-  const { data: { user } } = await supabase.auth.getUser();
+/**
+ * Upload a medical document to the PRIVATE storage bucket and register it.
+ *
+ * - Stores under `${auth.uid}/recovery/${category}/...` (first segment must be
+ *   the auth uid to satisfy the bucket's RLS policy).
+ * - Persists the storage PATH (not a public URL) so PHI is only ever served via
+ *   short-lived signed URLs resolved on demand.
+ * - Computes a real SHA-256 content hash for integrity / dedupe.
+ */
+export async function uploadMedicalDocument(category: string, file: File): Promise<string> {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) throw new Error('Not authenticated');
 
-  // Generate file hash from name + size (simplified; use crypto in production)
-  const fileHash = `${file.name}-${file.size}-${Date.now()}`;
-  const filePath = `${user.id}/${category}/${Date.now()}_${file.name}`;
+  const fileHash = await sha256Hex(file);
+  const filePath = `${user.id}/recovery/${category}/${Date.now()}_${safeFileName(file.name)}`;
 
-  // Upload to storage
   const { error: uploadError } = await supabase.storage
     .from('medical-documents')
     .upload(filePath, file, {
-      contentType: file.type,
+      contentType: file.type || 'application/octet-stream',
       upsert: false,
     });
   if (uploadError) throw uploadError;
 
-  // Get public URL
-  const { data: urlData } = supabase.storage
-    .from('medical-documents')
-    .getPublicUrl(filePath);
-
-  // Register in DB
+  // Register the storage PATH (private). Signed URLs are derived on demand.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data, error: dbError } = await (supabase.rpc as any)('submit_recovery_document', {
     p_category: category,
-    p_file_url: urlData.publicUrl,
+    p_file_url: filePath,
     p_file_name: file.name,
     p_file_size: file.size,
     p_file_hash: fileHash,
     p_mime_type: file.type || null,
   });
-  if (dbError) throw dbError;
+  if (dbError) {
+    // Best-effort cleanup of the orphaned object so storage doesn't drift.
+    await supabase.storage.from('medical-documents').remove([filePath]).catch(() => undefined);
+    throw dbError;
+  }
   return data as string;
 }
 
-/** Start the AI analysis */
-export async function startAnalysis(): Promise<string> {
+/** Resolve a short-lived signed URL for a stored medical-document path. */
+export async function getDocumentSignedUrl(path: string, ttlSeconds = 300): Promise<string> {
+  const { data, error } = await supabase.storage
+    .from('medical-documents')
+    .createSignedUrl(path, ttlSeconds);
+  if (error) throw error;
+  return data.signedUrl;
+}
+
+/**
+ * Start the AI analysis.
+ *
+ * 1. Creates the pending analysis row (start_recovery_analysis RPC).
+ * 2. AWAITS the analyze-recovery edge function so invocation failures are
+ *    surfaced honestly to the caller — never fire-and-forget.
+ *
+ * The returned `invoked`/`invokeError` let the UI show an accurate state: the
+ * row exists regardless, but the user is told if the analysis could not start.
+ */
+export async function startAnalysis(): Promise<StartAnalysisResult> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data, error } = await (supabase.rpc as any)('start_recovery_analysis');
   if (error) throw error;
 
   const analysisId = data as string;
 
-  // Fire the Edge Function asynchronously (don't await — it runs in background)
-  supabase.functions.invoke('analyze-recovery', {
-    body: { analysis_id: analysisId },
-  }).catch(err => {
-    console.error('Edge Function invocation failed:', err);
-  });
-
-  return analysisId;
+  try {
+    const { data: fnData, error: fnError } = await supabase.functions.invoke('analyze-recovery', {
+      body: { analysis_id: analysisId },
+    });
+    if (fnError) {
+      return { analysisId, invoked: false, invokeError: fnError.message };
+    }
+    const reported = (fnData as { status?: string; error?: string } | null) ?? null;
+    if (reported?.status === 'failed') {
+      return { analysisId, invoked: false, invokeError: reported.error ?? 'failed' };
+    }
+    return { analysisId, invoked: true };
+  } catch (err) {
+    return {
+      analysisId,
+      invoked: false,
+      invokeError: err instanceof Error ? err.message : 'invoke_failed',
+    };
+  }
 }
 
 /** Poll analysis status */

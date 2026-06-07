@@ -1,6 +1,7 @@
 {
   "module_name": "Sog'ayish yo'li",
   "module_subtitle": "Sizning holatingizni yaxshilash imkoniyatlarini o'rganish",
+  "loading": "Yuklanmoqda…",
 
   "welcome": {
     "headline": "Sizning yo'lingiz — bu sizniki",
@@ -12,7 +13,13 @@
     "card3_title": "Keyingi qadamlaringiz",
     "card3_desc": "Hujjatlaringizni yuklang, AI tahlilini ko'rib chiqing va natijalarni shifokoringiz bilan muhokama qiling.",
     "cta_start": "Boshlash",
-    "cta_learn_more": "Ko'proq ma'lumot"
+    "cta_learn_more": "Ko'proq ma'lumot",
+    "learn_title": "Sog'ayish yo'li haqida",
+    "learn_intro": "Quyida ushbu jarayon qanday ishlashi va nimaga e'tibor berishingiz kerakligi tushuntirilgan.",
+    "learn_point_1": "Siz rozilik berasiz, tibbiy tarixingizni to'ldirasiz va hujjatlaringizni yuklaysiz.",
+    "learn_point_2": "AI mavjud ma'lumotlar asosida umumiy reabilitatsiya yo'nalishini taklif qiladi.",
+    "learn_point_3": "Barcha ma'lumotlaringiz shifrlangan holda saqlanadi va faqat sizga ko'rinadi.",
+    "learn_point_4": "Natijalar shifokor tashxisi emas — ularni albatta mutaxassis bilan muhokama qiling."
   },
 
   "crisis_banner": "Qiyin lahzada yolg'iz emassiz. 1187 — yordam qo'lingizda.",
@@ -30,7 +37,12 @@
     "accept": "Roziman va davom etaman",
     "decline": "Rad etish",
     "decline_message": "Siz xohlagan paytda qaytib kelishingiz mumkin. Hech qanday ma'lumot saqlanmadi.",
-    "all_required": "Davom etish uchun barcha shartlarni tasdiqlash kerak"
+    "all_required": "Davom etish uchun barcha shartlarni tasdiqlash kerak",
+    "save_error": "Rozilikni saqlashda xatolik yuz berdi. Qayta urinib ko'ring.",
+    "saved": "Rozilik saqlandi.",
+    "auth_required": "Davom etish uchun tizimga kiring.",
+    "back_to_dashboard": "Boshqaruv paneliga qaytish",
+    "reconsider": "Qaytadan ko'rib chiqaman"
   },
 
   "readiness": {
@@ -49,7 +61,8 @@
     "gentle_prompt_resources": "Ruhiy salomatlik resurslari",
     "continue_anyway": "Men tayyor, davom etaman",
     "wait_and_return": "Keyinroq qaytaman",
-    "skip": "O'tkazib yuborish"
+    "skip": "O'tkazib yuborish",
+    "save_error": "Hissiy tayyorlik javoblarini saqlashda xatolik yuz berdi."
   },
 
   "landing": {
@@ -61,6 +74,7 @@
     "status_docs_uploaded": "Hujjatlar yuklangan",
     "status_analysis_pending": "Tahlil kutilmoqda",
     "status_completed": "Tahlil tayyor",
+    "status_step_done": "Tugallangan",
     "cta_start": "Boshlash",
     "cta_continue": "Davom ettirish",
     "cta_view_results": "Natijalarni ko'rish"
@@ -75,7 +89,7 @@
 
   "history": {
     "heading": "Tibbiy tarix",
-    "sub": "AI sizga savollar beradi va tibbiy tarixingizni tuzib chiqadi. Xohlagan savolni o'tkazib yuborishingiz mumkin.",
+    "sub": "Quyidagi savollarga javob bering va tibbiy tarixingizni tuzib chiqamiz. Xohlagan savolni o'tkazib yuborishingiz mumkin.",
     "placeholder": "Javobingizni yozing...",
     "send": "Yuborish",
     "topics_covered": "Qamrab olingan mavzular",
@@ -83,7 +97,36 @@
     "save_draft": "Qoralamani saqlash",
     "finish": "Tayyor, davom etish",
     "skip_question": "O'tkazib yuborish",
-    "ai_greeting": "Assalomu alaykum! Men sizning tibbiy tarixingizni tushunishga yordam beraman. Bu suhbat shifokor emas — biz faqat tibbiy hujjatlaringizni tahlil qilish uchun ma'lumot yig'amiz.\n\nBoshlaylik. Asosiy tashxisingiz yoki holatngiz nima?",
+    "typing": "Yozilmoqda",
+    "greeting": "Assalomu alaykum! Quyidagi savollar tibbiy tarixingizni tuzishga yordam beradi. Bu shifokor suhbati emas — biz faqat tahlil uchun ma'lumot yig'amiz.\n\nBoshlaylik. Asosiy tashxisingiz yoki holatingiz nima?",
+    "all_topics_done": "Rahmat! Barcha mavzular qamrab olindi. ✅\n\nEndi tibbiy hujjatlarni yuklash bosqichiga o'tishingiz mumkin.",
+    "final_prompt": "✅ Barcha mavzular qamrab olindi! \"Tayyor\" tugmasini bosing.",
+    "ack_1": "Tushundim, rahmat.",
+    "ack_2": "Bu muhim ma'lumot, rahmat.",
+    "ack_3": "Yozib oldim.",
+    "ack_4": "Tushunaman, davom etamiz.",
+    "q_diagnosis": "Asosiy tashxisingiz yoki holatingiz haqida aytib bering. Qachon qo'yilgan?",
+    "q_onset": "Holatingiz qachon boshlangan? Tug'ma mi yoki keyingi davrda paydo bo'lganmi?",
+    "q_treatments": "Hozirgacha qanday davolanish usullarini sinab ko'rdingiz? Qaysilari yordam berdi?",
+    "q_surgeries": "Biron-bir jarrohlik operatsiyalari bo'lganmi? Qachon va natijasi qanday bo'lgan?",
+    "q_medications": "Hozir qanday dori-darmonlar qabul qilasiz? Yon ta'sirlari bormi?",
+    "q_daily_life": "Kundalik hayotingizda eng katta qiyinchiliklar nima? Uyda, ishda yoki tashqarida.",
+    "q_mobility": "Harakatlanish imkoniyatingiz qanday? Yordamchi vositalar ishlataysizmi?",
+    "q_pain": "Og'riq darajangiz 1-10 orasida qanday? Qaysi joyda ko'proq og'riydi?",
+    "q_goals": "Sog'ayish uchun eng asosiy maqsadingiz nima? Nimaga erishmoqchisiz?",
+    "q_support": "Sizga kim yordam beradi? Oila a'zolari, do'stlar yoki mutaxassislar?",
+    "topic_diagnosis": "Tashxis",
+    "topic_onset": "Boshlanishi",
+    "topic_treatments": "Davolanish",
+    "topic_surgeries": "Operatsiyalar",
+    "topic_medications": "Dori-darmonlar",
+    "topic_daily_life": "Kundalik hayot",
+    "topic_mobility": "Harakatlanish",
+    "topic_pain": "Og'riq",
+    "topic_goals": "Maqsadlar",
+    "topic_support": "Qo'llab-quvvatlash",
+    "save_error": "Tibbiy tarixni saqlashda xatolik yuz berdi.",
+    "draft_saved": "Qoralama saqlandi.",
     "progress": "{{current}} / {{total}} mavzu"
   },
 
@@ -114,10 +157,23 @@
     "status_unavailable": "Yo'q",
     "status_later": "Keyinroq qo'shaman",
     "upload_here": "Hujjatni bu yerga tashlang yoki bosing",
-    "upload_formats": "PDF, DOCX, JPG, PNG, HEIC — 20 MB gacha",
+    "upload_formats": "PDF, JPG, PNG — 10 MB gacha",
     "files_uploaded": "{{count}} ta fayl yuklandi",
     "continue": "Davom ettirish",
-    "why_needed": "Nima uchun kerak"
+    "why_needed": "Nima uchun kerak",
+    "status_uploading": "Yuklanmoqda…",
+    "status_error": "Xatolik",
+    "uploading_count": "{{count}} ta fayl yuklanmoqda…",
+    "upload_success": "{{name}} yuklandi.",
+    "upload_failed": "{{name}} yuklanmadi. Qayta urinib ko'ring.",
+    "uploading_count_one": "{{count}} ta fayl yuklanmoqda…",
+    "error_type": "{{name}}: faqat PDF, JPG yoki PNG fayllar qabul qilinadi.",
+    "error_size": "{{name}}: fayl hajmi 10 MB dan oshmasligi kerak.",
+    "remove_file": "{{name}} faylni o'chirish",
+    "retry": "Qayta urinish",
+    "need_one": "Davom etish uchun kamida bitta hujjat yuklang.",
+    "wait_uploads": "Yuklash tugashini kuting.",
+    "auth_required": "Hujjat yuklash uchun tizimga kiring."
   },
 
   "analysis_init": {
@@ -148,7 +204,14 @@
     "stage_validating": "Natijalar tekshirilmoqda",
     "stage_completed": "Tahlil tayyor!",
     "please_wait": "Bu jarayon 3-5 daqiqa davom etishi mumkin",
-    "do_not_close": "Iltimos, sahifani yopmang"
+    "do_not_close": "Iltimos, sahifani yopmang",
+    "progress_announce": "Tahlil {{percent}}% bajarildi. Joriy bosqich: {{stage}}.",
+    "error_heading": "Tahlilni yakunlab bo'lmadi",
+    "error_generic": "Tahlil jarayonida xatolik yuz berdi. Iltimos, qayta urinib ko'ring.",
+    "error_timeout": "Tahlil belgilangan vaqtda yakunlanmadi. Iltimos, qayta urinib ko'ring.",
+    "error_model_unavailable": "Tahlil xizmati hozircha mavjud emas. Ma'lumotlaringiz saqlandi — keyinroq qayta urinib ko'ring.",
+    "retry": "Qayta urinish",
+    "start_failed": "Tahlilni boshlab bo'lmadi. Iltimos, qayta urinib ko'ring."
   },
 
   "results": {
@@ -172,7 +235,12 @@
     "download_pdf": "PDF yuklab olish",
     "new_analysis": "Yangi tahlil boshlash",
     "viewed_at": "Ko'rilgan: {{date}}",
-    "confidence": "Ishonchlilik: {{value}}%"
+    "confidence": "Ishonchlilik: {{value}}%",
+    "retry": "Qayta urinish",
+    "load_error_heading": "Natijalarni yuklab bo'lmadi",
+    "load_error": "Tahlil natijalarini yuklashda xatolik yuz berdi. Iltimos, qayta urinib ko'ring.",
+    "empty_heading": "Tayyor tahlil topilmadi",
+    "empty_desc": "Hozircha yakunlangan tahlil mavjud emas. Yangi tahlil boshlang."
   },
 
   "share": {
@@ -191,7 +259,21 @@
     "active_links": "Faol havolalar",
     "no_links": "Hali havola yaratilmagan",
     "link_expired": "Muddati tugagan",
-    "link_revoked": "Bekor qilingan"
+    "link_revoked": "Bekor qilingan",
+    "doctor_name_placeholder": "Dr. Abdullayev",
+    "doctor_email_placeholder": "doctor@example.com",
+    "name_required": "Shifokor ismini kiriting.",
+    "link_created": "Havola yaratildi.",
+    "create_error": "Havola yaratishda xatolik yuz berdi.",
+    "load_error": "Havolalarni yuklashda xatolik yuz berdi.",
+    "copied": "Havola nusxalandi!",
+    "copy_error": "Havolani nusxalab bo'lmadi. Uni qo'lda nusxalang.",
+    "revoked_toast": "Havola bekor qilindi.",
+    "revoke_error": "Havolani bekor qilishda xatolik yuz berdi.",
+    "revoke_confirm_title": "Havolani bekor qilasizmi?",
+    "revoke_confirm_desc": "Bu amalni ortga qaytarib bo'lmaydi.",
+    "revoke_confirm_body": "Havola bekor qilingach, shifokor undan boshqa foydalana olmaydi.",
+    "revoke_cancel": "Bekor qilish"
   },
 
   "progress": {
@@ -209,7 +291,14 @@
     "notes_placeholder": "Bugun qanday o'zgrishlar sezdingiz?",
     "save_entry": "Saqlash",
     "history": "Tarix",
-    "no_entries": "Hali yozuvlar yo'q. Birinchi haftalik tekshiruvingizni boshlang!"
+    "no_entries": "Hali yozuvlar yo'q. Birinchi haftalik tekshiruvingizni boshlang!",
+    "mood_required": "Iltimos, kayfiyatingizni tanlang.",
+    "saved": "Yozuv saqlandi.",
+    "save_error": "Yozuvni saqlashda xatolik yuz berdi.",
+    "load_error": "Yozuvlarni yuklashda xatolik yuz berdi.",
+    "generic_item_exercises": "Mashqlar bajarildi",
+    "generic_item_medication": "Dori-darmonlar qabul qilindi",
+    "generic_item_appointments": "Belgilangan uchrashuvlarga borildi"
   },
 
   "disclaimer": "Bu AI tahlili shifokor tashxisi o'rnini bosa olmaydi. Barcha natijalarni malakali mutaxassis bilan muhokama qiling. Natijalar kafolatlanmaydi."

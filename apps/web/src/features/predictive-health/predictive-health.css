@@ -54,8 +54,47 @@
 /* Health score ring */
 .ph-score-ring { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-direction: column; }
 
+.ph-score-ring { position: relative; }
+
 /* Chart placeholder */
 .ph-chart { background: #f8fafc; border-radius: 14px; padding: 1rem; border: 1px solid #e5e7eb; min-height: 150px; display: flex; align-items: flex-end; gap: 0.3rem; justify-content: space-around; }
 .ph-chart-bar { border-radius: 4px 4px 0 0; min-width: 24px; transition: height 0.3s; }
 
+/* Toggle buttons (symptom / body-part selectors) — 44px touch target */
+.ph-toggle { border-radius: 10px; padding: 0.5rem 0.85rem; font-size: 0.78rem; font-weight: 600; cursor: pointer; min-height: 44px; transition: background 0.15s, border-color 0.15s; }
+
+/* Icon-only action buttons — 44px target, real button affordance */
+.ph-icon-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border-radius: 10px; border: 1.5px solid #e5e7eb; background: white; color: #475569; cursor: pointer; transition: background 0.15s, border-color 0.15s, color 0.15s; }
+.ph-icon-btn:hover { background: #f8fafc; border-color: var(--ph-300); color: var(--ph-700); }
+
+/* Emergency tel link */
+.ph-tel-link:hover { background: #fff1f2; }
+
+/* Visible keyboard focus for all interactive elements (WCAG 2.4.7 / AAA) */
+.ph-card:focus-visible,
+.ph-btn:focus-visible,
+.ph-back:focus-visible,
+.ph-toggle:focus-visible,
+.ph-icon-btn:focus-visible,
+.ph-tel-link:focus-visible {
+  outline: 3px solid #0050b3;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgba(0, 80, 179, 0.25);
+}
+
 @media (max-width: 768px) { .ph-hero-title { font-size: 1.4rem; } .ph-grid { grid-template-columns: 1fr; } }
+
+/* Respect reduced-motion preference — disable transforms & transitions */
+@media (prefers-reduced-motion: reduce) {
+  .ph-card,
+  .ph-card:hover,
+  .ph-btn,
+  .ph-btn-primary:hover,
+  .ph-chart-bar,
+  .ph-toggle,
+  .ph-icon-btn,
+  .ph-tel-link {
+    transition: none !important;
+    transform: none !important;
+  }
+}

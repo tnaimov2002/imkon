@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   FileText, Brain, Clock, Shield, Check, ArrowRight,
-  ShieldAlert, AlertCircle, ChevronLeft, Info,
+  ShieldAlert, ChevronLeft,
 } from 'lucide-react';
 
 interface AnalysisInitiationScreenProps {

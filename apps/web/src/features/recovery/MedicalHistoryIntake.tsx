@@ -1,18 +1,19 @@
 /**
- * MedicalHistoryIntake — AI-powered conversational medical history collector
+ * MedicalHistoryIntake — Structured conversational medical-history questionnaire
  *
- * PRE-LAUNCH LEGAL REVIEW REQUIRED: All AI prompts, system messages,
- * and medical question flows must be reviewed by medical legal counsel.
+ * PRE-LAUNCH LEGAL REVIEW REQUIRED: All question flows must be reviewed by
+ * medical legal counsel.
  *
- * This uses a structured topic-driven flow to gather medical history.
- * All questions can be skipped. Progress is shown as a sidebar tracker.
- * Data is stored as a draft medical_history record via RPC.
+ * This is a STRUCTURED (non-AI) topic-driven questionnaire presented in a chat
+ * UI. Questions and acknowledgements are fixed, localized strings (no model is
+ * involved). Each question can be skipped. The collected answers are saved as a
+ * structured medical_history record via the save_medical_history RPC.
  */
 import { useState, useRef, useEffect, useCallback, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Bot, User, Send, ShieldAlert, ChevronRight,
-  SkipForward, Save, Loader2, CheckCircle,
+  MessageSquare, User, Send, ShieldAlert, ChevronRight,
+  SkipForward, Save, CheckCircle,
 } from 'lucide-react';
 
 interface ChatMessage {
@@ -23,32 +24,20 @@ interface ChatMessage {
   timestamp: Date;
 }
 
-const MEDICAL_TOPICS: { key: string; emoji: string; answered: boolean }[] = [
-  { key: 'diagnosis', emoji: '🏥', answered: false },
-  { key: 'onset', emoji: '📅', answered: false },
-  { key: 'treatments', emoji: '💊', answered: false },
-  { key: 'surgeries', emoji: '🔪', answered: false },
-  { key: 'medications', emoji: '💉', answered: false },
-  { key: 'daily_life', emoji: '🏠', answered: false },
-  { key: 'mobility', emoji: '🦽', answered: false },
-  { key: 'pain', emoji: '📊', answered: false },
-  { key: 'goals', emoji: '🎯', answered: false },
-  { key: 'support', emoji: '👥', answered: false },
+const MEDICAL_TOPICS: { key: string; emoji: string }[] = [
+  { key: 'diagnosis', emoji: '🏥' },
+  { key: 'onset', emoji: '📅' },
+  { key: 'treatments', emoji: '💊' },
+  { key: 'surgeries', emoji: '🔪' },
+  { key: 'medications', emoji: '💉' },
+  { key: 'daily_life', emoji: '🏠' },
+  { key: 'mobility', emoji: '🦽' },
+  { key: 'pain', emoji: '📊' },
+  { key: 'goals', emoji: '🎯' },
+  { key: 'support', emoji: '👥' },
 ];
 
-// Topic questions map (UZ — will be i18n-driven in production via AI)
-const TOPIC_QUESTIONS: Record<string, string> = {
-  diagnosis: "Asosiy tashxisingiz yoki holatingiz haqida aytib bering. Qachon qo'yilgan?",
-  onset: "Holatingiz qachon boshlangan? Tug'ma mi yoki keyingi davrda paydo bo'lganmi?",
-  treatments: "Hozirgacha qanday davolanish usullarini sinab ko'rdingiz? Qaysilari yordam berdi?",
-  surgeries: "Biron-bir jarrohlik operatsiyalari bo'lganmi? Qachon va natijasi qanday bo'lgan?",
-  medications: "Hozir qanday dori-darmonlar qabul qilasiz? Yon ta'sirlari bormi?",
-  daily_life: "Kundalik hayotingizda eng katta qiyinchiliklar nima? Uyda, ishda yoki tashqarida.",
-  mobility: "Harakatlanish imkoniyatingiz qanday? Yordamchi vositalar ishlataysizmi?",
-  pain: "Og'riq darajangiz 1-10 orasida qanday? Qaysi joyda ko'proq og'riydi?",
-  goals: "Sog'ayish uchun eng asosiy maqsadingiz nima? Nimaga erishmoqchisiz?",
-  support: "Sizga kim yordam beradi? Oila a'zolari, do'stlar yoki mutaxassislar?",
-};
+const ACK_KEYS = ['history.ack_1', 'history.ack_2', 'history.ack_3', 'history.ack_4'] as const;
 
 interface MedicalHistoryIntakeProps {
   onComplete: (historyData: { topics: string[]; messages: ChatMessage[] }) => void;
@@ -60,13 +49,18 @@ export function MedicalHistoryIntake({ onComplete, onSaveDraft }: MedicalHistory
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const [topics, setTopics] = useState([...MEDICAL_TOPICS.map(t => ({ ...t }))]);
+  const [answered, setAnswered] = useState<Record<string, boolean>>({});
   const [currentTopicIdx, setCurrentTopicIdx] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  const answeredCount = topics.filter(t => t.answered).length;
-  const completeness = Math.round((answeredCount / topics.length) * 100);
+  const answeredCount = Object.values(answered).filter(Boolean).length;
+  const completeness = Math.round((answeredCount / MEDICAL_TOPICS.length) * 100);
+
+  const topicQuestion = useCallback(
+    (key: string) => t(`history.q_${key}`),
+    [t],
+  );
 
   const scrollToBottom = useCallback(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -81,43 +75,36 @@ export function MedicalHistoryIntake({ onComplete, onSaveDraft }: MedicalHistory
     const greeting: ChatMessage = {
       id: 'greeting',
       role: 'assistant',
-      content: t('history.ai_greeting'),
+      content: t('history.greeting'),
       topic: 'diagnosis',
       timestamp: new Date(),
     };
     setMessages([greeting]);
   }, [t]);
 
-  const addAIMessage = (content: string, topic?: string) => {
+  const addAssistantMessage = (content: string, topic?: string) => {
     setIsTyping(true);
     setTimeout(() => {
       const msg: ChatMessage = {
-        id: `ai-${Date.now()}`,
-        role: 'assistant' as const,
+        id: `assistant-${Date.now()}`,
+        role: 'assistant',
         content,
         ...(topic !== undefined ? { topic } : {}),
         timestamp: new Date(),
       };
-      setMessages(prev => [...prev, msg]);
+      setMessages((prev) => [...prev, msg]);
       setIsTyping(false);
-    }, 800 + Math.random() * 500);
+    }, 400);
   };
 
   const moveToNextTopic = () => {
     const nextIdx = currentTopicIdx + 1;
-    const nextTopic = nextIdx < topics.length ? topics[nextIdx] : undefined;
+    const nextTopic = nextIdx < MEDICAL_TOPICS.length ? MEDICAL_TOPICS[nextIdx] : undefined;
     if (nextTopic) {
       setCurrentTopicIdx(nextIdx);
-      const question = TOPIC_QUESTIONS[nextTopic.key] ?? '';
-      addAIMessage(
-        `${nextTopic.emoji} ${question}`,
-        nextTopic.key
-      );
+      addAssistantMessage(`${nextTopic.emoji} ${topicQuestion(nextTopic.key)}`, nextTopic.key);
     } else {
-      // All topics done
-      addAIMessage(
-        "Rahmat! Barcha mavzular qamrab olindi. ✅\n\nEndi tibbiy hujjatlarni yuklash bosqichiga o'tishingiz mumkin."
-      );
+      addAssistantMessage(t('history.all_topics_done'));
     }
   };
 
@@ -125,7 +112,8 @@ export function MedicalHistoryIntake({ onComplete, onSaveDraft }: MedicalHistory
     const text = input.trim();
     if (!text || isTyping) return;
 
-    const currentKey = topics[currentTopicIdx]?.key;
+    const currentTopic = MEDICAL_TOPICS[currentTopicIdx];
+    const currentKey = currentTopic?.key;
     const userMsg: ChatMessage = {
       id: `user-${Date.now()}`,
       role: 'user',
@@ -133,41 +121,23 @@ export function MedicalHistoryIntake({ onComplete, onSaveDraft }: MedicalHistory
       ...(currentKey ? { topic: currentKey } : {}),
       timestamp: new Date(),
     };
-    setMessages(prev => [...prev, userMsg]);
+    setMessages((prev) => [...prev, userMsg]);
     setInput('');
 
-    // Mark topic as answered
-    setTopics(prev => {
-      const updated = [...prev];
-      if (updated[currentTopicIdx]) {
-        updated[currentTopicIdx] = { ...updated[currentTopicIdx], answered: true };
-      }
-      return updated;
-    });
+    if (currentKey) {
+      setAnswered((prev) => ({ ...prev, [currentKey]: true }));
+    }
 
-    // AI acknowledgment + next question
-    const currentTopic = topics[currentTopicIdx];
-    const ackPhrases = [
-      "Tushundim, rahmat.",
-      "Bu muhim ma'lumot, rahmat.",
-      "Yozib oldim.",
-      "Tushunaman, davom etamiz.",
-    ];
-    const ack = ackPhrases[Math.floor(Math.random() * ackPhrases.length)];
+    const ackKey = ACK_KEYS[Math.floor(Math.random() * ACK_KEYS.length)]!;
+    const ack = t(ackKey);
 
     setTimeout(() => {
-      const nextTopic = currentTopicIdx + 1 < topics.length ? topics[currentTopicIdx + 1] : undefined;
+      const nextTopic = currentTopicIdx + 1 < MEDICAL_TOPICS.length ? MEDICAL_TOPICS[currentTopicIdx + 1] : undefined;
       if (nextTopic) {
-        const question = TOPIC_QUESTIONS[nextTopic.key] ?? '';
-        addAIMessage(
-          `${ack}\n\n${nextTopic.emoji} ${question}`,
-          nextTopic.key
-        );
-        setCurrentTopicIdx(prev => prev + 1);
+        addAssistantMessage(`${ack}\n\n${nextTopic.emoji} ${topicQuestion(nextTopic.key)}`, nextTopic.key);
+        setCurrentTopicIdx((prev) => prev + 1);
       } else {
-        addAIMessage(
-          `${ack}\n\n✅ Barcha mavzular qamrab olindi! "Tayyor" tugmasini bosing.`
-        );
+        addAssistantMessage(`${ack}\n\n${t('history.final_prompt')}`);
       }
     }, 300);
   };
@@ -184,17 +154,14 @@ export function MedicalHistoryIntake({ onComplete, onSaveDraft }: MedicalHistory
   };
 
   const handleFinish = () => {
-    const answeredTopics = topics.filter(t => t.answered).map(t => t.key);
+    const answeredTopics = MEDICAL_TOPICS.filter((tp) => answered[tp.key]).map((tp) => tp.key);
     onComplete({ topics: answeredTopics, messages });
   };
 
   const handleSaveDraft = () => {
-    const answeredTopics = topics.filter(t => t.answered).map(t => t.key);
+    const answeredTopics = MEDICAL_TOPICS.filter((tp) => answered[tp.key]).map((tp) => tp.key);
     onSaveDraft({ topics: answeredTopics, messages });
   };
-
-  const lastTopic = topics[topics.length - 1];
-  const allDone = currentTopicIdx >= topics.length - 1 && (lastTopic?.answered ?? false);
 
   return (
     <div className="recovery-history">
@@ -209,21 +176,24 @@ export function MedicalHistoryIntake({ onComplete, onSaveDraft }: MedicalHistory
             <span className="recovery-history__completeness">{completeness}%</span>
           </div>
           <div className="recovery-history__topics-list">
-            {topics.map((topic, i) => (
-              <div
-                key={topic.key}
-                className={`recovery-history__topic ${
-                  topic.answered ? 'recovery-history__topic--done' :
-                  i === currentTopicIdx ? 'recovery-history__topic--current' : ''
-                }`}
-              >
-                <span className="recovery-history__topic-emoji">{topic.emoji}</span>
-                <span className="recovery-history__topic-label">
-                  {t(`documents.cat_${topic.key}`, topic.key.replace('_', ' '))}
-                </span>
-                {topic.answered && <CheckCircle size={14} style={{ color: 'var(--recovery-primary)', marginLeft: 'auto' }} aria-hidden="true" />}
-              </div>
-            ))}
+            {MEDICAL_TOPICS.map((topic, i) => {
+              const isDone = !!answered[topic.key];
+              return (
+                <div
+                  key={topic.key}
+                  className={`recovery-history__topic ${
+                    isDone ? 'recovery-history__topic--done' :
+                    i === currentTopicIdx ? 'recovery-history__topic--current' : ''
+                  }`}
+                >
+                  <span className="recovery-history__topic-emoji" aria-hidden="true">{topic.emoji}</span>
+                  <span className="recovery-history__topic-label">
+                    {t(`history.topic_${topic.key}`)}
+                  </span>
+                  {isDone && <CheckCircle size={14} style={{ color: 'var(--recovery-primary)', marginLeft: 'auto' }} aria-hidden="true" />}
+                </div>
+              );
+            })}
           </div>
           <div className="recovery-history__progress-bar">
             <div className="recovery-history__progress-fill" style={{ width: `${completeness}%` }} />
@@ -232,12 +202,12 @@ export function MedicalHistoryIntake({ onComplete, onSaveDraft }: MedicalHistory
 
         {/* Chat area */}
         <div className="recovery-history__chat">
-          <div className="recovery-history__messages" role="log" aria-live="polite">
+          <div className="recovery-history__messages" role="log" aria-live="polite" aria-label={t('history.heading')}>
             {messages.map((msg) => (
               <div key={msg.id} className={`recovery-history__msg recovery-history__msg--${msg.role}`}>
                 <div className="recovery-history__msg-avatar">
                   {msg.role === 'assistant' ? (
-                    <Bot size={18} aria-hidden="true" />
+                    <MessageSquare size={18} aria-hidden="true" />
                   ) : (
                     <User size={18} aria-hidden="true" />
                   )}
@@ -252,9 +222,9 @@ export function MedicalHistoryIntake({ onComplete, onSaveDraft }: MedicalHistory
             {isTyping && (
               <div className="recovery-history__msg recovery-history__msg--assistant">
                 <div className="recovery-history__msg-avatar">
-                  <Bot size={18} aria-hidden="true" />
+                  <MessageSquare size={18} aria-hidden="true" />
                 </div>
-                <div className="recovery-history__msg-bubble recovery-history__msg-typing">
+                <div className="recovery-history__msg-bubble recovery-history__msg-typing" aria-label={t('history.typing')}>
                   <span /><span /><span />
                 </div>
               </div>
@@ -277,19 +247,21 @@ export function MedicalHistoryIntake({ onComplete, onSaveDraft }: MedicalHistory
             />
             <div className="recovery-history__input-actions">
               <button
+                type="button"
                 className="recovery-btn recovery-btn--ghost"
                 onClick={handleSkipTopic}
-                disabled={isTyping || allDone}
+                disabled={isTyping}
                 title={t('history.skip_question')}
               >
                 <SkipForward size={16} aria-hidden="true" />
                 {t('history.skip_question')}
               </button>
               <button
+                type="button"
                 className="recovery-btn recovery-btn--primary"
                 onClick={handleSend}
                 disabled={!input.trim() || isTyping}
-                style={{ padding: '8px 20px', minHeight: 40 }}
+                style={{ padding: '8px 20px', minHeight: 44 }}
               >
                 <Send size={16} aria-hidden="true" />
                 {t('history.send')}
@@ -299,14 +271,16 @@ export function MedicalHistoryIntake({ onComplete, onSaveDraft }: MedicalHistory
 
           {/* Bottom actions */}
           <div className="recovery-history__bottom-actions">
-            <button className="recovery-btn recovery-btn--secondary" onClick={handleSaveDraft}>
+            <button type="button" className="recovery-btn recovery-btn--secondary" onClick={handleSaveDraft}>
               <Save size={16} aria-hidden="true" />
               {t('history.save_draft')}
             </button>
             <button
+              type="button"
               className="recovery-btn recovery-btn--primary"
               onClick={handleFinish}
               disabled={answeredCount < 2}
+              aria-disabled={answeredCount < 2}
               style={{ opacity: answeredCount >= 2 ? 1 : 0.5 }}
             >
               {t('history.finish')}

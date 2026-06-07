@@ -5,8 +5,10 @@
  * component must be reviewed by a licensed medical lawyer before
  * production deployment.
  */
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sparkles, ShieldAlert, ArrowRight, Info, Compass } from 'lucide-react';
+import { Dialog } from '@/components/ui';
 
 interface RecoveryWelcomeScreenProps {
   onStart: () => void;
@@ -14,6 +16,14 @@ interface RecoveryWelcomeScreenProps {
 
 export function RecoveryWelcomeScreen({ onStart }: RecoveryWelcomeScreenProps) {
   const { t } = useTranslation('recovery');
+  const [showLearnMore, setShowLearnMore] = useState(false);
+
+  const learnMorePoints = [
+    t('welcome.learn_point_1'),
+    t('welcome.learn_point_2'),
+    t('welcome.learn_point_3'),
+    t('welcome.learn_point_4'),
+  ];
 
   return (
     <div className="recovery-welcome">
@@ -61,14 +71,18 @@ export function RecoveryWelcomeScreen({ onStart }: RecoveryWelcomeScreenProps) {
       {/* CTAs */}
       <div className="recovery-ctas">
         <button
+          type="button"
           className="recovery-btn recovery-btn--primary"
           onClick={onStart}
-          aria-label={t('welcome.cta_start')}
         >
           {t('welcome.cta_start')}
           <ArrowRight size={18} aria-hidden="true" />
         </button>
-        <button className="recovery-btn recovery-btn--secondary" aria-label={t('welcome.cta_learn_more')}>
+        <button
+          type="button"
+          className="recovery-btn recovery-btn--secondary"
+          onClick={() => setShowLearnMore(true)}
+        >
           <Info size={18} aria-hidden="true" />
           {t('welcome.cta_learn_more')}
         </button>
@@ -85,6 +99,37 @@ export function RecoveryWelcomeScreen({ onStart }: RecoveryWelcomeScreenProps) {
         {/* PRE-LAUNCH LEGAL REVIEW REQUIRED */}
         {t('disclaimer')}
       </p>
+
+      {/* Learn more dialog */}
+      <Dialog
+        isOpen={showLearnMore}
+        onClose={() => setShowLearnMore(false)}
+        title={t('welcome.learn_title')}
+        description={t('welcome.learn_intro')}
+        size="lg"
+      >
+        <ul style={{ display: 'flex', flexDirection: 'column', gap: 12, listStyle: 'none', padding: 0, margin: 0 }}>
+          {learnMorePoints.map((point, i) => (
+            <li key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+              <ArrowRight size={16} style={{ color: 'var(--recovery-primary)', flexShrink: 0, marginTop: 3 }} aria-hidden="true" />
+              <span style={{ fontSize: '0.9375rem', color: 'var(--recovery-fg)', lineHeight: 1.6 }}>{point}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="recovery-disclaimer" role="note" style={{ marginTop: 20 }}>
+          {t('disclaimer')}
+        </p>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
+          <button
+            type="button"
+            className="recovery-btn recovery-btn--primary"
+            onClick={() => { setShowLearnMore(false); onStart(); }}
+          >
+            {t('welcome.cta_start')}
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </Dialog>
     </div>
   );
 }

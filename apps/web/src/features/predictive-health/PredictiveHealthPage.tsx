@@ -1,4 +1,3 @@
-import { useState, useCallback } from 'react';
 import { PredictiveHealthLanding } from './PredictiveHealthLanding';
 import { HealthDashboard } from './HealthDashboard';
 import { SymptomChecker } from './SymptomChecker';
@@ -6,11 +5,10 @@ import { MedicationManager } from './MedicationManager';
 import { WearableSync } from './WearableSync';
 import { HealthRiskScore } from './HealthRiskScore';
 import { AppointmentScheduler } from './AppointmentScheduler';
+import { useScreen } from './useScreen';
 import { useVoiceCommands } from '@/features/voice-first/useVoiceCommands';
 import type { VoiceCommand } from '@imkon/voice-first';
 import './predictive-health.css';
-
-type Screen = 'landing' | 'dashboard' | 'symptoms' | 'medications' | 'wearables' | 'risk' | 'appointments';
 
 const PH_COMMANDS: VoiceCommand[] = [
   { id: 'ph-dash', patterns: ['salomatlik', 'dashboard', 'holat'], keywords: ['salomatlik', 'holat'], intentType: 'navigate', defaultTarget: 'dashboard', activeRoutes: ['/dashboard/predictive-health*'], description: 'Salomatlik paneli', emoji: '📊', category: 'navigation', priority: 9 },
@@ -19,18 +17,17 @@ const PH_COMMANDS: VoiceCommand[] = [
 ];
 
 export function PredictiveHealthPage() {
-  const [screen, setScreen] = useState<Screen>('landing');
+  const { screen, goTo } = useScreen();
   useVoiceCommands(PH_COMMANDS, '/dashboard/predictive-health');
-  const go = useCallback((s: Screen) => () => setScreen(s), []);
 
   switch (screen) {
-    case 'landing': return <PredictiveHealthLanding onGoDashboard={go('dashboard')} onGoSymptoms={go('symptoms')} onGoMedications={go('medications')} onGoWearables={go('wearables')} onGoRisk={go('risk')} onGoAppointments={go('appointments')} />;
-    case 'dashboard': return <HealthDashboard onBack={go('landing')} />;
-    case 'symptoms': return <SymptomChecker onBack={go('landing')} />;
-    case 'medications': return <MedicationManager onBack={go('landing')} />;
-    case 'wearables': return <WearableSync onBack={go('landing')} />;
-    case 'risk': return <HealthRiskScore onBack={go('landing')} />;
-    case 'appointments': return <AppointmentScheduler onBack={go('landing')} />;
+    case 'landing': return <PredictiveHealthLanding onGoDashboard={goTo('dashboard')} onGoSymptoms={goTo('symptoms')} onGoMedications={goTo('medications')} onGoWearables={goTo('wearables')} onGoRisk={goTo('risk')} onGoAppointments={goTo('appointments')} />;
+    case 'dashboard': return <HealthDashboard onBack={goTo('landing')} />;
+    case 'symptoms': return <SymptomChecker onBack={goTo('landing')} />;
+    case 'medications': return <MedicationManager onBack={goTo('landing')} />;
+    case 'wearables': return <WearableSync onBack={goTo('landing')} />;
+    case 'risk': return <HealthRiskScore onBack={goTo('landing')} />;
+    case 'appointments': return <AppointmentScheduler onBack={goTo('landing')} />;
     default: return null;
   }
 }

@@ -1,49 +1,125 @@
-import { ArrowLeft, Users, Calendar, MessageCircle } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Users, Calendar, RefreshCw, Loader2, Info } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { useSupabaseQuery } from '@/hooks/useSupabase';
+import { SkeletonCard } from '@/components/ui';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { localize } from './localized';
+import { requestGroupJoin, type SupportGroupRow } from './mentalHealthApi';
 
 interface Props { onBack: () => void; }
 
-const GROUPS = [
-  { emoji: '😔', name: "Depressiya qo'llab-quvvatlash", desc: "Depressiya bilan kurashayotganlar uchun xavfsiz joy", members: 45, format: 'Virtual', schedule: "Har hafta seshanba, 19:00", facilitator: "Malika U., psixolog" },
-  { emoji: '😰', name: "Anxiyete guruhi", desc: "Anxiyete bilan birgalikda ishlash", members: 38, format: 'Virtual', schedule: "Har hafta payshanba, 20:00", facilitator: "Rustam X., terapevt" },
-  { emoji: '💔', name: "Qayg'u va yo'qotish", desc: "Nogironlik bilan bog'liq qayg'u va yo'qotish hissi", members: 22, format: 'Virtual', schedule: "Har 2 haftada shanba, 16:00", facilitator: "Shoira R., psixolog" },
-  { emoji: '💊', name: "Surunkali kasallik qo'llab-quvvatlash", desc: "Surunkali kasallik bilan yashash va ruhiy salomatlik", members: 30, format: 'Virtual', schedule: "Har hafta juma, 18:00", facilitator: "Nodira K., psixolog" },
-  { emoji: '🤝', name: "Parvarish beruvchilar guruhi", desc: "Nogironligi bor shaxslarga g'amxo'rlik qiluvchilar uchun", members: 28, format: 'Yuzma-yuz', schedule: "Har oyning 2-shanbasi, 15:00", facilitator: "Dilnoza T., terapevt" },
-  { emoji: '🧓', name: "Keksalar ruhiy salomatligi", desc: "50 yoshdan oshgan shaxslar uchun", members: 18, format: 'Virtual', schedule: "Har hafta chorshanba, 14:00", facilitator: "Botir N., psixolog" },
-  { emoji: '👩', name: "Ayollar ruhiy salomatligi", desc: "Ayollarga xos ruhiy salomatlik masalalari", members: 35, format: 'Virtual', schedule: "Har hafta dushanba, 20:00", facilitator: "Malika U., psixolog" },
-  { emoji: '👨', name: "Erkaklar ruhiy salomatligi", desc: "Erkaklar uchun ochiq va xavfsiz muhit", members: 20, format: 'Virtual', schedule: "Har hafta shanba, 19:00", facilitator: "Davron A., psixolog" },
-  { emoji: '🎓', name: "Yoshlar va o'smirlar", desc: "16-25 yoshdagi yosh insonlar uchun", members: 42, format: 'Virtual', schedule: "Har hafta yakshanba, 18:00", facilitator: "Jasur M., psixolog" },
-  { emoji: '♿', name: "Nogironlik va ruhiy salomatlik", desc: "Ikki holat — bitta guruh", members: 25, format: 'Virtual', schedule: "Har hafta seshanba, 20:00", facilitator: "Nodira K., psixolog" },
-];
+const DAY_KEYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
 
 export function SupportGroupsHub({ onBack }: Props) {
+  const { t, i18n } = useTranslation('mental-health');
+  const { user } = useAuth();
+  const [requesting, setRequesting] = useState<string | null>(null);
+  const [requested, setRequested] = useState<Set<string>>(new Set());
+  const { data, loading, error, refetch } = useSupabaseQuery<SupportGroupRow>('mh_support_groups', {
+    filters: { is_active: true },
+    orderBy: { column: 'created_at', ascending: true },
+  });
+
+  const formatSchedule = (g: SupportGroupRow): string => {
+    if (!g.schedule) return '';
+    const dayKey = g.schedule.day?.toLowerCase();
+    const day = dayKey && DAY_KEYS.includes(dayKey as (typeof DAY_KEYS)[number]) ? t(`groups.day.${dayKey}`) : '';
+    return [day, g.schedule.time].filter(Boolean).join(', ');
+  };
+
+  const handleJoin = async (g: SupportGroupRow) => {
+    const groupName = localize(g.name, i18n.language) || g.id;
+    if (!user?.id) {
+      toast.error(t('common.loginRequired'));
+      return;
+    }
+    setRequesting(g.id);
+    const { ok, error: joinError } = await requestGroupJoin(user.id, groupName);
+    setRequesting(null);
+    if (ok) {
+      setRequested((prev) => new Set(prev).add(g.id));
+      toast.success(t('groups.joinRequested'));
+    } else {
+      toast.error(joinError ?? t('groups.joinError'));
+    }
+  };
+
   return (
     <div>
-      <button className="mh-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-      <h1 className="mh-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>👥 Qo'llab-quvvatlash guruhlari</h1>
-      <p style={{ color: '#6b7280', fontSize: '0.85rem', marginBottom: '1.5rem' }}>Tengdoshlar bilan birga kuch topish — siz yolg'iz emassiz</p>
+      <button className="mh-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('common.back')}
+      </button>
+      <h1 className="mh-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>{t('groups.title')}</h1>
+      <p style={{ color: '#6b7280', fontSize: '0.85rem', marginBottom: '1rem' }}>{t('groups.subtitle')}</p>
 
-      <div className="mh-grid-2">
-        {GROUPS.map(g => (
-          <div key={g.name} className="mh-therapist-card" tabIndex={0} role="article" aria-label={g.name}>
-            <div style={{ display: 'flex', gap: '0.75rem', marginBottom: '0.5rem' }}>
-              <div style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--mh-gradient)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem', flexShrink: 0 }}>{g.emoji}</div>
-              <div>
-                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#111827' }}>{g.name}</div>
-                <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{g.desc}</div>
-              </div>
-            </div>
-            <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginBottom: '0.5rem' }}>
-              <Users size={11} style={{ display: 'inline', verticalAlign: '-2px' }} /> {g.members} a'zo ·
-              <Calendar size={11} style={{ display: 'inline', verticalAlign: '-2px', marginLeft: '0.3rem' }} /> {g.schedule}
-            </div>
-            <div style={{ display: 'flex', gap: '0.3rem', marginBottom: '0.5rem' }}>
-              <span className="mh-badge mh-badge-violet">{g.format}</span>
-              <span className="mh-badge mh-badge-green">{g.facilitator}</span>
-            </div>
-            <button className="mh-btn mh-btn-primary" style={{ width: '100%', fontSize: '0.8rem' }}>Qo'shilish</button>
-          </div>
-        ))}
+      <div style={{ background: '#eff6ff', borderRadius: '12px', padding: '0.75rem 1rem', border: '1px solid #bfdbfe', display: 'flex', gap: '0.5rem', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
+        <Info size={15} style={{ color: '#1e40af', marginTop: '2px', flexShrink: 0 }} aria-hidden="true" />
+        <span style={{ fontSize: '0.75rem', color: '#1e40af', lineHeight: 1.5 }}>{t('groups.membershipNote')}</span>
       </div>
+
+      {loading && (
+        <div className="mh-grid-2" aria-hidden="true">
+          {Array.from({ length: 4 }).map((_, i) => <SkeletonCard key={i} />)}
+        </div>
+      )}
+
+      {!loading && error && (
+        <div role="alert" style={{ background: '#fee2e2', borderRadius: '14px', padding: '1.25rem', border: '1.5px solid #fecaca', textAlign: 'center' }}>
+          <p style={{ color: '#991b1b', fontSize: '0.85rem', marginBottom: '0.75rem' }}>{t('common.error')}</p>
+          <button className="mh-btn mh-btn-outline" onClick={() => void refetch()}>
+            <RefreshCw size={14} aria-hidden="true" /> {t('common.retry')}
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && data.length === 0 && (
+        <div role="status" style={{ background: 'white', borderRadius: '14px', padding: '2rem', border: '1.5px solid #f3f4f6', textAlign: 'center', color: '#6b7280', fontSize: '0.85rem' }}>
+          {t('groups.empty')}
+        </div>
+      )}
+
+      {!loading && !error && data.length > 0 && (
+        <div className="mh-grid-2">
+          {data.map((g) => {
+            const name = localize(g.name, i18n.language);
+            const desc = localize(g.description, i18n.language);
+            const schedule = formatSchedule(g);
+            const isRequesting = requesting === g.id;
+            const isRequested = requested.has(g.id);
+            const formatLabel = g.format ? t(`groups.format.${g.format}`, { defaultValue: g.format }) : '';
+            return (
+              <article key={g.id} className="mh-therapist-card" aria-label={name}>
+                <div style={{ marginBottom: '0.5rem' }}>
+                  <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#111827' }}>{name}</div>
+                  <div style={{ fontSize: '0.78rem', color: '#6b7280' }}>{desc}</div>
+                </div>
+                <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: '0.5rem', display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                  {g.member_count != null && (
+                    <span><Users size={11} style={{ display: 'inline', verticalAlign: '-2px' }} aria-hidden="true" /> {g.max_members != null ? t('groups.members', { current: g.member_count, max: g.max_members }) : t('groups.membersShort', { count: g.member_count })}</span>
+                  )}
+                  {schedule && <span><Calendar size={11} style={{ display: 'inline', verticalAlign: '-2px' }} aria-hidden="true" /> {schedule}</span>}
+                </div>
+                <div style={{ display: 'flex', gap: '0.3rem', marginBottom: '0.75rem', flexWrap: 'wrap' }}>
+                  {formatLabel && <span className="mh-badge mh-badge-violet">{formatLabel}</span>}
+                  {g.facilitator_name && <span className="mh-badge mh-badge-green">{t('groups.facilitator', { name: g.facilitator_name })}</span>}
+                </div>
+                <button
+                  type="button"
+                  className="mh-btn mh-btn-primary"
+                  style={{ width: '100%', fontSize: '0.8rem' }}
+                  onClick={() => void handleJoin(g)}
+                  disabled={isRequesting || isRequested}
+                >
+                  {isRequesting && <Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" />}
+                  {isRequested ? t('groups.joinRequested') : isRequesting ? t('groups.joining') : t('groups.join')}
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

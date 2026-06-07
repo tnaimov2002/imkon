@@ -1,13 +1,15 @@
 /**
  * ProgressTracker — Weekly check-in and mood tracking
  *
- * Connected to Supabase RPCs: save_progress_entry, get_progress_entries
+ * Connected to Supabase RPCs: save_progress_entry, get_progress_entries.
+ * Plan items are derived from the user's real analysis treatment_plan (passed
+ * in via props); a localized generic set is used only when none are available.
  */
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import {
-  TrendingUp, ShieldAlert, Save, CalendarDays,
-  ChevronLeft,
+  TrendingUp, ShieldAlert, Save, CalendarDays, ChevronLeft, Loader2,
 } from 'lucide-react';
 import * as api from './recoveryApi';
 import type { ProgressEntry } from './recoveryApi';
@@ -20,41 +22,51 @@ const MOODS = [
   { score: 1, emoji: '😢', key: 'mood_terrible', color: '#7c3aed' },
 ];
 
-// Demo plan items from analysis (in production: pull from analysis results)
-const PLAN_ITEMS = [
-  "Fizioterapiya mashqlari",
-  "Dori-darmonlarni qabul qilish",
-  "Yurish mashqlari",
-  "Ortopedik jihozlardan foydalanish",
-  "Logoped bilan mashg'ulot",
-];
-
 interface ProgressTrackerProps {
   analysisId: string;
+  /** Real plan-item labels from the analysis treatment_plan. */
+  planItems?: string[];
   onBack: () => void;
 }
 
-export function ProgressTracker({ analysisId, onBack }: ProgressTrackerProps) {
+export function ProgressTracker({ analysisId, planItems, onBack }: ProgressTrackerProps) {
   const { t } = useTranslation('recovery');
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
   const [completedItems, setCompletedItems] = useState<Set<string>>(new Set());
   const [entries, setEntries] = useState<ProgressEntry[]>([]);
   const [isSaving, setIsSaving] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [showForm, setShowForm] = useState(true);
 
-  // Load existing entries on mount
+  // Real plan items from analysis, or a localized generic fallback.
+  const resolvedPlanItems =
+    planItems && planItems.length > 0
+      ? planItems
+      : [t('progress.generic_item_exercises'), t('progress.generic_item_medication'), t('progress.generic_item_appointments')];
+
+  const loadEntries = async () => {
+    setIsLoading(true);
+    setLoadError(false);
+    try {
+      const data = await api.getProgressEntries(analysisId);
+      setEntries(data);
+      if (data.length > 0) setShowForm(false);
+    } catch {
+      setLoadError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    api.getProgressEntries(analysisId)
-      .then(data => {
-        setEntries(data);
-        if (data.length > 0) setShowForm(false); // Show history first if entries exist
-      })
-      .catch(err => console.error('Failed to load progress entries:', err));
+    void loadEntries();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [analysisId]);
 
   const toggleItem = (item: string) => {
-    setCompletedItems(prev => {
+    setCompletedItems((prev) => {
       const next = new Set(prev);
       if (next.has(item)) next.delete(item);
       else next.add(item);
@@ -63,37 +75,38 @@ export function ProgressTracker({ analysisId, onBack }: ProgressTrackerProps) {
   };
 
   const handleSave = async () => {
-    if (selectedMood === null) return;
+    if (selectedMood === null) {
+      toast.error(t('progress.mood_required'));
+      return;
+    }
     setIsSaving(true);
-
     try {
       await api.saveProgressEntry(
         analysisId,
         selectedMood,
         Array.from(completedItems),
-        notes.trim()
+        notes.trim(),
       );
-
-      // Reload entries from DB
       const freshEntries = await api.getProgressEntries(analysisId);
       setEntries(freshEntries);
       setSelectedMood(null);
       setNotes('');
       setCompletedItems(new Set());
       setShowForm(false);
-    } catch (err) {
-      console.error('Failed to save progress entry:', err);
+      toast.success(t('progress.saved'));
+    } catch {
+      toast.error(t('progress.save_error'));
     } finally {
       setIsSaving(false);
     }
   };
 
-  const getMoodForScore = (score: number) => MOODS.find(m => m.score === score);
+  const getMoodForScore = (score: number) => MOODS.find((m) => m.score === score);
 
   return (
     <div className="recovery-progress">
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-        <button className="recovery-btn recovery-btn--ghost" onClick={onBack} style={{ padding: '8px 12px' }}>
+        <button className="recovery-btn recovery-btn--ghost" onClick={onBack} style={{ padding: '8px 12px' }} aria-label={t('analysis_init.back')}>
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
         <h1 className="recovery-consent__heading" style={{ margin: 0 }}>{t('progress.heading')}</h1>
@@ -110,16 +123,20 @@ export function ProgressTracker({ analysisId, onBack }: ProgressTrackerProps) {
 
           {/* Mood selector */}
           <div className="recovery-progress__mood-section">
-            <label className="recovery-progress__label">{t('progress.mood_label')}</label>
-            <div className="recovery-progress__moods">
-              {MOODS.map(mood => (
+            <span className="recovery-progress__label" id="mood-label">{t('progress.mood_label')}</span>
+            <div className="recovery-progress__moods" role="radiogroup" aria-labelledby="mood-label">
+              {MOODS.map((mood) => (
                 <button
                   key={mood.score}
+                  type="button"
+                  role="radio"
+                  aria-checked={selectedMood === mood.score}
                   className={`recovery-progress__mood-btn ${selectedMood === mood.score ? 'recovery-progress__mood-btn--active' : ''}`}
                   onClick={() => setSelectedMood(mood.score)}
+                  aria-label={t(`progress.${mood.key}`)}
                   style={selectedMood === mood.score ? { borderColor: mood.color, background: `${mood.color}10` } : {}}
                 >
-                  <span className="recovery-progress__mood-emoji">{mood.emoji}</span>
+                  <span className="recovery-progress__mood-emoji" aria-hidden="true">{mood.emoji}</span>
                   <span className="recovery-progress__mood-label">{t(`progress.${mood.key}`)}</span>
                 </button>
               ))}
@@ -128,9 +145,9 @@ export function ProgressTracker({ analysisId, onBack }: ProgressTrackerProps) {
 
           {/* Plan items */}
           <div className="recovery-progress__plan-section">
-            <label className="recovery-progress__label">{t('progress.completed_items')}</label>
+            <span className="recovery-progress__label">{t('progress.completed_items')}</span>
             <div className="recovery-progress__plan-items">
-              {PLAN_ITEMS.map(item => (
+              {resolvedPlanItems.map((item) => (
                 <label key={item} className={`recovery-progress__plan-item ${completedItems.has(item) ? 'recovery-progress__plan-item--done' : ''}`}>
                   <input
                     type="checkbox"
@@ -162,17 +179,28 @@ export function ProgressTracker({ analysisId, onBack }: ProgressTrackerProps) {
 
           {/* Save */}
           <button
+            type="button"
             className="recovery-btn recovery-btn--primary"
             onClick={handleSave}
             disabled={selectedMood === null || isSaving}
             style={{ width: '100%', justifyContent: 'center', marginTop: 16 }}
           >
-            <Save size={16} aria-hidden="true" />
-            {isSaving ? '...' : t('progress.save_entry')}
+            {isSaving ? (
+              <>
+                <span className="sr-only" role="status">{t('loading')}</span>
+                <Loader2 size={16} className="recovery-processing__spin" aria-hidden="true" />
+              </>
+            ) : (
+              <>
+                <Save size={16} aria-hidden="true" />
+                {t('progress.save_entry')}
+              </>
+            )}
           </button>
         </div>
       ) : (
         <button
+          type="button"
           className="recovery-btn recovery-btn--primary"
           onClick={() => setShowForm(true)}
           style={{ width: '100%', justifyContent: 'center', marginBottom: 24 }}
@@ -189,11 +217,20 @@ export function ProgressTracker({ analysisId, onBack }: ProgressTrackerProps) {
           {t('progress.history')}
         </h3>
 
-        {entries.length === 0 ? (
+        {isLoading ? (
+          <p className="recovery-progress__no-entries" role="status">{t('loading')}</p>
+        ) : loadError ? (
+          <div className="recovery-progress__no-entries" role="alert">
+            <p style={{ margin: '0 0 12px' }}>{t('progress.load_error')}</p>
+            <button type="button" className="recovery-btn recovery-btn--secondary" onClick={() => void loadEntries()}>
+              {t('results.retry')}
+            </button>
+          </div>
+        ) : entries.length === 0 ? (
           <p className="recovery-progress__no-entries">{t('progress.no_entries')}</p>
         ) : (
           <div className="recovery-progress__timeline">
-            {entries.map(entry => {
+            {entries.map((entry) => {
               const mood = getMoodForScore(entry.mood_score);
               return (
                 <div key={entry.id} className="recovery-progress__entry">
@@ -202,7 +239,7 @@ export function ProgressTracker({ analysisId, onBack }: ProgressTrackerProps) {
                   </div>
                   <div className="recovery-progress__entry-content">
                     <div className="recovery-progress__entry-mood">
-                      <span>{mood?.emoji}</span>
+                      <span aria-hidden="true">{mood?.emoji}</span>
                       <span style={{ color: mood?.color, fontWeight: 600, fontSize: '0.8125rem' }}>
                         {mood ? t(`progress.${mood.key}`) : ''}
                       </span>

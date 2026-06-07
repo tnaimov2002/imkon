@@ -1,106 +1,237 @@
-import { useState } from 'react';
-import { ArrowLeft, AlertTriangle, Phone } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { ArrowLeft, AlertTriangle, Phone, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { insertAssessment, insertCrisisEvent } from './mentalHealthApi';
 
 interface Props { onBack: () => void; onGoCrisis: () => void; }
 
-const PHQ9 = [
-  "Biror narsa qilishga qiziqish yoki zavq kamaydi",
-  "O'zingizni tushkun, g'amgin yoki umidsiz his qildingiz",
-  "Uxlash yoki haddan tashqari uxlash qiyinlashdi",
-  "Charchash yoki energiya kamayishi sezdingiz",
-  "Ishtaha kamaydi yoki haddan tashqari ko'p yedingiz",
-  "O'zingizni yomon, muvaffaqiyatsiz yoki oilaga yuk deb his qildingiz",
-  "Gazetani o'qish yoki televizor ko'rish kabi ishlanarga e'tibor qaratish qiyinlashdi",
-  "Boshqalar payqaydigan darajada sekin harakat qildingiz yoki teskari — juda bezovta bo'ldingiz",
-  "O'lim yoki o'z-o'zingizga zarar yetkazish haqida fikrlar keldi",
-];
+const PHQ9_KEYS = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8', 'q9'] as const;
+const OPTION_SCORES = [0, 1, 2, 3] as const;
+const SELF_HARM_INDEX = 8; // PHQ-9 item 9 (0-based)
 
-const OPTIONS = [
-  { label: "Umuman yo'q", score: 0 },
-  { label: "Bir necha kun", score: 1 },
-  { label: "Yarmidan ko'p kunlari", score: 2 },
-  { label: "Deyarli har kuni", score: 3 },
-];
+type SeverityKey = 'minimal' | 'mild' | 'moderate' | 'moderatelySevere' | 'severe';
 
-function getSeverity(score: number): { level: string; color: string; text: string; action: string } {
-  if (score <= 4) return { level: 'Minimal', color: '#10b981', text: "Javoblaringiz hozirgi vaqtda minimal darajada depressiv belgilar ko'rsatmoqda.", action: "O'z holatni kuzatishda davom eting." };
-  if (score <= 9) return { level: 'Yengil', color: '#f59e0b', text: "Ba'zi depressiv belgilar mavjud. Bu vaqtinchalik bo'lishi mumkin.", action: "O'z-o'ziga yordam vositalari va monitoringni tavsiya qilamiz." };
-  if (score <= 14) return { level: "O'rtacha", color: '#f97316', text: "Depressiv belgilar o'rtacha darajada. Professional yordam foydali bo'lishi mumkin.", action: "Terapevt bilan bog'lanishni ko'rib chiqing." };
-  if (score <= 19) return { level: "O'rtacha-og'ir", color: '#ef4444', text: "Sezilarli depressiv belgilar mavjud.", action: "Terapevt bilan bog'lanishni KUCHLI tavsiya qilamiz." };
-  return { level: "Og'ir", color: '#dc2626', text: "Jiddiy depressiv belgilar aniqlandi.", action: "Iltimos, tez orada mutaxassis bilan bog'laning. 1187 ga qo'ng'iroq qiling." };
+function severityKey(score: number): SeverityKey {
+  if (score <= 4) return 'minimal';
+  if (score <= 9) return 'mild';
+  if (score <= 14) return 'moderate';
+  if (score <= 19) return 'moderatelySevere';
+  return 'severe';
 }
 
+const SEVERITY_COLOR: Record<SeverityKey, string> = {
+  minimal: '#10b981',
+  mild: '#f59e0b',
+  moderate: '#f97316',
+  moderatelySevere: '#ef4444',
+  severe: '#dc2626',
+};
+
 export function MentalHealthAssessment({ onBack, onGoCrisis }: Props) {
+  const { t } = useTranslation('mental-health');
+  const { user } = useAuth();
   const [answers, setAnswers] = useState<(number | null)[]>(Array(9).fill(null));
   const [showResults, setShowResults] = useState(false);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error' | 'unsaved'>('idle');
+  const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
+  const selfHarmRef = useRef<HTMLDivElement>(null);
+  const crisisLoggedRef = useRef(false);
+
   const total = answers.reduce<number>((s, a) => s + (a ?? 0), 0);
-  const allAnswered = answers.every(a => a !== null);
-  const severity = getSeverity(total);
-  const progress = (answers.filter(a => a !== null).length / 9) * 100;
+  const allAnswered = answers.every((a) => a !== null);
+  const sevKey = severityKey(total);
+  const progress = (answers.filter((a) => a !== null).length / 9) * 100;
+  const selfHarmFlag = (answers[SELF_HARM_INDEX] ?? 0) >= 1;
+
+  // Immediately escalate the moment item 9 is answered positively (not gated
+  // behind "view results"). This records a crisis event and surfaces the panel.
+  const logCrisisEvent = useCallback(async () => {
+    if (crisisLoggedRef.current) return;
+    crisisLoggedRef.current = true;
+    if (!user?.id) return; // RLS-scoped; honest no-op for signed-out preview
+    const { ok } = await insertCrisisEvent({
+      user_id: user.id,
+      event_type: 'suicidal_ideation',
+      severity: 'high',
+      action_taken: 'phq9_item9_positive_panel_shown',
+      called_helpline: false,
+    });
+    if (ok) {
+      toast.warning(t('assessment.crisisLogged'));
+    }
+  }, [user?.id, t]);
+
+  // Move focus to the crisis panel as soon as it appears (keyboard + SR users).
+  useEffect(() => {
+    if (selfHarmFlag) {
+      void logCrisisEvent();
+      requestAnimationFrame(() => selfHarmRef.current?.focus());
+    }
+  }, [selfHarmFlag, logCrisisEvent]);
+
+  const handleSelect = (qIndex: number, score: number) => {
+    setAnswers((prev) => {
+      const next = [...prev];
+      next[qIndex] = score;
+      return next;
+    });
+  };
+
+  const handleSubmit = async () => {
+    if (!allAnswered) return;
+    setShowResults(true);
+    requestAnimationFrame(() => resultsHeadingRef.current?.focus());
+
+    if (!user?.id) {
+      setSaveState('unsaved');
+      toast.error(t('assessment.loginToSave'));
+      return;
+    }
+
+    setSaveState('saving');
+    const { ok, error } = await insertAssessment({
+      user_id: user.id,
+      assessment_type: 'PHQ9',
+      answers: { items: answers },
+      total_score: total,
+      severity: sevKey,
+      suicidal_flag: selfHarmFlag,
+      crisis_referred: selfHarmFlag,
+    });
+
+    if (ok) {
+      setSaveState('saved');
+      toast.success(t('assessment.saved'));
+    } else {
+      setSaveState('error');
+      toast.error(error ?? t('assessment.saveError'));
+    }
+  };
+
+  const handleReset = () => {
+    setAnswers(Array(9).fill(null));
+    setShowResults(false);
+    setSaveState('idle');
+    crisisLoggedRef.current = false;
+  };
 
   return (
     <div>
-      <button className="mh-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
+      <button className="mh-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('common.back')}
+      </button>
 
-      <div className="mh-crisis-bar" role="alert">
-        <span>🆘 Shoshilinch yordam kerakmi?</span>
-        <a href="tel:1187" className="mh-crisis-btn"><Phone size={14} /> 1187</a>
-      </div>
+      <section className="mh-crisis-bar" aria-label={t('crisisBar.regionLabel')}>
+        <span>{t('crisisBar.label')}</span>
+        <a href="tel:1187" className="mh-crisis-btn">
+          <Phone size={14} aria-hidden="true" /> 1187
+        </a>
+      </section>
 
-      <h1 className="mh-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>📋 PHQ-9 — Depressiya skriningi</h1>
-      <p style={{ color: '#6b7280', fontSize: '0.82rem', lineHeight: 1.5, marginBottom: '0.5rem' }}>So'nggi <strong>2 hafta</strong> davomida quyidagi holatlar sizni qanchalik tez-tez bezovta qildi?</p>
+      <h1 className="mh-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>
+        {t('assessment.title')}
+      </h1>
+      <p style={{ color: '#6b7280', fontSize: '0.82rem', lineHeight: 1.5, marginBottom: '0.5rem' }}>
+        {t('assessment.intro')}
+      </p>
 
       <div style={{ background: '#fef3c7', borderRadius: '10px', padding: '0.6rem 0.8rem', fontSize: '0.72rem', color: '#92400e', marginBottom: '1rem', display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-        <AlertTriangle size={13} /> Bu test tashxis qo'ymaydi — faqat skrining vositasidir.
+        <AlertTriangle size={13} aria-hidden="true" /> {t('assessment.notDiagnosis')}
       </div>
 
-      <div className="mh-progress-bar"><div className="mh-progress-fill" style={{ width: `${progress}%` }} /></div>
+      <div className="mh-progress-bar" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label={t('assessment.title')}>
+        <div className="mh-progress-fill" style={{ width: `${progress}%` }} />
+      </div>
+
+      {/* Crisis panel renders the moment item 9 is positive — even before submit. */}
+      {selfHarmFlag && (
+        <div
+          ref={selfHarmRef}
+          role="alert"
+          aria-live="assertive"
+          tabIndex={-1}
+          style={{ background: '#fee2e2', borderRadius: '14px', padding: '1rem', border: '2px solid #dc2626', margin: '1rem 0', outline: 'none' }}
+        >
+          <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#991b1b', marginBottom: '0.35rem' }}>
+            {t('assessment.selfHarmHeading')}
+          </div>
+          <p style={{ fontSize: '0.82rem', color: '#991b1b', lineHeight: 1.5 }}>{t('assessment.selfHarmBody')}</p>
+          <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.6rem', flexWrap: 'wrap' }}>
+            <a href="tel:1187" className="mh-btn mh-btn-danger" style={{ textDecoration: 'none' }}>
+              <Phone size={14} aria-hidden="true" /> {t('assessment.callLine')}
+            </a>
+            <button className="mh-btn mh-btn-outline" onClick={onGoCrisis}>{t('assessment.crisisResources')}</button>
+          </div>
+        </div>
+      )}
 
       {!showResults ? (
         <>
-          {PHQ9.map((q, i) => (
-            <div key={i} className={`mh-assessment-q ${answers[i] !== null ? '' : 'active'}`}>
-              <div style={{ fontWeight: 600, fontSize: '0.88rem', color: '#111827', marginBottom: '0.25rem' }}>
-                <span style={{ color: '#9ca3af', marginRight: '0.5rem' }}>{i + 1}.</span>{q}
-                {i === 8 && <span className="mh-badge mh-badge-red" style={{ marginLeft: '0.5rem' }}>⚠️ Muhim</span>}
+          {PHQ9_KEYS.map((qKey, i) => (
+            <fieldset key={qKey} className={`mh-assessment-q ${answers[i] !== null ? '' : 'active'}`} style={{ border: 'none', padding: '1.5rem', margin: '0 0 0.75rem' }}>
+              <legend style={{ fontWeight: 600, fontSize: '0.88rem', color: '#111827', marginBottom: '0.25rem', padding: 0 }}>
+                <span style={{ color: '#9ca3af', marginRight: '0.5rem' }}>{i + 1}.</span>
+                {t(`phq9.${qKey}`)}
+                {i === SELF_HARM_INDEX && (
+                  <span className="mh-badge mh-badge-red" style={{ marginLeft: '0.5rem' }}>{t('assessment.important')}</span>
+                )}
+              </legend>
+              <div className="mh-likert" role="radiogroup" aria-label={t(`phq9.${qKey}`)}>
+                {OPTION_SCORES.map((score) => {
+                  const selected = answers[i] === score;
+                  return (
+                    <button
+                      key={score}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      className={`mh-likert-btn ${selected ? 'selected' : ''}`}
+                      onClick={() => handleSelect(i, score)}
+                    >
+                      {t(`phq9Options.${score}`)}
+                    </button>
+                  );
+                })}
               </div>
-              <div className="mh-likert">
-                {OPTIONS.map(o => (
-                  <button key={o.label} className={`mh-likert-btn ${answers[i] === o.score ? 'selected' : ''}`} onClick={() => {
-                    const next = [...answers]; next[i] = o.score; setAnswers(next);
-                    if (i === 8 && o.score >= 1) { /* Flag suicidal ideation */ }
-                  }}>{o.label}</button>
-                ))}
-              </div>
-            </div>
+            </fieldset>
           ))}
-          <button className="mh-btn mh-btn-primary" disabled={!allAnswered} onClick={() => setShowResults(true)} style={{ width: '100%', marginTop: '1rem' }}>Natijalarni ko'rish</button>
+          <button className="mh-btn mh-btn-primary" disabled={!allAnswered} onClick={handleSubmit} style={{ width: '100%', marginTop: '1rem' }}>
+            {t('assessment.viewResults')}
+          </button>
         </>
       ) : (
         <div style={{ marginTop: '1rem' }}>
-          <div style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', border: '1.5px solid #f3f4f6', textAlign: 'center', marginBottom: '1.25rem' }}>
-            <div style={{ fontSize: '3rem', fontWeight: 800, color: severity.color, marginBottom: '0.25rem' }}>{total}/27</div>
-            <div style={{ fontWeight: 700, fontSize: '1rem', color: severity.color, marginBottom: '0.5rem' }}>{severity.level}</div>
-            <p style={{ fontSize: '0.85rem', color: '#374151', lineHeight: 1.5, marginBottom: '0.5rem' }}>{severity.text}</p>
-            <p style={{ fontSize: '0.82rem', color: '#6b7280', lineHeight: 1.5 }}>📌 {severity.action}</p>
+          <div role="status" aria-live="polite" style={{ background: 'white', borderRadius: '16px', padding: '1.5rem', border: '1.5px solid #f3f4f6', textAlign: 'center', marginBottom: '1.25rem' }}>
+            <h2 ref={resultsHeadingRef} tabIndex={-1} style={{ outline: 'none', fontSize: '0.95rem', fontWeight: 700, color: '#374151', marginBottom: '0.75rem' }}>
+              {t('assessment.resultsHeading')}
+            </h2>
+            <div style={{ fontSize: '3rem', fontWeight: 800, color: SEVERITY_COLOR[sevKey], marginBottom: '0.25rem' }}>
+              {t('assessment.scoreOf', { score: total })}
+            </div>
+            <div style={{ fontWeight: 700, fontSize: '1rem', color: SEVERITY_COLOR[sevKey], marginBottom: '0.5rem' }}>
+              {t(`severity.${sevKey}`)}
+            </div>
+            <p style={{ fontSize: '0.85rem', color: '#374151', lineHeight: 1.5, marginBottom: '0.5rem' }}>{t(`severity.${sevKey}Text`)}</p>
+            <p style={{ fontSize: '0.82rem', color: '#6b7280', lineHeight: 1.5 }}>{t(`severity.${sevKey}Action`)}</p>
           </div>
 
-          {(answers[8] ?? null) !== null && (answers[8] ?? 0) >= 1 && (
-            <div style={{ background: '#fee2e2', borderRadius: '14px', padding: '1rem', border: '1.5px solid #fecaca', marginBottom: '1rem' }}>
-              <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#991b1b', marginBottom: '0.35rem' }}>⚠️ Muhim xabar</div>
-              <p style={{ fontSize: '0.8rem', color: '#991b1b', lineHeight: 1.5 }}>Siz o'z-o'zingizga zarar yetkazish haqidagi fikrlar borligini bildirdingiz. Iltimos, yordam oling:</p>
-              <div style={{ display: 'flex', gap: '0.5rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
-                <a href="tel:1187" className="mh-btn mh-btn-danger" style={{ textDecoration: 'none' }}><Phone size={14} /> 1187 ga qo'ng'iroq qiling</a>
-                <button className="mh-btn mh-btn-outline" onClick={onGoCrisis}>Inqiroz resurslari</button>
-              </div>
-            </div>
-          )}
+          {/* Persisted state — honest, never claims success before resolution. */}
+          <div role="status" aria-live="polite" style={{ fontSize: '0.75rem', marginBottom: '1rem', display: 'flex', gap: '0.4rem', alignItems: 'center', justifyContent: 'center', color: saveState === 'error' || saveState === 'unsaved' ? '#991b1b' : '#065f46' }}>
+            {saveState === 'saving' && (<><Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" /> {t('assessment.saving')}</>)}
+            {saveState === 'saved' && <span>{t('assessment.saved')}</span>}
+            {saveState === 'error' && <span>{t('assessment.saveError')}</span>}
+            {saveState === 'unsaved' && <span>{t('assessment.loginToSave')}</span>}
+          </div>
 
           <div style={{ background: '#fef3c7', borderRadius: '10px', padding: '0.75rem', fontSize: '0.72rem', color: '#92400e', lineHeight: 1.5 }}>
-            <AlertTriangle size={13} style={{ display: 'inline', verticalAlign: '-2px' }} /> Bu natija tashxis emas. Aniq baholash uchun mutaxassis bilan uchrashing. Natijalarni terapevtingiz bilan baham ko'rishingiz mumkin.
+            <AlertTriangle size={13} style={{ display: 'inline', verticalAlign: '-2px' }} aria-hidden="true" /> {t('assessment.resultDisclaimer')}
           </div>
 
-          <button className="mh-btn mh-btn-outline" onClick={() => { setAnswers(Array(9).fill(null)); setShowResults(false); }} style={{ width: '100%', marginTop: '0.75rem' }}>Qayta topshirish</button>
+          <button className="mh-btn mh-btn-outline" onClick={handleReset} style={{ width: '100%', marginTop: '0.75rem' }}>
+            {t('assessment.retake')}
+          </button>
         </div>
       )}
     </div>

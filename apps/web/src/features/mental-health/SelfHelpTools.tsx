@@ -1,55 +1,107 @@
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { insertMoodEntry } from './mentalHealthApi';
 
 interface Props { onBack: () => void; }
 
 const MOODS = ['😢', '😟', '😐', '🙂', '😊', '😄', '🤩'];
 
-const TOOLS = [
-  { emoji: '📊', title: "Kayfiyat kuzatuvi", desc: "Har kuni kayfiyatingizni yozib boring, o'zgarishlarni kuzating", active: true },
-  { emoji: '🧘', title: "Yo'naltirilgan meditatsiya", desc: "5, 10, 20 daqiqalik o'zbek tilidagi meditatsiyalar", items: ['Anxiyeteni kamaytirish', 'Uyqu uchun', "Og'riq uchun", 'Qabul qilish'] },
-  { emoji: '🌬️', title: "Nafas mashqlari", desc: "4-7-8 texnikasi, quti nafasi, vizual yo'llanma", items: ['Box breathing', '4-7-8 nafas', 'Chuqur nafas'] },
-  { emoji: '🖐️', title: "Grounding texnikalari", desc: "5-4-3-2-1 sezgi mashqi, sovuq suv, harakatli diqqat", items: ['5-4-3-2-1 mashq', 'Sovuq suv', 'Diqqatli yurish'] },
-  { emoji: '📝', title: "CBT vositalari", desc: "Fikr yozuvlari, kognitiv buzilishlar, xulq faollashtirish", items: ['Fikr yozuvi', 'Kognitiv buzilishlar', 'Xulq rejasi'] },
-  { emoji: '📓', title: "Kundalik", desc: "Shaxsiy yozuvlar, minnatdorlik, erkin yozish", items: ['Erkin yozish', 'Minnatdorlik', 'Kayfiyat kundaligi'] },
-  { emoji: '😴', title: "Uyqu gigienas", desc: 'Uyqu sifatini yaxshilash, rejim yaratish', items: ['Uyqu rejimi', 'Dam olish', 'Muhit yaratish'] },
-  { emoji: '⏰', title: "Tashvish vaqti", desc: "Rejali tashvish sessiyalari — kunning qolgan qismida erkin", items: ['15 daqiqa', 'Tashvish ro\'yxati', 'Yechim topish'] },
-  { emoji: '😬', title: "Ijtimoiy anxiyete toolkiti", desc: "Bosqichma-bosqich yaqinlashish, ssenariylar, tiklanish", items: ['Gradual exposure', 'Suhbat skripti', 'Tiklanish'] },
-  { emoji: '😡', title: "G'azab boshqarish", desc: "Tetikchilar, javob rejasi, tinchlanish texnikalari", items: ['Tetikchilar', 'Tinchlanish', 'Muloqot'] },
+// Self-help tool descriptors. These are content-library items that are not yet
+// wired to interactive players; they are presented honestly as upcoming, never
+// as functional drill-downs.
+const TOOLS: { emoji: string; titleKey: string; descKey: string }[] = [
+  { emoji: '🧘', titleKey: 'meditation', descKey: 'meditationDesc' },
+  { emoji: '🌬️', titleKey: 'breathing', descKey: 'breathingDesc' },
+  { emoji: '🖐️', titleKey: 'grounding', descKey: 'groundingDesc' },
+  { emoji: '📝', titleKey: 'cbt', descKey: 'cbtDesc' },
+  { emoji: '📓', titleKey: 'journaling', descKey: 'journalingDesc' },
+  { emoji: '😴', titleKey: 'sleep', descKey: 'sleepDesc' },
+  { emoji: '⏰', titleKey: 'worry', descKey: 'worryDesc' },
+  { emoji: '😬', titleKey: 'socialAnxiety', descKey: 'socialAnxietyDesc' },
+  { emoji: '😡', titleKey: 'anger', descKey: 'angerDesc' },
 ];
 
 export function SelfHelpTools({ onBack }: Props) {
+  const { t } = useTranslation('mental-health');
+  const { user } = useAuth();
   const [selectedMood, setSelectedMood] = useState<number | null>(null);
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+
+  const handleMood = async (index: number) => {
+    setSelectedMood(index);
+    if (!user?.id) {
+      setSaveState('idle');
+      toast.error(t('mood.loginRequired'));
+      return;
+    }
+    setSaveState('saving');
+    const { ok, error } = await insertMoodEntry({
+      user_id: user.id,
+      mood_score: index + 1, // 1..7 to satisfy CHECK constraint
+      mood_emoji: MOODS[index]!,
+    });
+    if (ok) {
+      setSaveState('saved');
+      toast.success(t('mood.saved'));
+    } else {
+      setSaveState('error');
+      toast.error(error ?? t('mood.saveError'));
+    }
+  };
 
   return (
     <div>
-      <button className="mh-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-      <h1 className="mh-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>🧘 O'z-o'ziga yordam vositalari</h1>
-      <p style={{ color: '#6b7280', fontSize: '0.85rem', marginBottom: '1.5rem' }}>Ilmiy asoslangan o'z-o'ziga yordam texnikalari</p>
+      <button className="mh-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('common.back')}
+      </button>
+      <h1 className="mh-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>{t('tools')}</h1>
 
       {/* Daily mood */}
       <div style={{ background: 'white', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid #f3f4f6', marginBottom: '1.5rem', textAlign: 'center' }}>
-        <h3 style={{ fontWeight: 700, fontSize: '0.9rem', color: '#111827', marginBottom: '0.5rem' }}>Bugungi kayfiyatingiz qanday?</h3>
-        <div className="mh-mood-grid">
-          {MOODS.map((m, i) => (
-            <button key={i} className={`mh-mood-btn ${selectedMood === i ? 'selected' : ''}`} onClick={() => setSelectedMood(i)} aria-label={`Kayfiyat ${i + 1}/7`}>{m}</button>
-          ))}
+        <h2 style={{ fontWeight: 700, fontSize: '0.9rem', color: '#111827', marginBottom: '0.5rem' }}>{t('mood.prompt')}</h2>
+        <div className="mh-mood-grid" role="radiogroup" aria-label={t('mood.groupLabel')}>
+          {MOODS.map((m, i) => {
+            const selected = selectedMood === i;
+            const label = t(`mood.labels.${i + 1}`);
+            return (
+              <button
+                key={i}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={label}
+                title={label}
+                className={`mh-mood-btn ${selected ? 'selected' : ''}`}
+                onClick={() => void handleMood(i)}
+              >
+                <span aria-hidden="true">{m}</span>
+              </button>
+            );
+          })}
         </div>
-        {selectedMood !== null && <p style={{ fontSize: '0.8rem', color: '#6b7280' }}>✅ Kayfiyatingiz saqlandi! Har kuni kuzating.</p>}
+        <div role="status" aria-live="polite" style={{ fontSize: '0.8rem', minHeight: '1.2rem', color: saveState === 'error' ? '#991b1b' : '#6b7280', display: 'flex', gap: '0.4rem', alignItems: 'center', justifyContent: 'center' }}>
+          {saveState === 'saving' && (<><Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" /> {t('mood.saving')}</>)}
+          {saveState === 'saved' && <span>{t('mood.saved')}</span>}
+          {saveState === 'error' && <span>{t('mood.saveError')}</span>}
+        </div>
       </div>
 
       <div className="mh-grid">
-        {TOOLS.map(t => (
-          <div key={t.title} className="mh-card" tabIndex={0} role="article" aria-label={t.title}>
-            <div className="mh-card-banner" style={{ background: 'var(--mh-gradient)' }}>{t.emoji}</div>
+        {TOOLS.map((tool) => (
+          <div
+            key={tool.titleKey}
+            className="mh-card mh-card-static"
+            role="group"
+            aria-label={t(`selfHelp.${tool.titleKey}`)}
+          >
+            <div className="mh-card-banner" style={{ background: 'var(--mh-gradient)' }} aria-hidden="true">{tool.emoji}</div>
             <div className="mh-card-body">
-              <div className="mh-card-title">{t.title}</div>
-              <div className="mh-card-desc">{t.desc}</div>
-              {'items' in t && t.items && (
-                <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
-                  {t.items.map(item => <span key={item} className="mh-badge mh-badge-violet">{item}</span>)}
-                </div>
-              )}
+              <div className="mh-card-title">{t(`selfHelp.${tool.titleKey}`)}</div>
+              <div className="mh-card-desc">{t(`selfHelp.${tool.descKey}`)}</div>
+              <span className="mh-badge mh-badge-amber" aria-disabled="true">{t('library.comingSoon')}</span>
             </div>
           </div>
         ))}

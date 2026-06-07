@@ -9,12 +9,17 @@
  * Uses internal state machine rather than URL params for the onboarding flow
  * because the user flows through screens sequentially and shouldn't bookmark
  * intermediate consent states.
+ *
+ * Privacy: this orchestrator never logs PHI/PII. All failures are surfaced to
+ * the user via toasts and honest in-screen states.
  */
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import * as api from './recoveryApi';
+import type { ConsentItem } from './recoveryApi';
 import { RecoveryWelcomeScreen } from './RecoveryWelcomeScreen';
 import { RecoveryConsentScreen } from './RecoveryConsentScreen';
 import { EmotionalReadinessCheck } from './EmotionalReadinessCheck';
@@ -72,23 +77,19 @@ export function RecoveryPage() {
   const navigate = useNavigate();
   const [step, setStep] = useState<FlowStep>('loading');
   const [status, setStatus] = useState<RecoveryStatus | null>(null);
-  const [consentId, setConsentId] = useState<string | null>(null);
+  const [consentItems, setConsentItems] = useState<ConsentItem[] | null>(null);
   const [topicsCovered, setTopicsCovered] = useState(0);
   const [docsUploaded, setDocsUploaded] = useState(0);
   const [currentAnalysisId, setCurrentAnalysisId] = useState<string | null>(null);
+  const [startError, setStartError] = useState<string | undefined>(undefined);
+  const [planItems, setPlanItems] = useState<string[]>([]);
   const [showShareDialog, setShowShareDialog] = useState(false);
 
-  // Load recovery status on mount
-  useEffect(() => {
-    loadStatus();
-  }, []);
-
-  const loadStatus = async () => {
+  const loadStatus = useCallback(async () => {
     try {
       const s = await api.getRecoveryStatus();
       setStatus(s);
 
-      // Decide which screen to show based on progress
       if (s.has_analysis && s.latest_analysis_id) {
         setCurrentAnalysisId(s.latest_analysis_id);
         setStep('hub');
@@ -104,18 +105,45 @@ export function RecoveryPage() {
       } else {
         setStep('welcome');
       }
-    } catch (err) {
-      console.error('Failed to load recovery status:', err);
+    } catch {
+      // Could not determine status — start from the beginning rather than
+      // blocking. No PHI is logged.
       setStep('welcome');
     }
-  };
+  }, []);
+
+  // Load recovery status on mount
+  useEffect(() => {
+    void loadStatus();
+  }, [loadStatus]);
+
+  // Fetch the analysis treatment_plan so ProgressTracker shows real plan items.
+  useEffect(() => {
+    let cancelled = false;
+    if (!currentAnalysisId || currentAnalysisId === 'demo') {
+      setPlanItems([]);
+      return;
+    }
+    api.getAnalysisStatus(currentAnalysisId)
+      .then((result) => {
+        if (cancelled) return;
+        const items = (result.treatment_plan ?? [])
+          .map((stepItem) => stepItem.title)
+          .filter((title): title is string => Boolean(title));
+        setPlanItems(items);
+      })
+      .catch(() => {
+        if (!cancelled) setPlanItems([]);
+      });
+    return () => { cancelled = true; };
+  }, [currentAnalysisId]);
 
   // ── Flow handlers ──
 
   const handleStartFromWelcome = () => setStep('consent');
 
-  const handleConsentAccepted = (id: string) => {
-    setConsentId(id);
+  const handleConsentAccepted = (_id: string, items: ConsentItem[]) => {
+    setConsentItems(items);
     setStep('readiness');
   };
 
@@ -124,14 +152,17 @@ export function RecoveryPage() {
   };
 
   const handleReadinessContinue = async (answers: Record<string, number>) => {
-    if (consentId) {
+    // Persist the readiness assessment against a consent record. The deployed
+    // record_recovery_consent RPC accepts the readiness score + answers; we
+    // re-record with the captured consent items so the assessment is durable.
+    if (consentItems && Object.keys(answers).length > 0) {
       try {
-        const avgScore = Math.round(
-          Object.values(answers).reduce((a, b) => a + b, 0) / Object.keys(answers).length
-        );
-        console.log('Readiness saved:', { consentId, avgScore, answers });
-      } catch (err) {
-        console.error('Failed to save readiness:', err);
+        const values = Object.values(answers);
+        const avgScore = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+        await api.recordConsent(consentItems, avgScore, answers);
+      } catch {
+        // Non-blocking: readiness is optional. Surface a soft notice only.
+        toast.error(t('readiness.save_error'));
       }
     }
     setStep('history');
@@ -151,10 +182,10 @@ export function RecoveryPage() {
     try {
       const summary = buildHistorySummary(data.messages);
       await api.saveMedicalHistory(summary, data.topics, false);
-    } catch (err) {
-      console.error('Failed to save history:', err);
+      setStep('documents');
+    } catch {
+      toast.error(t('history.save_error'));
     }
-    setStep('documents');
   };
 
   const handleHistorySaveDraft = async (data: { topics: string[]; messages: unknown[] }) => {
@@ -162,15 +193,16 @@ export function RecoveryPage() {
     try {
       const summary = buildHistorySummary(data.messages);
       await api.saveMedicalHistory(summary, data.topics, true);
-    } catch (err) {
-      console.error('Failed to save draft:', err);
+      toast.success(t('history.draft_saved'));
+      setStep('hub');
+      void loadStatus();
+    } catch {
+      toast.error(t('history.save_error'));
     }
-    setStep('hub');
-    loadStatus();
   };
 
   // Documents complete
-  const handleDocsContinue = (files: unknown[], _statuses: Record<string, string>) => {
+  const handleDocsContinue = (files: unknown[]) => {
     setDocsUploaded(Array.isArray(files) ? files.length : 0);
     setStep('analysis_init');
   };
@@ -181,13 +213,20 @@ export function RecoveryPage() {
 
   // Analysis initiation → processing
   const handleStartAnalysis = async () => {
+    setStartError(undefined);
     try {
-      const analysisId = await api.startAnalysis();
-      setCurrentAnalysisId(analysisId);
-    } catch (err) {
-      console.error('Failed to start analysis:', err);
+      const result = await api.startAnalysis();
+      setCurrentAnalysisId(result.analysisId);
+      if (!result.invoked) {
+        // The row exists, but the analysis could not be kicked off. Surface
+        // this honestly; the processing screen shows the error + retry.
+        setStartError(result.invokeError ?? 'failed');
+        toast.error(t('processing.start_failed'));
+      }
+      setStep('processing');
+    } catch {
+      toast.error(t('processing.start_failed'));
     }
-    setStep('processing');
   };
 
   const handleAnalysisBack = () => {
@@ -199,6 +238,24 @@ export function RecoveryPage() {
     setCurrentAnalysisId(analysisId);
     setStep('results');
   }, []);
+
+  const handleProcessingFailed = useCallback(() => {
+    // Stay on the processing screen's error state; nothing to advance to.
+  }, []);
+
+  const handleProcessingRetry = useCallback(async () => {
+    setStartError(undefined);
+    try {
+      const result = await api.startAnalysis();
+      setCurrentAnalysisId(result.analysisId);
+      if (!result.invoked) {
+        setStartError(result.invokeError ?? 'failed');
+        toast.error(t('processing.start_failed'));
+      }
+    } catch {
+      toast.error(t('processing.start_failed'));
+    }
+  }, [t]);
 
   // Results actions
   const handleShareWithDoctor = () => {
@@ -230,8 +287,9 @@ export function RecoveryPage() {
   // Loading
   if (step === 'loading') {
     return (
-      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '300px' }}>
-        <Loader2 className="animate-spin" size={32} style={{ color: 'var(--recovery-primary)' }} aria-label={t('module_name')} />
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '300px' }} role="status">
+        <Loader2 className="animate-spin motion-reduce:animate-none" size={32} style={{ color: 'var(--recovery-primary)' }} aria-hidden="true" />
+        <span className="sr-only">{t('loading')}</span>
       </div>
     );
   }
@@ -283,7 +341,10 @@ export function RecoveryPage() {
       {step === 'processing' && (
         <AnalysisProcessingScreen
           {...(currentAnalysisId ? { analysisId: currentAnalysisId } : {})}
+          {...(startError ? { startError } : {})}
           onComplete={handleProcessingComplete}
+          onFailed={handleProcessingFailed}
+          onRetry={handleProcessingRetry}
         />
       )}
       {step === 'results' && (
@@ -297,6 +358,7 @@ export function RecoveryPage() {
       {step === 'progress' && (
         <ProgressTracker
           analysisId={currentAnalysisId || 'demo'}
+          planItems={planItems}
           onBack={handleProgressBack}
         />
       )}

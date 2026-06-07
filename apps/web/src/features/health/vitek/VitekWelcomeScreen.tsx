@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   FileText, CheckCircle, XCircle, AlertTriangle,
   Clock, ArrowLeft, Shield, Sparkles,
@@ -10,98 +11,77 @@ interface VitekWelcomeScreenProps {
 
 /**
  * VITEK Welcome Screen — explains what the analysis does,
- * what AI can/cannot do, mandatory disclaimer, and CTA.
+ * what AI can/cannot do, the mandatory disclaimer, and the CTA.
+ * Fully localized via the 'health' namespace.
  */
 export function VitekWelcomeScreen({ onStart, onBack }: VitekWelcomeScreenProps) {
+  const { t } = useTranslation('health');
+
   return (
     <div className="hlth-welcome">
-      {/* Icon */}
-      <div className="hlth-welcome__icon">
+      <div className="hlth-welcome__icon" aria-hidden="true">
         <FileText />
       </div>
 
-      {/* Title */}
-      <h1 className="hlth-welcome__title">VTEK hujjatlarini AI tahlili</h1>
-      <p className="hlth-welcome__desc">
-        VTEK xulosangizni yuklang — AI sizga hujjatdagi ma'lumotlarni tushuntirib beradi,
-        tegishli imtiyozlarni aniqlaydi va shifokor bilan suhbatga tayyorlaydi.
-      </p>
+      <h1 className="hlth-welcome__title">{t('vitek.welcome.title')}</h1>
+      <p className="hlth-welcome__desc">{t('vitek.welcome.desc')}</p>
 
-      {/* Features grid */}
       <div className="hlth-welcome__features">
-        {/* What AI CAN do */}
         <div className="hlth-feature-card hlth-feature-card--can">
           <div className="hlth-feature-card__title">
-            <CheckCircle style={{ color: '#059669' }} />
-            AI nima qila oladi
+            <CheckCircle style={{ color: '#059669' }} aria-hidden="true" />
+            {t('vitek.welcome.can_title')}
           </div>
-          <p className="hlth-feature-card__desc">
-            Hujjatlarni tushuntirish, imtiyozlarni aniqlash,
-            mutaxassislarni tavsiya qilish, shifokor uchun savollar tayyorlash
-          </p>
+          <p className="hlth-feature-card__desc">{t('vitek.welcome.can_desc')}</p>
         </div>
 
-        {/* What AI CANNOT do */}
         <div className="hlth-feature-card hlth-feature-card--cant">
           <div className="hlth-feature-card__title">
-            <XCircle style={{ color: '#d97706' }} />
-            AI nima qila olmaydi
+            <XCircle style={{ color: '#d97706' }} aria-hidden="true" />
+            {t('vitek.welcome.cant_title')}
           </div>
-          <p className="hlth-feature-card__desc">
-            Tashxis qo'yish, dori dozasini belgilash,
-            davolash rejasini tayinlash, shifokor o'rnini bosish
-          </p>
+          <p className="hlth-feature-card__desc">{t('vitek.welcome.cant_desc')}</p>
         </div>
 
         <div className="hlth-feature-card hlth-feature-card--can">
           <div className="hlth-feature-card__title">
-            <Shield style={{ color: '#059669' }} />
-            Xavfsizlik
+            <Shield style={{ color: '#059669' }} aria-hidden="true" />
+            {t('vitek.welcome.security_title')}
           </div>
-          <p className="hlth-feature-card__desc">
-            Ma'lumotlaringiz AES-256 bilan shifrlanadi.
-            Uchinchi shaxslarga hech qachon berilmaydi.
-          </p>
+          <p className="hlth-feature-card__desc">{t('vitek.welcome.security_desc')}</p>
         </div>
 
         <div className="hlth-feature-card hlth-feature-card--can">
           <div className="hlth-feature-card__title">
-            <Sparkles style={{ color: '#059669' }} />
-            Natijalar
+            <Sparkles style={{ color: '#059669' }} aria-hidden="true" />
+            {t('vitek.welcome.results_title')}
           </div>
-          <p className="hlth-feature-card__desc">
-            Shaxsiylashtirilgan tavsiyalar, shifokor bilan
-            muhokama qilish uchun savollar ro'yxati
-          </p>
+          <p className="hlth-feature-card__desc">{t('vitek.welcome.results_desc')}</p>
         </div>
       </div>
 
-      {/* Mandatory disclaimer */}
-      {/* LEGAL-REVIEW-REQUIRED before production */}
-      <div className="hlth-welcome__disclaimer">
-        <AlertTriangle />
+      {/* Mandatory disclaimer — LEGAL-REVIEW-REQUIRED before production */}
+      <div className="hlth-welcome__disclaimer" role="note">
+        <AlertTriangle aria-hidden="true" />
         <p>
-          <strong>Muhim:</strong> AI tahlili tibbiy tashxis emas va shifokor maslahatini
-          almashtira olmaydi. Barcha natijalar faqat yo'naltiruvchi xarakterga ega.
-          Aniq tashxis va davolash uchun mutaxassis shifokorga murojaat qiling.
+          <strong>{t('vitek.welcome.disclaimer_strong')}</strong> {t('vitek.welcome.disclaimer_text')}
         </p>
       </div>
 
-      {/* Actions */}
       <div className="hlth-welcome__actions">
         <button className="hlth-btn hlth-btn--secondary" onClick={onBack}>
-          <ArrowLeft />
-          Orqaga
+          <ArrowLeft aria-hidden="true" />
+          {t('vitek.welcome.back')}
         </button>
         <button className="hlth-btn hlth-btn--primary hlth-btn--lg" onClick={onStart} style={{ width: 'auto' }}>
-          <FileText />
-          Boshlash
+          <FileText aria-hidden="true" />
+          {t('vitek.welcome.start')}
         </button>
       </div>
 
       <p className="hlth-welcome__time">
-        <Clock style={{ display: 'inline', width: 14, height: 14, verticalAlign: 'middle', marginRight: 4 }} />
-        Taxminan 3-7 daqiqa davom etadi
+        <Clock style={{ display: 'inline', width: 14, height: 14, verticalAlign: 'middle', marginRight: 4 }} aria-hidden="true" />
+        {t('vitek.welcome.duration')}
       </p>
     </div>
   );

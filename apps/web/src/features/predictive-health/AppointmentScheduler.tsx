@@ -1,65 +1,212 @@
-import { ArrowLeft, Calendar, Clock, MapPin } from 'lucide-react';
+import { useMemo, useState, type FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
+import { ArrowLeft, Calendar, Clock, MapPin, Plus, X } from 'lucide-react';
+import { toast } from 'sonner';
+import { Dialog, useDialog, Input, Button } from '@/components/ui';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useUserData, useSupabaseMutation } from '@/hooks/useSupabase';
+import { PhAuthGate, PhEmpty, PhError, PhLoading } from './components';
+import { PH_VIEWS, type Appointment } from './types';
+
 interface Props { onBack: () => void; }
 
-const UPCOMING = [
-  { emoji: '🩺', doctor: "Dr. Karimov A.R.", specialty: "Terapevt", date: "27-aprel, 10:00", location: "Shahar poliklinikasi", status: 'confirmed' },
-  { emoji: '👁️', doctor: "Dr. Saidova M.", specialty: "Oftalmolog", date: "3-may, 14:30", location: "Ko'z markazi", status: 'pending' },
-];
+const apptSchema = z.object({
+  doctor_name: z.string().min(1).max(120),
+  specialty: z.string().max(80).optional(),
+  appointment_date: z.string().min(1),
+  location: z.string().max(160).optional(),
+  notes: z.string().max(500).optional(),
+});
 
-const DOCTORS = [
-  { emoji: '🩺', name: "Dr. Karimov A.R.", specialty: "Terapevt", rating: 4.8, available: "Du-Ju 09:00-17:00", a11y: ['♿ Qulay', '🤟 Imo-ishora'] },
-  { emoji: '🧠', name: "Dr. Xolmatova S.", specialty: "Nevrolog", rating: 4.6, available: "Se-Pa 10:00-16:00", a11y: ['♿ Qulay'] },
-  { emoji: '❤️', name: "Dr. Rustamov B.", specialty: "Kardiolog", rating: 4.9, available: "Du-Ju 08:00-15:00", a11y: ['♿ Qulay', '🤟 Imo-ishora', '📋 Oddiy til'] },
-  { emoji: '🦴', name: "Dr. Nurmatov K.", specialty: "Ortoped", rating: 4.5, available: "Ch-Sh 09:00-14:00", a11y: ['♿ Qulay'] },
-  { emoji: '🧬', name: "Dr. Azimova N.", specialty: "Endokrinolog", rating: 4.7, available: "Du-Pa 10:00-17:00", a11y: ['♿ Qulay', '📋 Oddiy til'] },
-];
+function nowLocalInput(): string {
+  const d = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  const off = d.getTimezoneOffset();
+  return new Date(d.getTime() - off * 60000).toISOString().slice(0, 16);
+}
+
+function BookForm({ onBooked, onClose }: { onBooked: () => void; onClose: () => void }) {
+  const { t } = useTranslation('predictive-health');
+  const { user } = useAuth();
+  const { insert, loading } = useSupabaseMutation<Appointment>(PH_VIEWS.appointments);
+  const [doctor, setDoctor] = useState('');
+  const [specialty, setSpecialty] = useState('');
+  const [date, setDate] = useState(nowLocalInput);
+  const [location, setLocation] = useState('');
+  const [notes, setNotes] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!user?.id) { toast.error(t('common.authBody')); return; }
+    const parsed = apptSchema.safeParse({
+      doctor_name: doctor,
+      specialty: specialty || undefined,
+      appointment_date: date,
+      location: location || undefined,
+      notes: notes || undefined,
+    });
+    if (!parsed.success) {
+      const fe: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = issue.path[0];
+        if (typeof key === 'string') fe[key] = t('appts.invalidField');
+      }
+      setErrors(fe);
+      return;
+    }
+    setErrors({});
+    const row = await insert({
+      user_id: user.id,
+      doctor_name: parsed.data.doctor_name,
+      specialty: parsed.data.specialty ?? null,
+      appointment_date: new Date(parsed.data.appointment_date).toISOString(),
+      location: parsed.data.location ?? null,
+      notes: parsed.data.notes ?? null,
+      status: 'pending',
+    });
+    if (row) {
+      toast.success(t('appts.bookedToast'));
+      onBooked();
+      onClose();
+    } else {
+      toast.error(t('common.saveError'));
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="space-y-4">
+      <Input label={t('appts.doctor')} value={doctor} onChange={(e) => setDoctor(e.target.value)} error={errors['doctor_name']} required />
+      <Input label={t('appts.specialty')} value={specialty} onChange={(e) => setSpecialty(e.target.value)} placeholder={t('appts.specialtyPh')} />
+      <Input label={t('appts.date')} type="datetime-local" value={date} onChange={(e) => setDate(e.target.value)} error={errors['appointment_date']} required />
+      <Input label={t('appts.location')} value={location} onChange={(e) => setLocation(e.target.value)} placeholder={t('appts.locationPh')} />
+      <Input label={t('appts.notes')} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('appts.notesPh')} />
+      <div className="flex gap-3 pt-2">
+        <Button type="submit" isLoading={loading}>{t('appts.book')}</Button>
+        <Button type="button" variant="outline" onClick={onClose}>{t('common.cancel')}</Button>
+      </div>
+    </form>
+  );
+}
 
 export function AppointmentScheduler({ onBack }: Props) {
+  const { t } = useTranslation('predictive-health');
+  const { user, isLoading: authLoading } = useAuth();
+  const { data, loading, error, refetch } = useUserData<Appointment>(PH_VIEWS.appointments, {
+    orderBy: { column: 'appointment_date', ascending: true },
+    limit: 100,
+  });
+  const mutation = useSupabaseMutation<Appointment>(PH_VIEWS.appointments);
+  const bookDialog = useDialog();
+  const confirmDialog = useDialog();
+  const [toCancel, setToCancel] = useState<Appointment | null>(null);
+
+  // Upcoming = not cancelled and date in the future (or no date set).
+  const upcoming = useMemo(
+    () =>
+      data.filter(
+        (a) =>
+          a.status !== 'cancelled' &&
+          (!a.appointment_date || new Date(a.appointment_date).getTime() >= Date.now() - 60 * 60 * 1000),
+      ),
+    [data],
+  );
+
+  const statusLabel = (s: string): string =>
+    s === 'confirmed' ? t('appts.statusConfirmed') : s === 'completed' ? t('appts.statusCompleted') : s === 'cancelled' ? t('appts.statusCancelled') : t('appts.statusPending');
+
+  const askCancel = (a: Appointment) => { setToCancel(a); confirmDialog.open(); };
+  const confirmCancel = async () => {
+    if (!toCancel) return;
+    const row = await mutation.update(toCancel.id, { status: 'cancelled' });
+    if (row) {
+      toast.success(t('appts.cancelledToast'));
+      refetch();
+    } else {
+      toast.error(t('common.saveError'));
+    }
+    confirmDialog.close();
+    setToCancel(null);
+  };
+
   return (
     <div>
-      <button className="ph-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-      <h1 className="ph-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>📅 Shifokor uchrashuvi</h1>
-      <p style={{ color: '#6b7280', fontSize: '0.82rem', marginBottom: '1.5rem' }}>Online yozilish va tibbiy tarix</p>
-
-      {/* Upcoming */}
-      <div className="ph-section">
-        <h2 className="ph-section-title" style={{ fontSize: '0.95rem' }}>📌 Kelgusi uchrashuvlar</h2>
-        {UPCOMING.map((a, i) => (
-          <div key={i} style={{ background: 'white', borderRadius: '14px', padding: '1rem', border: `1.5px solid ${a.status === 'confirmed' ? '#a7f3d0' : '#fde68a'}`, marginBottom: '0.6rem', display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-            <div style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--ph-gradient)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem', flexShrink: 0 }}>{a.emoji}</div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#111827' }}>{a.doctor}</div>
-              <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{a.specialty}</div>
-              <div style={{ fontSize: '0.72rem', color: '#6b7280', display: 'flex', gap: '0.5rem', marginTop: '0.2rem' }}>
-                <span><Calendar size={10} style={{ display: 'inline', verticalAlign: '-1px' }} /> {a.date}</span>
-                <span><MapPin size={10} style={{ display: 'inline', verticalAlign: '-1px' }} /> {a.location}</span>
-              </div>
-            </div>
-            <span className={`ph-badge ${a.status === 'confirmed' ? 'ph-badge-green' : 'ph-badge-amber'}`}>{a.status === 'confirmed' ? '✅ Tasdiqlangan' : '⏳ Kutilmoqda'}</span>
-          </div>
-        ))}
+      <button type="button" className="ph-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('common.back')}
+      </button>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1rem', flexWrap: 'wrap', marginBottom: '1.5rem' }}>
+        <div>
+          <h1 className="ph-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>{t('appts.heading')}</h1>
+          <p style={{ color: '#6b7280', fontSize: '0.82rem', margin: 0 }}>{t('appts.sub')}</p>
+        </div>
+        {user && (
+          <button type="button" className="ph-btn ph-btn-primary" onClick={bookDialog.open} style={{ fontSize: '0.8rem' }}>
+            <Plus size={14} aria-hidden="true" /> {t('appts.book')}
+          </button>
+        )}
       </div>
 
-      {/* Available doctors */}
-      <div className="ph-section">
-        <h2 className="ph-section-title" style={{ fontSize: '0.95rem' }}>👨‍⚕️ Mavjud shifokorlar</h2>
-        {DOCTORS.map(d => (
-          <div key={d.name} style={{ background: 'white', borderRadius: '14px', padding: '1rem', border: '1.5px solid #f3f4f6', marginBottom: '0.6rem' }}>
-            <div style={{ display: 'flex', gap: '0.75rem', alignItems: 'center' }}>
-              <div style={{ width: 44, height: 44, borderRadius: 12, background: '#ffe4e6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem', flexShrink: 0 }}>{d.emoji}</div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#111827' }}>{d.name}</div>
-                <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{d.specialty} · ⭐ {d.rating}</div>
-                <div style={{ fontSize: '0.68rem', color: '#9ca3af' }}><Clock size={10} style={{ display: 'inline', verticalAlign: '-1px' }} /> {d.available}</div>
-                <div style={{ display: 'flex', gap: '0.2rem', marginTop: '0.2rem', flexWrap: 'wrap' }}>
-                  {d.a11y.map(a => <span key={a} className="ph-badge ph-badge-green">{a}</span>)}
+      {authLoading ? null : !user ? (
+        <PhAuthGate />
+      ) : loading ? (
+        <PhLoading rows={3} />
+      ) : error ? (
+        <PhError message={error} onRetry={refetch} />
+      ) : upcoming.length === 0 ? (
+        <PhEmpty title={t('appts.emptyTitle')} body={t('appts.emptyBody')} />
+      ) : (
+        <div className="ph-section">
+          <h2 className="ph-section-title" style={{ fontSize: '0.95rem' }}>{t('appts.upcoming')}</h2>
+          {upcoming.map((a) => (
+            <div key={a.id} style={{ background: 'white', borderRadius: '14px', padding: '1rem', border: '1.5px solid #f3f4f6', marginBottom: '0.6rem', display: 'flex', gap: '0.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
+              <div style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--ph-gradient)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.3rem', flexShrink: 0 }} aria-hidden="true">🩺</div>
+              <div style={{ flex: 1, minWidth: '160px' }}>
+                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#111827' }}>{a.doctor_name}</div>
+                {a.specialty && <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{a.specialty}</div>}
+                <div style={{ fontSize: '0.72rem', color: '#6b7280', display: 'flex', gap: '0.75rem', marginTop: '0.2rem', flexWrap: 'wrap' }}>
+                  {a.appointment_date && (
+                    <span><Calendar size={11} style={{ display: 'inline', verticalAlign: '-1px' }} aria-hidden="true" /> {new Date(a.appointment_date).toLocaleString()}</span>
+                  )}
+                  {a.location && (
+                    <span><MapPin size={11} style={{ display: 'inline', verticalAlign: '-1px' }} aria-hidden="true" /> {a.location}</span>
+                  )}
                 </div>
               </div>
-              <button className="ph-btn ph-btn-primary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.8rem' }}>Yozilish</button>
+              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+                <span className="ph-badge" style={{ background: '#f1f5f9', color: '#334155', border: 'none' }}>{statusLabel(a.status)}</span>
+                <button type="button" className="ph-icon-btn" onClick={() => askCancel(a)} aria-label={t('appts.cancelAria', { doctor: a.doctor_name })}>
+                  <X size={16} aria-hidden="true" />
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
+      )}
+
+      {/* Reference: common specialties for booking */}
+      <div className="ph-section">
+        <h2 className="ph-section-title" style={{ fontSize: '0.95rem' }}>
+          <Clock size={14} style={{ display: 'inline', verticalAlign: '-2px', marginRight: '0.3rem' }} aria-hidden="true" />
+          {t('appts.specialtiesTitle')}
+        </h2>
+        <p style={{ fontSize: '0.78rem', color: '#6b7280' }}>{t('appts.specialtiesNote')}</p>
       </div>
+
+      <Dialog isOpen={bookDialog.isOpen} onClose={bookDialog.close} title={t('appts.book')} description={t('appts.bookDesc')}>
+        <BookForm onBooked={refetch} onClose={bookDialog.close} />
+      </Dialog>
+
+      <Dialog
+        isOpen={confirmDialog.isOpen}
+        onClose={confirmDialog.close}
+        title={t('appts.cancelTitle')}
+        {...(toCancel ? { description: t('appts.cancelConfirm', { doctor: toCancel.doctor_name }) } : {})}
+      >
+        <div className="flex gap-3 pt-2">
+          <Button type="button" variant="destructive" onClick={confirmCancel} isLoading={mutation.loading}>{t('appts.cancelAppt')}</Button>
+          <Button type="button" variant="outline" onClick={confirmDialog.close}>{t('common.keep')}</Button>
+        </div>
+      </Dialog>
     </div>
   );
 }

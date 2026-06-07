@@ -26,9 +26,12 @@
 
 .mh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
 .mh-grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
-.mh-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s cubic-bezier(0.4,0,0.2,1); cursor: pointer; }
+.mh-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s; cursor: pointer; text-align: left; width: 100%; }
 .mh-card:hover { border-color: var(--mh-300); box-shadow: var(--mh-shadow); transform: translateY(-3px); }
 .mh-card:focus-visible { outline: 2px solid var(--mh-500); outline-offset: 2px; }
+/* Non-interactive informational cards: no false clickable affordance. */
+.mh-card-static { cursor: default; }
+.mh-card-static:hover { border-color: #f3f4f6; box-shadow: none; transform: none; }
 .mh-card-banner { height: 100px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
 .mh-card-body { padding: 1.25rem; }
 .mh-card-title { font-size: 0.95rem; font-weight: 700; color: #111827; margin-bottom: 0.25rem; }
@@ -52,8 +55,15 @@
 
 .mh-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--mh-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
 
-.mh-topic-row { background: white; border-radius: 14px; padding: 1rem 1.25rem; border: 1.5px solid #f3f4f6; display: flex; gap: 1rem; align-items: center; margin-bottom: 0.6rem; transition: all 0.2s; cursor: pointer; }
+.mh-topic-row { background: white; border-radius: 14px; padding: 1rem 1.25rem; border: 1.5px solid #f3f4f6; display: flex; gap: 1rem; align-items: center; margin-bottom: 0.6rem; transition: border-color 0.2s, box-shadow 0.2s; cursor: pointer; }
 .mh-topic-row:hover { border-color: var(--mh-300); box-shadow: 0 2px 12px rgba(139,92,246,0.08); }
+/* Non-interactive informational rows: no false clickable affordance. */
+.mh-topic-row-static { cursor: default; }
+.mh-topic-row-static:hover { border-color: #f3f4f6; box-shadow: none; }
+.mh-emergency-link { transition: border-color 0.2s, box-shadow 0.2s; }
+.mh-emergency-link:hover { border-color: var(--mh-300); box-shadow: var(--mh-shadow); }
+.mh-emergency-link:focus-visible { outline: 2px solid var(--mh-500); outline-offset: 2px; }
+.mh-mood-bar { transition: height 0.3s; }
 
 .mh-assessment-q { background: white; border-radius: 14px; padding: 1.5rem; margin-bottom: 0.75rem; border: 1.5px solid #f3f4f6; }
 .mh-assessment-q.active { border-color: var(--mh-400); box-shadow: var(--mh-shadow); }
@@ -73,3 +83,26 @@
 .mh-progress-fill { height: 100%; background: var(--mh-gradient); border-radius: 4px; transition: width 0.3s; }
 
 @media (max-width: 768px) { .mh-hero-title { font-size: 1.4rem; } .mh-grid { grid-template-columns: 1fr; } .mh-grid-2 { grid-template-columns: 1fr; } .mh-crisis-bar { flex-direction: column; text-align: center; } }
+
+/* Visible focus rings for all interactive controls (WCAG 2.2 focus visible). */
+.mh-btn:focus-visible,
+.mh-back:focus-visible,
+.mh-crisis-btn:focus-visible,
+.mh-likert-btn:focus-visible,
+.mh-mood-btn:focus-visible { outline: 2px solid var(--mh-700); outline-offset: 2px; }
+
+/* Respect reduced-motion preference: disable transitions, transforms, animations. */
+@media (prefers-reduced-motion: reduce) {
+  .mh-card,
+  .mh-card:hover,
+  .mh-btn,
+  .mh-btn-primary:hover,
+  .mh-topic-row,
+  .mh-likert-btn,
+  .mh-mood-btn,
+  .mh-mood-btn.selected,
+  .mh-therapist-card,
+  .mh-emergency-link,
+  .mh-progress-fill,
+  .mh-mood-bar { transition: none !important; transform: none !important; }
+}

@@ -2,11 +2,13 @@
  * RecoveryLandingPage — Hub for returning users who have completed onboarding
  *
  * Shows current state of user's recovery journey and actionable next steps.
- * Each step card is clickable to navigate to its respective screen.
+ * Interactive rows/cards are real <button> elements, so they are fully
+ * keyboard-operable (Enter AND Space) with visible focus.
  */
+import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  Compass, CheckCircle, FileText, Brain, TrendingUp,
+  Compass, CheckCircle, Brain, TrendingUp,
   ArrowRight, ShieldAlert, Clock, MessageSquare, Upload,
 } from 'lucide-react';
 
@@ -23,7 +25,7 @@ interface RecoveryStatus {
   progress_entries_count: number;
 }
 
-type FlowStep = 'loading' | 'welcome' | 'consent' | 'readiness' | 'history' | 'documents' | 'analysis_init' | 'hub';
+type FlowStep = 'loading' | 'welcome' | 'consent' | 'readiness' | 'history' | 'documents' | 'analysis_init' | 'results' | 'hub';
 
 interface RecoveryLandingPageProps {
   status: RecoveryStatus | null;
@@ -68,14 +70,13 @@ export function RecoveryLandingPage({ status, onNavigate }: RecoveryLandingPageP
     },
   ];
 
-  // Determine next actionable step
-  const currentStepIdx = steps.findIndex(s => !s.done);
+  const currentStepIdx = steps.findIndex((s) => !s.done);
   const nextStep = currentStepIdx >= 0 ? steps[currentStepIdx] : null;
 
   const handleCTAClick = () => {
     if (!onNavigate) return;
     if (status?.has_analysis) {
-      // In future: navigate to results
+      onNavigate('results');
       return;
     }
     if (nextStep) {
@@ -84,10 +85,8 @@ export function RecoveryLandingPage({ status, onNavigate }: RecoveryLandingPageP
   };
 
   const handleStepClick = (target: FlowStep, isDone: boolean) => {
-    if (!onNavigate) return;
-    if (!isDone) {
-      onNavigate(target);
-    }
+    if (!onNavigate || isDone) return;
+    onNavigate(target);
   };
 
   return (
@@ -113,27 +112,26 @@ export function RecoveryLandingPage({ status, onNavigate }: RecoveryLandingPageP
             const isDone = step.done;
             const isCurrent = i === currentStepIdx;
             const isPending = 'pending' in step && step.pending;
+            const interactive = !isDone && !!onNavigate;
 
-            return (
-              <div
-                key={step.key}
-                role={!isDone ? 'button' : undefined}
-                tabIndex={!isDone ? 0 : undefined}
-                onClick={() => handleStepClick(step.target, isDone)}
-                onKeyDown={(e) => { if (e.key === 'Enter') handleStepClick(step.target, isDone); }}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  padding: '12px 16px',
-                  background: isDone ? '#f0fdf4' : isCurrent ? '#fff' : '#f9fafb',
-                  border: `1px solid ${isDone ? '#a7f3d0' : isCurrent ? 'var(--recovery-primary)' : '#e5e7eb'}`,
-                  borderRadius: 10,
-                  opacity: i > (currentStepIdx === -1 ? steps.length : currentStepIdx) + 1 ? 0.5 : 1,
-                  cursor: !isDone && onNavigate ? 'pointer' : 'default',
-                  transition: 'background 0.2s',
-                }}
-              >
+            const rowStyle: CSSProperties = {
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              padding: '12px 16px',
+              width: '100%',
+              textAlign: 'left',
+              background: isDone ? '#f0fdf4' : isCurrent ? '#fff' : '#f9fafb',
+              border: `1px solid ${isDone ? '#a7f3d0' : isCurrent ? 'var(--recovery-primary)' : '#e5e7eb'}`,
+              borderRadius: 10,
+              opacity: i > (currentStepIdx === -1 ? steps.length : currentStepIdx) + 1 ? 0.5 : 1,
+              cursor: interactive ? 'pointer' : 'default',
+              minHeight: 44,
+              fontFamily: 'inherit',
+            };
+
+            const rowContent = (
+              <>
                 <div
                   style={{
                     width: 36,
@@ -164,11 +162,26 @@ export function RecoveryLandingPage({ status, onNavigate }: RecoveryLandingPageP
                   {step.label}
                 </span>
                 {isDone && (
-                  <CheckCircle size={16} style={{ color: 'var(--recovery-primary)' }} aria-label="Tugallangan" />
+                  <CheckCircle size={16} style={{ color: 'var(--recovery-primary)' }} aria-label={t('landing.status_step_done')} />
                 )}
                 {isCurrent && !isDone && (
                   <ArrowRight size={16} style={{ color: 'var(--recovery-primary)' }} aria-hidden="true" />
                 )}
+              </>
+            );
+
+            return interactive ? (
+              <button
+                key={step.key}
+                type="button"
+                onClick={() => handleStepClick(step.target, isDone)}
+                style={rowStyle}
+              >
+                {rowContent}
+              </button>
+            ) : (
+              <div key={step.key} style={rowStyle}>
+                {rowContent}
               </div>
             );
           })}
@@ -177,12 +190,12 @@ export function RecoveryLandingPage({ status, onNavigate }: RecoveryLandingPageP
         {/* CTA */}
         <div style={{ marginTop: 20, display: 'flex', justifyContent: 'center' }}>
           {status?.has_analysis ? (
-            <button className="recovery-btn recovery-btn--primary" onClick={handleCTAClick}>
+            <button type="button" className="recovery-btn recovery-btn--primary" onClick={handleCTAClick}>
               {t('landing.cta_view_results')}
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           ) : (
-            <button className="recovery-btn recovery-btn--primary" onClick={handleCTAClick}>
+            <button type="button" className="recovery-btn recovery-btn--primary" onClick={handleCTAClick}>
               {nextStep ? t('landing.cta_continue') : t('landing.cta_start')}
               <ArrowRight size={16} aria-hidden="true" />
             </button>
@@ -197,38 +210,38 @@ export function RecoveryLandingPage({ status, onNavigate }: RecoveryLandingPageP
         gap: 16,
         marginBottom: 24,
       }}>
-        <div
+        <button
+          type="button"
           className="recovery-card"
-          style={{ cursor: onNavigate ? 'pointer' : 'default' }}
+          style={{ cursor: onNavigate ? 'pointer' : 'default', textAlign: 'left', font: 'inherit', width: '100%' }}
           onClick={() => onNavigate?.('history')}
-          role={onNavigate ? 'button' : undefined}
-          tabIndex={onNavigate ? 0 : undefined}
+          disabled={!onNavigate}
         >
           <div className="recovery-card__icon recovery-card__icon--expect">
             <MessageSquare size={20} aria-hidden="true" />
           </div>
           <h3 className="recovery-card__title">{t('history.heading')}</h3>
-          <p className="recovery-card__desc">{t('history.sub').slice(0, 60)}...</p>
-        </div>
-        <div
+          <p className="recovery-card__desc">{t('history.sub')}</p>
+        </button>
+        <button
+          type="button"
           className="recovery-card"
-          style={{ cursor: onNavigate ? 'pointer' : 'default' }}
+          style={{ cursor: onNavigate ? 'pointer' : 'default', textAlign: 'left', font: 'inherit', width: '100%' }}
           onClick={() => onNavigate?.('documents')}
-          role={onNavigate ? 'button' : undefined}
-          tabIndex={onNavigate ? 0 : undefined}
+          disabled={!onNavigate}
         >
           <div className="recovery-card__icon recovery-card__icon--next">
             <Upload size={20} aria-hidden="true" />
           </div>
           <h3 className="recovery-card__title">{t('documents.heading')}</h3>
-          <p className="recovery-card__desc">{t('documents.sub').slice(0, 60)}...</p>
-        </div>
+          <p className="recovery-card__desc">{t('documents.sub')}</p>
+        </button>
         <div className="recovery-card">
           <div className="recovery-card__icon recovery-card__icon--cannot">
             <TrendingUp size={20} aria-hidden="true" />
           </div>
           <h3 className="recovery-card__title">{t('analysis_init.heading')}</h3>
-          <p className="recovery-card__desc">{t('analysis_init.sub').slice(0, 60)}...</p>
+          <p className="recovery-card__desc">{t('analysis_init.sub')}</p>
         </div>
       </div>
 

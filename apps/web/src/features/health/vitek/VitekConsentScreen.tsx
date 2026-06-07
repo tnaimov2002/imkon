@@ -1,7 +1,7 @@
-import { useState, useCallback } from 'react';
-import { CheckCircle, ArrowLeft, ArrowRight } from 'lucide-react';
+import { useState, useCallback, useId } from 'react';
+import { useTranslation } from 'react-i18next';
+import { CheckCircle, ArrowLeft, ArrowRight, AlertTriangle } from 'lucide-react';
 import { logConsent } from '../healthApi';
-import { useAuth } from '@/features/auth/AuthProvider';
 
 interface VitekConsentScreenProps {
   onAccept: () => void;
@@ -9,22 +9,30 @@ interface VitekConsentScreenProps {
   userId: string;
 }
 
-const CONSENT_ITEMS = [
-  'Men tibbiy hujjatlarimni IMKON AI tahlili uchun topshirishga roziman',
-  'Men tushunaman, AI tahlili tibbiy tashxis emas',
-  'Men tushunaman, barcha natijalar uchun shifokor tasdig\'i zarur',
-  'Men tushunaman, ma\'lumotlarim AES-256 bilan shifrlanadi',
-  'Men xohlagan paytda ma\'lumotlarimni o\'chira olaman',
-  'Men 18 yoshdan kattaman yoki vasiy roziligi bilan foydalanyapman',
-];
+// Stable keys map to vitek.consent.items.* in every locale. The resolved-language
+// consent text is hashed (SHA-256) and stored in the audit record.
+const CONSENT_ITEM_KEYS = [
+  'documents',
+  'not_diagnosis',
+  'doctor_confirmation',
+  'encryption',
+  'deletion',
+  'age',
+] as const;
 
 /**
  * VITEK Consent Screen — 6 individual checkboxes, all must be checked.
- * Consent is stored in audit log with text hash, IP, user agent.
+ *
+ * SAFETY-CRITICAL: progression is HARD-STOPPED if the consent audit write
+ * fails. Consent is logged with a real SHA-256 hash per item and the resolved
+ * UI language, via logConsent → hlth_consent_audit.
  */
 export function VitekConsentScreen({ onAccept, onBack, userId }: VitekConsentScreenProps) {
-  const [checks, setChecks] = useState<boolean[]>(new Array(CONSENT_ITEMS.length).fill(false));
+  const { t, i18n } = useTranslation('health');
+  const [checks, setChecks] = useState<boolean[]>(new Array(CONSENT_ITEM_KEYS.length).fill(false));
   const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const baseId = useId();
 
   const allChecked = checks.every(Boolean);
   const checkedCount = checks.filter(Boolean).length;
@@ -40,53 +48,71 @@ export function VitekConsentScreen({ onAccept, onBack, userId }: VitekConsentScr
   const handleAccept = useCallback(async () => {
     if (!allChecked || submitting) return;
     setSubmitting(true);
+    setErrorMsg(null);
 
-    // Log consent to audit table
-    await logConsent(userId, CONSENT_ITEMS);
+    const consentTexts = CONSENT_ITEM_KEYS.map((key) => t(`vitek.consent.items.${key}`));
+    const result = await logConsent(userId, consentTexts, i18n.language);
 
     setSubmitting(false);
+
+    if (!result.ok) {
+      // HARD STOP — never advance into medical analysis without recorded consent.
+      setErrorMsg(result.backendMissing ? t('vitek.consent.error_unavailable') : t('vitek.consent.error_failed'));
+      return;
+    }
+
     onAccept();
-  }, [allChecked, submitting, userId, onAccept]);
+  }, [allChecked, submitting, userId, onAccept, t, i18n.language]);
 
   return (
     <div className="hlth-consent">
-      <h1 className="hlth-consent__title">AI tahlil uchun rozilik</h1>
-      <p className="hlth-consent__subtitle">
-        Davom etish uchun quyidagi barcha bandlarni o'qib, tasdiqlang
-      </p>
+      <h1 className="hlth-consent__title">{t('vitek.consent.title')}</h1>
+      <p className="hlth-consent__subtitle">{t('vitek.consent.subtitle')}</p>
 
-      <div className="hlth-consent__list">
-        {CONSENT_ITEMS.map((text, i) => (
-          <div
-            key={i}
-            className={`hlth-consent-item ${checks[i] ? 'hlth-consent-item--checked' : ''}`}
-            onClick={() => toggleCheck(i)}
-            role="checkbox"
-            aria-checked={checks[i]}
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                toggleCheck(i);
-              }
-            }}
-          >
-            <div className="hlth-consent-item__checkbox">
-              {checks[i] && <CheckCircle />}
+      <div className="hlth-consent__list" role="group" aria-label={t('vitek.consent.group_label')}>
+        {CONSENT_ITEM_KEYS.map((key, i) => {
+          const labelId = `${baseId}-consent-${i}`;
+          const text = t(`vitek.consent.items.${key}`);
+          return (
+            <div
+              key={key}
+              className={`hlth-consent-item ${checks[i] ? 'hlth-consent-item--checked' : ''}`}
+              onClick={() => toggleCheck(i)}
+              role="checkbox"
+              aria-checked={checks[i]}
+              aria-labelledby={labelId}
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  toggleCheck(i);
+                }
+              }}
+            >
+              <div className="hlth-consent-item__checkbox" aria-hidden="true">
+                {checks[i] && <CheckCircle />}
+              </div>
+              <span className="hlth-consent-item__text" id={labelId}>{text}</span>
             </div>
-            <span className="hlth-consent-item__text">{text}</span>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      <p className="hlth-consent__progress">
-        {checkedCount} / {CONSENT_ITEMS.length} tasdiqlangan
+      <p className="hlth-consent__progress" role="status" aria-live="polite">
+        {t('vitek.consent.progress', { count: checkedCount, total: CONSENT_ITEM_KEYS.length })}
       </p>
+
+      {errorMsg && (
+        <div className="hlth-inline-error" role="alert">
+          <AlertTriangle aria-hidden="true" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
 
       <div className="hlth-consent__actions">
         <button className="hlth-btn hlth-btn--secondary" onClick={onBack}>
-          <ArrowLeft />
-          Orqaga
+          <ArrowLeft aria-hidden="true" />
+          {t('vitek.consent.back')}
         </button>
         <button
           className="hlth-btn hlth-btn--primary"
@@ -94,8 +120,8 @@ export function VitekConsentScreen({ onAccept, onBack, userId }: VitekConsentScr
           disabled={!allChecked || submitting}
           style={{ flex: 1 }}
         >
-          {submitting ? 'Yuklanmoqda...' : 'Keyingi'}
-          <ArrowRight />
+          {submitting ? t('vitek.consent.submitting') : t('vitek.consent.next')}
+          <ArrowRight aria-hidden="true" />
         </button>
       </div>
     </div>

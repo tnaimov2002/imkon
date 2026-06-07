@@ -1,43 +1,39 @@
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface Props { onBack: () => void; }
 
-const TOPICS = [
-  { emoji: '😔', title: "Depressiyani tushunish", desc: "Belgilari, sabablari, miflar va davolash usullari", articles: 8, color: '#dbeafe' },
-  { emoji: '😰', title: "Anxiyete buzilishlarini tushunish", desc: "Ijtimoiy anxiyete, panik, GAD va boshqalar", articles: 7, color: '#fef3c7' },
-  { emoji: '💔', title: "PTSD va travmani tushunish", desc: "Travmatik tajribalar ta'siri va tiklash yo'llari", articles: 6, color: '#fce7f3' },
-  { emoji: '🔄', title: "Bipolyar buzilish", desc: "Maniya va depressiya o'rtasidagi tebranishlar", articles: 5, color: '#ede9fe' },
-  { emoji: '🧩', title: "OKB — Obsessiv-kompulsiv", desc: "Takroriy fikrlar va harakatlar haqida", articles: 4, color: '#ccfbf1' },
-  { emoji: '🍽️', title: "Ovqatlanish buzilishlari", desc: "Anoreksiya, bulimiya va boshqa holatlar", articles: 5, color: '#fff7ed' },
-  { emoji: '💊', title: "Giyohvandlik", desc: "Ichkilik, narkotiklar va qaramlik", articles: 6, color: '#fee2e2' },
-  { emoji: '♿', title: "Orttirilgan nogironlik qayg'usi", desc: "Yangi nogironlik bilan yashashni o'rganish", articles: 7, color: '#f0fdf4' },
-  { emoji: '💆', title: "Surunkali og'riq va ruhiy salomatlik", desc: "Og'riq ruhiy holatga qanday ta'sir qiladi", articles: 5, color: '#f5f3ff' },
-  { emoji: '🪞', title: "Tana obrazi va nogironlik", desc: "Ko'rinadigan nogironlik bilan o'z-o'zini qabul qilish", articles: 4, color: '#fef3c7' },
-  { emoji: '🧠', title: "Neyrodivergent ruhiy salomatlik", desc: "Autizm, ADHD va ruhiy salomatlik o'rtasidagi aloqa", articles: 6, color: '#dbeafe' },
-  { emoji: '🏠', title: "Yakkalanish va nogironlik", desc: "Ijtimoiy izolyatsiya bilan kurashish", articles: 5, color: '#d1fae5' },
-  { emoji: '😴', title: "Uyqu va ruhiy salomatlik", desc: "Sifatli uyqu — ruhiy salomatlik poydevori", articles: 4, color: '#fce7f3' },
-  { emoji: '💪', title: "Chidamlilik qurish", desc: "Hayot qiyinchiliklariga bardosh berish kuchini oshirish", articles: 6, color: '#ede9fe' },
-  { emoji: '🌟', title: "Umid va tiklanish", desc: "Ruhiy kasallikdan sog'ayish mumkin — muvaffaqiyat hikoyalari", articles: 8, color: '#f0fdf4' },
+const TOPICS: { emoji: string; key: string; color: string }[] = [
+  { emoji: '😔', key: 'depression', color: '#dbeafe' },
+  { emoji: '😰', key: 'anxiety', color: '#fef3c7' },
+  { emoji: '💔', key: 'ptsd', color: '#fce7f3' },
+  { emoji: '🔄', key: 'bipolar', color: '#ede9fe' },
+  { emoji: '🧩', key: 'ocd', color: '#ccfbf1' },
+  { emoji: '♿', key: 'disabilityGrief', color: '#f0fdf4' },
+  { emoji: '🧠', key: 'neurodivergent', color: '#dbeafe' },
+  { emoji: '😴', key: 'sleep', color: '#fce7f3' },
+  { emoji: '💪', key: 'resilience', color: '#ede9fe' },
+  { emoji: '🌟', key: 'hope', color: '#f0fdf4' },
 ];
 
 export function PsychoeducationHub({ onBack }: Props) {
+  const { t } = useTranslation('mental-health');
   return (
     <div>
-      <button className="mh-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-      <h1 className="mh-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>🧠 Psixo-ta'lim</h1>
-      <p style={{ color: '#6b7280', fontSize: '0.85rem', marginBottom: '1.5rem' }}>Ruhiy salomatlik haqida bilimlar — oddiy tilda, hech qanday qo'rquvsiz</p>
+      <button className="mh-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('common.back')}
+      </button>
+      <h1 className="mh-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>{t('psychoed.title')}</h1>
+      <p style={{ color: '#6b7280', fontSize: '0.85rem', marginBottom: '1.5rem' }}>{t('psychoed.subtitle')}</p>
 
       <div className="mh-grid">
-        {TOPICS.map(t => (
-          <div key={t.title} className="mh-card" tabIndex={0} role="article" aria-label={t.title}>
-            <div className="mh-card-banner" style={{ background: t.color }}>{t.emoji}</div>
+        {TOPICS.map((topic) => (
+          <div key={topic.key} className="mh-card mh-card-static" role="group" aria-label={t(`psychoed.${topic.key}`)}>
+            <div className="mh-card-banner" style={{ background: topic.color }} aria-hidden="true">{topic.emoji}</div>
             <div className="mh-card-body">
-              <div className="mh-card-title">{t.title}</div>
-              <div className="mh-card-desc">{t.desc}</div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="mh-badge mh-badge-violet">📖 {t.articles} maqola</span>
-                <ChevronRight size={14} style={{ color: '#d1d5db' }} />
-              </div>
+              <div className="mh-card-title">{t(`psychoed.${topic.key}`)}</div>
+              <div className="mh-card-desc">{t(`psychoed.${topic.key}Desc`)}</div>
+              <span className="mh-badge mh-badge-amber" aria-disabled="true">{t('library.comingSoon')}</span>
             </div>
           </div>
         ))}

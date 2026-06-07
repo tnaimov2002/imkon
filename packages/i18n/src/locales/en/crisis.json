@@ -1,1 +1,175 @@
-﻿{}
+﻿{
+  "hero": {
+    "badge": "Emergency",
+    "title": "Crisis Response Network",
+    "subtitle": "Emergency preparedness and response — built for people with disabilities. Personal plan, alerts, volunteers and shelters.",
+    "myPlan": "My plan",
+    "alerts": "Alerts"
+  },
+  "beacon": {
+    "title": "Emergency Help Button",
+    "idleHint": "Press — a help request is sent with your location",
+    "buttonLabel": "Call emergency help",
+    "confirmTitle": "Call emergency help?",
+    "confirmDescription": "This sends an urgent help request. Your location is added when possible. Use only in a real emergency.",
+    "confirmWithLocation": "Getting your location...",
+    "confirmSend": "Yes, call for help",
+    "confirmCancel": "Cancel",
+    "sending": "Sending help request...",
+    "locating": "Getting your location...",
+    "successTitle": "Help request sent",
+    "successWithLocation": "Request received. Your location was attached. Request ID: {{id}}",
+    "successNoLocation": "Request received. Location was not shared — also call the numbers below. Request ID: {{id}}",
+    "errorTitle": "Help request was not sent",
+    "errorBody": "The request could not be sent. Please call the emergency numbers below immediately.",
+    "retry": "Try again",
+    "locationDenied": "Location access was denied — the request will be sent without it.",
+    "callNow": "Call now",
+    "authRequired": "Sign in to send a help request. In an emergency, call the numbers below.",
+    "numbers": {
+      "ambulance": "Ambulance",
+      "police": "Police",
+      "fire": "Fire service",
+      "mes": "MES (Emergencies)"
+    }
+  },
+  "contacts": {
+    "title": "Your emergency contacts",
+    "subtitle": "Who is notified during a crisis",
+    "primary": "Primary",
+    "notify": "Notified on crisis",
+    "empty": "No emergency contacts added yet. Add them in profile settings.",
+    "callLabel": "Call {{name}}",
+    "loadError": "Could not load contacts."
+  },
+  "alerts": {
+    "title": "Current alerts",
+    "subtitle": "Active alerts in your region",
+    "empty": "No active alerts right now",
+    "emptyHint": "New official alerts will appear here.",
+    "updated": "Updated: {{time}}",
+    "source": "Source: {{source}}",
+    "loadError": "Could not load alerts.",
+    "severity": {
+      "warning": "Warning",
+      "watch": "Watch",
+      "advisory": "Advisory"
+    }
+  },
+  "plan": {
+    "title": "My personal emergency plan",
+    "subtitle": "For you only — vital information for rescuers",
+    "progress": "{{done}}/{{total}}",
+    "complete": "Complete",
+    "edit": "Edit",
+    "lastReviewed": "Last reviewed: {{date}}",
+    "neverReviewed": "Not reviewed yet",
+    "empty": "Your plan is empty. Start filling in the sections.",
+    "loadError": "Could not load your plan.",
+    "authRequired": "Sign in to view your plan.",
+    "saved": "Plan saved",
+    "saveError": "Could not save the plan.",
+    "editorTitle": "Complete section: {{section}}",
+    "editorDescription": "Enter the details and save. The section will be marked as done.",
+    "editorPlaceholder": "Write the details for this section...",
+    "markDone": "Mark as done",
+    "save": "Save",
+    "cancel": "Cancel",
+    "done": "Done",
+    "notDone": "Not completed",
+    "sections": {
+      "personal_info": "Personal information",
+      "emergency_contacts": "Emergency contacts",
+      "medical_info": "Medical information",
+      "evacuation": "Evacuation plan",
+      "shelter": "Shelter plan",
+      "emergency_kit": "Emergency kit",
+      "important_documents": "Important documents"
+    }
+  },
+  "kit": {
+    "title": "Emergency kit",
+    "subtitle": "A list tailored to your needs — check items off as you go",
+    "checkedLabel": "{{item}} — ready",
+    "uncheckedLabel": "{{item}} — needed",
+    "loadError": "Could not load the kit.",
+    "authRequired": "Sign in to manage your kit.",
+    "saveError": "Could not save the change — reverted.",
+    "progress": "{{done}}/{{total}} ready",
+    "items": {
+      "medication": "Medication — 2 week supply",
+      "medical_devices": "Medical devices (charger)",
+      "water": "Water — for 3 days",
+      "documents": "Document copies (passport, VTEK)",
+      "assistive_devices": "Assistive devices (spare)",
+      "communication": "Communication device (spare phone)",
+      "first_aid": "First aid kit",
+      "flashlight": "Flashlight and batteries"
+    }
+  },
+  "shelters": {
+    "title": "Accessible shelters",
+    "subtitle": "Disability-accessible shelters near you",
+    "capacity": "Capacity: {{capacity}}",
+    "occupancy": "Occupied: {{current}}/{{capacity}}",
+    "distance": "{{km}} km",
+    "distanceUnknown": "Distance unknown",
+    "call": "Call",
+    "callLabel": "Call {{name}}",
+    "empty": "No shelters available right now.",
+    "loadError": "Could not load shelters.",
+    "status": {
+      "ready": "Ready",
+      "full": "Full",
+      "closed": "Closed",
+      "unknown": "Status unknown"
+    },
+    "features": {
+      "wheelchair": "Wheelchair",
+      "ramp": "Ramp",
+      "medical_station": "Medical station",
+      "accessible_wc": "Accessible toilet",
+      "sign_language_staff": "Sign language staff",
+      "sensory": "Sensory room"
+    }
+  },
+  "volunteers": {
+    "title": "Volunteers nearby",
+    "subtitle": "Trained volunteers — fast help",
+    "available": "Available today",
+    "availableLabel": "Ready to help today",
+    "unavailable": "Busy today",
+    "unavailableLabel": "Not available today",
+    "responseTime": "Avg response: {{min}} min",
+    "completed": "{{count}} requests completed",
+    "skillsLabel": "Skills",
+    "empty": "No available volunteers right now.",
+    "loadError": "Could not load volunteers.",
+    "skills": {
+      "transport": "Transport",
+      "medical_escort": "Medical escort",
+      "shopping": "Shopping",
+      "government_office": "Government offices",
+      "sign_language": "Sign language interpreter",
+      "reading_help": "Reading help",
+      "document_help": "Document help",
+      "tech_support": "Tech support",
+      "teaching": "Teaching",
+      "companionship": "Companionship",
+      "listening": "Listening support",
+      "language_practice": "Language practice",
+      "translation": "Translation",
+      "home_repair": "Home repair",
+      "emergency": "Emergency",
+      "other": "Other"
+    }
+  },
+  "note": {
+    "title": "Life-saving infrastructure",
+    "body": "People with disabilities are 2-4 times more likely to be harmed in disasters. Your personal plan is a vital information source for rescuers. Emergency numbers always work."
+  },
+  "common": {
+    "retry": "Try again",
+    "loading": "Loading"
+  }
+}

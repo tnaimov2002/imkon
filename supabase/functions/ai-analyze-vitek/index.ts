@@ -55,6 +55,20 @@ function sanitizeOutput(text: string): string {
   return sanitized;
 }
 
+/**
+ * Server-side safety validation. Returns true ONLY when the (already sanitized)
+ * analysis text contains no residual dosage or forbidden terms. This value is
+ * persisted as safety_validation_passed — it is NEVER trusted from the client.
+ */
+function validateSafety(text: string): boolean {
+  if (DOSAGE_PATTERN.test(text)) return false;
+  const lower = text.toLowerCase();
+  for (const term of FORBIDDEN_TERMS) {
+    if (lower.includes(term.toLowerCase())) return false;
+  }
+  return true;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") {
     return new Response(null, {
@@ -107,8 +121,37 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    // Service-role client to persist into the health.* schema (bypasses RLS).
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const admin = serviceKey
+      ? createClient(supabaseUrl, serviceKey).schema("health")
+      : null;
+
     // Generate analysis ID
     const analysisId = crypto.randomUUID();
+
+    // Persist a 'processing' row up-front so the client can poll immediately for
+    // REAL status. If persistence is unavailable, we still proceed and return the
+    // inline result, but flag persisted=false so the client surfaces honesty.
+    let persisted = false;
+    if (admin) {
+      const { error: insertErr } = await admin.from("vitek_analyses").insert({
+        id: analysisId,
+        user_id: user.id,
+        document_id: document_ids[0] ?? null,
+        status: "processing",
+        stage: "structuring",
+        stage_progress: 10,
+        ai_models_used: [],
+        processing_started_at: new Date().toISOString(),
+        created_at: new Date().toISOString(),
+      });
+      if (insertErr) {
+        console.error("vitek_analyses insert error:", insertErr.message);
+      } else {
+        persisted = true;
+      }
+    }
 
     // Build analysis prompt from document metadata
     const documentInfo = document_ids
@@ -186,24 +229,61 @@ SHIFOKOR UCHUN SAVOLLAR:
     // Sanitize AI output to remove dosages and forbidden terms
     analysis = sanitizeOutput(analysis);
 
+    // Server-side safety validation — NEVER trusted from the client.
+    const safetyValidationPassed = validateSafety(analysis);
+
+    const sections = {
+      key_findings: analysis.split("HOLAT TASNIFI")[0]?.trim() ?? analysis,
+      recommendations: analysis.includes("TAVSIYALAR")
+        ? analysis.split("TAVSIYALAR")[1]?.split("MUTAXASSISLAR")[0]?.trim()
+        : "",
+      next_steps: analysis.includes("SHIFOKOR UCHUN")
+        ? analysis.split("SHIFOKOR UCHUN")[1]?.trim()
+        : "",
+    };
+
+    const classification = "B";
+    const confidenceLevel = provider === "grok" ? 0.75 : 0.5;
+    const disclaimer =
+      "Bu tahlil AI tomonidan yaratilgan va tibbiy tashxis emas. Yakuniy qarorlar uchun litsenziyali shifokorga murojaat qiling.";
+
+    // Persist the completed result so the client reads a real, durable row.
+    if (admin && persisted) {
+      const { error: updateErr } = await admin
+        .from("vitek_analyses")
+        .update({
+          status: "completed",
+          stage: "completed",
+          stage_progress: 100,
+          classification,
+          summary: analysis,
+          identified_conditions: [],
+          treatment_pathway: { classification, sections },
+          specialist_recommendations: [],
+          questions_for_doctor: [],
+          warning_signs: [],
+          confidence_level: confidenceLevel,
+          safety_validation_passed: safetyValidationPassed,
+          ai_models_used: [provider],
+          processing_completed_at: new Date().toISOString(),
+        })
+        .eq("id", analysisId);
+      if (updateErr) {
+        console.error("vitek_analyses update error:", updateErr.message);
+      }
+    }
+
     return new Response(
       JSON.stringify({
         analysis_id: analysisId,
+        persisted,
         analysis,
-        classification: "B",
-        sections: {
-          key_findings: analysis.split("HOLAT TASNIFI")[0]?.trim() ?? analysis,
-          recommendations: analysis.includes("TAVSIYALAR")
-            ? analysis.split("TAVSIYALAR")[1]?.split("MUTAXASSISLAR")[0]?.trim()
-            : "",
-          next_steps: analysis.includes("SHIFOKOR UCHUN")
-            ? analysis.split("SHIFOKOR UCHUN")[1]?.trim()
-            : "",
-        },
+        classification,
+        sections,
         provider,
-        confidence_level: provider === "grok" ? 0.75 : 0.5,
-        disclaimer:
-          "Bu tahlil AI tomonidan yaratilgan va tibbiy tashxis emas. Yakuniy qarorlar uchun litsenziyali shifokorga murojaat qiling.",
+        confidence_level: confidenceLevel,
+        safety_validation_passed: safetyValidationPassed,
+        disclaimer,
       }),
       { status: 200, headers: corsHeaders }
     );

@@ -6,62 +6,71 @@
  * legal counsel before production deployment.
  *
  * Multi-part informed consent — each checkbox must be individually checked.
- * No "accept all" shortcut. Consent record stored with timestamp.
+ * No "accept all" shortcut. Consent record stored with timestamp via the
+ * record_recovery_consent RPC. Declining requires an explicit acknowledged
+ * exit (no timed auto-redirect).
  */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, AlertCircle, ShieldAlert } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { Check, AlertCircle, ShieldAlert, ArrowLeft, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { useAuth } from '@/features/auth/AuthProvider';
+import * as api from './recoveryApi';
+import type { ConsentItem } from './recoveryApi';
 
 const CONSENT_KEYS = ['item1', 'item2', 'item3', 'item4', 'item5', 'item6'] as const;
+const CONSENT_VERSION = '1.0';
 
 interface RecoveryConsentScreenProps {
-  onAccept: (consentId: string) => void;
+  /** Receives the new consent id plus the recorded items (so readiness can be
+   * persisted against an equivalent record later in the flow). */
+  onAccept: (consentId: string, consentItems: ConsentItem[]) => void;
   onDecline: () => void;
 }
 
 export function RecoveryConsentScreen({ onAccept, onDecline }: RecoveryConsentScreenProps) {
   const { t } = useTranslation('recovery');
+  const { user } = useAuth();
   const [checked, setChecked] = useState<Record<string, boolean>>(
-    Object.fromEntries(CONSENT_KEYS.map(k => [k, false]))
+    Object.fromEntries(CONSENT_KEYS.map((k) => [k, false]))
   );
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [declined, setDeclined] = useState(false);
 
-  const allChecked = CONSENT_KEYS.every(k => checked[k]);
+  const allChecked = CONSENT_KEYS.every((k) => checked[k]);
 
   const toggleItem = (key: string) => {
     setError('');
-    setChecked(prev => ({ ...prev, [key]: !prev[key] }));
+    setChecked((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
   const handleAccept = async () => {
+    if (!user) {
+      setError(t('consent.auth_required'));
+      return;
+    }
     if (!allChecked) {
       setError(t('consent.all_required'));
       return;
     }
 
     setSubmitting(true);
+    setError('');
     try {
-      const consentItems = CONSENT_KEYS.map(key => ({
+      const consentItems: ConsentItem[] = CONSENT_KEYS.map((key) => ({
         key,
         text: t(`consent.${key}`),
         checked: true,
         checked_at: new Date().toISOString(),
       }));
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const { data, error: rpcError } = await (supabase.rpc as any)('record_recovery_consent', {
-        p_consent_items: consentItems,
-        p_consent_version: '1.0',
-      });
-
-      if (rpcError) throw rpcError;
-      onAccept(data);
-    } catch (err) {
-      console.error('Consent save error:', err);
-      setError('Rozilikni saqlashda xatolik yuz berdi. Qayta urinib ko\'ring.');
+      const consentId = await api.recordConsent(consentItems, undefined, undefined, CONSENT_VERSION);
+      toast.success(t('consent.saved'));
+      onAccept(consentId, consentItems);
+    } catch {
+      setError(t('consent.save_error'));
+      toast.error(t('consent.save_error'));
     } finally {
       setSubmitting(false);
     }
@@ -69,17 +78,25 @@ export function RecoveryConsentScreen({ onAccept, onDecline }: RecoveryConsentSc
 
   const handleDecline = () => {
     setDeclined(true);
-    // Pause briefly to show decline message, then navigate
-    setTimeout(() => onDecline(), 2000);
   };
 
+  // Explicit acknowledged exit — no timed redirect.
   if (declined) {
     return (
       <div className="recovery-consent" style={{ textAlign: 'center', padding: '48px 24px' }}>
         <ShieldAlert size={48} style={{ color: 'var(--recovery-fg-muted)', marginBottom: 16 }} aria-hidden="true" />
-        <p style={{ fontSize: '1rem', color: 'var(--recovery-fg-muted)', lineHeight: 1.6 }}>
+        <p role="status" aria-live="polite" style={{ fontSize: '1rem', color: 'var(--recovery-fg-muted)', lineHeight: 1.6, marginBottom: 24 }}>
           {t('consent.decline_message')}
         </p>
+        <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <button className="recovery-btn recovery-btn--primary" onClick={onDecline}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            {t('consent.back_to_dashboard')}
+          </button>
+          <button className="recovery-btn recovery-btn--secondary" onClick={() => setDeclined(false)}>
+            {t('consent.reconsider')}
+          </button>
+        </div>
       </div>
     );
   }
@@ -141,8 +158,8 @@ export function RecoveryConsentScreen({ onAccept, onDecline }: RecoveryConsentSc
         >
           {submitting ? (
             <>
-              <span className="sr-only">Loading</span>
-              <span aria-hidden="true">...</span>
+              <span className="sr-only" role="status">{t('loading')}</span>
+              <Loader2 size={16} className="recovery-processing__spin" aria-hidden="true" />
             </>
           ) : (
             t('consent.accept')
