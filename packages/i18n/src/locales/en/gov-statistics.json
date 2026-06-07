@@ -1,1 +1,125 @@
-﻿{}
+{
+  "page": {
+    "title": "Government statistics",
+    "subtitle": "Open, aggregate indicators from the IMKON platform — to inform better policy"
+  },
+  "ethics": {
+    "anonymous": {
+      "label": "Anonymous",
+      "desc": "No individual data is shown"
+    },
+    "consent": {
+      "label": "Consent",
+      "desc": "Participation is voluntary"
+    },
+    "transparent": {
+      "label": "Transparent",
+      "desc": "What is shown is disclosed openly"
+    },
+    "minGroup": {
+      "label": "Aggregate only",
+      "desc": "Only platform-wide totals"
+    }
+  },
+  "consent": {
+    "title": "Statistical participation",
+    "subtitle": "Set your participation level on this device",
+    "groupLabel": "Statistical participation level",
+    "scopeNote": "Note: this choice is currently saved only on this device (in your browser). It is not sent to the server and does not change how data is aggregated. It records your intent locally; once a real consent column exists, it will take effect server-side.",
+    "savedLocal": "Choice saved on this device (not yet effective server-side)",
+    "badges": {
+      "minimal": "Minimal",
+      "basic": "Basic",
+      "recommended": "Recommended",
+      "special": "Special"
+    },
+    "options": {
+      "none": {
+        "label": "Do not participate",
+        "desc": "This preference is recorded on this device"
+      },
+      "basic_demographics": {
+        "label": "Basic demographics",
+        "desc": "Only age, gender, region, category — no name"
+      },
+      "full_anonymized": {
+        "label": "Fully anonymized",
+        "desc": "All data anonymized — useful for policy"
+      },
+      "identified_research": {
+        "label": "Research participation",
+        "desc": "Take part in academic research by name"
+      }
+    }
+  },
+  "overview": {
+    "title": "Overview indicators",
+    "subtitle": "State of the IMKON platform — real figures for the current period",
+    "periodLabel": "Period",
+    "download": "Download CSV",
+    "downloadLabel": "Download statistics as a CSV file",
+    "downloadDone": "{{count}} records downloaded to a CSV file",
+    "downloadEmpty": "No data available to download",
+    "downloadError": "Could not download the file"
+  },
+  "regional": {
+    "title": "Regional distribution",
+    "subtitle": "Number of users by region",
+    "caption": "Number of registered users by region (real data)",
+    "colRegion": "Region",
+    "colUsers": "Users",
+    "colShare": "Share",
+    "total": "Total (regional)",
+    "barLabel": "{{region}}: {{value}} users, {{percent}}% of the total regional share",
+    "pending": "User counts are not yet aggregated by region. Once official statistics integration is in place, the real distribution will be shown here."
+  },
+  "disability": {
+    "title": "Disability categories",
+    "subtitle": "Distribution by category",
+    "pendingTitle": "Distribution by category is unavailable",
+    "pending": "Aggregate indicators by disability category are not yet connected to platform statistics. Instead of fabricated numbers, this panel shows an honest pending state. Once the official source (identity.disability_profiles) is bridged, the real distribution will appear here."
+  },
+  "policy": {
+    "title": "Policy impact",
+    "subtitle": "Effectiveness of government programs",
+    "pendingTitle": "Impact tracking is unavailable",
+    "pending": "Target and outcome indicators for programs are not yet aggregated in the system. Once verified target/outcome data is entered, the real comparison will be shown here."
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Regular analytical reports for government bodies",
+    "pendingTitle": "Reports are not yet ready",
+    "pending": "Official periodic reports (monthly, quarterly, annual) have not yet been generated. Once the reporting pipeline is live, they will appear here for download."
+  },
+  "transparency": {
+    "title": "Transparency note",
+    "body": "Every figure on this page comes from the IMKON platform's open aggregate table. Indicators that do not yet exist (category distribution, policy impact, reports) are not filled with fabricated data — they are shown in an honest 'integration pending' state."
+  },
+  "metrics": {
+    "total_users": "Total users",
+    "active_users_monthly": "Monthly active users",
+    "jobs_placed": "People placed in jobs",
+    "courses_completed": "Courses completed",
+    "support_requests_resolved": "Support requests resolved",
+    "events_held": "Events held",
+    "buddy_matches": "Buddy matches",
+    "time_bank_hours_exchanged": "Time bank hours",
+    "donations_total_uzs": "Total donations"
+  },
+  "regions": {
+    "tashkent": "Tashkent",
+    "samarkand": "Samarkand",
+    "bukhara": "Bukhara",
+    "fergana": "Fergana",
+    "khorezm": "Khorezm",
+    "other": "Other"
+  },
+  "states": {
+    "loading": "Loading statistics…",
+    "errorTitle": "Could not load statistics",
+    "retry": "Try again",
+    "emptyTitle": "No data",
+    "emptyOverview": "No indicators found for the current period",
+    "pendingBadge": "Integration pending"
+  }
+}

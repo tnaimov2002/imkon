@@ -16,9 +16,9 @@ export function BuddyPage() {
   switch (screen) {
     case 'landing': return <BuddyLanding onGoFind={go('find')} onGoMyBuddy={go('my-buddy')} onGoBecome={go('become')} onGoCheckIns={go('check-ins')} onGoCircles={go('circles')} />;
     case 'find': return <BuddyFind onBack={go('landing')} />;
-    case 'my-buddy': return <MyBuddy onBack={go('landing')} />;
+    case 'my-buddy': return <MyBuddy onBack={go('landing')} onGoFind={go('find')} />;
     case 'become': return <BecomeBuddy onBack={go('landing')} />;
-    case 'check-ins': return <BuddyCheckIns onBack={go('landing')} />;
+    case 'check-ins': return <BuddyCheckIns onBack={go('landing')} onGoFind={go('find')} />;
     case 'circles': return <BuddyCircles onBack={go('landing')} />;
     default: return null;
   }

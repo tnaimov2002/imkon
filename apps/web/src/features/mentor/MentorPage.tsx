@@ -2,13 +2,13 @@
  * MentorPage — Main router for IMKON Mentor (AI Life Coach)
  *
  * Sub-features:
- *   hub → goals → checkin → journal → insights
+ *   hub → goals → checkin → journal → insights → chat
  *
- * - AI-powered life coaching
- * - Goal setting & progress tracking
- * - Daily check-ins & mood tracking
- * - Reflection journal
- * - Personalized insights & recommendations
+ * - Real AI coaching via the deployed `ai-chat` edge function (chat)
+ * - Goal setting & progress tracking (public.goals)
+ * - Daily check-ins & mood tracking (mh_mood_entries)
+ * - Reflection journal (mh_journal_entries)
+ * - Honest, computed insights from real entries
  */
 import { useState, useCallback } from 'react';
 import { MentorHub } from './MentorHub';
@@ -16,12 +16,13 @@ import { GoalTracker } from './GoalTracker';
 import { DailyCheckIn } from './DailyCheckIn';
 import { MentorJournal } from './MentorJournal';
 import { MentorInsights } from './MentorInsights';
+import { MentorChat } from './MentorChat';
 import { useVoiceCommands } from '@/features/voice-first/useVoiceCommands';
 import type { VoiceCommand } from '@imkon/voice-first';
 
 import './mentor.css';
 
-type Screen = 'hub' | 'goals' | 'checkin' | 'journal' | 'insights';
+type Screen = 'hub' | 'goals' | 'checkin' | 'journal' | 'insights' | 'chat';
 
 const MENTOR_COMMANDS: VoiceCommand[] = [
   {
@@ -62,12 +63,24 @@ const MENTOR_COMMANDS: VoiceCommand[] = [
   },
   {
     id: 'mentor-insights',
-    patterns: ['tahlil', 'maslahat', 'tavsiya'],
-    keywords: ['tahlil', 'maslahat', 'tavsiya'],
+    patterns: ['tahlil', 'tendentsiya', 'natija'],
+    keywords: ['tahlil', 'tendentsiya', 'natija'],
     intentType: 'navigate',
     defaultTarget: 'insights',
     activeRoutes: ['/dashboard/mentor*'],
-    description: "AI tahlil va tavsiyalar",
+    description: "Tahlil va tendentsiyalar",
+    emoji: '📊',
+    category: 'navigation',
+    priority: 8,
+  },
+  {
+    id: 'mentor-chat',
+    patterns: ['mentor', 'suhbat', 'maslahat', 'yordam'],
+    keywords: ['mentor', 'suhbat', 'maslahat'],
+    intentType: 'navigate',
+    defaultTarget: 'chat',
+    activeRoutes: ['/dashboard/mentor*'],
+    description: "Mentor AI bilan suhbat",
     emoji: '✨',
     category: 'navigation',
     priority: 8,
@@ -84,6 +97,7 @@ export function MentorPage() {
   const goToCheckIn = useCallback(() => setScreen('checkin'), []);
   const goToJournal = useCallback(() => setScreen('journal'), []);
   const goToInsights = useCallback(() => setScreen('insights'), []);
+  const goToChat = useCallback(() => setScreen('chat'), []);
 
   switch (screen) {
     case 'hub':
@@ -93,6 +107,7 @@ export function MentorPage() {
           onGoCheckIn={goToCheckIn}
           onGoJournal={goToJournal}
           onGoInsights={goToInsights}
+          onGoChat={goToChat}
         />
       );
     case 'goals':
@@ -102,7 +117,9 @@ export function MentorPage() {
     case 'journal':
       return <MentorJournal onBack={goToHub} />;
     case 'insights':
-      return <MentorInsights onBack={goToHub} />;
+      return <MentorInsights onBack={goToHub} onGoChat={goToChat} />;
+    case 'chat':
+      return <MentorChat onBack={goToHub} />;
     default:
       return null;
   }

@@ -1,211 +1,259 @@
 /**
- * FamilyChat — In-app family communication hub
+ * FamilyChat — single-account household notes board backed by
+ * public.family_messages (RLS: user_id = auth.uid()).
+ *
+ * HONEST SCOPE: this is NOT a multi-user realtime chat. Every row belongs to the
+ * signed-in account holder, so the board is the household's own private notes
+ * space (reminders, decisions, announcements). The copy reflects that — no fake
+ * "online" status, no fabricated participant count, no read receipts.
+ *
+ * - Real list (fetchMessages) + real insert (addMessage) with optimistic append
+ *   and rollback on failure.
+ * - Loading / error / empty states; no DEMO data, no dead controls.
+ * - Auto-scroll respects prefers-reduced-motion (instant scroll when set).
+ * - Locale-aware date/time formatting via the active i18n language.
+ * - Fully internationalised via the `oila` namespace.
  */
-import { useState, useCallback, useRef, useEffect } from 'react';
-import { ArrowLeft, Send, Image, Paperclip, Smile, Check, CheckCheck } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { ArrowLeft, Send, MessageCircle, AlertTriangle, Info } from 'lucide-react';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useFamilyMessages } from './useOilaData';
+import { addMessage, type FamilyMessageRow } from './oilaApi';
+import { useReducedMotion } from './useReducedMotion';
 
 interface FamilyChatProps {
   onBack: () => void;
 }
 
-interface ChatMessage {
-  id: string;
-  senderId: string;
-  senderName: string;
-  content: string;
-  timestamp: string;
-  type: 'text' | 'image' | 'file' | 'system';
-  read: boolean;
-}
-
-const DEMO_MESSAGES: ChatMessage[] = [
-  {
-    id: '1',
-    senderId: 'system',
-    senderName: 'Tizim',
-    content: "Oila chati yaratildi. A'zolarni qo'shing va suhbat boshlang!",
-    timestamp: '2026-04-20T10:00:00',
-    type: 'system',
-    read: true,
-  },
-  {
-    id: '2',
-    senderId: 'tohir',
-    senderName: 'Tohir',
-    content: "Assalomu alaykum, oilam! Bu yerda muhim yangiliklar va eslatmalarni yozib boramiz.",
-    timestamp: '2026-04-20T10:05:00',
-    type: 'text',
-    read: true,
-  },
-  {
-    id: '3',
-    senderId: 'nodira',
-    senderName: 'Nodira',
-    content: "Juda yaxshi! Ertaga bolalar maktab yig'ilishi bor, soat 14:00 da. Kim boradi?",
-    timestamp: '2026-04-20T10:10:00',
-    type: 'text',
-    read: true,
-  },
-  {
-    id: '4',
-    senderId: 'tohir',
-    senderName: 'Tohir',
-    content: "Men boraman. Taqvimga ham qo'shdim.",
-    timestamp: '2026-04-20T10:12:00',
-    type: 'text',
-    read: true,
-  },
-  {
-    id: '5',
-    senderId: 'system',
-    senderName: 'Tizim',
-    content: "📅 Yangi voqea qo'shildi: Maktab yig'ilishi — 25-Aprel, 14:00",
-    timestamp: '2026-04-20T10:13:00',
-    type: 'system',
-    read: true,
-  },
-];
-
-function formatTime(isoStr: string): string {
-  const date = new Date(isoStr);
-  return date.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
-}
-
-function formatDate(isoStr: string): string {
-  const date = new Date(isoStr);
-  const today = new Date();
-  if (date.toDateString() === today.toDateString()) return "Bugun";
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-  if (date.toDateString() === yesterday.toDateString()) return "Kecha";
-  return date.toLocaleDateString('uz-UZ', { day: 'numeric', month: 'long' });
+function fmtLocaleOf(lang: string): string {
+  // uz-cyrl has no native Intl dataset; fall back to uz.
+  return lang === 'uz-cyrl' ? 'uz' : lang || 'uz';
 }
 
 export function FamilyChat({ onBack }: FamilyChatProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>(DEMO_MESSAGES);
-  const [newMessage, setNewMessage] = useState('');
+  const { t, i18n } = useTranslation('oila');
+  const { user } = useAuth();
+  const { data: messages, loading, error, refetch } = useFamilyMessages();
+  const reducedMotion = useReducedMotion();
+
+  const [draft, setDraft] = useState('');
+  const [sending, setSending] = useState(false);
+  // Optimistic rows held locally until refetch confirms; keyed off temp ids.
+  const [optimistic, setOptimistic] = useState<FamilyMessageRow[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Auto-scroll to bottom
+  const fmtLocale = useMemo(() => fmtLocaleOf(i18n.language), [i18n.language]);
+
+  // Merge persisted rows with any still-pending optimistic rows (de-duplicated
+  // once the real row arrives via refetch).
+  const allMessages = useMemo(() => {
+    if (optimistic.length === 0) return messages;
+    const persistedContent = new Set(messages.map((m) => `${m.content}|${m.created_at}`));
+    const stillPending = optimistic.filter((o) => !persistedContent.has(`${o.content}|${o.created_at}`));
+    return [...messages, ...stillPending];
+  }, [messages, optimistic]);
+
+  // Drop optimistic rows once the canonical list catches up.
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (optimistic.length === 0) return;
+    setOptimistic((prev) =>
+      prev.filter((o) => !messages.some((m) => m.content === o.content && m.created_at === o.created_at)),
+    );
+    // Only re-run when the persisted list changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages]);
 
-  const handleSend = useCallback(() => {
-    if (!newMessage.trim()) return;
-    const msg: ChatMessage = {
-      id: Date.now().toString(),
-      senderId: 'tohir',
-      senderName: 'Tohir',
-      content: newMessage.trim(),
-      timestamp: new Date().toISOString(),
-      type: 'text',
-      read: false,
+  const scrollToEnd = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+  }, [reducedMotion]);
+
+  useEffect(() => {
+    scrollToEnd();
+  }, [allMessages.length, scrollToEnd]);
+
+  const formatTime = useCallback(
+    (iso: string) =>
+      new Intl.DateTimeFormat(fmtLocale, { hour: '2-digit', minute: '2-digit' }).format(new Date(iso)),
+    [fmtLocale],
+  );
+
+  const formatDateDivider = useCallback(
+    (iso: string): string => {
+      const date = new Date(iso);
+      const today = new Date();
+      if (date.toDateString() === today.toDateString()) return t('chat.today');
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+      if (date.toDateString() === yesterday.toDateString()) return t('chat.yesterday');
+      return new Intl.DateTimeFormat(fmtLocale, { day: 'numeric', month: 'long' }).format(date);
+    },
+    [fmtLocale, t],
+  );
+
+  const handleSend = useCallback(async () => {
+    const content = draft.trim();
+    if (!content) return;
+    if (!user?.id) {
+      toast.error(t('common.signInRequired'));
+      return;
+    }
+    const createdAt = new Date().toISOString();
+    const tempRow: FamilyMessageRow = {
+      id: `temp-${createdAt}`,
+      user_id: user.id,
+      author_name: null,
+      content,
+      created_at: createdAt,
     };
-    setMessages((prev) => [...prev, msg]);
-    setNewMessage('');
+    // Optimistic append.
+    setOptimistic((prev) => [...prev, tempRow]);
+    setDraft('');
+    setSending(true);
     inputRef.current?.focus();
-  }, [newMessage]);
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
+    const res = await addMessage({ user_id: user.id, content });
+    setSending(false);
+
+    if (res.error || !res.data) {
+      // Roll back the optimistic row and restore the draft.
+      setOptimistic((prev) => prev.filter((o) => o.id !== tempRow.id));
+      setDraft(content);
+      toast.error(t('chat.sendError'));
+      return;
     }
-  }, [handleSend]);
+    await refetch();
+  }, [draft, user?.id, t, refetch]);
 
-  // Group messages by date
-  const groupedMessages: { date: string; messages: ChatMessage[] }[] = [];
-  let currentGroup: { date: string; messages: ChatMessage[] } | null = null;
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        void handleSend();
+      }
+    },
+    [handleSend],
+  );
 
-  for (const msg of messages) {
-    const dateKey = formatDate(msg.timestamp);
-    if (!currentGroup || currentGroup.date !== dateKey) {
-      currentGroup = { date: dateKey, messages: [] };
-      groupedMessages.push(currentGroup);
+  // Group messages by date for dividers.
+  const groups = useMemo(() => {
+    const out: { date: string; key: string; rows: FamilyMessageRow[] }[] = [];
+    let current: { date: string; key: string; rows: FamilyMessageRow[] } | null = null;
+    for (const msg of allMessages) {
+      const key = new Date(msg.created_at).toDateString();
+      if (!current || current.key !== key) {
+        current = { date: formatDateDivider(msg.created_at), key, rows: [] };
+        out.push(current);
+      }
+      current.rows.push(msg);
     }
-    currentGroup.messages.push(msg);
-  }
+    return out;
+  }, [allMessages, formatDateDivider]);
 
   return (
-    <div className="oila-chat">
-      {/* Header */}
-      <div className="oila-chat__header">
-        <button className="oila-back-btn" onClick={onBack} aria-label="Orqaga">
-          <ArrowLeft className="h-5 w-5" />
+    <div className="oila-chat-wrap">
+      <div className="oila-section-header">
+        <button className="oila-back-btn" onClick={onBack} aria-label={t('common.back')}>
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <div className="oila-chat__header-info">
-          <h1 className="oila-chat__title">Oila chati</h1>
-          <p className="oila-chat__members">2 a'zo • 1 onlayn</p>
+        <div>
+          <h1 className="oila-section-title">{t('chat.title')}</h1>
+          <p className="oila-section-subtitle">{t('chat.subtitle')}</p>
         </div>
       </div>
 
-      {/* Messages */}
-      <div className="oila-chat__messages" role="log" aria-label="Xabarlar">
-        {groupedMessages.map((group) => (
-          <div key={group.date}>
-            <div className="oila-chat__date-divider">
-              <span>{group.date}</span>
-            </div>
-            {group.messages.map((msg) => {
-              const isOwn = msg.senderId === 'tohir';
-              const isSystem = msg.type === 'system';
+      <div className="oila-chat">
+        {/* Honest scope notice — this is a private single-account board. */}
+        <div className="oila-chat__notice" role="note">
+          <Info className="h-4 w-4" aria-hidden="true" />
+          <span>{t('chat.privacyNote')}</span>
+        </div>
 
-              if (isSystem) {
-                return (
-                  <div key={msg.id} className="oila-chat__system-msg">
-                    {msg.content}
-                  </div>
-                );
-              }
-
-              return (
-                <div key={msg.id} className={`oila-chat__bubble ${isOwn ? 'oila-chat__bubble--own' : 'oila-chat__bubble--other'}`}>
-                  {!isOwn && <span className="oila-chat__sender">{msg.senderName}</span>}
-                  <p className="oila-chat__text">{msg.content}</p>
-                  <div className="oila-chat__meta">
-                    <span className="oila-chat__time">{formatTime(msg.timestamp)}</span>
-                    {isOwn && (
-                      msg.read
-                        ? <CheckCheck className="h-3.5 w-3.5 oila-chat__read" />
-                        : <Check className="h-3.5 w-3.5" />
-                    )}
-                  </div>
+        <div className="oila-chat__messages" role="log" aria-label={t('chat.logLabel')} aria-live="polite">
+          {loading ? (
+            <div className="oila-chat__skeletons" aria-busy="true">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className={`oila-chat__bubble oila-chat__bubble--own oila-skeleton ${i % 2 === 0 ? '' : 'oila-chat__bubble--other'}`}
+                  aria-hidden="true"
+                >
+                  <div className="oila-skeleton__line" />
                 </div>
-              );
-            })}
-          </div>
-        ))}
-        <div ref={messagesEndRef} />
-      </div>
+              ))}
+            </div>
+          ) : error ? (
+            <div className="oila-state oila-state--error" role="alert">
+              <AlertTriangle className="h-8 w-8" aria-hidden="true" />
+              <p>{t('common.loadError')}</p>
+              <button className="oila-btn oila-btn--outline" onClick={() => void refetch()}>
+                {t('common.retry')}
+              </button>
+            </div>
+          ) : allMessages.length === 0 ? (
+            <div className="oila-chat__empty">
+              <MessageCircle className="h-10 w-10" aria-hidden="true" />
+              <p className="oila-chat__empty-title">{t('chat.emptyTitle')}</p>
+              <p className="oila-chat__empty-desc">{t('chat.emptyDesc')}</p>
+            </div>
+          ) : (
+            groups.map((group) => (
+              <div key={group.key} className="oila-chat__group">
+                <div className="oila-chat__date-divider">
+                  <span>{group.date}</span>
+                </div>
+                {group.rows.map((msg) => {
+                  const isPending = msg.id.startsWith('temp-');
+                  return (
+                    <div
+                      key={msg.id}
+                      className={`oila-chat__bubble oila-chat__bubble--own ${isPending ? 'oila-chat__bubble--pending' : ''}`}
+                    >
+                      {msg.author_name && <span className="oila-chat__sender">{msg.author_name}</span>}
+                      <p className="oila-chat__text">{msg.content}</p>
+                      <div className="oila-chat__meta">
+                        <span className="oila-chat__time">{formatTime(msg.created_at)}</span>
+                        {isPending && (
+                          <span className="oila-chat__pending-label">{t('chat.sending')}</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ))
+          )}
+          <div ref={messagesEndRef} />
+        </div>
 
-      {/* Input */}
-      <div className="oila-chat__input-bar">
-        <button className="oila-chat__action-btn" aria-label="Rasm biriktirish">
-          <Image className="h-5 w-5" />
-        </button>
-        <button className="oila-chat__action-btn" aria-label="Fayl biriktirish">
-          <Paperclip className="h-5 w-5" />
-        </button>
-        <input
-          ref={inputRef}
-          type="text"
-          className="oila-chat__input"
-          placeholder="Xabar yozing..."
-          value={newMessage}
-          onChange={(e) => setNewMessage(e.target.value)}
-          onKeyDown={handleKeyDown}
-          aria-label="Xabar matni"
-        />
-        <button
-          className="oila-chat__send-btn"
-          onClick={handleSend}
-          disabled={!newMessage.trim()}
-          aria-label="Yuborish"
-        >
-          <Send className="h-5 w-5" />
-        </button>
+        {/* Composer */}
+        <div className="oila-chat__input-bar">
+          <label htmlFor="oila-chat-input" className="oila-visually-hidden">
+            {t('chat.inputLabel')}
+          </label>
+          <input
+            id="oila-chat-input"
+            ref={inputRef}
+            type="text"
+            className="oila-chat__input"
+            placeholder={t('chat.inputPlaceholder')}
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={handleKeyDown}
+            disabled={loading || !!error}
+          />
+          <button
+            type="button"
+            className="oila-chat__send-btn"
+            onClick={() => void handleSend()}
+            disabled={!draft.trim() || sending}
+            aria-label={t('chat.sendCta')}
+          >
+            <Send className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   );

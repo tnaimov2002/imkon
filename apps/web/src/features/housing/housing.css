@@ -45,15 +45,57 @@
 .hs-btn-primary { background: var(--hs-gradient); color: white; box-shadow: var(--hs-shadow); }
 .hs-btn-primary:hover { box-shadow: var(--hs-shadow-lg); transform: translateY(-1px); }
 .hs-btn-outline { background: white; color: var(--hs-700); border: 1.5px solid var(--hs-300); }
+.hs-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.hs-btn:focus-visible { outline: 2px solid var(--hs-700); outline-offset: 2px; }
+.hs-fav-btn:focus-visible { outline: 2px solid #dc2626; outline-offset: 2px; }
 
 .hs-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--hs-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+.hs-back:focus-visible { outline: 2px solid var(--hs-700); outline-offset: 2px; border-radius: 6px; }
+.hs-section-link:focus-visible { outline: 2px solid var(--hs-700); outline-offset: 2px; border-radius: 6px; }
 
 .hs-filters { display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: none; margin-bottom: 1.5rem; }
 .hs-filter-chip { padding: 0.4rem 0.9rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; border: 1.5px solid #e5e7eb; background: white; color: #6b7280; cursor: pointer; white-space: nowrap; min-height: 36px; transition: all 0.2s; }
 .hs-filter-chip:hover { border-color: var(--hs-400); color: var(--hs-700); }
+.hs-filter-chip:focus-visible { outline: 2px solid var(--hs-700); outline-offset: 2px; }
 .hs-filter-chip.active { background: var(--hs-600); color: white; border-color: var(--hs-600); }
 
 .hs-listing { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s; }
 .hs-listing:hover { border-color: var(--hs-300); box-shadow: var(--hs-shadow); transform: translateY(-2px); }
 
+/* Static (non-interactive) card variant — used for adaptation services.
+   Cancels the hover lift/cursor inherited from .hs-card so the card does not
+   read as clickable when only its inner button is actionable. */
+.hs-card--static { cursor: default; }
+.hs-card--static:hover { border-color: #f3f4f6; box-shadow: none; transform: none; }
+
+/* Honest expectation-setting note inside the inquiry dialog. */
+.hs-note { display: flex; gap: 0.5rem; align-items: flex-start; background: var(--hs-50); border: 1px solid var(--hs-200); color: var(--hs-900); border-radius: 12px; padding: 0.75rem 0.9rem; font-size: 0.8rem; line-height: 1.45; }
+.hs-phone-link { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--hs-700); text-decoration: none; min-height: 44px; }
+.hs-phone-link:hover { text-decoration: underline; }
+.hs-phone-link:focus-visible { outline: 2px solid var(--hs-700); outline-offset: 2px; border-radius: 6px; }
+.hs-signin-hint { font-size: 0.8rem; color: #92400e; background: #fef3c7; border: 1px solid #fde68a; border-radius: 10px; padding: 0.5rem 0.75rem; margin: 0; }
+
+/* Subsidy info block (state benefit guidance). */
+.hs-subsidy { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 16px; padding: 1.25rem; margin-bottom: 2rem; }
+.hs-subsidy-title { font-size: 0.95rem; font-weight: 700; color: #1e3a8a; margin: 0 0 0.4rem; }
+.hs-subsidy-text { font-size: 0.82rem; color: #1e40af; line-height: 1.55; margin: 0; }
+.hs-subsidy-doc { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; font-weight: 600; color: #1e3a8a; background: white; border: 1px solid #bfdbfe; border-radius: 999px; padding: 0.25rem 0.6rem; }
+
+/* Feature chip (accessibility icon pill) on listing cards. */
+.hs-feat-chip { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 8px; background: var(--hs-50); border: 1px solid var(--hs-200); font-size: 0.85rem; }
+
 @media (max-width: 768px) { .hs-hero-title { font-size: 1.5rem; } .hs-grid { grid-template-columns: 1fr; } }
+
+/* Respect users who prefer reduced motion: drop transitions and lift effects. */
+@media (prefers-reduced-motion: reduce) {
+  .hs-card,
+  .hs-card:hover,
+  .hs-listing,
+  .hs-listing:hover,
+  .hs-btn,
+  .hs-btn-primary:hover,
+  .hs-filter-chip {
+    transition: none;
+    transform: none;
+  }
+}

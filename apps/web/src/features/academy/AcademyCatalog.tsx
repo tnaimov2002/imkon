@@ -1,81 +1,194 @@
-import { useState } from 'react';
-import { ArrowLeft, Search } from 'lucide-react';
-interface Props { onBack: () => void; onOpenCourse: (slug: string) => void; }
+/**
+ * AcademyCatalog — browsable course catalogue.
+ *
+ * Data comes from the deployed public.list_courses RPC via academyApi (no mock
+ * data). Search/category/free filters are applied server-side where the RPC
+ * supports them and client-side for the PWD-free toggle. Loading, error and
+ * empty states are explicit; ratings are shown only when the DB has a real
+ * value (never fabricated).
+ */
+import { useState, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ArrowLeft, Search, BookOpen, RefreshCw, Loader2 } from 'lucide-react';
+import * as api from './academyApi';
+import { localizedTitle } from './academyApi';
+import type { AcademyCourse } from './academyApi';
+import { levelLabel, categoryLabel } from './academyLabels';
 
-const ALL_COURSES = [
-  { slug: 'pwd-rights', emoji: '⚖️', title: "PWD huquqlari", cat: "Huquqlar", dur: '8s', lvl: 'Boshlang\'ich', r: 4.9, s: 2450, free: true, color: '#6366f1' },
-  { slug: 'self-advocacy', emoji: '💪', title: "O'z-o'zini himoya", cat: "Huquqlar", dur: '5s', lvl: 'Boshlang\'ich', r: 4.9, s: 3200, free: true, color: '#10b981' },
-  { slug: 'anti-discrimination', emoji: '🛡️', title: "Diskriminatsiyaga qarshi", cat: "Huquqlar", dur: '6s', lvl: "O'rta", r: 4.7, s: 890, free: true, color: '#8b5cf6' },
-  { slug: 'legal-help', emoji: '📜', title: "Qonuniy yordam olish", cat: "Huquqlar", dur: '4s', lvl: 'Boshlang\'ich', r: 4.6, s: 1200, free: true, color: '#0ea5e9' },
-  { slug: 'digital-skills', emoji: '💻', title: "Komputer asoslari", cat: "Raqamli", dur: '12s', lvl: 'Boshlang\'ich', r: 4.8, s: 1890, free: true, color: '#0ea5e9' },
-  { slug: 'internet-safety', emoji: '🔒', title: "Internet xavfsizligi", cat: "Raqamli", dur: '3s', lvl: 'Boshlang\'ich', r: 4.5, s: 1450, free: true, color: '#ef4444' },
-  { slug: 'social-media', emoji: '📱', title: "Ijtimoiy tarmoqlar", cat: "Raqamli", dur: '5s', lvl: 'Boshlang\'ich', r: 4.4, s: 2100, free: true, color: '#f59e0b' },
-  { slug: 'screen-reader', emoji: '🖥️', title: "Screen reader bilan kompyuter", cat: "Raqamli", dur: '8s', lvl: 'Boshlang\'ich', r: 4.9, s: 670, free: true, color: '#334155' },
-  { slug: 'business-idea', emoji: '💡', title: "Biznes g'oyasini topish", cat: "Tadbirkorlik", dur: '4s', lvl: 'Boshlang\'ich', r: 4.7, s: 1100, free: true, color: '#f59e0b' },
-  { slug: 'business-plan', emoji: '📋', title: "Biznes-reja yozish", cat: "Tadbirkorlik", dur: '6s', lvl: "O'rta", r: 4.7, s: 980, free: false, color: '#f59e0b' },
-  { slug: 'finance-literacy', emoji: '💰', title: "Moliyaviy savodxonlik", cat: "Tadbirkorlik", dur: '5s', lvl: 'Boshlang\'ich', r: 4.8, s: 1350, free: true, color: '#10b981' },
-  { slug: 'online-shop', emoji: '🛒', title: "Onlayn do'kon ochish", cat: "Tadbirkorlik", dur: '7s', lvl: "O'rta", r: 4.6, s: 760, free: false, color: '#8b5cf6' },
-  { slug: 'mental-resilience', emoji: '🧠', title: "Ruhiy chidamlilik", cat: "Ruhiy salomatlik", dur: '7s', lvl: 'Boshlang\'ich', r: 4.8, s: 1560, free: true, color: '#8b5cf6' },
-  { slug: 'self-worth', emoji: '🌟', title: "O'zingizni qadrlash", cat: "Ruhiy salomatlik", dur: '5s', lvl: 'Boshlang\'ich', r: 4.9, s: 2300, free: true, color: '#f59e0b' },
-  { slug: 'stress-management', emoji: '🧘', title: "Stress boshqaruvi", cat: "Hayotiy", dur: '4s', lvl: 'Boshlang\'ich', r: 4.7, s: 1800, free: true, color: '#10b981' },
-  { slug: 'daily-meditation', emoji: '🕉️', title: "Kundalik meditatsiya", cat: "Ruhiy salomatlik", dur: '3s', lvl: 'Boshlang\'ich', r: 4.8, s: 2600, free: true, color: '#6366f1' },
-  { slug: 'financial-independence', emoji: '🏦', title: "Moliyaviy mustaqillik", cat: "Hayotiy", dur: '6s', lvl: "O'rta", r: 4.6, s: 890, free: true, color: '#10b981' },
-  { slug: 'cv-writing', emoji: '📝', title: "CV yozish san'ati", cat: "Karyera", dur: '4s', lvl: 'Boshlang\'ich', r: 4.6, s: 2100, free: true, color: '#ec4899' },
-  { slug: 'interview-prep', emoji: '🎤', title: "Intervyuga tayyorlanish", cat: "Karyera", dur: '5s', lvl: "O'rta", r: 4.7, s: 1450, free: true, color: '#ef4444' },
-  { slug: 'salary-negotiation', emoji: '💵', title: "Maosh muzokara", cat: "Karyera", dur: '3s', lvl: 'Yuqori', r: 4.5, s: 560, free: false, color: '#f59e0b' },
-  { slug: 'autism', emoji: '🧩', title: "Autizm bilan yashash", cat: "Ota-onalar", dur: '8s', lvl: 'Boshlang\'ich', r: 4.9, s: 1200, free: true, color: '#3b82f6' },
-  { slug: 'down-syndrome', emoji: '🌈', title: "Down sindromi parvarish", cat: "Ota-onalar", dur: '7s', lvl: 'Boshlang\'ich', r: 4.8, s: 890, free: true, color: '#ec4899' },
-  { slug: 'pwd-doctor', emoji: '👨‍⚕️', title: "Shifokorlar uchun: PWD kompetensiya", cat: "Mutaxassislar", dur: '10s', lvl: "O'rta", r: 4.7, s: 340, free: false, color: '#0ea5e9' },
-  { slug: 'inclusive-classroom', emoji: '🏫', title: "O'qituvchilar: Inklyuziv sinf", cat: "Mutaxassislar", dur: '8s', lvl: "O'rta", r: 4.8, s: 670, free: false, color: '#10b981' },
-  { slug: 'inclusive-hiring', emoji: '🤝', title: "Ish beruvchilar: Inklyuziv yollash", cat: "Mutaxassislar", dur: '6s', lvl: "O'rta", r: 4.6, s: 450, free: false, color: '#f59e0b' },
-  { slug: 'adaptive-cooking', emoji: '🍳', title: "Moslashgan ovqat tayyorlash", cat: "Hayotiy", dur: '5s', lvl: 'Boshlang\'ich', r: 4.5, s: 780, free: true, color: '#ef4444' },
-  { slug: 'family-support', emoji: '👨‍👩‍👧', title: "Oila a'zosini qo'llash", cat: "Oilalar", dur: '5s', lvl: 'Boshlang\'ich', r: 4.8, s: 1100, free: true, color: '#ec4899' },
-  { slug: 'caregiver-burnout', emoji: '🔥', title: "Caregiver burnout bilan kurash", cat: "Oilalar", dur: '4s', lvl: "O'rta", r: 4.9, s: 890, free: true, color: '#f59e0b' },
-  { slug: 'video-creation', emoji: '🎬', title: "Video dars yaratish", cat: "Raqamli", dur: '8s', lvl: "O'rta", r: 4.5, s: 430, free: false, color: '#ef4444' },
-  { slug: 'podcast-creation', emoji: '🎙️', title: "Podcast yaratish", cat: "Raqamli", dur: '6s', lvl: "O'rta", r: 4.4, s: 320, free: false, color: '#8b5cf6' },
-];
+interface Props {
+  onBack: () => void;
+  onOpenCourse: (slug: string) => void;
+  /** Optional category to preselect (from the landing category tiles, URL `cat`). */
+  initialCategory?: string | null;
+}
 
-const CATEGORIES = ['Barchasi', 'Huquqlar', 'Raqamli', 'Tadbirkorlik', 'Ruhiy salomatlik', 'Hayotiy', 'Karyera', 'Ota-onalar', 'Oilalar', 'Mutaxassislar'];
+const CATEGORY_VALUES = ['', 'IT', 'Design', 'Business', 'Languages', 'Crafts', 'Career'];
 
-export function AcademyCatalog({ onBack, onOpenCourse }: Props) {
+export function AcademyCatalog({ onBack, onOpenCourse, initialCategory }: Props) {
+  const { t, i18n } = useTranslation('academy');
+  const lang = i18n.language;
+
+  // Honor a known preselect; ignore unknown values so we never filter to nothing.
+  const presetCategory =
+    initialCategory && CATEGORY_VALUES.includes(initialCategory) ? initialCategory : '';
+
+  const [courses, setCourses] = useState<AcademyCourse[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [search, setSearch] = useState('');
-  const [cat, setCat] = useState('Barchasi');
+  const [category, setCategory] = useState(presetCategory);
   const [freeOnly, setFreeOnly] = useState(false);
 
-  const filtered = ALL_COURSES.filter(c => {
-    if (cat !== 'Barchasi' && c.cat !== cat) return false;
-    if (freeOnly && !c.free) return false;
-    if (search && !c.title.toLowerCase().includes(search.toLowerCase())) return false;
-    return true;
-  });
+  const fetchCourses = useCallback(async () => {
+    setLoading(true);
+    setError(false);
+    try {
+      const params: Parameters<typeof api.listCourses>[0] = { limit: 50 };
+      if (category) params.category = category;
+      if (search.trim()) params.search = search.trim();
+      const data = await api.listCourses(params);
+      setCourses(data);
+    } catch {
+      setError(true);
+      setCourses([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [category, search]);
 
-  return (<div><button className="acad-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-    <h1 className="acad-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.5rem' }}>📚 Kurslar katalogi</h1>
-    <p style={{ color: '#6b7280', fontSize: '0.82rem', marginBottom: '1rem' }}>60+ kurs — barchasi accessibility-first</p>
-    <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
-      <div style={{ flex: 1, minWidth: 200, position: 'relative' }}>
-        <Search size={16} style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Kurs qidirish..." style={{ width: '100%', padding: '0.5rem 0.5rem 0.5rem 2rem', borderRadius: '10px', border: '1.5px solid #e5e7eb', fontSize: '0.85rem', boxSizing: 'border-box' }} />
+  useEffect(() => {
+    const timer = setTimeout(fetchCourses, 300);
+    return () => clearTimeout(timer);
+  }, [fetchCourses]);
+
+  const visible = freeOnly ? courses.filter((c) => c.is_free_for_pwd) : courses;
+
+  return (
+    <div>
+      <button className="acad-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('common.back')}
+      </button>
+      <h1 className="acad-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.5rem' }}>
+        {t('catalog.title')}
+      </h1>
+      <p style={{ color: '#4b5563', fontSize: '0.82rem', marginBottom: '1rem' }}>
+        {t('catalog.subtitle')}
+      </p>
+
+      {/* Search + free toggle */}
+      <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
+        <div style={{ flex: 1, minWidth: 200, position: 'relative' }}>
+          <Search
+            size={16}
+            aria-hidden="true"
+            style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)', color: '#6b7280' }}
+          />
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t('catalog.search_placeholder')}
+            aria-label={t('catalog.search_label')}
+            type="search"
+            style={{ width: '100%', padding: '0.5rem 0.5rem 0.5rem 2rem', borderRadius: '10px', border: '1.5px solid #d1d5db', fontSize: '0.85rem', boxSizing: 'border-box', minHeight: 44 }}
+          />
+        </div>
+        <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.82rem', fontWeight: 600, color: '#065f46', cursor: 'pointer' }}>
+          <input type="checkbox" checked={freeOnly} onChange={(e) => setFreeOnly(e.target.checked)} />
+          {t('catalog.free_only')}
+        </label>
       </div>
-      <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.78rem', fontWeight: 600, color: '#065f46', cursor: 'pointer' }}>
-        <input type="checkbox" checked={freeOnly} onChange={e => setFreeOnly(e.target.checked)} /> Faqat bepul
-      </label>
-    </div>
-    <div style={{ display: 'flex', gap: '0.3rem', overflowX: 'auto', marginBottom: '1rem', paddingBottom: '0.3rem' }}>
-      {CATEGORIES.map(c => (
-        <button key={c} onClick={() => setCat(c)} className={`acad-tab ${cat === c ? 'acad-tab-active' : ''}`} style={{ padding: '0.3rem 0.6rem', fontSize: '0.72rem', borderRadius: '8px', border: cat === c ? '1.5px solid #10b981' : '1.5px solid #e5e7eb', background: cat === c ? '#ecfdf5' : 'white', borderBottom: 'none' }}>{c}</button>))}
-    </div>
-    <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginBottom: '0.75rem' }}>{filtered.length} kurs topildi</div>
-    <div className="acad-grid">
-      {filtered.map(c => (
-        <button key={c.slug} className="acad-card" onClick={() => onOpenCourse(c.slug)} tabIndex={0} aria-label={c.title}>
-          <div style={{ height: 70, display: 'flex', alignItems: 'center', justifyContent: 'center', background: c.color, fontSize: '1.8rem' }}>{c.emoji}</div>
-          <div className="acad-card-body">
-            <div className="acad-card-meta"><span className="acad-badge acad-badge-green">{c.cat}</span><span className={`acad-badge ${c.free ? 'acad-badge-free' : 'acad-badge-premium'}`}>{c.free ? 'Bepul' : 'Premium'}</span></div>
-            <div className="acad-card-title" style={{ marginTop: '0.25rem' }}>{c.title}</div>
-            <div style={{ fontSize: '0.68rem', color: '#6b7280', marginTop: '0.15rem' }}>⏱ {c.dur} · 📊 {c.lvl} · <span className="acad-star">★ {c.r}</span> · 👥 {c.s.toLocaleString()}</div>
+
+      {/* Category tabs */}
+      <div role="group" aria-label={t('catalog.category_group')} style={{ display: 'flex', gap: '0.3rem', overflowX: 'auto', marginBottom: '1rem', paddingBottom: '0.3rem' }}>
+        {CATEGORY_VALUES.map((c) => {
+          const active = category === c;
+          const label = c === '' ? t('catalog.all_categories') : categoryLabel(t, c);
+          return (
+            <button
+              key={c || 'all'}
+              onClick={() => setCategory(c)}
+              aria-pressed={active}
+              className={`acad-tab ${active ? 'acad-tab-active' : ''}`}
+              style={{ padding: '0.3rem 0.7rem', fontSize: '0.74rem', borderRadius: '8px', border: active ? '1.5px solid #047857' : '1.5px solid #d1d5db', background: active ? '#ecfdf5' : 'white', borderBottom: 'none', minHeight: 44 }}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Results / states */}
+      <div aria-live="polite" aria-busy={loading}>
+        {loading ? (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '3rem 0' }}>
+            <Loader2 className="acad-spin" size={32} aria-label={t('common.loading')} style={{ color: '#047857' }} />
           </div>
-        </button>))}
+        ) : error ? (
+          <div style={{ textAlign: 'center', padding: '3rem 1rem' }}>
+            <BookOpen size={40} aria-hidden="true" style={{ color: '#d1d5db', margin: '0 auto 0.75rem' }} />
+            <p style={{ color: '#4b5563', marginBottom: '1rem', fontSize: '0.88rem' }}>{t('catalog.error')}</p>
+            <button className="acad-btn acad-btn-outline" onClick={fetchCourses}>
+              <RefreshCw size={16} aria-hidden="true" /> {t('common.retry')}
+            </button>
+          </div>
+        ) : visible.length === 0 ? (
+          <div style={{ textAlign: 'center', padding: '3rem 1rem' }}>
+            <BookOpen size={40} aria-hidden="true" style={{ color: '#d1d5db', margin: '0 auto 0.75rem' }} />
+            <p style={{ color: '#4b5563', fontSize: '0.88rem' }}>{t('catalog.empty')}</p>
+          </div>
+        ) : (
+          <>
+            <div style={{ fontSize: '0.78rem', color: '#4b5563', marginBottom: '0.75rem' }}>
+              {t('catalog.found', { count: visible.length })}
+            </div>
+            <div className="acad-grid">
+              {visible.map((c) => {
+                const title = localizedTitle(c, lang) || c.slug;
+                return (
+                  <button
+                    key={c.id}
+                    className="acad-card"
+                    onClick={() => onOpenCourse(c.slug)}
+                    aria-label={title}
+                  >
+                    <div className="acad-card-banner" style={{ background: 'var(--acad-gradient)' }}>
+                      {c.thumbnail_url ? (
+                        <img src={c.thumbnail_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      ) : (
+                        <BookOpen size={32} aria-hidden="true" style={{ color: 'rgba(255,255,255,0.9)' }} />
+                      )}
+                    </div>
+                    <div className="acad-card-body">
+                      <div className="acad-card-meta">
+                        <span className="acad-badge acad-badge-green">{categoryLabel(t, c.category)}</span>
+                        <span className={`acad-badge ${c.is_free_for_pwd ? 'acad-badge-free' : 'acad-badge-premium'}`}>
+                          {c.is_free_for_pwd ? t('common.free') : t('common.premium')}
+                        </span>
+                      </div>
+                      <div className="acad-card-title" style={{ marginTop: '0.25rem' }}>{title}</div>
+                      <div style={{ fontSize: '0.7rem', color: '#4b5563', marginTop: '0.2rem', display: 'flex', flexWrap: 'wrap', gap: '0.35rem', alignItems: 'center' }}>
+                        <span>{t('common.hours', { count: c.duration_hours })}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{levelLabel(t, c.level)}</span>
+                        {c.rating != null && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="acad-star" aria-label={t('common.rating', { rating: Number(c.rating).toFixed(1) })}>
+                              <span aria-hidden="true">★ {Number(c.rating).toFixed(1)}</span>
+                            </span>
+                          </>
+                        )}
+                        <span aria-hidden="true">·</span>
+                        <span>{t('common.learners', { count: c.enrolled_count })}</span>
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
     </div>
-  </div>);
+  );
 }

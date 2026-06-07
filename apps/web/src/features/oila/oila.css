@@ -854,6 +854,172 @@
 .oila-chat__send-btn:hover { background: var(--oila-primary-dark); }
 .oila-chat__send-btn:disabled { opacity: .4; cursor: not-allowed; }
 
+/* ── Shared utilities: visually-hidden, states, skeleton, spinner ── */
+.oila-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.oila-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .75rem;
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: var(--oila-card);
+  border: 1px solid var(--oila-border);
+  border-radius: var(--oila-radius);
+  color: var(--oila-gray);
+  font-size: .9375rem;
+}
+.oila-state--error { color: var(--oila-red); border-color: #fecaca; background: #fef2f2; }
+.oila-state--empty { color: var(--oila-gray); }
+.oila-state .oila-btn { margin-top: .25rem; }
+
+.oila-skeleton { position: relative; overflow: hidden; pointer-events: none; }
+.oila-skeleton__avatar,
+.oila-skeleton__line,
+.oila-skeleton__icon,
+.oila-skeleton__grow .oila-skeleton__line {
+  background: linear-gradient(90deg, #eef0f3 25%, #e2e6eb 37%, #eef0f3 63%);
+  background-size: 400% 100%;
+  border-radius: 8px;
+  animation: oilaShimmer 1.4s ease infinite;
+}
+.oila-skeleton__avatar { width: 56px; height: 56px; border-radius: 50%; }
+.oila-skeleton__line { height: 12px; width: 100%; margin: .375rem 0; }
+.oila-skeleton__line--short { width: 55%; }
+.oila-skeleton__icon { width: 44px; height: 44px; flex-shrink: 0; }
+.oila-skeleton__grow { flex: 1; min-width: 0; }
+@keyframes oilaShimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+.oila-spin { animation: oilaSpin .9s linear infinite; }
+@keyframes oilaSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Buttons: danger + icon-danger + inline input ── */
+.oila-btn--danger {
+  background: var(--oila-red);
+  color: white;
+  border-color: var(--oila-red);
+}
+.oila-btn--danger:hover { background: #dc2626; }
+.oila-btn--danger:disabled { opacity: .5; cursor: not-allowed; }
+.oila-btn--icon:disabled { opacity: .5; cursor: not-allowed; }
+.oila-btn--icon-danger:hover { color: var(--oila-red); background: #fef2f2; border-color: #fecaca; }
+.oila-input--inline { width: auto; min-width: 140px; }
+
+/* ── Form hints + confirm body ── */
+.oila-form-hint { font-size: .75rem; color: var(--oila-gray); line-height: 1.45; }
+.oila-form-hint--muted { color: #9ca3af; font-style: italic; }
+.oila-confirm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .75rem;
+  text-align: center;
+  font-size: .9375rem;
+  color: #374151;
+  line-height: 1.5;
+}
+
+/* ── Pending invites list ── */
+.oila-invites { margin-top: 2rem; }
+.oila-invites__list { list-style: none; margin: .75rem 0 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+.oila-invite-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .75rem 1rem;
+  background: var(--oila-card);
+  border: 1px solid var(--oila-border);
+  border-radius: var(--oila-radius-sm);
+}
+.oila-invite-row__info { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+.oila-invite-row__email { font-size: .875rem; font-weight: 600; color: #111827; word-break: break-all; }
+.oila-invite-row__status {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .75rem;
+  font-weight: 600;
+  width: fit-content;
+}
+.oila-invite-row__status--pending { color: var(--oila-amber); }
+.oila-invite-row__status--accepted { color: var(--oila-green); }
+.oila-invite-row__status--declined,
+.oila-invite-row__status--expired,
+.oila-invite-row__status--revoked { color: var(--oila-gray); }
+
+/* ── Calendar event card extras ── */
+.oila-event-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.oila-event-card__desc { font-size: .8125rem; color: var(--oila-gray); line-height: 1.45; margin: .25rem 0 .375rem; }
+
+/* ── Chat wrapper + honest single-account board ── */
+.oila-chat-wrap { display: flex; flex-direction: column; }
+.oila-chat__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  padding: .625rem .875rem;
+  background: #eff6ff;
+  border-bottom: 1px solid #dbeafe;
+  color: #1e40af;
+  font-size: .8125rem;
+  line-height: 1.45;
+}
+.oila-chat__notice svg { flex-shrink: 0; margin-top: 1px; }
+.oila-chat__group { display: flex; flex-direction: column; }
+.oila-chat__skeletons { display: flex; flex-direction: column; gap: .5rem; padding: .5rem 0; }
+.oila-chat__bubble--pending { opacity: .65; }
+.oila-chat__pending-label { font-size: .6875rem; opacity: .8; font-style: italic; }
+.oila-chat__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  text-align: center;
+  flex: 1;
+  padding: 2.5rem 1.5rem;
+  color: var(--oila-gray);
+}
+.oila-chat__empty svg { color: #c4b5fd; }
+.oila-chat__empty-title { font-weight: 700; color: #111827; font-size: 1rem; }
+.oila-chat__empty-desc { font-size: .875rem; }
+.oila-chat__input:disabled { opacity: .6; cursor: not-allowed; }
+
+/* ── Focus visibility (WCAG 2.2 — visible focus on all interactive controls) ── */
+.oila-card:focus-visible,
+.oila-btn:focus-visible,
+.oila-back-btn:focus-visible,
+.oila-filter-chip:focus-visible,
+.oila-member-card__menu:focus-visible,
+.oila-calendar__day:focus-visible,
+.oila-calendar__nav button:focus-visible,
+.oila-chat__send-btn:focus-visible,
+.oila-input:focus-visible,
+.oila-chat__input:focus-visible,
+.oila-search__input:focus-visible,
+.oila-modal__header button:focus-visible {
+  outline: 3px solid var(--oila-primary);
+  outline-offset: 2px;
+}
+
 /* ── Responsive ── */
 @media (max-width: 640px) {
   .oila-hero { padding: 1.5rem; }
@@ -866,4 +1032,31 @@
   .oila-members__grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
   .oila-resources__important-grid { grid-template-columns: 1fr; }
   .oila-chat__bubble { max-width: 85%; }
+}
+
+/* ── Reduced motion (WCAG 2.2 — respect prefers-reduced-motion) ── */
+@media (prefers-reduced-motion: reduce) {
+  .oila-card,
+  .oila-card__arrow,
+  .oila-member-card,
+  .oila-resource-row,
+  .oila-btn,
+  .oila-back-btn,
+  .oila-filter-chip,
+  .oila-role-option,
+  .oila-type-option,
+  .oila-calendar__day,
+  .oila-input,
+  .oila-chat__input,
+  .oila-chat__send-btn {
+    transition: none !important;
+  }
+  .oila-card:hover { transform: none; }
+  .oila-card:hover .oila-card__arrow { transform: none; }
+  .oila-modal { animation: none !important; }
+  .oila-skeleton__avatar,
+  .oila-skeleton__line,
+  .oila-skeleton__icon,
+  .oila-skeleton__grow .oila-skeleton__line { animation: none !important; }
+  .oila-spin { animation: none !important; }
 }

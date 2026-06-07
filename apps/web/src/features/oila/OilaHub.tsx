@@ -1,8 +1,19 @@
 /**
- * OilaHub — Family Hub landing with 4 feature cards
+ * OilaHub — Family Hub landing with 4 feature cards.
+ *
+ * - Feature-card counts are derived from REAL per-user counts (useOilaStats),
+ *   not hardcoded placeholders. Loading shows a subtle skeleton; counts are
+ *   honest zeros when the account has no data.
+ * - The hero "platform totals" block was removed: those were fabricated
+ *   marketing counters presented as live metrics. Nothing invented is shown.
+ * - The trust banner no longer claims end-to-end "encryption". It states the
+ *   ACTUAL guarantee: rows are private to the signed-in account and protected by
+ *   Supabase Row Level Security (user_id = auth.uid()). No false security claim.
+ * - Fully internationalised via the `oila` namespace.
  */
 import { useTranslation } from 'react-i18next';
-import { Users, Calendar, FolderOpen, MessageCircle, Heart, Shield, ArrowRight } from 'lucide-react';
+import { Users, Calendar, FolderOpen, MessageCircle, Heart, ShieldCheck, ArrowRight } from 'lucide-react';
+import { useOilaStats } from './useOilaData';
 
 interface OilaHubProps {
   onGoMembers: () => void;
@@ -11,14 +22,12 @@ interface OilaHubProps {
   onGoChat: () => void;
 }
 
-const HERO_STATS = [
-  { label: "Oilalar ro'yxatga olingan", value: '2,450+', icon: '👪' },
-  { label: "Uchrashuvlar rejalashtir.", value: '12,800+', icon: '📅' },
-  { label: "Hujjatlar ulashilgan", value: '5,300+', icon: '📄' },
-];
-
 export function OilaHub({ onGoMembers, onGoCalendar, onGoResources, onGoChat }: OilaHubProps) {
-  const { t } = useTranslation();
+  const { t } = useTranslation('oila');
+  const { data: stats, loading } = useOilaStats();
+
+  const countLabel = (value: number, key: string): string =>
+    loading ? t('hub.loadingCount') : t(key, { count: value });
 
   return (
     <div className="oila-hub">
@@ -26,119 +35,88 @@ export function OilaHub({ onGoMembers, onGoCalendar, onGoResources, onGoChat }: 
       <section className="oila-hero" aria-labelledby="oila-title">
         <div className="oila-hero__content">
           <div className="oila-hero__badge">
-            <Heart className="h-4 w-4" />
-            <span>IMKON Oila</span>
+            <Heart className="h-4 w-4" aria-hidden="true" />
+            <span>{t('hub.badge')}</span>
           </div>
           <h1 id="oila-title" className="oila-hero__title">
-            Oila markazi
+            {t('hub.heroTitle')}
           </h1>
-          <p className="oila-hero__subtitle">
-            Oilangizni birlashtiring, resurslarni ulashing va bir-biringizni qo'llab-quvvatlang. 
-            Vasiylik, parvarishlash va oilaviy rejalashtirish — barchasi bir joyda.
-          </p>
-          <div className="oila-hero__stats">
-            {HERO_STATS.map((stat) => (
-              <div key={stat.label} className="oila-hero__stat">
-                <span className="oila-hero__stat-icon">{stat.icon}</span>
-                <span className="oila-hero__stat-value">{stat.value}</span>
-                <span className="oila-hero__stat-label">{stat.label}</span>
-              </div>
-            ))}
-          </div>
+          <p className="oila-hero__subtitle">{t('hub.heroSubtitle')}</p>
         </div>
       </section>
 
       {/* Feature Cards Grid */}
-      <section className="oila-features" aria-label="Oila xususiyatlari">
+      <section className="oila-features" aria-label={t('hub.featuresLabel')}>
         <div className="oila-features__grid">
           {/* Members Card */}
-          <button
-            className="oila-card oila-card--members"
-            onClick={onGoMembers}
-            aria-label="Oila a'zolarini boshqarish"
-          >
+          <button className="oila-card oila-card--members" onClick={onGoMembers} aria-label={t('hub.membersAria')}>
             <div className="oila-card__icon oila-card__icon--blue">
-              <Users className="h-6 w-6" />
+              <Users className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h2 className="oila-card__title">Oila a'zolari</h2>
-            <p className="oila-card__desc">
-              A'zolarni qo'shing, rollarni belgilang. Vasiy, parvarishlovchi yoki oila boshlig'i sifatida boshqaring.
-            </p>
+            <h2 className="oila-card__title">{t('hub.membersTitle')}</h2>
+            <p className="oila-card__desc">{t('hub.membersDesc')}</p>
             <div className="oila-card__meta">
-              <span className="oila-card__count">0 a'zo</span>
-              <ArrowRight className="h-4 w-4 oila-card__arrow" />
+              <span className="oila-card__count" aria-busy={loading}>
+                {countLabel(stats.members, 'hub.membersCount')}
+              </span>
+              <ArrowRight className="h-4 w-4 oila-card__arrow" aria-hidden="true" />
             </div>
           </button>
 
           {/* Calendar Card */}
-          <button
-            className="oila-card oila-card--calendar"
-            onClick={onGoCalendar}
-            aria-label="Oila taqvimini ko'rish"
-          >
+          <button className="oila-card oila-card--calendar" onClick={onGoCalendar} aria-label={t('hub.calendarAria')}>
             <div className="oila-card__icon oila-card__icon--green">
-              <Calendar className="h-6 w-6" />
+              <Calendar className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h2 className="oila-card__title">Oila taqvimi</h2>
-            <p className="oila-card__desc">
-              Shifokor uchrashuvlari, imtihonlar, davlat xizmatlari — barcha muhim sanalarni bir joyda kuzating.
-            </p>
+            <h2 className="oila-card__title">{t('hub.calendarTitle')}</h2>
+            <p className="oila-card__desc">{t('hub.calendarDesc')}</p>
             <div className="oila-card__meta">
-              <span className="oila-card__count">0 voqea</span>
-              <ArrowRight className="h-4 w-4 oila-card__arrow" />
+              <span className="oila-card__count" aria-busy={loading}>
+                {countLabel(stats.upcomingEvents, 'hub.calendarCount')}
+              </span>
+              <ArrowRight className="h-4 w-4 oila-card__arrow" aria-hidden="true" />
             </div>
           </button>
 
           {/* Resources Card */}
-          <button
-            className="oila-card oila-card--resources"
-            onClick={onGoResources}
-            aria-label="Oila resurslarini ko'rish"
-          >
+          <button className="oila-card oila-card--resources" onClick={onGoResources} aria-label={t('hub.resourcesAria')}>
             <div className="oila-card__icon oila-card__icon--amber">
-              <FolderOpen className="h-6 w-6" />
+              <FolderOpen className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h2 className="oila-card__title">Resurslar</h2>
-            <p className="oila-card__desc">
-              Muhim hujjatlar, imtiyozlar va yordam dasturlarini oila a'zolari bilan ulashing.
-            </p>
+            <h2 className="oila-card__title">{t('hub.resourcesTitle')}</h2>
+            <p className="oila-card__desc">{t('hub.resourcesDesc')}</p>
             <div className="oila-card__meta">
-              <span className="oila-card__count">0 resurs</span>
-              <ArrowRight className="h-4 w-4 oila-card__arrow" />
+              <span className="oila-card__count" aria-busy={loading}>
+                {countLabel(stats.resources, 'hub.resourcesCount')}
+              </span>
+              <ArrowRight className="h-4 w-4 oila-card__arrow" aria-hidden="true" />
             </div>
           </button>
 
           {/* Chat Card */}
-          <button
-            className="oila-card oila-card--chat"
-            onClick={onGoChat}
-            aria-label="Oila chatiga o'tish"
-          >
+          <button className="oila-card oila-card--chat" onClick={onGoChat} aria-label={t('hub.chatAria')}>
             <div className="oila-card__icon oila-card__icon--purple">
-              <MessageCircle className="h-6 w-6" />
+              <MessageCircle className="h-6 w-6" aria-hidden="true" />
             </div>
-            <h2 className="oila-card__title">Oila chati</h2>
-            <p className="oila-card__desc">
-              Oila a'zolari bilan xabar almashing, muhim yangiliklar va eslatmalarni ulashing.
-            </p>
+            <h2 className="oila-card__title">{t('hub.chatTitle')}</h2>
+            <p className="oila-card__desc">{t('hub.chatDesc')}</p>
             <div className="oila-card__meta">
-              <span className="oila-card__count">Yangi xabarlar</span>
-              <ArrowRight className="h-4 w-4 oila-card__arrow" />
+              <span className="oila-card__count" aria-busy={loading}>
+                {countLabel(stats.messages, 'hub.chatCount')}
+              </span>
+              <ArrowRight className="h-4 w-4 oila-card__arrow" aria-hidden="true" />
             </div>
           </button>
         </div>
       </section>
 
-      {/* Trust Banner */}
-      <section className="oila-trust" aria-label="Xavfsizlik kafolati">
+      {/* Privacy Banner — accurate, RLS-backed statement (no false encryption claim) */}
+      <section className="oila-trust" aria-label={t('hub.privacyAriaLabel')}>
         <div className="oila-trust__content">
-          <Shield className="h-6 w-6 oila-trust__icon" />
+          <ShieldCheck className="h-6 w-6 oila-trust__icon" aria-hidden="true" />
           <div>
-            <h3 className="oila-trust__title">Oila ma'lumotlari himoyalangan</h3>
-            <p className="oila-trust__desc">
-              Barcha oilaviy ma'lumotlar shifrlangan va faqat ruxsat berilgan a'zolarga ko'rinadi.
-              Siz kimga qanday huquq berishni to'liq nazorat qilasiz.
-            </p>
+            <h3 className="oila-trust__title">{t('hub.privacyTitle')}</h3>
+            <p className="oila-trust__desc">{t('hub.privacyDesc')}</p>
           </div>
         </div>
       </section>

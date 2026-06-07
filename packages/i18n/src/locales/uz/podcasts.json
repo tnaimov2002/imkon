@@ -1,1 +1,88 @@
-﻿{}
+{
+  "hero": {
+    "badge": "Audio",
+    "title": "IMKON Podkastlari",
+    "subtitle": "Nogironligi bor odamlar va ularning oilalari uchun hikoyalar, suhbatlar va maslahatlar — istalgan joyda tinglash mumkin bo'lgan ochiq audio.",
+    "subscribe": "Yangi sonlar haqida xabar bering",
+    "become_contributor": "Muallif bo'lish"
+  },
+  "search": {
+    "placeholder": "Sonlar, spikerlar, mavzularni qidirish",
+    "label": "Sonlarni qidirish"
+  },
+  "filter": {
+    "label": "Toifa bo'yicha saralash",
+    "all": "Barchasi"
+  },
+  "list": {
+    "title": "Sonlar",
+    "play_episode": "Sonni ijro etish: {{title}}",
+    "favorite": "Sevimlilarga qo'shish: {{title}}",
+    "unfavorite": "Sevimlilardan olib tashlash: {{title}}",
+    "share": "Son bilan ulashish: {{title}}",
+    "minutes": "{{count}} daqiqa",
+    "listens": "{{count}} tinglash",
+    "has_transcript": "Matni mavjud",
+    "no_transcript": "Matni yo'q"
+  },
+  "player": {
+    "section_label": "Hozir ijro etilmoqda",
+    "region_label": "Audio pleer: {{title}}",
+    "play": "Ijro etish",
+    "pause": "To'xtatish",
+    "skip_back": "{{seconds}} soniya orqaga",
+    "skip_forward": "{{seconds}} soniya oldinga",
+    "speed_label": "Ijro tezligi: {{speed}}x. O'zgartirish uchun bosing.",
+    "seek_label": "Ijro joyi",
+    "seek_valuetext": "{{total}} dan {{current}}",
+    "status_playing": "Ijro etilmoqda",
+    "status_paused": "To'xtatildi",
+    "status_error": "Audioni ijro etib bo'lmadi",
+    "audio_unavailable": "Bu sonning audiosi yuklanmoqda va hozircha tinglash uchun mavjud emas. Birozdan keyin qayta kiring.",
+    "transcript_unavailable": "Bu son uchun matn hozircha mavjud emas."
+  },
+  "contributor": {
+    "title": "Muallif bo'lish",
+    "desc": "IMKON podkastini olib borish yoki unga hissa qo'shishni istasangiz, bizga xabar bering. Jamoa arizangizni ko'rib chiqib, siz bilan bog'lanadi.",
+    "message_label": "Xabaringiz (ixtiyoriy)",
+    "message_placeholder": "Nima haqida gaplashmoqchi yoki qanday hissa qo'shmoqchi ekaningizni yozing.",
+    "honest_note": "Bu arizangizni IMKON jamoasiga yuboradi. Hozircha avtomatik nashr qilish yo'q — siz bilan jonli odam bog'lanadi.",
+    "cancel": "Bekor qilish",
+    "submit": "Arizani yuborish"
+  },
+  "a11y": {
+    "title": "Qulaylik",
+    "body": "Sonlar to'liq klaviatura bilan boshqariladigan va ekran o'quvchisi e'lonlari bo'lgan pleerda ijro etiladi. Matnlar mavjud bo'lganda ko'rsatiladi. Biz har bir songa matn qo'shish ustida ishlamoqdamiz."
+  },
+  "notify": {
+    "subscribe_title": "Podkast yangiliklari",
+    "subscribe_body": "Siz IMKON podkastining yangi sonlari haqida xabar berishni so'radingiz. Yangi sonlar chiqqach, sizga xabar beramiz.",
+    "contributor_title": "Muallif arizasi",
+    "contributor_body": "Siz IMKON podkastlariga hissa qo'shishga qiziqish bildirdingiz. Jamoa ko'rib chiqib, siz bilan bog'lanadi."
+  },
+  "toast": {
+    "auth_required": "Davom etish uchun tizimga kiring.",
+    "favorited": "Sevimlilarga qo'shildi",
+    "unfavorited": "Sevimlilardan olib tashlandi",
+    "favorite_scope": "Shu qurilmada saqlandi.",
+    "share_copied": "Havola vaqtinchalik xotiraga nusxalandi",
+    "share_unsupported": "Bu qurilmada ulashish qo'llab-quvvatlanmaydi.",
+    "share_failed": "Ulashib bo'lmadi. Qayta urinib ko'ring.",
+    "subscribed": "Sizga xabar beriladi",
+    "subscribed_desc": "Yangi sonlar haqida xabar beramiz.",
+    "subscribe_failed": "So'rovingizni saqlab bo'lmadi. Qayta urinib ko'ring.",
+    "interest_sent": "Ariza yuborildi",
+    "interest_desc": "Jamoa ko'rib chiqib, siz bilan bog'lanadi.",
+    "interest_failed": "Arizangizni yuborib bo'lmadi. Qayta urinib ko'ring."
+  },
+  "state": {
+    "loading": "Yuklanmoqda",
+    "retry": "Qayta urinish",
+    "error_title": "Sonlarni yuklab bo'lmadi",
+    "error_desc": "Podkastlarni yuklashda xatolik yuz berdi. Qayta urinib ko'ring.",
+    "empty_title": "Hozircha sonlar yo'q",
+    "empty_desc": "Podkast sonlari nashr etilgach shu yerda paydo bo'ladi.",
+    "empty_filtered_title": "Mos sonlar topilmadi",
+    "empty_filtered_desc": "Boshqa qidiruv yoki toifani sinab ko'ring."
+  }
+}

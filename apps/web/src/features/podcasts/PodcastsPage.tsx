@@ -1,364 +1,479 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import {
-  Headphones, Mic, Play, Pause, SkipForward, Volume2, VolumeX,
-  Clock, Star, Users, Heart, Download, Share2, Bookmark,
-  Search, Filter, ChevronRight, Plus, TrendingUp, BarChart3,
-  Radio, Music, Settings, Eye, Award, Globe, Sparkles,
-  MessageSquare, Video, Calendar, Rss, ArrowRight,
-  DollarSign, Upload, Accessibility, CheckCircle2,
+  Headphones, Mic, Play, Clock, Heart, Share2, Search,
+  Rss, AlertCircle, FileText, Info, ListMusic,
 } from 'lucide-react';
-import { Card, CardContent, CardHeader } from '@/components/ui/Card';
+import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { Dialog, useDialog } from '@/components/ui/Dialog';
+import { Textarea } from '@/components/ui/Textarea';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { AudioPlayer } from './AudioPlayer';
+import { useFavorites } from './useFavorites';
+import {
+  fetchEpisodes, recordListen, subscribePodcasts, registerContributorInterest,
+  type EpisodeRow,
+} from './podcastsApi';
+import './podcasts.css';
 
-/* ── Podcast Shows ── */
-const SHOWS = [
-  {
-    id: 'sh1', title: 'IMKON Hikoyalari', host: 'Malika Usmanova', category: 'stories',
-    emoji: '📖', episodes: 45, subscribers: 3200, rating: 4.9, isOriginal: true,
-    desc: "Har hafta — nogiron insonning hayot hikoyasi. Quvonch, kurash va g'alaba.",
-    frequency: 'Haftalik', language: "O'zbekcha",
-  },
-  {
-    id: 'sh2', title: "Huquqlar So'ati", host: 'Javlon Qodirov', category: 'rights',
-    emoji: '⚖️', episodes: 24, subscribers: 1800, rating: 4.7, isOriginal: true,
-    desc: "Nogironlar huquqlari — qonunchilik yangiliklari va ekspert tahlillari.",
-    frequency: 'Oylik', language: "O'zbekcha, Ruscha",
-  },
-  {
-    id: 'sh3', title: "Sog'liq Maslahatlari", host: "Dr. Nodira Xo'jayeva", category: 'health',
-    emoji: '🏥', episodes: 36, subscribers: 2500, rating: 4.8, isOriginal: true,
-    desc: "Shifokor maslahatlari — sog'liqni saqlash, dori va davolash haqida.",
-    frequency: 'Ikki haftalik', language: "O'zbekcha",
-  },
-  {
-    id: 'sh4', title: "San'at Dunyosi", host: 'Bobur Raximov', category: 'art',
-    emoji: '🎨', episodes: 18, subscribers: 1200, rating: 4.6, isOriginal: true,
-    desc: "Nogiron sanʼatkorlar — ijodiy jarayon, ilhom va san'at orqali erkinlik.",
-    frequency: 'Haftalik', language: "O'zbekcha",
-  },
-  {
-    id: 'sh5', title: "Ota-Onalik So'ati", host: "Gulnora Tosheva", category: 'parenting',
-    emoji: '👨‍👩‍👧', episodes: 20, subscribers: 2100, rating: 4.8, isOriginal: true,
-    desc: "Maxsus ehtiyojli bolalar ota-onalari uchun amaliy maslahat va qo'llab-quvvatlash.",
-    frequency: 'Haftalik', language: "O'zbekcha",
-  },
-  {
-    id: 'sh6', title: "Texnologiya va Nogironlik", host: "To'lqin Abdurahimov", category: 'tech',
-    emoji: '💻', episodes: 15, subscribers: 980, rating: 4.5, isOriginal: true,
-    desc: "Qulay texnologiyalar, yangi ilovalar, gadjetlar va yordamchi vositalar.",
-    frequency: 'Oylik', language: "O'zbekcha, Inglizcha",
-  },
-  {
-    id: 'sh7', title: "Madaniyat Ildizlari", host: 'Xolida buvi', category: 'culture',
-    emoji: '🏛️', episodes: 12, subscribers: 1600, rating: 4.9, isOriginal: true,
-    desc: "O'zbek madaniy merosi — nogiron insonlar nuqtai nazaridan. An'anlar va hikoyalar.",
-    frequency: 'Oylik', language: "O'zbekcha",
-  },
-  {
-    id: 'sh8', title: "Erkin Suhbat", host: 'Turli mehmonlar', category: 'talk',
-    emoji: '💬', episodes: 30, subscribers: 1450, rating: 4.4, isOriginal: true,
-    desc: "Norasmiy suhbatlar — joriy voqealar, jamiyat mavzulari, do'stona muhit.",
-    frequency: 'Haftalik', language: "O'zbekcha",
-  },
-];
+/* ── Helpers ── */
 
-/* ── Featured Episodes ── */
-const FEATURED_EPISODES = [
-  { id: 'ep1', showId: 'sh1', showTitle: 'IMKON Hikoyalari', number: 45, title: "Ko'r gilamchining hikoyasi — Usta Halima", duration: 2700, plays: 4500, publishedAt: '2026-04-20', emoji: '📖', desc: "Buxorolik ko'r gilamchi 40 yillik tajribasini so'zlaydi — barmoqlar ko'radi.", hasTranscript: true, hasSignLanguage: true },
-  { id: 'ep2', showId: 'sh3', showTitle: "Sog'liq Maslahatlari", number: 36, title: "Surunkali og'riq bilan yashash — 5 usul", duration: 1800, plays: 3200, publishedAt: '2026-04-18', emoji: '🏥', desc: "Dr. Nodira og'riq boshqarish texnikalarini tushuntiradi.", hasTranscript: true, hasSignLanguage: false },
-  { id: 'ep3', showId: 'sh2', showTitle: "Huquqlar So'ati", number: 24, title: "2026 yil yangi qonunlar — nima o'zgardi?", duration: 3600, plays: 2800, publishedAt: '2026-04-15', emoji: '⚖️', desc: "Nogironlar huquqlari bo'yicha yangi qonunchilik tahlili.", hasTranscript: true, hasSignLanguage: false },
-  { id: 'ep4', showId: 'sh5', showTitle: "Ota-Onalik So'ati", number: 20, title: "Autizmli bola bilan aloqa — ota tajribasi", duration: 2400, plays: 3800, publishedAt: '2026-04-12', emoji: '👨‍👩‍👧', desc: "Bobur aka o'g'li bilan aloqa yo'lini topish tajribasini ulashadi.", hasTranscript: true, hasSignLanguage: true },
-];
+function formatDuration(seconds: number | null): string {
+  if (!seconds || seconds <= 0) return '—';
+  const m = Math.round(seconds / 60);
+  return `${m}`;
+}
 
-/* ── Player State ── */
-function PodcastPlayer() {
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [progress, setProgress] = useState(42);
-  const [speed, setSpeed] = useState(1);
+function formatDate(iso: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+/* ── Episode list row ── */
+
+interface EpisodeItemProps {
+  episode: EpisodeRow;
+  isActive: boolean;
+  isFavorite: boolean;
+  onPlay: (ep: EpisodeRow) => void;
+  onToggleFavorite: (ep: EpisodeRow) => void;
+  onShare: (ep: EpisodeRow) => void;
+}
+
+function EpisodeItem({
+  episode, isActive, isFavorite, onPlay, onToggleFavorite, onShare,
+}: EpisodeItemProps) {
+  const { t } = useTranslation('podcasts');
+  const minutes = formatDuration(episode.duration_seconds);
 
   return (
-    <div className="rounded-2xl p-4 border" style={{ borderColor: 'var(--theme-border)', background: 'linear-gradient(135deg, #eff6ff, #f5f3ff)' }}>
-      <div className="flex items-center gap-3 mb-3">
-        <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center text-2xl">📖</div>
+    <li>
+      <div
+        className={cn(
+          'flex items-start gap-3 p-3 rounded-xl border transition-shadow hover:shadow-sm',
+          isActive && 'ring-2 ring-[#0050b3]',
+        )}
+        style={{ borderColor: 'var(--theme-border)', background: 'var(--theme-surface)' }}
+      >
+        <button
+          type="button"
+          onClick={() => onPlay(episode)}
+          className="w-11 h-11 rounded-full bg-blue-100 flex items-center justify-center shrink-0 hover:bg-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#ff6b00]"
+          aria-label={t('list.play_episode', { title: episode.title })}
+          aria-pressed={isActive}
+        >
+          <Play className="h-4 w-4 text-[#0050b3] ml-0.5" aria-hidden="true" />
+        </button>
+
         <div className="flex-1 min-w-0">
-          <div className="font-medium text-sm truncate" style={{ color: 'var(--theme-text)' }}>Ko'r gilamchining hikoyasi — Usta Halima</div>
-          <div className="text-xs" style={{ color: 'var(--theme-text-muted)' }}>IMKON Hikoyalari • №45</div>
-        </div>
-        <div className="flex gap-1 shrink-0">
-          <button className="p-1.5 rounded-lg hover:bg-white/50"><Heart className="h-4 w-4" style={{ color: 'var(--theme-text-muted)' }} /></button>
-          <button className="p-1.5 rounded-lg hover:bg-white/50"><Download className="h-4 w-4" style={{ color: 'var(--theme-text-muted)' }} /></button>
-        </div>
-      </div>
-
-      {/* Progress bar */}
-      <div className="flex items-center gap-2 mb-3">
-        <span className="text-xs font-mono" style={{ color: 'var(--theme-text-muted)' }}>18:54</span>
-        <div className="flex-1 h-1.5 bg-white/50 rounded-full overflow-hidden cursor-pointer">
-          <div className="h-full bg-blue-600 rounded-full" style={{ width: `${progress}%` }} />
-        </div>
-        <span className="text-xs font-mono" style={{ color: 'var(--theme-text-muted)' }}>45:00</span>
-      </div>
-
-      {/* Controls */}
-      <div className="flex items-center justify-center gap-4">
-        <button className="p-1.5 rounded-full hover:bg-white/50"><SkipForward className="h-4 w-4 rotate-180" style={{ color: 'var(--theme-text-secondary)' }} /></button>
-        <button onClick={() => setIsPlaying(!isPlaying)} className="w-12 h-12 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-lg hover:bg-blue-700">
-          {isPlaying ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
-        </button>
-        <button className="p-1.5 rounded-full hover:bg-white/50"><SkipForward className="h-4 w-4" style={{ color: 'var(--theme-text-secondary)' }} /></button>
-        <button onClick={() => setSpeed(speed >= 2 ? 0.5 : speed + 0.5)} className="px-2 py-1 rounded-lg text-xs font-bold hover:bg-white/50" style={{ color: 'var(--theme-text-secondary)' }}>
-          {speed}x
-        </button>
-      </div>
-
-      {/* Transcript toggle */}
-      <div className="flex items-center justify-center gap-2 mt-3">
-        <Button variant="outline" className="text-xs"><MessageSquare className="h-3.5 w-3.5" /> Transkript</Button>
-        <Button variant="outline" className="text-xs"><Share2 className="h-3.5 w-3.5" /> Ulashish</Button>
-      </div>
-    </div>
-  );
-}
-
-/* ── Show Card ── */
-function ShowCard({ show }: { show: typeof SHOWS[0] }) {
-  return (
-    <div className="rounded-2xl border overflow-hidden transition-shadow hover:shadow-lg" style={{ borderColor: 'var(--theme-border)', background: 'var(--theme-surface)' }}>
-      <div className="h-28 flex items-center justify-center text-4xl relative" style={{ background: show.category === 'stories' ? 'linear-gradient(135deg, #dbeafe, #bfdbfe)' : show.category === 'rights' ? 'linear-gradient(135deg, #fef3c7, #fde68a)' : show.category === 'health' ? 'linear-gradient(135deg, #dcfce7, #bbf7d0)' : show.category === 'art' ? 'linear-gradient(135deg, #f5f3ff, #ede9fe)' : show.category === 'parenting' ? 'linear-gradient(135deg, #fce7f3, #fbcfe8)' : show.category === 'tech' ? 'linear-gradient(135deg, #ecfeff, #cffafe)' : show.category === 'culture' ? 'linear-gradient(135deg, #fef2f2, #fecaca)' : 'linear-gradient(135deg, #f1f5f9, #e2e8f0)' }}>
-        <span>{show.emoji}</span>
-        {show.isOriginal && <span className="absolute top-2 right-2 bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-medium">IMKON</span>}
-      </div>
-      <div className="p-4">
-        <h3 className="font-semibold text-sm" style={{ color: 'var(--theme-text)' }}>{show.title}</h3>
-        <p className="text-xs mt-0.5" style={{ color: 'var(--theme-text-muted)' }}>{show.host}</p>
-        <p className="text-xs mt-2 line-clamp-2" style={{ color: 'var(--theme-text-secondary)' }}>{show.desc}</p>
-        <div className="flex items-center gap-2 mt-2 text-xs" style={{ color: 'var(--theme-text-muted)' }}>
-          <span><Headphones className="h-3 w-3 inline" /> {show.episodes}</span>
-          <span><Users className="h-3 w-3 inline" /> {(show.subscribers / 1000).toFixed(1)}K</span>
-          <span className="flex items-center"><Star className="h-3 w-3 text-amber-500 fill-amber-500" /> {show.rating}</span>
-        </div>
-        <div className="flex gap-2 mt-3">
-          <Button className="flex-1 text-xs"><Play className="h-3.5 w-3.5" /> Tinglash</Button>
-          <Button variant="outline" className="text-xs"><Rss className="h-3.5 w-3.5" /> Obuna</Button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ── Episode Card ── */
-function EpisodeCard({ episode }: { episode: typeof FEATURED_EPISODES[0] }) {
-  return (
-    <div className="flex items-start gap-3 p-3 rounded-xl border transition-all hover:shadow-sm" style={{ borderColor: 'var(--theme-border)', background: 'var(--theme-surface)' }}>
-      <button className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center shrink-0 hover:bg-blue-200">
-        <Play className="h-4 w-4 text-blue-600 ml-0.5" />
-      </button>
-      <div className="flex-1 min-w-0">
-        <div className="font-medium text-sm" style={{ color: 'var(--theme-text)' }}>{episode.title}</div>
-        <div className="text-xs" style={{ color: 'var(--theme-text-muted)' }}>{episode.showTitle} • №{episode.number}</div>
-        <p className="text-xs mt-1 line-clamp-1" style={{ color: 'var(--theme-text-secondary)' }}>{episode.desc}</p>
-        <div className="flex items-center gap-3 mt-1.5 text-xs" style={{ color: 'var(--theme-text-muted)' }}>
-          <span><Clock className="h-3 w-3 inline" /> {Math.floor(episode.duration / 60)} daq</span>
-          <span><Play className="h-3 w-3 inline" /> {(episode.plays / 1000).toFixed(1)}K</span>
-          <span>{episode.publishedAt}</span>
-          {episode.hasTranscript && <Badge variant="info" size="sm">📝</Badge>}
-          {episode.hasSignLanguage && <Badge variant="success" size="sm">🤟</Badge>}
-        </div>
-      </div>
-      <div className="flex flex-col gap-1 shrink-0">
-        <button className="p-1.5 rounded-lg hover:bg-gray-100"><Download className="h-3.5 w-3.5" style={{ color: 'var(--theme-text-muted)' }} /></button>
-        <button className="p-1.5 rounded-lg hover:bg-gray-100"><Bookmark className="h-3.5 w-3.5" style={{ color: 'var(--theme-text-muted)' }} /></button>
-      </div>
-    </div>
-  );
-}
-
-/* ── Creator Dashboard ── */
-function CreatorSection() {
-  return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-emerald-50"><Mic className="h-5 w-5 text-emerald-600" /></div>
-          <div>
-            <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>Podcast yarating</h2>
-            <p className="text-sm" style={{ color: 'var(--theme-text-secondary)' }}>O'z ovozingizni eshittiring — biz yordam beramiz</p>
+          <div className="font-medium text-sm" style={{ color: 'var(--theme-text)' }}>
+            {episode.title}
           </div>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="grid sm:grid-cols-3 gap-3">
-          {[
-            { icon: '🎙️', title: "Brauzerda yozish", desc: "Professional sifatda — to'g'ridan to'g'ri brauzerda" },
-            { icon: '📤', title: "Audio yuklash", desc: "Tayyor yozuvni yuklang — AI qayta ishlaydi" },
-            { icon: '📱', title: "Mobil yozish", desc: "Telefondan yozing — qulay va tez" },
-          ].map((opt, i) => (
-            <button key={i} className="p-4 rounded-xl border text-left hover:shadow-md transition-shadow" style={{ borderColor: 'var(--theme-border)', background: 'var(--theme-surface)' }}>
-              <span className="text-2xl">{opt.icon}</span>
-              <div className="font-medium text-sm mt-2" style={{ color: 'var(--theme-text)' }}>{opt.title}</div>
-              <p className="text-xs mt-1" style={{ color: 'var(--theme-text-muted)' }}>{opt.desc}</p>
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-4 p-4 rounded-xl" style={{ background: 'var(--theme-surface-2)' }}>
-          <h3 className="font-medium text-sm mb-2" style={{ color: 'var(--theme-text)' }}>AI yordami</h3>
-          <div className="grid sm:grid-cols-2 gap-2 text-xs">
-            {[
-              '🔇 Shovqinni avtomatik tozalash',
-              '📝 4 tilda transkripsiya',
-              '✂️ Jimjitlik va "eee"ni olib tashlash',
-              '🎵 Intro/outro musiqa qo\'shish',
-              '📋 Show notes avtomatik yaratish',
-              '📊 Analitika va statistika',
-            ].map((f, i) => (
-              <div key={i} className="flex items-center gap-1.5" style={{ color: 'var(--theme-text-secondary)' }}>
-                <CheckCircle2 className="h-3 w-3 text-emerald-500 shrink-0" /> {f}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <Button className="w-full mt-3"><Plus className="h-4 w-4" /> Yangi podcast yaratish</Button>
-      </CardContent>
-    </Card>
-  );
-}
-
-/* ── Distribution ── */
-function DistributionSection() {
-  return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-blue-50"><Globe className="h-5 w-5 text-blue-600" /></div>
-          <div>
-            <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>Tarqatish kanallari</h2>
-            <p className="text-sm" style={{ color: 'var(--theme-text-secondary)' }}>Avtomatik tarqatiladi — butun dunyoga</p>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          {[
-            { platform: 'Apple Podcasts', emoji: '🍎', status: 'active' },
-            { platform: 'Spotify', emoji: '🟢', status: 'active' },
-            { platform: 'YouTube', emoji: '▶️', status: 'active' },
-            { platform: 'Google Podcasts', emoji: '🔍', status: 'active' },
-          ].map((p, i) => (
-            <div key={i} className="p-3 rounded-xl border text-center" style={{ borderColor: 'var(--theme-border)', background: 'var(--theme-surface)' }}>
-              <span className="text-2xl">{p.emoji}</span>
-              <div className="font-medium text-xs mt-1" style={{ color: 'var(--theme-text)' }}>{p.platform}</div>
-              <Badge variant="success" size="sm" className="mt-1">Faol</Badge>
+          {episode.speaker_name && (
+            <div className="text-xs" style={{ color: 'var(--theme-text-muted)' }}>
+              {episode.speaker_name}
             </div>
-          ))}
+          )}
+          {episode.description && (
+            <p className="text-xs mt-1 line-clamp-2" style={{ color: 'var(--theme-text-secondary)' }}>
+              {episode.description}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs" style={{ color: 'var(--theme-text-muted)' }}>
+            {minutes !== '—' && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="h-3 w-3" aria-hidden="true" /> {t('list.minutes', { count: Number(minutes) })}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1">
+              <Headphones className="h-3 w-3" aria-hidden="true" /> {t('list.listens', { count: episode.listen_count ?? 0 })}
+            </span>
+            {episode.published_at && <span>{formatDate(episode.published_at)}</span>}
+            {episode.category && <Badge variant="info" size="sm">{episode.category}</Badge>}
+            {/* Honest transcript state */}
+            {episode.transcript ? (
+              <Badge variant="success" size="sm">{t('list.has_transcript')}</Badge>
+            ) : (
+              <span className="inline-flex items-center gap-1">
+                <FileText className="h-3 w-3" aria-hidden="true" /> {t('list.no_transcript')}
+              </span>
+            )}
+          </div>
         </div>
-      </CardContent>
-    </Card>
+
+        <div className="flex flex-col gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => onToggleFavorite(episode)}
+            className="p-2 rounded-lg hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#ff6b00] min-h-[44px] min-w-[44px] flex items-center justify-center"
+            aria-label={isFavorite ? t('list.unfavorite', { title: episode.title }) : t('list.favorite', { title: episode.title })}
+            aria-pressed={isFavorite}
+          >
+            <Heart
+              className={cn('h-4 w-4', isFavorite && 'fill-red-500 text-red-500')}
+              style={!isFavorite ? { color: 'var(--theme-text-muted)' } : undefined}
+              aria-hidden="true"
+            />
+          </button>
+          <button
+            type="button"
+            onClick={() => onShare(episode)}
+            className="p-2 rounded-lg hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#ff6b00] min-h-[44px] min-w-[44px] flex items-center justify-center"
+            aria-label={t('list.share', { title: episode.title })}
+          >
+            <Share2 className="h-4 w-4" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </li>
   );
 }
 
 /* ── Main Page ── */
-export function PodcastsPage() {
-  const { t } = useTranslation();
-  const [categoryFilter, setCategoryFilter] = useState('all');
 
-  const filteredShows = categoryFilter === 'all' ? SHOWS : SHOWS.filter(s => s.category === categoryFilter);
+export function PodcastsPage() {
+  const { t } = useTranslation('podcasts');
+  const { user } = useAuth();
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const contributorDialog = useDialog();
+
+  const [episodes, setEpisodes] = useState<EpisodeRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [query, setQuery] = useState('');
+  const [subscribing, setSubscribing] = useState(false);
+  const [contributorMessage, setContributorMessage] = useState('');
+  const [submittingInterest, setSubmittingInterest] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const res = await fetchEpisodes();
+    if (res.error) {
+      setError(res.error);
+      setEpisodes([]);
+    } else {
+      setEpisodes(res.data);
+    }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const categories = useMemo(() => {
+    const set = new Set<string>();
+    for (const ep of episodes) if (ep.category) set.add(ep.category);
+    return Array.from(set).sort();
+  }, [episodes]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return episodes.filter((ep) => {
+      if (categoryFilter !== 'all' && ep.category !== categoryFilter) return false;
+      if (!q) return true;
+      return (
+        ep.title.toLowerCase().includes(q) ||
+        (ep.speaker_name ?? '').toLowerCase().includes(q) ||
+        (ep.description ?? '').toLowerCase().includes(q)
+      );
+    });
+  }, [episodes, categoryFilter, query]);
+
+  const activeEpisode = useMemo(
+    () => episodes.find((e) => e.id === activeId) ?? null,
+    [episodes, activeId],
+  );
+
+  const handlePlay = useCallback((ep: EpisodeRow) => {
+    setActiveId(ep.id);
+  }, []);
+
+  const handlePlayStart = useCallback(() => {
+    if (activeId) void recordListen(activeId);
+  }, [activeId]);
+
+  const handleToggleFavorite = useCallback(
+    (ep: EpisodeRow) => {
+      const nowFav = toggleFavorite(ep.id);
+      toast.success(nowFav ? t('toast.favorited') : t('toast.unfavorited'), {
+        description: t('toast.favorite_scope'),
+      });
+    },
+    [toggleFavorite, t],
+  );
+
+  const handleShare = useCallback(
+    async (ep: EpisodeRow) => {
+      const shareData = {
+        title: ep.title,
+        text: ep.speaker_name ? `${ep.title} — ${ep.speaker_name}` : ep.title,
+        url: window.location.href,
+      };
+      try {
+        if (typeof navigator !== 'undefined' && navigator.share) {
+          await navigator.share(shareData);
+          return;
+        }
+        if (typeof navigator !== 'undefined' && navigator.clipboard) {
+          await navigator.clipboard.writeText(`${shareData.text} ${shareData.url}`);
+          toast.success(t('toast.share_copied'));
+          return;
+        }
+        toast.error(t('toast.share_unsupported'));
+      } catch (e) {
+        // User cancelling the native share sheet throws AbortError — stay silent.
+        if (e instanceof DOMException && e.name === 'AbortError') return;
+        toast.error(t('toast.share_failed'));
+      }
+    },
+    [t],
+  );
+
+  const handleSubscribe = useCallback(async () => {
+    if (!user?.id) {
+      toast.error(t('toast.auth_required'));
+      return;
+    }
+    setSubscribing(true);
+    const res = await subscribePodcasts({
+      user_id: user.id,
+      title: t('notify.subscribe_title'),
+      body: t('notify.subscribe_body'),
+    });
+    setSubscribing(false);
+    if (res.error || !res.data) {
+      toast.error(t('toast.subscribe_failed'));
+      return;
+    }
+    toast.success(t('toast.subscribed'), { description: t('toast.subscribed_desc') });
+  }, [user, t]);
+
+  const handleSubmitInterest = useCallback(async () => {
+    if (!user?.id) {
+      toast.error(t('toast.auth_required'));
+      return;
+    }
+    setSubmittingInterest(true);
+    const note = contributorMessage.trim();
+    const res = await registerContributorInterest({
+      user_id: user.id,
+      title: t('notify.contributor_title'),
+      body: note ? `${t('notify.contributor_body')}\n\n${note}` : t('notify.contributor_body'),
+    });
+    setSubmittingInterest(false);
+    if (res.error || !res.data) {
+      toast.error(t('toast.interest_failed'));
+      return;
+    }
+    setContributorMessage('');
+    contributorDialog.close();
+    toast.success(t('toast.interest_sent'), { description: t('toast.interest_desc') });
+  }, [user, contributorMessage, contributorDialog, t]);
 
   return (
-    <div className="space-y-6 max-w-6xl">
+    <div className="space-y-6 max-w-5xl">
       {/* Hero */}
-      <div className="rounded-2xl overflow-hidden p-6 md:p-8" style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #1e40af 40%, #3b82f6 100%)' }}>
+      <div
+        className="rounded-2xl overflow-hidden p-6 md:p-8"
+        style={{ background: 'linear-gradient(135deg, #1e3a5f 0%, #1e40af 40%, #3b82f6 100%)' }}
+      >
         <div className="flex items-center gap-2 mb-2">
-          <Headphones className="h-6 w-6 text-blue-300" />
-          <Badge variant="info" size="sm" className="bg-blue-400/20 text-blue-200 border-blue-400/30">Podkastlar</Badge>
+          <Headphones className="h-6 w-6 text-blue-300" aria-hidden="true" />
+          <Badge variant="info" size="sm" className="bg-blue-400/20 text-blue-100 border border-blue-400/30">
+            {t('hero.badge')}
+          </Badge>
         </div>
-        <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">IMKON Podkastlari</h1>
-        <p className="text-blue-200 max-w-2xl text-sm">
-          Nogiron insonlarning ovozlari — hikoyalar, huquqlar, sog'liq, san'at va madaniyat.
-          Tinglang, yarating, ulashing. Har bir ovoz muhim.
-        </p>
-        <div className="flex gap-3 mt-4">
-          <Button className="bg-blue-500 hover:bg-blue-600 text-white"><Headphones className="h-4 w-4" /> Tinglash</Button>
-          <Button variant="outline" className="border-blue-400/50 text-blue-200 hover:bg-blue-400/10"><Mic className="h-4 w-4" /> Podcast yaratish</Button>
-        </div>
-      </div>
-
-      {/* Player */}
-      <PodcastPlayer />
-
-      {/* Stats */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {[
-          { value: SHOWS.length.toString(), label: "Shоw'lar", icon: '🎙️', color: '#2563eb' },
-          { value: '200+', label: 'Epizodlar', icon: '🎧', color: '#7c3aed' },
-          { value: '14.8K', label: 'Obunchilar', icon: '👥', color: '#059669' },
-          { value: '500K+', label: 'Tinglanganlar', icon: '▶️', color: '#d97706' },
-        ].map((s, i) => (
-          <div key={i} className="p-4 rounded-xl border text-center" style={{ borderColor: 'var(--theme-border)', background: 'var(--theme-surface)' }}>
-            <span className="text-2xl">{s.icon}</span>
-            <div className="font-bold text-xl mt-1" style={{ color: s.color }}>{s.value}</div>
-            <div className="text-xs" style={{ color: 'var(--theme-text-muted)' }}>{s.label}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Shows */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-lg font-semibold flex items-center gap-2" style={{ color: 'var(--theme-text)' }}>
-            <Radio className="h-5 w-5 text-blue-600" /> IMKON Showlari
-          </h2>
-          <div className="flex gap-1 overflow-x-auto">
-            {[{ key: 'all', label: 'Barchasi' }, { key: 'stories', label: '📖 Hikoyalar' }, { key: 'health', label: '🏥 Sog\'liq' }, { key: 'rights', label: '⚖️ Huquq' }, { key: 'parenting', label: '👨‍👩‍👧 Oila' }].map(f => (
-              <button key={f.key} onClick={() => setCategoryFilter(f.key)} className={cn('px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap', categoryFilter === f.key ? 'bg-blue-600 text-white' : '')} style={categoryFilter !== f.key ? { color: 'var(--theme-text-secondary)', background: 'var(--theme-surface-2)' } : undefined}>{f.label}</button>
-            ))}
-          </div>
-        </div>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {filteredShows.map(s => <ShowCard key={s.id} show={s} />)}
+        <h1 className="text-2xl md:text-3xl font-bold text-white mb-2">{t('hero.title')}</h1>
+        <p className="text-blue-100 max-w-2xl text-sm">{t('hero.subtitle')}</p>
+        <div className="flex flex-wrap gap-3 mt-4">
+          <Button onClick={handleSubscribe} isLoading={subscribing} className="bg-blue-500 hover:bg-blue-600 text-white">
+            <Rss className="h-4 w-4" aria-hidden="true" /> {t('hero.subscribe')}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={contributorDialog.open}
+            className="border-blue-300/60 text-blue-50 hover:bg-blue-400/10"
+          >
+            <Mic className="h-4 w-4" aria-hidden="true" /> {t('hero.become_contributor')}
+          </Button>
         </div>
       </div>
 
-      {/* Featured Episodes */}
+      {/* Active player */}
+      {activeEpisode && (
+        <section aria-label={t('player.section_label')}>
+          <AudioPlayer
+            key={activeEpisode.id}
+            src={activeEpisode.audio_url}
+            title={activeEpisode.title}
+            subtitle={activeEpisode.speaker_name ?? undefined}
+            fallbackDurationSeconds={activeEpisode.duration_seconds}
+            onPlayStart={handlePlayStart}
+          />
+          {/* Honest transcript area for the active episode */}
+          {!activeEpisode.transcript && (
+            <p className="mt-2 text-xs inline-flex items-center gap-1.5" style={{ color: 'var(--theme-text-muted)' }}>
+              <Info className="h-3.5 w-3.5" aria-hidden="true" /> {t('player.transcript_unavailable')}
+            </p>
+          )}
+        </section>
+      )}
+
+      {/* Search + filters */}
       <Card>
-        <CardHeader>
-          <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-purple-50"><TrendingUp className="h-5 w-5 text-purple-600" /></div>
-            <div>
-              <h2 className="text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>Trendga chiqqan epizodlar</h2>
-              <p className="text-sm" style={{ color: 'var(--theme-text-secondary)' }}>Eng ko'p tinglangan</p>
+        <CardContent className="py-4 space-y-3">
+          <div className="relative">
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4"
+              style={{ color: 'var(--theme-text-muted)' }}
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('search.placeholder')}
+              aria-label={t('search.label')}
+              className="w-full pl-9 pr-3 h-11 rounded-lg border text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ff6b00]"
+              style={{ borderColor: 'var(--theme-border)', background: 'var(--theme-surface)', color: 'var(--theme-text)' }}
+            />
+          </div>
+          {categories.length > 0 && (
+            <div role="group" aria-label={t('filter.label')} className="flex gap-1.5 overflow-x-auto pb-1">
+              {[{ key: 'all', label: t('filter.all') }, ...categories.map((c) => ({ key: c, label: c }))].map((f) => (
+                <button
+                  key={f.key}
+                  type="button"
+                  onClick={() => setCategoryFilter(f.key)}
+                  aria-pressed={categoryFilter === f.key}
+                  className={cn(
+                    'px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap min-h-[36px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#ff6b00]',
+                    categoryFilter === f.key ? 'bg-[#0050b3] text-white' : '',
+                  )}
+                  style={categoryFilter !== f.key ? { color: 'var(--theme-text-secondary)', background: 'var(--theme-surface-2)' } : undefined}
+                >
+                  {f.label}
+                </button>
+              ))}
             </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {FEATURED_EPISODES.map(ep => <EpisodeCard key={ep.id} episode={ep} />)}
-          </div>
+          )}
         </CardContent>
       </Card>
 
-      {/* Creator */}
-      <CreatorSection />
+      {/* Episode list */}
+      <section aria-labelledby="pc-episodes-heading">
+        <h2
+          id="pc-episodes-heading"
+          className="text-lg font-semibold flex items-center gap-2 mb-3"
+          style={{ color: 'var(--theme-text)' }}
+        >
+          <ListMusic className="h-5 w-5 text-[#0050b3]" aria-hidden="true" /> {t('list.title')}
+        </h2>
 
-      {/* Distribution */}
-      <DistributionSection />
+        {loading ? (
+          <ul className="space-y-3" aria-busy="true">
+            {[0, 1, 2, 3].map((i) => (
+              <li key={i}>
+                <div className="flex items-start gap-3 p-3 rounded-xl border" style={{ borderColor: 'var(--theme-border)' }}>
+                  <Skeleton className="w-11 h-11 rounded-full" label={t('state.loading')} />
+                  <div className="flex-1 space-y-2">
+                    <Skeleton className="h-4 w-2/3" label={t('state.loading')} />
+                    <Skeleton className="h-3 w-1/3" label={t('state.loading')} />
+                    <Skeleton className="h-3 w-full" label={t('state.loading')} />
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : error ? (
+          <Card>
+            <CardContent className="py-10 text-center">
+              <AlertCircle className="h-8 w-8 mx-auto mb-2 text-red-500" aria-hidden="true" />
+              <p className="font-medium" style={{ color: 'var(--theme-text)' }}>{t('state.error_title')}</p>
+              <p className="text-sm mt-1" style={{ color: 'var(--theme-text-muted)' }}>{t('state.error_desc')}</p>
+              <Button variant="outline" className="mt-4" onClick={() => void load()}>{t('state.retry')}</Button>
+            </CardContent>
+          </Card>
+        ) : filtered.length === 0 ? (
+          <Card>
+            <CardContent className="py-10 text-center">
+              <Headphones className="h-8 w-8 mx-auto mb-2" style={{ color: 'var(--theme-text-muted)' }} aria-hidden="true" />
+              <p className="font-medium" style={{ color: 'var(--theme-text)' }}>
+                {episodes.length === 0 ? t('state.empty_title') : t('state.empty_filtered_title')}
+              </p>
+              <p className="text-sm mt-1" style={{ color: 'var(--theme-text-muted)' }}>
+                {episodes.length === 0 ? t('state.empty_desc') : t('state.empty_filtered_desc')}
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <ul className="space-y-3">
+            {filtered.map((ep) => (
+              <EpisodeItem
+                key={ep.id}
+                episode={ep}
+                isActive={ep.id === activeId}
+                isFavorite={isFavorite(ep.id)}
+                onPlay={handlePlay}
+                onToggleFavorite={handleToggleFavorite}
+                onShare={handleShare}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
 
-      {/* Accessibility */}
+      {/* Accessibility note (honest, no fabricated features) */}
       <Card>
         <CardContent className="py-4">
           <div className="flex items-start gap-3">
-            <Accessibility className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
+            <Info className="h-5 w-5 text-[#0050b3] shrink-0 mt-0.5" aria-hidden="true" />
             <div className="text-xs" style={{ color: 'var(--theme-text-secondary)' }}>
-              <p className="font-medium mb-1" style={{ color: 'var(--theme-text)' }}>Qulay podkasting</p>
-              <p>Barcha epizodlarda transkript mavjud. Tanlangan epizodlarda ishora tili tarjimasi bor. O'zgaruvchan tezlik (0.5x — 3x), jimjitlikni o'tkazib yuborish, boblar(chapters) bo'yicha navigatsiya va oflayn tinglash imkoniyati. Ekran o'quvchi to'liq qo'llab-quvvatlanadi.</p>
+              <p className="font-medium mb-1" style={{ color: 'var(--theme-text)' }}>{t('a11y.title')}</p>
+              <p>{t('a11y.body')}</p>
             </div>
           </div>
         </CardContent>
       </Card>
+
+      {/* Contributor interest dialog */}
+      <Dialog
+        isOpen={contributorDialog.isOpen}
+        onClose={contributorDialog.close}
+        title={t('contributor.title')}
+        description={t('contributor.desc')}
+        size="md"
+      >
+        <div className="space-y-4">
+          <Textarea
+            id="pc-contributor-msg"
+            label={t('contributor.message_label')}
+            value={contributorMessage}
+            onChange={(e) => setContributorMessage(e.target.value)}
+            placeholder={t('contributor.message_placeholder')}
+            rows={4}
+            maxLength={800}
+            helperText={t('contributor.honest_note')}
+          />
+          <div className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={contributorDialog.close}>{t('contributor.cancel')}</Button>
+            <Button onClick={handleSubmitInterest} isLoading={submittingInterest}>
+              <Mic className="h-4 w-4" aria-hidden="true" /> {t('contributor.submit')}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }

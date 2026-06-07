@@ -124,5 +124,44 @@
       "suggestedFix": "Add loading (role=status / aria-live), error (user-friendly message + retry), and empty-state UI for each list once real queries are introduced; handle the empty filtered-category case explicitly."
     }
   ],
-  "summary": "The tourism feature (single route /dashboard/tourism, 6 files, screen-state router) is entirely mock: all five sub-screens render hardcoded inline arrays (destinations, hotels, transport, guides, featured) with zero Supabase access, even though live tables tourism.destinations/hotels/transport/travel_guides/bookings exist. Two primary CTAs are dead controls with no handlers — 'Band qilish' (hotel booking, should insert into tourism.bookings) and 'Yuklab olish (PDF)' (guide download). The feature ships no i18n at all (hardcoded Uzbek-Latin only, violating the en/ru/uz/uz-cyrl canon) and has no loading/error/empty states. Notable a11y gaps: accessibility capabilities and star ratings are communicated via emoji glyphs only, with no text alternatives, on an accessibility-first product. Note the known canon bug: useSupabaseQuery ignores the schema option and can only reach the public schema, so wiring these tourism.* tables requires public views or RPCs."
+  "summary": "The tourism feature (single route /dashboard/tourism, 6 files, screen-state router) is entirely mock: all five sub-screens render hardcoded inline arrays (destinations, hotels, transport, guides, featured) with zero Supabase access, even though live tables tourism.destinations/hotels/transport/travel_guides/bookings exist. Two primary CTAs are dead controls with no handlers — 'Band qilish' (hotel booking, should insert into tourism.bookings) and 'Yuklab olish (PDF)' (guide download). The feature ships no i18n at all (hardcoded Uzbek-Latin only, violating the en/ru/uz/uz-cyrl canon) and has no loading/error/empty states. Notable a11y gaps: accessibility capabilities and star ratings are communicated via emoji glyphs only, with no text alternatives, on an accessibility-first product. Note the known canon bug: useSupabaseQuery ignores the schema option and can only reach the public schema, so wiring these tourism.* tables requires public views or RPCs.",
+  "remediation": {
+    "status": "resolved",
+    "date": "2026-06-07",
+    "dataLayerNow": "real",
+    "approach": "Catalogue reads + booking insert go through public bridge views (tour_destinations / tour_hotels / tour_transport / tour_travel_guides / tour_bookings) via supabaseAny — the documented workaround for the schema-ignored client bug. All bridge views + RLS already existed; no migration required (verified live).",
+    "resolvedFindings": [
+      { "file": "AccessibleDestinations.tsx", "finding": "mock-data (DESTINATIONS array)", "resolution": "Now reads tour_destinations via useDestinations(); category filter derived from real data; loading/error/empty states. (done in prior tourism task #109)" },
+      { "file": "AccessibleHotels.tsx", "finding": "mock-data (HOTELS array)", "resolution": "Rewritten to read real tour_hotels via useHotels(); de-duped by id; honest price/rooms/rating; loading/error/empty states." },
+      { "file": "AccessibleHotels.tsx", "finding": "fake-control ('Band qilish' no handler)", "resolution": "Opens focus-trapped BookingDialog -> zod-validated -> real insert into tour_bookings (status 'pending') via useBookings().book; success/error toasts; already-requested hotels show honest badge instead of duplicate button." },
+      { "file": "AccessibleTransport.tsx", "finding": "mock-data + hardcoded available=true", "resolution": "Reads tour_transport; availability badge shown only when the row is genuinely available. (done in prior tourism task #109)" },
+      { "file": "TravelGuides.tsx", "finding": "mock-data (GUIDES array)", "resolution": "Reads tour_travel_guides; loading/error/empty states. (done in prior tourism task #109)" },
+      { "file": "TravelGuides.tsx", "finding": "fake-control ('Yuklab olish (PDF)' no handler)", "resolution": "Real <a download> when download_url present; honest aria-disabled 'PDF being prepared' note when NULL (all seeds NULL). No fabricated files. (done in prior tourism task #109)" },
+      { "file": "TourismLanding.tsx", "finding": "mock FEATURED + hardcoded hero stats", "resolution": "Featured derived from real tour_destinations (de-duped, top few); hero counts are live data lengths. (done in prior tourism task #109)" },
+      { "file": "all", "finding": "a11y emoji-only badges + emoji star ratings", "resolution": "Every accessibility emoji is aria-hidden with an sr-only localized label inside a labelled <ul>; star ratings expose sr-only 'N-star hotel' + 'N out of 5'." },
+      { "file": "all", "finding": "no i18n (hardcoded Uzbek-Latin)", "resolution": "All strings via useTranslation('tourism'); locales expanded 4->111 keys across uz/uz-cyrl/ru/en with real translations (parity verified). Row-level localized jsonb resolved via localized() helper (uz fallback for uz-cyrl)." },
+      { "file": "all", "finding": "no loading/error/empty states", "resolution": "Shared TourismStates (skeleton/error/empty) used on every screen; empty filtered-category handled explicitly." },
+      { "file": "tourismApi.ts", "finding": "(new) JSDoc 'cul_*/usl_*' prematurely closed the block comment -> module failed to compile", "resolution": "Replaced with 'cul_ / usl_'; no logic change. tsc now clean." }
+    ],
+    "filesChangedThisTask": [
+      "apps/web/src/features/tourism/AccessibleHotels.tsx (rewrite)",
+      "apps/web/src/features/tourism/BookingDialog.tsx (new)",
+      "apps/web/src/features/tourism/TourismDialog.tsx (new)",
+      "apps/web/src/features/tourism/tourismApi.ts (comment fix)",
+      "apps/web/src/features/tourism/tourism.css (additive)",
+      "packages/i18n/src/locales/{uz,uz-cyrl,ru,en}/tourism.json (expanded to 111 keys)"
+    ],
+    "verification": {
+      "typeCheckOwnFiles": "clean (tsc --noEmit: no features/tourism errors)",
+      "eslintOwnFiles": "clean (exit 0, 0 errors 0 warnings)",
+      "i18nParity": "111 keys x 4 locales",
+      "dbWrite": "tour_bookings is_insertable_into=YES, RLS auth.uid()=user_id verified live"
+    },
+    "honesty": [
+      "No fabricated hotels/prices/ratings remain; all values from seeded DB or honest TBD/empty states.",
+      "Booking persists a real pending row; UI never claims confirmation (operator-will-confirm copy).",
+      "All seed booking_url/download_url are NULL -> booking uses DB insert, PDFs stay aria-disabled; nothing links to a fabricated file."
+    ],
+    "sharedOrDbRequests": "none (no shared files edited; no migration needed — bridge views + RLS pre-existing and verified)"
+  }
 }

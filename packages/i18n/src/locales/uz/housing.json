@@ -1,1 +1,116 @@
-{ "listings": "Uy-joy ro'yxati", "adaptation": "Uy adaptatsiyasi" }
+{
+  "hero": {
+    "badge": "IMKON Uy-Joy",
+    "title": "Moslashtirilgan uy-joy topish 🏠",
+    "subtitle": "Nogironlar uchun maxsus moslashtirilgan uylar, kvartiralar va uy adaptatsiya xizmatlari.",
+    "stat_listings": "e'lon",
+    "stat_verified": "tekshirilgan"
+  },
+  "nav": {
+    "search": "Uy-joy qidirish",
+    "adaptation": "Uy adaptatsiyasi"
+  },
+  "landing": {
+    "featured": "Tanlangan e'lonlar"
+  },
+  "highlights": {
+    "wheelchair": {
+      "title": "Aravachaga mos",
+      "desc": "Keng eshiklar va yo'laklar"
+    },
+    "elevator": {
+      "title": "Lift mavjud",
+      "desc": "Barcha qavatga rampasiz kirish"
+    },
+    "bathroom": {
+      "title": "Moslashtirilgan hammom",
+      "desc": "Dastaklar va past vannacha"
+    },
+    "parking": {
+      "title": "Maxsus parking",
+      "desc": "Yaqin joylashgan parking"
+    }
+  },
+  "listings": {
+    "heading": "Uy-joy qidirish",
+    "count": "{{count}} ta moslashtirilgan uy-joy e'loni",
+    "loading_count": "Yuklanmoqda…",
+    "empty": "Hozircha mos e'lonlar topilmadi",
+    "untitled": "E'lon",
+    "rooms": "{{n}} xona",
+    "floor": "Qavat",
+    "per_month": "so'm/oy",
+    "total": "so'm",
+    "price_unknown": "Narx kelishiladi",
+    "rating_aria": "Reyting {{rating}}"
+  },
+  "filters": {
+    "aria": "E'lon turi",
+    "all": "Barchasi",
+    "rent": "Ijara",
+    "sale": "Sotish"
+  },
+  "features": {
+    "aria": "Moslashuv imkoniyatlari",
+    "wide_doors": "Keng eshiklar",
+    "ramp": "Rampa",
+    "elevator": "Lift",
+    "accessible_bathroom": "Moslashtirilgan hammom",
+    "parking": "Maxsus parking"
+  },
+  "adaptation": {
+    "heading": "Uy adaptatsiya xizmatlari",
+    "subtitle": "Uyingizni qulayroq va xavfsizroq qilish uchun professional xizmatlar",
+    "empty": "Hozircha xizmatlar mavjud emas",
+    "untitled": "Xizmat",
+    "days": "{{days}} kun",
+    "warranty": "{{n}} oy kafolat",
+    "subsidy_badge": "Subsidiya",
+    "from": "so'mdan",
+    "order_prefill": "Quyidagi xizmatga buyurtma bermoqchiman: {{title}}",
+    "subsidy": {
+      "title": "Davlat subsidiyasi",
+      "body": "Nogiron shaxslar uchun uy adaptatsiyasi xarajatlarining 50% gacha davlat tomonidan qoplanishi mumkin. Buning uchun MTSS (Mehnat va ijtimoiy ta'minot vazirligi) orqali ariza topshiring.",
+      "doc_mtss": "MTSS arizasi",
+      "doc_vtek": "VTEK xulosasi",
+      "doc_housing": "Uy-joy hujjatlari"
+    }
+  },
+  "inquiry": {
+    "title": "So'rov yuborish",
+    "note_property": "So'rovingiz e'lon egasiga yuboriladi. Ular siz bilan bog'lanadi.",
+    "note_service": "So'rovingiz xizmat ko'rsatuvchiga yuboriladi. Ular siz bilan bog'lanadi.",
+    "message_label": "Xabaringiz",
+    "message_placeholder": "Qiziqishingizni qisqacha yozing…",
+    "or_call": "Yoki qo'ng'iroq qiling",
+    "submit": "Yuborish",
+    "sign_in_hint": "So'rov yuborish uchun tizimga kiring."
+  },
+  "actions": {
+    "back": "Orqaga",
+    "cancel": "Bekor qilish",
+    "contact": "Aloqa",
+    "order": "Buyurtma",
+    "retry": "Qayta urinish",
+    "view_all": "Barchasini ko'rish →",
+    "favorite_aria": "{{title}} saqlash",
+    "unfavorite_aria": "{{title}} saqlanganlardan olib tashlash"
+  },
+  "toasts": {
+    "favorite_added": "Saqlanganlarga qo'shildi",
+    "favorite_removed": "Saqlanganlardan olib tashlandi",
+    "inquiry_sent": "So'rovingiz yuborildi"
+  },
+  "errors": {
+    "listings_load": "E'lonlarni yuklab bo'lmadi",
+    "services_load": "Xizmatlarni yuklab bo'lmadi",
+    "favorites_load": "Saqlanganlarni yuklab bo'lmadi",
+    "favorite_failed": "Saqlashda xatolik yuz berdi",
+    "inquiry_failed": "So'rov yuborishda xatolik yuz berdi",
+    "message_too_short": "Xabar juda qisqa",
+    "message_too_long": "Xabar juda uzun",
+    "target_required": "Noto'g'ri so'rov",
+    "sign_in_required": "Saqlash uchun tizimga kiring",
+    "sign_in_required_inquiry": "So'rov yuborish uchun tizimga kiring"
+  }
+}

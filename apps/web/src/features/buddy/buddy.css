@@ -25,4 +25,62 @@
 .bud-avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: var(--bud-gradient); color: white; flex-shrink: 0; }
 .bud-tag { display: inline-flex; padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.65rem; font-weight: 600; background: var(--bud-50); color: var(--bud-700); border: 1px solid var(--bud-200); }
 .bud-checkin { background: white; border-radius: 14px; padding: 0.85rem; border: 1.5px solid #f3f4f6; margin-bottom: 0.5rem; display: flex; gap: 0.75rem; align-items: flex-start; }
+
+/* ── Accessible interactive controls (WCAG 2.2) ── */
+/* Visible keyboard focus across all buddy controls. */
+.bud-btn:focus-visible,
+.bud-back:focus-visible,
+.bud-match-card:focus-visible,
+.bud-tag-toggle:focus-visible,
+.bud-select:focus-visible,
+.bud-textarea:focus-visible,
+.bud-input:focus-visible {
+  outline: 3px solid #115e59;
+  outline-offset: 2px;
+}
+
+/* Selection cards rendered as real buttons: reset native button styling. */
+.bud-match-card {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+/* Selected state uses more than colour: a left accent bar + check are added in markup. */
+.bud-match-card[aria-pressed='true'] { border-color: var(--bud-600); background: var(--bud-50); box-shadow: var(--bud-shadow); }
+
+/* Communication-style / area toggle chips as real buttons. */
+.bud-tag-toggle { cursor: pointer; font: inherit; background: white; color: var(--bud-700); border: 1.5px solid var(--bud-200); border-radius: 8px; padding: 0.4rem 0.7rem; font-size: 0.78rem; font-weight: 600; min-height: 44px; transition: all 0.2s; }
+.bud-tag-toggle:hover { border-color: var(--bud-400); }
+.bud-tag-toggle[aria-pressed='true'] { background: var(--bud-600); color: white; border-color: var(--bud-700); }
+
+/* Form controls with programmatic labels. */
+.bud-field { margin-bottom: 0.85rem; }
+.bud-label { font-size: 0.82rem; font-weight: 600; display: block; margin-bottom: 0.3rem; color: #1f2937; }
+.bud-select, .bud-textarea, .bud-input { width: 100%; padding: 0.6rem; border-radius: 10px; border: 1.5px solid #d1d5db; font-size: 0.88rem; box-sizing: border-box; min-height: 44px; background: white; color: #111827; }
+.bud-textarea { resize: vertical; }
+
+/* Honest banner used for pending integrations / missing backend. */
+.bud-banner { display: flex; gap: 0.6rem; align-items: flex-start; border-radius: 12px; padding: 0.85rem 1rem; font-size: 0.85rem; line-height: 1.5; }
+.bud-banner-info { background: #f0fdfa; border: 1.5px solid #ccfbf1; color: #115e59; }
+.bud-banner-warn { background: #fffbeb; border: 1.5px solid #fde68a; color: #92400e; }
+.bud-banner-error { background: #fef2f2; border: 1.5px solid #fecaca; color: #991b1b; }
+
+/* Empty state. */
+.bud-empty { text-align: center; padding: 2.5rem 1rem; color: #4b5563; }
+.bud-empty-emoji { font-size: 2.5rem; margin-bottom: 0.5rem; }
+
+/* Skeleton shimmer. */
+.bud-skel { background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%); background-size: 200% 100%; animation: bud-shimmer 1.4s infinite; border-radius: 12px; }
+@keyframes bud-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+.bud-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
 @media (max-width: 768px) { .bud-hero-title { font-size: 1.4rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bud-card, .bud-match-card, .bud-btn, .bud-tag-toggle { transition: none; }
+  .bud-card:hover { transform: none; }
+  .bud-skel { animation: none; }
+}

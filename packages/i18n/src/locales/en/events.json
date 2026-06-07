@@ -1,1 +1,168 @@
-﻿{}
+{
+  "back": "Back",
+  "keep": "No, keep it",
+  "online": "Online",
+  "location_tbd": "Location to be confirmed",
+  "registered_short": "Registered",
+  "hero": {
+    "badge": "IMKON Events",
+    "title": "Join the community",
+    "subtitle": "Online and in-person events — meetups, webinars, workshops, networking. All with accessibility in mind."
+  },
+  "actions": {
+    "calendar": "Calendar",
+    "create": "Propose an event"
+  },
+  "stats": {
+    "label": "Event statistics",
+    "total": "Events",
+    "cities": "Cities",
+    "online": "Online",
+    "accessible": "Accessible"
+  },
+  "upcoming": {
+    "title": "Upcoming events",
+    "empty_title": "No upcoming events yet",
+    "empty_desc": "New events will appear here as soon as they are added."
+  },
+  "quicklinks": {
+    "label": "Event sections",
+    "calendar": "Full calendar",
+    "my_events": "My events",
+    "create": "Propose an event"
+  },
+  "calendar": {
+    "title": "Events calendar",
+    "filter_format": "Filter by format",
+    "filter_category": "Category",
+    "filter_city": "City",
+    "filter_accessible": "Accessible only",
+    "empty_title": "No events found",
+    "empty_desc": "No events match the selected filters."
+  },
+  "filter": {
+    "all": "All",
+    "all_categories": "All categories",
+    "all_cities": "All cities"
+  },
+  "card": {
+    "open_aria": "{{title}} — details"
+  },
+  "format": {
+    "online": "Online",
+    "in_person": "In person",
+    "hybrid": "Hybrid"
+  },
+  "category": {
+    "technology": "Technology",
+    "employment": "Employment",
+    "legal": "Legal",
+    "cultural": "Cultural",
+    "meetup": "Meetup",
+    "webinar": "Webinar",
+    "workshop": "Workshop",
+    "networking": "Networking"
+  },
+  "a11y": {
+    "list_label": "Accessibility features",
+    "wheelchair": "Wheelchair accessible",
+    "sign_language": "Sign language interpreter",
+    "captions": "Real-time captions",
+    "braille": "Braille materials",
+    "audio_guide": "Audio guide",
+    "audio_description": "Audio description",
+    "parking": "Accessible parking",
+    "quiet_room": "Quiet room",
+    "loop_system": "Hearing loop system",
+    "service_animals": "Service animals welcome",
+    "companion_free": "Free entry for a companion",
+    "special_diet": "Special dietary needs accommodated"
+  },
+  "detail": {
+    "not_found_title": "Event not found",
+    "not_found_desc": "This event does not exist or has been removed.",
+    "capacity": "{{count}} seats",
+    "about": "About the event",
+    "no_description": "No description has been added yet.",
+    "accessibility": "Accessibility features",
+    "accessible_generic": "This event is accessible. Contact the organizer for specific accommodations.",
+    "a11y_unknown": "No accessibility information has been provided.",
+    "registration": "Registration",
+    "reg_success_aria": "You are registered. Ticket: {{ref}}",
+    "registered_confirmed": "You are registered",
+    "ticket_label": "Ticket",
+    "join_link": "Join link",
+    "cancel_registration": "Cancel registration",
+    "accommodations_label": "Accessibility needs (optional)",
+    "accommodations_ph": "For example: sign language interpreter, wheelchair access…",
+    "register": "Register",
+    "sign_in_note": "Sign in to register.",
+    "cancel_title": "Cancel your registration?",
+    "cancel_desc": "Event: {{title}}",
+    "cancel_confirm": "Yes, cancel"
+  },
+  "my": {
+    "title": "My events",
+    "sign_in_title": "Sign in",
+    "sign_in_desc": "Sign in to see the events you have registered for.",
+    "empty_title": "You have not registered for any events yet",
+    "empty_desc": "Once you register for an event, your ticket will appear here.",
+    "upcoming": "Upcoming events",
+    "past": "Past events"
+  },
+  "create": {
+    "title": "Propose an event",
+    "review_note": "Events are published after review by the IMKON team. Use this form to submit your proposal.",
+    "steps_label": "Submission steps",
+    "step_info": "Details",
+    "step_format": "Format",
+    "step_a11y": "Accessibility",
+    "step_review": "Submit",
+    "format_place": "Format and location",
+    "a11y_title": "Accessibility features",
+    "a11y_features": "Available features",
+    "is_accessible": "This event is adapted with accessibility features",
+    "review_title": "Review before submitting",
+    "none": "Not specified",
+    "sign_in_note": "Sign in to submit an event.",
+    "f_title": "Event title",
+    "f_desc": "Description",
+    "f_category": "Category",
+    "f_format": "Event format",
+    "f_start": "Start time",
+    "f_end": "End time",
+    "f_capacity": "Maximum attendees",
+    "f_city": "City",
+    "f_location": "Address",
+    "f_meeting_url": "Online link",
+    "prev": "Back",
+    "next": "Next",
+    "submit": "Submit for review",
+    "sent_title": "Submitted for review",
+    "sent_desc": "Your event has been submitted to the IMKON team for review. Once approved, it will be published in the calendar and you will receive a notification.",
+    "back_home": "Back to home",
+    "err_title": "The event title must be at least 3 characters.",
+    "err_start": "Please select a date and time.",
+    "err_generic": "Please check the information."
+  },
+  "state": {
+    "loading": "Loading",
+    "error_title": "Could not load data",
+    "error_desc": "Please try again later.",
+    "retry": "Retry",
+    "saving": "Saving…"
+  },
+  "toasts": {
+    "registered": "You registered for the event",
+    "cancelled": "Registration cancelled",
+    "submitted": "Event submitted for review"
+  },
+  "errors": {
+    "registrations_load": "Could not load your registrations",
+    "sign_in_required": "Sign in to register",
+    "register_failed": "Something went wrong while registering",
+    "cancel_failed": "Something went wrong while cancelling",
+    "sign_in_required_create": "Sign in to submit an event",
+    "submit_failed": "Something went wrong while submitting"
+  }
+}

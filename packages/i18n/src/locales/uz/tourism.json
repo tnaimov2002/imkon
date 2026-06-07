@@ -1,1 +1,143 @@
-{ "destinations": "Manzillar", "hotels": "Mehmonxonalar", "transport": "Transport", "guides": "Sayohat qo'llanmalari" }
+{
+  "back": "Orqaga",
+  "soum": "so'm",
+  "location_tbd": "Joyi aniqlanmoqda",
+  "quick_actions": "Tez harakatlar",
+  "featured": "Mashhur manzillar",
+  "see_all": "Barchasini ko'rish",
+  "nav": {
+    "destinations": "Manzillar",
+    "hotels": "Mehmonxonalar",
+    "transport": "Transport",
+    "guides": "Sayohat qo'llanmalari"
+  },
+  "hero": {
+    "badge": "IMKON Sayohat",
+    "title": "O'zbekistonni kashf qiling",
+    "subtitle": "Barcha uchun ochiq moslashtirilgan sayohat yo'nalishlari, mehmonxonalar va transport.",
+    "stat_destinations": "manzil",
+    "stat_hotels": "mehmonxona",
+    "stat_transport": "transport turi"
+  },
+  "destinations": {
+    "title": "Moslashtirilgan sayohat manzillari",
+    "subtitle": "O'zbekiston bo'ylab barcha uchun ochiq joylar",
+    "filter_label": "Toifa bo'yicha filtrlash",
+    "empty_title": "Hozircha manzillar yo'q",
+    "empty_desc": "Yangi manzillar qo'shilishi bilan shu yerda ko'rinadi.",
+    "empty_filter": "Tanlangan toifa bo'yicha manzil topilmadi."
+  },
+  "hotels": {
+    "title": "Moslashtirilgan mehmonxonalar",
+    "subtitle": "Nogironlar uchun maxsus xonalar va jihozlar bilan",
+    "empty_title": "Hozircha mehmonxonalar yo'q",
+    "empty_desc": "Yangi mehmonxonalar qo'shilishi bilan shu yerda ko'rinadi.",
+    "accessible_rooms": "{{count}} moslashtirilgan xona",
+    "per_night": "kecha",
+    "price_tbd": "Narx aniqlanmoqda",
+    "book": "Band qilish",
+    "book_aria": "{{hotel}} uchun band qilish",
+    "already_requested": "So'rov yuborilgan"
+  },
+  "transport": {
+    "title": "Moslashtirilgan transport",
+    "subtitle": "O'zbekiston bo'ylab moslashtirilgan transport vositalari",
+    "empty_title": "Hozircha transport ma'lumoti yo'q",
+    "available": "Mavjud",
+    "route": "Yo'nalish"
+  },
+  "guides": {
+    "title": "Sayohat qo'llanmalari",
+    "subtitle": "Moslashtirilgan sayohat bo'yicha batafsil qo'llanmalar",
+    "empty_title": "Hozircha qo'llanmalar yo'q",
+    "pages": "{{count}} sahifa",
+    "download": "Yuklab olish (PDF)",
+    "pdf_pending": "PDF tayyorlanmoqda — tez orada mavjud bo'ladi"
+  },
+  "booking": {
+    "title": "Band qilish so'rovi",
+    "close": "Yopish",
+    "cancel": "Bekor qilish",
+    "submit": "So'rov yuborish",
+    "submitting": "Yuborilmoqda…",
+    "sign_in_required": "Band qilish uchun avval tizimga kiring.",
+    "check_in": "Kelish sanasi",
+    "check_out": "Ketish sanasi",
+    "guests": "Mehmonlar soni",
+    "guests_hint": "1 dan {{max}} gacha",
+    "needs": "Maxsus ehtiyojlar (ixtiyoriy)",
+    "estimate": "Taxminiy narx",
+    "estimate_after_dates": "Sanalar tanlangach taxminiy narx ko'rsatiladi",
+    "nights": "{{count}} kecha",
+    "disclaimer": "Bu band qilish so'rovi. Tasdiqlanmagan — operator siz bilan bog'lanib tasdiqlaydi.",
+    "err_check_in": "Kelish sanasini tanlang",
+    "err_check_out": "Ketish sanasini tanlang",
+    "err_dates_order": "Ketish sanasi kelish sanasidan keyin bo'lishi kerak",
+    "err_generic": "Ma'lumotlarni tekshiring"
+  },
+  "filter": {
+    "all": "Barchasi"
+  },
+  "category": {
+    "historic_city": "Tarixiy shahar",
+    "capital_city": "Poytaxt",
+    "nature": "Tabiat"
+  },
+  "transport_type": {
+    "metro": "Metro",
+    "bus": "Avtobus",
+    "taxi": "Taksi"
+  },
+  "topic": {
+    "accessibility": "Qulaylik",
+    "dining": "Ovqatlanish",
+    "metro": "Metro",
+    "museums": "Muzeylar",
+    "parks": "Bog'lar",
+    "rest_areas": "Dam olish joylari",
+    "sightseeing": "Diqqatga sazovor joylar",
+    "transport": "Transport",
+    "walking_routes": "Piyoda yo'nalishlar"
+  },
+  "a11y": {
+    "list_label": "Maxsus imkoniyatlar",
+    "rating_of_5": "5 dan {{rating}}",
+    "stars_count": "{{count}} yulduzli mehmonxona",
+    "wheelchair_access": "Nogironlar aravachasi uchun kirish",
+    "accessible_toilets": "Moslashtirilgan hojatxonalar",
+    "accessible_bathroom": "Moslashtirilgan hammom",
+    "ramps": "Pandus (qiyalik yo'l)",
+    "ramp": "Pandus (qiyalik yo'l)",
+    "partial_ramps": "Qisman panduslar",
+    "wheelchair_ramp": "Nogironlar aravachasi uchun pandus",
+    "tactile_paths": "Taktil yo'laklar",
+    "accessible_metro": "Moslashtirilgan metro",
+    "accessible_parking": "Moslashtirilgan to'xtash joyi",
+    "rest_areas": "Dam olish joylari",
+    "accessible_cafe": "Moslashtirilgan kafe",
+    "audio_guide": "Audio yo'riqnoma",
+    "audio_announcements": "Audio e'lonlar",
+    "braille_signage": "Brayl belgilari",
+    "elevator": "Lift",
+    "ground_floor_rooms": "Birinchi qavat xonalari",
+    "securing_straps": "Mahkamlash kamarlari",
+    "securing_area": "Mahkamlash joyi",
+    "trained_driver": "O'qitilgan haydovchi",
+    "low_floor": "Past pollli",
+    "priority_seating": "Imtiyozli o'rindiqlar"
+  },
+  "state": {
+    "loading": "Yuklanmoqda",
+    "error_title": "Ma'lumotni yuklab bo'lmadi",
+    "error_desc": "Iltimos, keyinroq qayta urinib ko'ring.",
+    "retry": "Qayta urinish"
+  },
+  "errors": {
+    "bookings_load": "Bandlovlaringizni yuklab bo'lmadi",
+    "sign_in_required": "Band qilish uchun tizimga kiring",
+    "book_failed": "Band qilishda xatolik yuz berdi"
+  },
+  "toasts": {
+    "booked": "So'rov yuborildi — operator tasdiqlaydi"
+  }
+}

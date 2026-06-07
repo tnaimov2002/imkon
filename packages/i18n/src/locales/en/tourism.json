@@ -1,1 +1,143 @@
-{ "destinations": "Destinations", "hotels": "Hotels", "transport": "Transport", "guides": "Travel Guides" }
+{
+  "back": "Back",
+  "soum": "UZS",
+  "location_tbd": "Location to be confirmed",
+  "quick_actions": "Quick actions",
+  "featured": "Featured destinations",
+  "see_all": "See all",
+  "nav": {
+    "destinations": "Destinations",
+    "hotels": "Hotels",
+    "transport": "Transport",
+    "guides": "Travel guides"
+  },
+  "hero": {
+    "badge": "IMKON Travel",
+    "title": "Discover Uzbekistan",
+    "subtitle": "Accessible, adapted travel routes, hotels and transport for everyone.",
+    "stat_destinations": "destinations",
+    "stat_hotels": "hotels",
+    "stat_transport": "transport types"
+  },
+  "destinations": {
+    "title": "Accessible travel destinations",
+    "subtitle": "Places open to everyone across Uzbekistan",
+    "filter_label": "Filter by category",
+    "empty_title": "No destinations yet",
+    "empty_desc": "New destinations will appear here as they are added.",
+    "empty_filter": "No destinations found for the selected category."
+  },
+  "hotels": {
+    "title": "Accessible hotels",
+    "subtitle": "With special rooms and equipment for people with disabilities",
+    "empty_title": "No hotels yet",
+    "empty_desc": "New hotels will appear here as they are added.",
+    "accessible_rooms": "{{count}} accessible rooms",
+    "per_night": "night",
+    "price_tbd": "Price to be confirmed",
+    "book": "Book",
+    "book_aria": "Book {{hotel}}",
+    "already_requested": "Request sent"
+  },
+  "transport": {
+    "title": "Accessible transport",
+    "subtitle": "Adapted transport options across Uzbekistan",
+    "empty_title": "No transport information yet",
+    "available": "Available",
+    "route": "Route"
+  },
+  "guides": {
+    "title": "Travel guides",
+    "subtitle": "Detailed guides for accessible travel",
+    "empty_title": "No guides yet",
+    "pages": "{{count}} pages",
+    "download": "Download (PDF)",
+    "pdf_pending": "PDF is being prepared — available soon"
+  },
+  "booking": {
+    "title": "Booking request",
+    "close": "Close",
+    "cancel": "Cancel",
+    "submit": "Send request",
+    "submitting": "Sending…",
+    "sign_in_required": "Please sign in first to book.",
+    "check_in": "Check-in date",
+    "check_out": "Check-out date",
+    "guests": "Number of guests",
+    "guests_hint": "1 to {{max}}",
+    "needs": "Accessibility needs (optional)",
+    "estimate": "Estimated price",
+    "estimate_after_dates": "An estimate will appear once you choose dates",
+    "nights": "{{count}} nights",
+    "disclaimer": "This is a booking request. Not confirmed — an operator will contact you to confirm.",
+    "err_check_in": "Select a check-in date",
+    "err_check_out": "Select a check-out date",
+    "err_dates_order": "Check-out must be after check-in",
+    "err_generic": "Please check your details"
+  },
+  "filter": {
+    "all": "All"
+  },
+  "category": {
+    "historic_city": "Historic city",
+    "capital_city": "Capital city",
+    "nature": "Nature"
+  },
+  "transport_type": {
+    "metro": "Metro",
+    "bus": "Bus",
+    "taxi": "Taxi"
+  },
+  "topic": {
+    "accessibility": "Accessibility",
+    "dining": "Dining",
+    "metro": "Metro",
+    "museums": "Museums",
+    "parks": "Parks",
+    "rest_areas": "Rest areas",
+    "sightseeing": "Sightseeing",
+    "transport": "Transport",
+    "walking_routes": "Walking routes"
+  },
+  "a11y": {
+    "list_label": "Accessibility features",
+    "rating_of_5": "{{rating}} out of 5",
+    "stars_count": "{{count}}-star hotel",
+    "wheelchair_access": "Wheelchair access",
+    "accessible_toilets": "Accessible toilets",
+    "accessible_bathroom": "Accessible bathroom",
+    "ramps": "Ramps",
+    "ramp": "Ramp",
+    "partial_ramps": "Partial ramps",
+    "wheelchair_ramp": "Wheelchair ramp",
+    "tactile_paths": "Tactile paths",
+    "accessible_metro": "Accessible metro",
+    "accessible_parking": "Accessible parking",
+    "rest_areas": "Rest areas",
+    "accessible_cafe": "Accessible cafe",
+    "audio_guide": "Audio guide",
+    "audio_announcements": "Audio announcements",
+    "braille_signage": "Braille signage",
+    "elevator": "Elevator",
+    "ground_floor_rooms": "Ground-floor rooms",
+    "securing_straps": "Securing straps",
+    "securing_area": "Securing area",
+    "trained_driver": "Trained driver",
+    "low_floor": "Low floor",
+    "priority_seating": "Priority seating"
+  },
+  "state": {
+    "loading": "Loading",
+    "error_title": "Could not load data",
+    "error_desc": "Please try again later.",
+    "retry": "Retry"
+  },
+  "errors": {
+    "bookings_load": "Could not load your bookings",
+    "sign_in_required": "Sign in to book",
+    "book_failed": "Something went wrong while booking"
+  },
+  "toasts": {
+    "booked": "Request sent — an operator will confirm"
+  }
+}

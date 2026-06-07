@@ -1,153 +1,190 @@
 /**
- * MentorJournal — Personal reflection journal with entries
+ * MentorJournal — Personal reflection journal.
+ *
+ * Entries persist to mh_journal_entries (RLS-scoped) via useJournal. There is no
+ * fabricated "Mentor AI advice" — for coaching the user opens the real Mentor AI
+ * chat. The expand control is a real button with aria-expanded, the preview only
+ * appends an ellipsis when truncation actually happens, and all copy is i18n.
  */
 import { useState, useCallback } from 'react';
-import { ArrowLeft, Plus, BookOpen, Calendar, X, Check, Heart, Sparkles } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { ArrowLeft, Plus, BookOpen, Calendar, Loader2 } from 'lucide-react';
+import { Dialog, useDialog } from '@/components/ui';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useJournal } from './useMentorData';
+import { journalTitle, type JournalEntryRow } from './mentorApi';
 
 interface MentorJournalProps {
   onBack: () => void;
 }
 
-interface JournalEntry {
-  id: string;
-  date: string;
-  title: string;
-  content: string;
-  mood: string;
-  tags: string[];
-  aiResponse?: string;
+const PREVIEW_LEN = 140;
+
+function preview(content: string): string {
+  const trimmed = content.trim();
+  return trimmed.length > PREVIEW_LEN ? `${trimmed.slice(0, PREVIEW_LEN)}…` : trimmed;
 }
 
-const DEMO_ENTRIES: JournalEntry[] = [
-  {
-    id: '1', date: '2026-04-21', title: "Yangi umid",
-    content: "Bugun birinchi marta yangi protez bilan yurdim. Odatlanish qiyin, lekin har qadam — g'alaba. Shifokor aytdi: 2 haftada to'liq odatlanaman.",
-    mood: '😊', tags: ["Sog'liq", "G'alaba"],
-    aiResponse: "Bu ajoyib qadam! Har bir harakatingiz kuch beradi. Shifokorning tavsiyalariga amal qiling va 2 haftalik rejangizni bosqichlarga bo'ling.",
-  },
-  {
-    id: '2', date: '2026-04-19', title: 'Sport mashqi boshladim',
-    content: "Nogironlar uchun sport klubi bor ekan. Bugun birinchi marta qatnashdim. Juda yoqdi. Yangi odamlar bilan tanishtim.",
-    mood: '🤩', tags: ['Sport', 'Ijtimoiy'],
-    aiResponse: "Sport ham jimoniy, ham ruhiy salomatlik uchun ajoyib. Har haftasiga kamida 2-3 marta qatnashni maqsad qilib qo'ying.",
-  },
-  {
-    id: '3', date: '2026-04-17', title: 'Oyoq qiyin bo\'ldi',
-    content: "Bugun oyoq og'ridi. Tushkunlikka tushdim. Lekin kechga yaqin yaxshilanib qoldi. Ertaga yaxshiroq bo'ladi degan umid bor.",
-    mood: '😕', tags: ["Og'riq", "Ruhiy holat"],
-    aiResponse: "Og'riqli kunlar bo'lishi tabiiy. Ammo siz kuchli inson ekanligingizni isbotlamoqdasiz. Og'riq kuchaysa, shifokoringizga murojaat qiling.",
-  },
-];
-
 export function MentorJournal({ onBack }: MentorJournalProps) {
-  const [entries, setEntries] = useState(DEMO_ENTRIES);
-  const [showAdd, setShowAdd] = useState(false);
+  const { t, i18n } = useTranslation('mentor');
+  const { user } = useAuth();
+  const { entries, loading, error, add, adding } = useJournal();
+
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const addDialog = useDialog();
   const [newTitle, setNewTitle] = useState('');
   const [newContent, setNewContent] = useState('');
-  const [selectedEntry, setSelectedEntry] = useState<string | null>(null);
 
-  const addEntry = useCallback(() => {
-    if (!newTitle.trim() || !newContent.trim()) return;
-    const entry: JournalEntry = {
-      id: Date.now().toString(),
-      date: new Date().toISOString().split('T')[0] ?? '',
-      title: newTitle.trim(),
-      content: newContent.trim(),
-      mood: '😊',
-      tags: [],
-    };
-    setEntries((prev) => [entry, ...prev]);
+  const openAdd = useCallback(() => {
+    if (!user?.id) {
+      toast.error(t('journal.loginRequired'));
+      return;
+    }
     setNewTitle('');
     setNewContent('');
-    setShowAdd(false);
-  }, [newTitle, newContent]);
+    addDialog.open();
+  }, [user?.id, t, addDialog]);
 
-  const expandedEntry = selectedEntry ? entries.find((e) => e.id === selectedEntry) : null;
+  const submit = useCallback(async () => {
+    const title = newTitle.trim();
+    const content = newContent.trim();
+    if (!title || !content) return;
+    const ok = await add({ title, content });
+    if (ok) {
+      toast.success(t('journal.saveSuccess'));
+      addDialog.close();
+    } else {
+      toast.error(t('journal.saveError'));
+    }
+  }, [newTitle, newContent, add, t, addDialog]);
+
+  const formatDate = useCallback(
+    (iso: string) =>
+      new Date(iso).toLocaleDateString(i18n.language, { year: 'numeric', month: 'short', day: 'numeric' }),
+    [i18n.language],
+  );
+
+  const subtitle =
+    entries.length === 0 ? t('journal.subtitleEmpty') : t('journal.subtitle', { count: entries.length });
+
+  const renderEntry = (entry: JournalEntryRow) => {
+    const isExpanded = expandedId === entry.id;
+    const title = journalTitle(entry);
+    const content = (entry.content ?? '').trim();
+    const tags = entry.thought_record?.tags ?? [];
+    const panelId = `journal-panel-${entry.id}`;
+    return (
+      <div
+        key={entry.id}
+        className={`mentor-journal-entry ${isExpanded ? 'mentor-journal-entry--expanded' : ''}`}
+      >
+        <div className="mentor-journal-entry__dot" aria-hidden="true" />
+        <div className="mentor-journal-entry__card">
+          <button
+            type="button"
+            className="mentor-journal-entry__header"
+            aria-expanded={isExpanded}
+            aria-controls={panelId}
+            onClick={() => setExpandedId(isExpanded ? null : entry.id)}
+          >
+            {entry.mood_at_time != null && (
+              <span className="mentor-journal-entry__mood" aria-hidden="true">
+                {['😢', '😕', '😐', '😊', '🤩'][Math.min(4, Math.max(0, entry.mood_at_time - 1))]}
+              </span>
+            )}
+            <span className="mentor-journal-entry__title">{title}</span>
+            <span className="mentor-journal-entry__date">
+              <Calendar className="h-3.5 w-3.5" aria-hidden="true" /> {formatDate(entry.created_at)}
+            </span>
+          </button>
+          <div id={panelId} className="mentor-journal-entry__body">
+            <p className="mentor-journal-entry__preview">
+              {isExpanded ? content : preview(content)}
+            </p>
+            {tags.length > 0 && (
+              <div className="mentor-journal-entry__tags">
+                {tags.map((tag) => (
+                  <span key={tag} className="mentor-journal-tag">{tag}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="mentor-journal">
       <div className="mentor-section-header">
-        <button className="mentor-back-btn" onClick={onBack} aria-label="Orqaga">
-          <ArrowLeft className="h-5 w-5" />
+        <button className="mentor-back-btn" onClick={onBack} aria-label={t('common.back')}>
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <div>
-          <h1 className="mentor-section-title">Kundalik jurnal</h1>
-          <p className="mentor-section-subtitle">{entries.length} yozuv</p>
+        <div className="mentor-section-header__text">
+          <h1 className="mentor-section-title">{t('journal.title')}</h1>
+          <p className="mentor-section-subtitle">{subtitle}</p>
         </div>
-        <button className="mentor-btn mentor-btn--primary" onClick={() => setShowAdd(true)}>
-          <Plus className="h-4 w-4" /> Yangi yozuv
+        <button className="mentor-btn mentor-btn--primary" onClick={openAdd}>
+          <Plus className="h-4 w-4" aria-hidden="true" /> {t('journal.add')}
         </button>
       </div>
 
-      {/* Entries Timeline */}
-      <div className="mentor-journal__timeline">
-        {entries.map((entry) => (
-          <div
-            key={entry.id}
-            className={`mentor-journal-entry ${selectedEntry === entry.id ? 'mentor-journal-entry--expanded' : ''}`}
-            onClick={() => setSelectedEntry(selectedEntry === entry.id ? null : entry.id)}
-          >
-            <div className="mentor-journal-entry__dot" />
-            <div className="mentor-journal-entry__card">
-              <div className="mentor-journal-entry__header">
-                <span className="mentor-journal-entry__mood">{entry.mood}</span>
-                <h3 className="mentor-journal-entry__title">{entry.title}</h3>
-                <span className="mentor-journal-entry__date">
-                  <Calendar className="h-3.5 w-3.5" /> {entry.date}
-                </span>
-              </div>
-              <p className="mentor-journal-entry__preview">
-                {selectedEntry === entry.id ? entry.content : entry.content.slice(0, 100) + '...'}
-              </p>
-              {entry.tags.length > 0 && (
-                <div className="mentor-journal-entry__tags">
-                  {entry.tags.map((tag) => (
-                    <span key={tag} className="mentor-journal-tag">{tag}</span>
-                  ))}
-                </div>
-              )}
-              {/* AI Response */}
-              {selectedEntry === entry.id && entry.aiResponse && (
-                <div className="mentor-journal-entry__ai">
-                  <div className="mentor-journal-entry__ai-header">
-                    <Sparkles className="h-4 w-4" />
-                    <span>Mentor AI tavsiyasi</span>
-                  </div>
-                  <p>{entry.aiResponse}</p>
-                </div>
-              )}
+      {loading ? (
+        <div className="mentor-journal__timeline" aria-hidden="true">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="mentor-journal-entry">
+              <div className="mentor-journal-entry__dot" />
+              <div className="mentor-journal-entry__card mentor-skeleton-card" />
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      ) : error ? (
+        <p className="mentor-state mentor-state--error" role="alert">{t('journal.error')}</p>
+      ) : entries.length === 0 ? (
+        <p className="mentor-state mentor-state--empty">{t('journal.empty')}</p>
+      ) : (
+        <div className="mentor-journal__timeline">{entries.map(renderEntry)}</div>
+      )}
 
       {/* Add Entry Modal */}
-      {showAdd && (
-        <div className="mentor-modal-backdrop" onClick={() => setShowAdd(false)}>
-          <div className="mentor-modal" onClick={(e) => e.stopPropagation()} role="dialog">
-            <div className="mentor-modal__header">
-              <h2>Yangi jurnal yozuvi</h2>
-              <button onClick={() => setShowAdd(false)}><X className="h-5 w-5" /></button>
-            </div>
-            <div className="mentor-modal__body">
-              <div className="mentor-form-group">
-                <label>Sarlavha</label>
-                <input type="text" className="mentor-input" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Bugun nima haqida yozasiz?" autoFocus />
-              </div>
-              <div className="mentor-form-group">
-                <label>Matn</label>
-                <textarea className="mentor-textarea" value={newContent} onChange={(e) => setNewContent(e.target.value)} placeholder="Fikrlaringiz, his-tuyg'ularingiz, tajribalaringiz..." rows={6} />
-              </div>
-            </div>
-            <div className="mentor-modal__footer">
-              <button className="mentor-btn mentor-btn--outline" onClick={() => setShowAdd(false)}>Bekor qilish</button>
-              <button className="mentor-btn mentor-btn--primary" onClick={addEntry} disabled={!newTitle.trim() || !newContent.trim()}>
-                <BookOpen className="h-4 w-4" /> Saqlash
-              </button>
-            </div>
+      <Dialog isOpen={addDialog.isOpen} onClose={addDialog.close} title={t('journal.modalTitle')} size="md">
+        <div className="mentor-form">
+          <div className="mentor-form-group">
+            <label htmlFor="journal-title">{t('journal.fieldTitle')}</label>
+            <input
+              id="journal-title"
+              type="text"
+              className="mentor-input"
+              value={newTitle}
+              onChange={(e) => setNewTitle(e.target.value)}
+              placeholder={t('journal.fieldTitlePlaceholder')}
+            />
+          </div>
+          <div className="mentor-form-group">
+            <label htmlFor="journal-content">{t('journal.fieldContent')}</label>
+            <textarea
+              id="journal-content"
+              className="mentor-textarea"
+              value={newContent}
+              onChange={(e) => setNewContent(e.target.value)}
+              placeholder={t('journal.fieldContentPlaceholder')}
+              rows={6}
+            />
+          </div>
+          <div className="mentor-form-actions">
+            <button className="mentor-btn mentor-btn--outline" onClick={addDialog.close}>{t('common.cancel')}</button>
+            <button
+              className="mentor-btn mentor-btn--primary"
+              onClick={submit}
+              disabled={!newTitle.trim() || !newContent.trim() || adding}
+            >
+              {adding ? <Loader2 className="h-4 w-4 mentor-spin" aria-hidden="true" /> : <BookOpen className="h-4 w-4" aria-hidden="true" />}
+              {t('journal.saveConfirm')}
+            </button>
           </div>
         </div>
-      )}
+      </Dialog>
     </div>
   );
 }

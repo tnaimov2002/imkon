@@ -1,1 +1,78 @@
-﻿{}
+{
+  "hero": {
+    "badge": "Tadqiqot laboratoriyasi",
+    "title": "IMKON Tadqiqot Laboratoriyasi",
+    "subtitle": "Nogironlik bo'yicha tadqiqotlar — u xizmat qiladigan odamlarni o'z ichiga oladi. Davom etayotgan loyihalar bilan tanishing, nashr etilgan natijalarni o'qing va tadqiqotlarda ishtirok eting.",
+    "publications": "Nashrlarni ko'rish",
+    "participate": "Ishtirok etish"
+  },
+  "stats": {
+    "projects": "Loyihalar",
+    "recruiting": "Ishtirokchilar qabuli",
+    "publications": "Nashrlar"
+  },
+  "projects": {
+    "title": "Tadqiqot loyihalari",
+    "filter_label": "Loyihalarni holati bo'yicha saralash",
+    "filter": {
+      "all": "Barchasi",
+      "recruiting": "Qabul ochiq",
+      "active": "Faol",
+      "completed": "Yakunlangan"
+    },
+    "status": {
+      "recruiting": "Qabul ochiq",
+      "active": "Faol",
+      "completed": "Yakunlangan"
+    },
+    "ethics_approved": "Etika tasdiqlangan",
+    "lead": "Yetakchi tadqiqotchi",
+    "institution": "Muassasa",
+    "criteria": "Ishtirok etish mezonlari",
+    "join": "Ishtirok etish"
+  },
+  "publications": {
+    "title": "Nashrlar",
+    "subtitle": "Yakunlangan tadqiqotlar natijalari va hisobotlari",
+    "read": "Nashrni o'qish",
+    "empty_title": "Hozircha nashrlar yo'q",
+    "empty_desc": "Nashr etilgan natijalar va hisobotlar loyihalar yakunlangach shu yerda paydo bo'ladi."
+  },
+  "opportunities": {
+    "title": "Ishtirok etish imkoniyatlari",
+    "subtitle": "Tadqiqot ishtirokchilari uchun ochiq takliflar",
+    "empty_title": "Hozircha ochiq imkoniyatlar yo'q",
+    "empty_desc": "Tadqiqotlar ishtirokchilarni qabul qila boshlaganda, takliflar shu yerda paydo bo'ladi. Yuqoridagi qabul ochiq loyiha orqali ham to'g'ridan-to'g'ri ishtirok etishingiz mumkin."
+  },
+  "ethics": {
+    "title": "Tadqiqot etikasi",
+    "body": "IMKON barcha tadqiqotlari xabardor rozilik va ma'lumotlarni himoya qilish tamoyillariga amal qiladi. Ishtirok ixtiyoriy va istalgan vaqtda chiqib ketishingiz mumkin. «Etika tasdiqlangan» belgisi bilan ko'rsatilgan loyihalar etika ekspertizasidan o'tgan."
+  },
+  "apply": {
+    "title": "Ushbu tadqiqotda ishtirok etish",
+    "desc": "«{{project}}» loyihasida ishtirok etishga qiziqishingizni bildiring. Tadqiqot jamoasi ko'rib chiqib, siz bilan bog'lanadi.",
+    "honest_note": "Bu qiziqishingizni qayd etadi va tadqiqot jamoasiga xabar beradi. Bu avtomatik ro'yxatdan o'tish emas — tadqiqotchi mosligingiz va keyingi qadamlarni tasdiqlash uchun siz bilan bog'lanadi.",
+    "cancel": "Bekor qilish",
+    "confirm": "Qiziqishni tasdiqlash"
+  },
+  "notify": {
+    "apply_title": "Tadqiqotda ishtirok",
+    "apply_body": "Siz «{{project}}» tadqiqot loyihasida ishtirok etishga qiziqish bildirdingiz. Tadqiqot jamoasi ko'rib chiqib, siz bilan bog'lanadi."
+  },
+  "toast": {
+    "auth_required": "Davom etish uchun tizimga kiring.",
+    "applied": "Qiziqish qayd etildi",
+    "applied_desc": "Tadqiqot jamoasi ko'rib chiqib, siz bilan bog'lanadi.",
+    "apply_failed": "Qiziqishingizni qayd etib bo'lmadi. Qayta urinib ko'ring."
+  },
+  "state": {
+    "loading": "Yuklanmoqda",
+    "retry": "Qayta urinish",
+    "error_title": "Loyihalarni yuklab bo'lmadi",
+    "error_desc": "Tadqiqot loyihalarini yuklashda xatolik yuz berdi. Qayta urinib ko'ring.",
+    "empty_title": "Hozircha loyihalar yo'q",
+    "empty_desc": "Tadqiqot loyihalari qo'shilgach shu yerda paydo bo'ladi.",
+    "empty_filtered_title": "Mos loyihalar topilmadi",
+    "empty_filtered_desc": "Boshqa holat filtrini sinab ko'ring."
+  }
+}

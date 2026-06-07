@@ -1,1 +1,245 @@
-﻿{}
+{
+  "common": {
+    "back": "Back",
+    "toHome": "To home",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "next": "Next",
+    "errorTitle": "Something went wrong",
+    "signInRequired": "Please sign in to continue.",
+    "backendMissing": "This feature is not available yet. Please check back later."
+  },
+  "hero": {
+    "badge": "You are not alone",
+    "title": "Find your buddy",
+    "subtitle": "Connect with someone who understands your journey — peer support based on shared experience, not algorithms pretending to know you.",
+    "findCta": "Find a buddy",
+    "becomeCta": "Become a buddy"
+  },
+  "stats": {
+    "title": "Buddy program statistics",
+    "buddyMatches": "Buddy matches",
+    "totalUsers": "Community members",
+    "unavailable": "Statistics are temporarily unavailable.",
+    "empty": "No statistics published yet."
+  },
+  "how": {
+    "title": "How it works",
+    "stepLabel": "Step {{n}}",
+    "s1": { "title": "Tell us about you", "desc": "Share your experience and what kind of support you are looking for." },
+    "s2": { "title": "Get matched", "desc": "Our team pairs you with a buddy when a suitable match is available." },
+    "s3": { "title": "Confirm the match", "desc": "Review your buddy and confirm you would like to connect." },
+    "s4": { "title": "Start talking", "desc": "Chat in real time through a secure conversation." },
+    "s5": { "title": "Meet regularly", "desc": "Schedule check-ins and track how the partnership is going." },
+    "s6": { "title": "Grow together", "desc": "Build a lasting, supportive relationship at your own pace." }
+  },
+  "stories": {
+    "title": "What buddy support can look like",
+    "disclaimer": "These are illustrative examples of the kind of support buddies provide — not real members.",
+    "e1": { "title": "Starting out", "body": "A newly matched buddy helps someone learn the platform and feel less alone in their first weeks." },
+    "e2": { "title": "Job search", "body": "A buddy shares practical tips on preparing a CV and navigating workplace accommodations." },
+    "e3": { "title": "Day to day", "body": "Regular check-ins give a space to talk through challenges and celebrate small wins." }
+  },
+  "nav": {
+    "label": "Buddy sections",
+    "find": "Find a buddy",
+    "myBuddy": "My buddy",
+    "checkIns": "Check-ins",
+    "circles": "Buddy circles"
+  },
+  "find": {
+    "title": "Find a buddy",
+    "intro": "Tell us about yourself so our team can match you with a buddy who shares similar experiences. We never invent matches — you will be notified when a real buddy is available.",
+    "disabilityLabel": "Disability category",
+    "lifeStageLabel": "Life stage",
+    "commLabel": "Communication style (choose any)",
+    "challengesLabel": "What would you like support with?",
+    "challengesPlaceholder": "Describe the challenges or goals you would like a buddy to help with…",
+    "challengesError": "Please keep this under 2000 characters.",
+    "regionLabel": "Region",
+    "submit": "Find buddies",
+    "submitting": "Submitting…",
+    "honesty": "Submitting creates a real buddy request. We do not show you fabricated matches — you will be notified when a buddy is matched.",
+    "successStatus": "Your buddy request has been submitted.",
+    "successToast": "Buddy request submitted.",
+    "pendingTitle": "Your request is pending",
+    "pendingBody": "You already have an open buddy request. We will notify you as soon as a suitable buddy is matched.",
+    "pendingNextTitle": "What happens next",
+    "pendingNext": {
+      "n1": "Our team reviews your request and looks for a suitable buddy.",
+      "n2": "When a buddy is available, you will be notified.",
+      "n3": "Once you confirm, you can start chatting right away."
+    }
+  },
+  "myBuddy": {
+    "title": "My buddy",
+    "partnerFallback": "Your buddy",
+    "since": "Since {{date}}",
+    "message": "Send a message",
+    "chatOpen": "Chat open",
+    "video": "Video call",
+    "videoPending": "Video calling is not yet integrated. Use the chat to talk for now.",
+    "videoBanner": "Video calling is coming soon. Real-time chat is available now.",
+    "emptyTitle": "You do not have a buddy yet",
+    "emptyBody": "Find a buddy who shares your experience and start a supportive connection.",
+    "findCta": "Find a buddy",
+    "pendingTitle": "Your request is pending",
+    "pendingBody": "We will notify you as soon as a suitable buddy is matched."
+  },
+  "checkIns": {
+    "title": "Check-in history",
+    "logNew": "Log a check-in",
+    "formTitle": "Log a new check-in",
+    "durationLabel": "Duration (minutes)",
+    "durationError": "Enter a duration between 1 and 600 minutes.",
+    "moodBeforeLabel": "Mood before",
+    "moodAfterLabel": "Mood after",
+    "moodLevel": "Level {{n}} of 5",
+    "topicsLabel": "Topics (comma separated)",
+    "topicsPlaceholder": "e.g. job search, CV preparation",
+    "noteLabel": "Notes (optional)",
+    "notePlaceholder": "What did you talk about? How did it go?",
+    "save": "Save check-in",
+    "saving": "Saving…",
+    "savedStatus": "Check-in saved.",
+    "savedToast": "Check-in saved.",
+    "entryTitle": "Check-in {{n}}",
+    "minutes": "{{count}} min",
+    "moodSummary": "Mood",
+    "emptyTitle": "No check-ins yet",
+    "emptyBody": "Log your first check-in after you meet with your buddy.",
+    "noBuddyTitle": "No buddy yet",
+    "noBuddyBody": "Check-ins become available once you are matched with a buddy.",
+    "pendingTitle": "Your request is pending",
+    "pendingBody": "We will notify you as soon as a suitable buddy is matched, then you can log check-ins.",
+    "findCta": "Find a buddy"
+  },
+  "become": {
+    "title": "Become an experienced buddy",
+    "intro": "Help new users take their first steps on the IMKON platform and offer support based on your own experience.",
+    "stepStatus": "Step {{current}} of {{total}}",
+    "steps": {
+      "eligibility": "Eligibility",
+      "training": "Training",
+      "profile": "Profile",
+      "confirm": "Confirm"
+    },
+    "eligibilityTitle": "Eligibility check",
+    "eligibilityIntro": "To become a buddy, you should be able to meet the following:",
+    "eligibility": {
+      "e1": "Active IMKON user for 6+ months",
+      "e2": "Good standing and a positive history",
+      "e3": "Able to give at least 2-3 hours per week",
+      "e4": "Genuine willingness to help others",
+      "e5": "Patient and empathetic communication"
+    },
+    "eligibilityConfirm": "I confirm I meet the eligibility requirements above.",
+    "eligibilityError": "Please confirm you meet the eligibility requirements.",
+    "trainingTitle": "Buddy training (3 modules)",
+    "moduleN": "Module {{n}}",
+    "training": {
+      "m1": { "title": "Active listening and empathy", "dur": "40 min" },
+      "m2": { "title": "Boundaries and crisis awareness", "dur": "45 min" },
+      "m3": { "title": "Cultural sensitivity and common challenges", "dur": "35 min" }
+    },
+    "trainingNotice": "Interactive training modules are coming soon. For now, please acknowledge that you will complete the required training once it is available.",
+    "trainingAck": "I understand I will need to complete buddy training before I am approved.",
+    "profileTitle": "Your buddy profile",
+    "bioLabel": "Introduction",
+    "bioPlaceholder": "Tell new users about yourself and how you can help…",
+    "bioError": "Please write at least 20 characters.",
+    "areasLabel": "Areas you can help with",
+    "areasError": "Please select at least one area.",
+    "videoPending": "Intro video upload is not yet available. You can add one later once the feature is ready.",
+    "submit": "Submit application",
+    "submitting": "Submitting…",
+    "successToast": "Your application has been submitted.",
+    "successTitle": "Your application has been received!",
+    "successBody": "The IMKON team will review your application. You will hear back within 3-5 working days. Once approved, you will be offered your first buddy pairing.",
+    "benefitsTitle": "Buddy benefits",
+    "benefits": {
+      "b1": "Free IMKON Premium",
+      "b2": "Annual recognition events",
+      "b3": "Volunteer certificate",
+      "b4": "Free entry to events"
+    }
+  },
+  "circles": {
+    "title": "Buddy circles",
+    "intro": "Small peer groups based on shared experiences and interests.",
+    "members": "{{count}} / {{capacity}} members",
+    "join": "Join",
+    "leave": "Leave",
+    "full": "Full",
+    "fullReason": "This circle has reached its capacity.",
+    "memberBadge": "You are a member",
+    "joinedToast": "You joined {{name}}.",
+    "leftToast": "You left {{name}}.",
+    "emptyTitle": "No circles yet",
+    "emptyBody": "There are no active buddy circles right now. Check back soon."
+  },
+  "chat": {
+    "headerWith": "Chat with {{name}}",
+    "logLabel": "Conversation messages",
+    "empty": "No messages yet. Say hello to start the conversation.",
+    "you": "You",
+    "inputLabel": "Type a message",
+    "placeholder": "Type a message…",
+    "send": "Send"
+  },
+  "enums": {
+    "disability": {
+      "physical": "Physical",
+      "visual": "Visual",
+      "hearing": "Hearing",
+      "intellectual": "Intellectual",
+      "mental_health": "Mental health",
+      "other": "Other"
+    },
+    "lifeStage": {
+      "student": "Student",
+      "worker": "Working",
+      "job_seeker": "Job seeker",
+      "parent": "Parent",
+      "retiree": "Retired"
+    },
+    "commStyle": {
+      "talkative": "Talkative",
+      "reflective": "Reflective",
+      "calm": "Calm"
+    },
+    "helpArea": {
+      "platform_guide": "Platform guidance",
+      "job_search": "Job search",
+      "technology": "Technology",
+      "sport": "Sport",
+      "education": "Education",
+      "emotional_support": "Emotional support",
+      "art": "Art",
+      "entrepreneurship": "Entrepreneurship"
+    },
+    "region": {
+      "tashkent_city": "Tashkent (city)",
+      "tashkent_region": "Tashkent region",
+      "samarkand": "Samarkand",
+      "bukhara": "Bukhara",
+      "fergana": "Fergana",
+      "andijan": "Andijan",
+      "namangan": "Namangan",
+      "khorezm": "Khorezm",
+      "navoi": "Navoi",
+      "kashkadarya": "Kashkadarya",
+      "surkhandarya": "Surkhandarya",
+      "syrdarya": "Syrdarya",
+      "karakalpakstan": "Karakalpakstan"
+    },
+    "status": {
+      "searching": "Searching",
+      "matched": "Matched",
+      "active": "Active",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    }
+  }
+}

@@ -508,16 +508,247 @@
   font-weight: 600;
 }
 
+/* ── Utilities ── */
+.mentor-sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0);
+  white-space: nowrap; border: 0;
+}
+@keyframes mentor-spin { to { transform: rotate(360deg); } }
+.mentor-spin { animation: mentor-spin 1s linear infinite; }
+
+/* ── Shared states ── */
+.mentor-state {
+  padding: 1.5rem; border-radius: var(--mentor-radius-sm);
+  font-size: .9375rem; line-height: 1.6; text-align: center;
+}
+.mentor-state--empty { background: #f9fafb; color: #6b7280; border: 1px dashed var(--mentor-border); }
+.mentor-state--error { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+/* ── Skeletons ── */
+@keyframes mentor-shimmer { 0% { opacity: .55; } 50% { opacity: 1; } 100% { opacity: .55; } }
+.mentor-skeleton-card {
+  min-height: 88px; background: #f3f4f6; border-color: transparent;
+  animation: mentor-shimmer 1.4s ease-in-out infinite;
+}
+.mentor-skeleton-bar { background: #e5e7eb !important; animation: mentor-shimmer 1.4s ease-in-out infinite; }
+
+/* ── Header text wrap ── */
+.mentor-section-header__text { flex: 1; min-width: 0; }
+
+/* ── Quick action: chat variant ── */
+.mentor-quick-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.mentor-quick-action--chat {
+  background: linear-gradient(135deg, #fee2e2, #ffe4e6);
+  border-color: #fda4af;
+}
+.mentor-quick-action--chat span:nth-child(2) { color: #9f1239; }
+.mentor-quick-action--chat .mentor-quick-action__hint { color: #be123c; }
+
+/* ── Card icon: rose (chat) ── */
+.mentor-card__icon--rose { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+
+/* ── Motivation head ── */
+.mentor-motivation__head { display: flex; align-items: center; gap: .375rem; }
+.mentor-motivation__kicker {
+  font-size: .75rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .04em; color: var(--mentor-primary-dark);
+}
+
+/* ── Wellness rating (radiogroup) ── */
+.mentor-wellness-dot:focus-visible,
+.mentor-mood-option:focus-visible,
+.mentor-category-option:focus-visible,
+.mentor-goal-card__header:focus-visible,
+.mentor-journal-entry__header:focus-visible,
+.mentor-filter-tab:focus-visible,
+.mentor-chat__suggestion:focus-visible,
+.mentor-btn:focus-visible,
+.mentor-back-btn:focus-visible {
+  outline: 3px solid var(--mentor-primary-dark);
+  outline-offset: 2px;
+}
+.mentor-wellness-dot--checked {
+  box-shadow: 0 0 0 3px var(--mentor-primary-light);
+}
+/* Non-color cue for the selected rating dot */
+.mentor-wellness-dot--checked::after {
+  content: ''; display: block; width: 8px; height: 8px; margin: auto;
+  border-radius: 50%; background: white;
+}
+
+/* ── Danger button ── */
+.mentor-btn--danger { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.mentor-btn--danger:hover { background: #fee2e2; border-color: #fca5a5; }
+
+/* ── Goal card: button header + panel ── */
+.mentor-goal-card__header {
+  width: 100%; background: transparent; border: none; text-align: left;
+  font: inherit; color: inherit;
+}
+.mentor-goal-card__info { display: flex; flex-direction: column; }
+.mentor-goal-card__chevron { display: inline-flex; color: #9ca3af; }
+.mentor-goal-card__panel {
+  padding: .75rem 1.25rem 1.25rem;
+  border-top: 1px solid #f3f4f6;
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.mentor-goal-card__desc { font-size: .875rem; color: #6b7280; line-height: 1.6; }
+.mentor-goal-card__progress-label { font-size: .8125rem; font-weight: 600; color: #374151; display: block; margin-bottom: .5rem; }
+.mentor-goal-card__slider-row { display: flex; align-items: center; gap: .75rem; }
+.mentor-goal-card__progress-val { font-size: .8125rem; font-weight: 700; color: #374151; width: 42px; text-align: right; }
+.mentor-goal-card__actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* ── Range input ── */
+.mentor-range { flex: 1; height: 6px; accent-color: var(--mentor-primary); cursor: pointer; }
+.mentor-range:focus-visible { outline: 3px solid var(--mentor-primary-dark); outline-offset: 4px; }
+
+/* ── Form (in Dialog) ── */
+.mentor-form { display: flex; flex-direction: column; gap: 1rem; }
+.mentor-form-label { font-size: .8125rem; font-weight: 600; color: #374151; }
+.mentor-form-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .5rem; }
+
+/* ── Journal: button header + body ── */
+.mentor-journal-entry__header {
+  width: 100%; background: transparent; border: none; text-align: left;
+  font: inherit; color: inherit; cursor: pointer;
+  display: flex; align-items: center; gap: .5rem; margin-bottom: .375rem;
+}
+.mentor-journal-entry__card { cursor: default; }
+.mentor-journal-entry__body { /* content holder */ }
+
+/* ── Insights additions ── */
+.mentor-insights__note { font-size: .8125rem; color: #6b7280; line-height: 1.5; margin-bottom: 1rem; }
+.mentor-trend-card__trend-label { font-size: .6875rem; font-weight: 600; display: block; margin: .25rem 0; }
+.mentor-insights__goals { margin-bottom: 2rem; }
+.mentor-goal-progress-summary {
+  background: white; border: 1px solid var(--mentor-border);
+  border-radius: var(--mentor-radius-sm); padding: 1.25rem; box-shadow: var(--mentor-shadow);
+}
+.mentor-goal-progress-summary__text { font-size: .9375rem; font-weight: 600; color: #111827; margin-bottom: .75rem; }
+.mentor-goal-progress-summary__bar { height: 8px; background: #f3f4f6; border-radius: 4px; overflow: hidden; }
+.mentor-goal-progress-summary__fill { height: 100%; background: var(--mentor-primary); border-radius: 4px; transition: width .3s ease; }
+.mentor-insight-card--curated { border-left: 4px solid var(--mentor-accent); }
+.mentor-insights__chat-cta { margin-bottom: 1.5rem; }
+
+/* ── Mentor AI chat ── */
+.mentor-chat { display: flex; flex-direction: column; }
+.mentor-chat__notice {
+  display: flex; align-items: flex-start; gap: .5rem;
+  background: #fffbeb; border: 1px solid #fcd34d; border-radius: var(--mentor-radius-sm);
+  padding: .75rem 1rem; font-size: .8125rem; color: #92400e; line-height: 1.5; margin-bottom: 1rem;
+}
+.mentor-chat__notice svg { flex-shrink: 0; margin-top: 2px; }
+.mentor-chat__log {
+  background: var(--mentor-card); border: 1px solid var(--mentor-border);
+  border-radius: var(--mentor-radius); padding: 1.25rem;
+  min-height: 280px; max-height: 52vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: .75rem; box-shadow: var(--mentor-shadow);
+}
+.mentor-chat__bubble {
+  display: flex; gap: .5rem; max-width: 85%;
+  font-size: .9375rem; line-height: 1.55;
+}
+.mentor-chat__bubble p {
+  padding: .625rem .875rem; border-radius: 14px; margin: 0;
+  white-space: pre-wrap; word-break: break-word;
+}
+.mentor-chat__bubble--user { align-self: flex-end; }
+.mentor-chat__bubble--user p { background: var(--mentor-primary); color: white; border-bottom-right-radius: 4px; }
+.mentor-chat__bubble--assistant { align-self: flex-start; }
+.mentor-chat__bubble--assistant p { background: #f3f4f6; color: #111827; border-bottom-left-radius: 4px; }
+.mentor-chat__bubble--typing p { display: flex; align-items: center; gap: .5rem; color: #6b7280; }
+.mentor-chat__avatar {
+  flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #d97706, #ea580c); color: white;
+}
+.mentor-chat__unavailable {
+  margin-top: 1rem; padding: 1rem 1.25rem;
+  background: #fef2f2; border: 1px solid #fecaca; border-radius: var(--mentor-radius-sm);
+  color: #991b1b;
+}
+.mentor-chat__unavailable-head { display: flex; align-items: center; gap: .5rem; margin-bottom: .375rem; font-size: .9375rem; }
+.mentor-chat__unavailable p { font-size: .8125rem; line-height: 1.5; margin-bottom: .75rem; }
+.mentor-chat__suggestions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.mentor-chat__suggestion {
+  padding: .5rem .875rem; border: 1px solid var(--mentor-border); background: white;
+  border-radius: 999px; font-size: .8125rem; color: #374151; cursor: pointer; transition: all .15s;
+}
+.mentor-chat__suggestion:hover:not(:disabled) { border-color: var(--mentor-primary); color: var(--mentor-primary); }
+.mentor-chat__suggestion:disabled { opacity: .5; cursor: not-allowed; }
+.mentor-chat__composer { display: flex; gap: .5rem; margin-top: 1rem; }
+.mentor-chat__input { flex: 1; margin-bottom: 0; }
+.mentor-chat__send { width: 44px; min-height: 44px; justify-content: center; padding: 0; }
+.mentor-chat__disclaimer { font-size: .75rem; color: #9ca3af; line-height: 1.5; margin-top: .75rem; }
+
 /* ── Responsive ── */
 @media (max-width: 768px) {
   .mentor-hero { padding: 1.5rem; }
   .mentor-hero__title { font-size: 1.5rem; }
   .mentor-hero__stats { flex-direction: column; gap: .5rem; }
   .mentor-features__grid { grid-template-columns: 1fr; }
+  .mentor-quick-actions { grid-template-columns: 1fr; }
   .mentor-mood-selector { grid-template-columns: repeat(5, 1fr); gap: .375rem; }
   .mentor-mood-option__emoji { font-size: 1.75rem; }
   .mentor-mood-option { padding: .75rem .25rem; }
   .mentor-wellness-item__label { width: 90px; font-size: .75rem; }
   .mentor-trends-grid { grid-template-columns: repeat(2, 1fr); }
   .mentor-achievements-grid { grid-template-columns: repeat(2, 1fr); }
+  .mentor-chat__bubble { max-width: 92%; }
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .mentor-quick-action,
+  .mentor-card,
+  .mentor-goal-card,
+  .mentor-goal-card__bar-fill,
+  .mentor-mood-option,
+  .mentor-wellness-dot,
+  .mentor-mood-chart__bar,
+  .mentor-trend-card__bar-fill,
+  .mentor-achievement,
+  .mentor-journal-entry__card,
+  .mentor-category-option,
+  .mentor-filter-tab,
+  .mentor-back-btn,
+  .mentor-btn,
+  .mentor-chat__suggestion,
+  .mentor-goal-progress-summary__fill {
+    transition: none !important;
+    animation: none !important;
+  }
+  .mentor-card:hover,
+  .mentor-quick-action:hover,
+  .mentor-mood-option:hover,
+  .mentor-mood-option--selected,
+  .mentor-achievement:hover {
+    transform: none !important;
+  }
+  .mentor-spin { animation: none !important; }
+  .mentor-skeleton-card,
+  .mentor-skeleton-bar { animation: none !important; }
+}
+
+/* ── Reduced-motion via app opt-in (data attribute on <html>) ── */
+html[data-reduce-motion="true"] .mentor-card,
+html[data-reduce-motion="true"] .mentor-quick-action,
+html[data-reduce-motion="true"] .mentor-goal-card__bar-fill,
+html[data-reduce-motion="true"] .mentor-mood-option,
+html[data-reduce-motion="true"] .mentor-mood-chart__bar,
+html[data-reduce-motion="true"] .mentor-trend-card__bar-fill,
+html[data-reduce-motion="true"] .mentor-spin,
+html[data-reduce-motion="true"] .mentor-skeleton-card,
+html[data-reduce-motion="true"] .mentor-skeleton-bar {
+  transition: none !important;
+  animation: none !important;
+}
+html[data-reduce-motion="true"] .mentor-card:hover,
+html[data-reduce-motion="true"] .mentor-quick-action:hover,
+html[data-reduce-motion="true"] .mentor-mood-option:hover,
+html[data-reduce-motion="true"] .mentor-mood-option--selected {
+  transform: none !important;
 }

@@ -1,98 +1,271 @@
-import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
-interface Props { onBack: () => void; }
+/**
+ * EventDetail — a single real event by id, with real registration.
+ *
+ * Reads the event row by id (public). Registration inserts a real
+ * event_registrations row and surfaces the DERIVED ticket reference
+ * (EVT-XXXXXXXX from the registration id) plus an aria-live success message.
+ * Cancelling a registration is destructive → confirm Dialog. Accessibility
+ * features come from the real accessibility_features[] column.
+ */
+import { useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  MapPin,
+  Wifi,
+  Clock,
+  CalendarDays,
+  Users,
+  Check,
+  CalendarPlus,
+  Link as LinkIcon,
+  Ticket,
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Dialog, useDialog } from '@/components/ui';
+import { useEvent, useEventRegistration } from './useEventsData';
+import { EventsListSkeleton, EventsErrorState, EventsEmptyState } from './EventStates';
+import { CATEGORY_EMOJI, A11Y_EMOJI, FORMAT_EMOJI, deriveFormat } from './eventLabels';
+import { formatDate, formatTimeRange, intlLocale } from './eventFormat';
 
-export function EventDetail({ onBack }: Props) {
-  const [tab, setTab] = useState<'overview' | 'speakers' | 'accessibility' | 'schedule' | 'register'>('overview');
-  const [registered, setRegistered] = useState(false);
-  return (<div><button className="evt-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-    <div style={{ background: 'var(--evt-gradient-hero)', borderRadius: '18px', padding: '1.5rem', color: 'white', marginBottom: '1rem' }}>
-      <span className="evt-tag" style={{ background: 'rgba(255,255,255,0.15)', color: 'white', marginBottom: '0.5rem' }}>🔄 Gibrid</span>
-      <h1 style={{ fontSize: '1.4rem', fontWeight: 800, margin: '0.3rem 0' }}>Assistiv texnologiya ko'rgazmasi 2026</h1>
-      <div style={{ fontSize: '0.85rem', opacity: 0.9, lineHeight: 1.5 }}>📅 2026-05-10, 09:00-18:00 · 📍 IT Park Tashkent + Virtual · 👥 200 joy</div>
+interface Props {
+  eventId: string | null;
+  onBack: () => void;
+}
+
+export function EventDetail({ eventId, onBack }: Props) {
+  const { t, i18n } = useTranslation('events');
+  const locale = intlLocale(i18n.language);
+
+  const { data: event, loading, error, refetch } = useEvent(eventId);
+  const registration = useEventRegistration();
+
+  const cancelDialog = useDialog();
+  const [accommodations, setAccommodations] = useState('');
+  const [justRegisteredTicket, setJustRegisteredTicket] = useState<string | null>(null);
+
+  const format = useMemo(
+    () => (event ? deriveFormat(event.is_online, event.city, event.location) : 'in_person'),
+    [event],
+  );
+
+  const ticketRef = event ? registration.ticketByEvent.get(event.id) ?? null : null;
+  const isRegistered = Boolean(ticketRef);
+  const isBusy = event ? registration.busyId === event.id : false;
+
+  const handleRegister = async () => {
+    if (!event) return;
+    const ref = await registration.register(event.id, accommodations.trim() || undefined);
+    if (ref) setJustRegisteredTicket(ref);
+  };
+
+  const confirmCancel = async () => {
+    if (!event) return;
+    const ok = await registration.cancel(event.id);
+    cancelDialog.close();
+    if (ok) setJustRegisteredTicket(null);
+  };
+
+  const a11yCodes = (event?.accessibility_features ?? []).filter(Boolean);
+
+  return (
+    <div>
+      <button className="evt-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('back', 'Orqaga')}
+      </button>
+
+      {loading ? (
+        <EventsListSkeleton count={3} />
+      ) : error ? (
+        <EventsErrorState message={error} onRetry={refetch} />
+      ) : !event ? (
+        <EventsEmptyState
+          emoji="🔍"
+          title={t('detail.not_found_title', 'Tadbir topilmadi')}
+          description={t('detail.not_found_desc', 'Bu tadbir mavjud emas yoki olib tashlangan.')}
+        />
+      ) : (
+        <>
+          <div className="evt-detail-hero">
+            <span className={`evt-tag evt-tag-${format}`}>
+              <span aria-hidden="true">{FORMAT_EMOJI[format]}</span> {t(`format.${format}`, format)}
+            </span>
+            <h1 className="evt-detail-title">
+              <span aria-hidden="true">{CATEGORY_EMOJI[event.category ?? ''] ?? '📅'}</span>{' '}
+              {event.title}
+            </h1>
+            <div className="evt-detail-meta">
+              <span className="evt-detail-meta-item">
+                <CalendarDays size={14} aria-hidden="true" /> {formatDate(event.start_time, locale)}
+              </span>
+              {formatTimeRange(event.start_time, event.end_time, locale) && (
+                <span className="evt-detail-meta-item">
+                  <Clock size={14} aria-hidden="true" />{' '}
+                  {formatTimeRange(event.start_time, event.end_time, locale)}
+                </span>
+              )}
+              <span className="evt-detail-meta-item">
+                {format === 'online' ? (
+                  <Wifi size={14} aria-hidden="true" />
+                ) : (
+                  <MapPin size={14} aria-hidden="true" />
+                )}{' '}
+                {event.location || event.city || t('online', 'Onlayn')}
+              </span>
+              {event.max_attendees != null && (
+                <span className="evt-detail-meta-item">
+                  <Users size={14} aria-hidden="true" />{' '}
+                  {t('detail.capacity', '{{count}} joy', { count: event.max_attendees })}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Description */}
+          <section className="evt-panel" aria-labelledby="evt-about-heading">
+            <h2 id="evt-about-heading" className="evt-panel-title">
+              {t('detail.about', 'Tadbir haqida')}
+            </h2>
+            {event.description ? (
+              <p className="evt-panel-text">{event.description}</p>
+            ) : (
+              <p className="evt-panel-text evt-muted">
+                {t('detail.no_description', 'Tavsif hozircha qoʻshilmagan.')}
+              </p>
+            )}
+          </section>
+
+          {/* Accessibility (real features only) */}
+          <section className="evt-panel" aria-labelledby="evt-a11y-heading">
+            <h2 id="evt-a11y-heading" className="evt-panel-title">
+              <span aria-hidden="true">♿</span> {t('detail.accessibility', 'Maxsus imkoniyatlar')}
+            </h2>
+            {a11yCodes.length > 0 ? (
+              <ul className="evt-a11y-list">
+                {a11yCodes.map((code) => (
+                  <li key={code} className="evt-a11y-item">
+                    <span aria-hidden="true">{A11Y_EMOJI[code] ?? '•'}</span>
+                    <span>{t(`a11y.${code}`, code)}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : event.is_accessible ? (
+              <p className="evt-panel-text">
+                {t(
+                  'detail.accessible_generic',
+                  'Tadbir moslashtirilgan. Aniq imkoniyatlar uchun tashkilotchi bilan bogʻlaning.',
+                )}
+              </p>
+            ) : (
+              <p className="evt-panel-text evt-muted">
+                {t('detail.a11y_unknown', 'Maxsus imkoniyatlar haqida maʼlumot koʻrsatilmagan.')}
+              </p>
+            )}
+          </section>
+
+          {/* Registration */}
+          <section className="evt-panel" aria-labelledby="evt-reg-heading">
+            <h2 id="evt-reg-heading" className="evt-panel-title">
+              <span aria-hidden="true">🎫</span> {t('detail.registration', 'Roʻyxatdan oʻtish')}
+            </h2>
+
+            {/* aria-live success region */}
+            <div className="evt-sr-only" role="status" aria-live="polite">
+              {justRegisteredTicket
+                ? t('detail.reg_success_aria', 'Roʻyxatdan oʻtdingiz. Chipta: {{ref}}', {
+                    ref: justRegisteredTicket,
+                  })
+                : ''}
+            </div>
+
+            {isRegistered ? (
+              <div className="evt-ticket" role="status">
+                <div className="evt-ticket-head">
+                  <Check size={18} aria-hidden="true" className="evt-ticket-check" />
+                  <span>{t('detail.registered_confirmed', 'Roʻyxatdan oʻtgansiz')}</span>
+                </div>
+                <div className="evt-ticket-ref">
+                  <Ticket size={14} aria-hidden="true" /> {t('detail.ticket_label', 'Chipta')}:{' '}
+                  <strong>{ticketRef}</strong>
+                </div>
+                {format !== 'in_person' && event.meeting_url && (
+                  <a
+                    className="evt-btn evt-btn-outline evt-btn-sm"
+                    href={event.meeting_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <LinkIcon size={14} aria-hidden="true" /> {t('detail.join_link', 'Ulanish havolasi')}
+                  </a>
+                )}
+                <button
+                  className="evt-btn evt-btn-outline evt-btn-sm"
+                  onClick={cancelDialog.open}
+                  disabled={isBusy}
+                >
+                  {t('detail.cancel_registration', 'Roʻyxatdan oʻtishni bekor qilish')}
+                </button>
+              </div>
+            ) : (
+              <div className="evt-reg-form">
+                <label className="evt-field" htmlFor="evt-accommodations">
+                  <span className="evt-field-label">
+                    {t('detail.accommodations_label', 'Maxsus ehtiyojlar (ixtiyoriy)')}
+                  </span>
+                  <textarea
+                    id="evt-accommodations"
+                    className="evt-textarea"
+                    rows={3}
+                    value={accommodations}
+                    maxLength={2000}
+                    placeholder={t(
+                      'detail.accommodations_ph',
+                      'Masalan: imo-ishora tarjimoni, gʻildirakli aravacha kirishi…',
+                    )}
+                    onChange={(e) => setAccommodations(e.target.value)}
+                  />
+                </label>
+                <button
+                  className="evt-btn evt-btn-primary evt-btn-block"
+                  onClick={handleRegister}
+                  disabled={isBusy || !registration.isSignedIn}
+                >
+                  <CalendarPlus size={16} aria-hidden="true" />{' '}
+                  {isBusy
+                    ? t('state.saving', 'Saqlanmoqda…')
+                    : t('detail.register', 'Roʻyxatdan oʻtish')}
+                </button>
+                {!registration.isSignedIn && (
+                  <p className="evt-panel-text evt-muted" role="note">
+                    {t('detail.sign_in_note', 'Roʻyxatdan oʻtish uchun tizimga kiring.')}
+                  </p>
+                )}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+
+      {/* Cancel confirm (destructive) */}
+      <Dialog
+        isOpen={cancelDialog.isOpen}
+        onClose={cancelDialog.close}
+        title={t('detail.cancel_title', 'Roʻyxatdan oʻtishni bekor qilasizmi?')}
+        {...(event ? { description: t('detail.cancel_desc', 'Tadbir: {{title}}', { title: event.title }) } : {})}
+        size="sm"
+      >
+        <div className="evt-dialog-actions">
+          <button className="evt-btn evt-btn-outline" onClick={cancelDialog.close}>
+            {t('keep', 'Yoʻq, qoldirish')}
+          </button>
+          <button
+            className="evt-btn evt-btn-danger"
+            onClick={confirmCancel}
+            disabled={isBusy}
+          >
+            {t('detail.cancel_confirm', 'Ha, bekor qilish')}
+          </button>
+        </div>
+      </Dialog>
     </div>
-
-    <div style={{ display: 'flex', gap: '0.3rem', marginBottom: '1rem', flexWrap: 'wrap', overflowX: 'auto' }}>
-      {(['overview', 'speakers', 'accessibility', 'schedule', 'register'] as const).map(t => (
-        <button key={t} onClick={() => setTab(t)} style={{ padding: '0.4rem 0.7rem', borderRadius: '8px', border: tab === t ? '1.5px solid #f97316' : '1.5px solid #e5e7eb', background: tab === t ? '#fff7ed' : 'white', color: tab === t ? '#c2410c' : '#6b7280', fontWeight: 600, fontSize: '0.75rem', cursor: 'pointer', whiteSpace: 'nowrap' }}>
-          {{ overview: '📖 Umumiy', speakers: '🎤 Spikerlar', accessibility: '♿ Accessibility', schedule: '📅 Dastur', register: '🎫 Ro\'yxat' }[t]}</button>))}
-    </div>
-
-    {tab === 'overview' && <div style={{ background: 'white', borderRadius: '14px', padding: '1rem', border: '1.5px solid #f3f4f6' }}>
-      <p style={{ fontSize: '0.88rem', color: '#374151', lineHeight: 1.6 }}>O'zbekistondagi eng yirik assistiv texnologiya tadbiriga xush kelibsiz! 50+ kompaniya va tashkilot eng so'nggi yordamchi qurilmalar, dasturlar va xizmatlarni taqdim etadi.</p>
-      <h3 style={{ fontSize: '0.88rem', fontWeight: 700, marginTop: '0.75rem', marginBottom: '0.3rem' }}>Kimlar uchun?</h3>
-      <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
-        {['PWD shaxslar', 'Ota-onalar', 'Tibbiyot mutaxassislari', 'Texnologiya kompaniyalari', 'Hukumat vakillari'].map(a => (
-          <span key={a} className="evt-tag evt-tag-person">{a}</span>))}
-      </div>
-      <h3 style={{ fontSize: '0.88rem', fontWeight: 700, marginTop: '0.75rem', marginBottom: '0.3rem' }}>Nima kutish kerak?</h3>
-      {['50+ stend va mahsulot demo', "10 ta master-klass va seminar", "Networking va 1:1 uchrashuv imkoniyatlari", "Bepul assistiv texnologiya sinovlari"].map(w => (
-        <div key={w} style={{ fontSize: '0.82rem', color: '#374151', marginBottom: '0.1rem' }}>✓ {w}</div>))}
-    </div>}
-
-    {tab === 'speakers' && <div>
-      {[{ name: 'Prof. Alisher Xolmatov', role: 'Bosh spiker', topic: "O'zbekistonda assistiv texnologiya kelajagi" },
-        { name: 'Dr. Lola Karimova', role: 'Panel boshlovchi', topic: 'Tibbiy rehabilitatsiya texnologiyalari' },
-        { name: 'Botir Kamolov', role: 'Keynote', topic: "AI va nogironlik: yangi imkoniyatlar" },
-        { name: 'Sarah Mitchell (AQSh)', role: 'Xalqaro spiker', topic: 'Global assistiv texnologiya tendentsiyalari' },
-      ].map(s => (
-        <div key={s.name} style={{ background: 'white', borderRadius: '12px', padding: '0.75rem', border: '1.5px solid #f3f4f6', marginBottom: '0.4rem' }}>
-          <div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{s.name}</div>
-          <div style={{ fontSize: '0.72rem', color: '#ea580c', fontWeight: 600 }}>{s.role}</div>
-          <div style={{ fontSize: '0.78rem', color: '#6b7280' }}>🎤 "{s.topic}"</div></div>))}
-    </div>}
-
-    {tab === 'accessibility' && <div style={{ background: 'white', borderRadius: '14px', padding: '1rem', border: '1.5px solid #f3f4f6' }}>
-      <h3 style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '0.5rem' }}>♿ Accessibility xususiyatlari</h3>
-      {[{ icon: '🤟', text: "Imo-ishora tarjimoni (UzSL) barcha sessiyalarda" },
-        { icon: '📝', text: "Real-time subtitrlar (O'zbek, Rus, Ingliz)" },
-        { icon: '♿', text: "To'liq wheelchair accessible joy" },
-        { icon: '🅿️', text: "Maxsus parking joylari" },
-        { icon: '🤫', text: "Tinch xona va sensorli tanaffuslar" },
-        { icon: '🐕', text: "Xizmat hayvonlari qabul qilinadi" },
-        { icon: '🎧', text: "Audio tavsif (visual kontentlar uchun)" },
-        { icon: '👥', text: "Hamroh uchun bepul chipta" },
-        { icon: '🍽️', text: "Maxsus ovqatlanish talablari hisobga olinadi" },
-        { icon: '🚑', text: "Tibbiy yordam joylarda mavjud" },
-      ].map(f => (
-        <div key={f.text} style={{ display: 'flex', gap: '0.4rem', marginBottom: '0.2rem', fontSize: '0.82rem' }}>
-          <span>{f.icon}</span><span>{f.text}</span></div>))}
-    </div>}
-
-    {tab === 'schedule' && <div>
-      {[{ time: '09:00-09:30', title: "Ro'yxatdan o'tish va qahva" },
-        { time: '09:30-10:30', title: "Ochilish marosimi — Prof. Alisher Xolmatov" },
-        { time: '10:30-12:00', title: "Ko'rgazmani ko'rib chiqish (1-seans)" },
-        { time: '12:00-13:00', title: 'Tushlik (accessible menu)' },
-        { time: '13:00-14:00', title: 'Keynote: Botir Kamolov — "AI va nogironlik"' },
-        { time: '14:00-15:30', title: 'Parallel master-klasslar (3 xona)' },
-        { time: '15:30-16:00', title: 'Tanaffus va sensorli pauza' },
-        { time: '16:00-17:00', title: 'Panel: "O\'zbekistonda AT kelajagi"' },
-        { time: '17:00-17:30', title: 'Yopilish va networking' },
-      ].map(s => (
-        <div key={s.time} style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.3rem', padding: '0.4rem', borderRadius: '8px', background: '#f9fafb' }}>
-          <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#c2410c', width: 90, flexShrink: 0 }}>{s.time}</span>
-          <span style={{ fontSize: '0.82rem', color: '#374151' }}>{s.title}</span></div>))}
-    </div>}
-
-    {tab === 'register' && !registered && <div style={{ background: 'white', borderRadius: '16px', padding: '1.25rem', border: '1.5px solid #f3f4f6' }}>
-      <h3 style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.5rem' }}>🎫 Ro'yxatdan o'tish</h3>
-      <div style={{ marginBottom: '0.5rem' }}><label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: '0.15rem' }}>Chipta turi</label>
-        <select style={{ width: '100%', padding: '0.5rem', borderRadius: '10px', border: '1.5px solid #e5e7eb', fontSize: '0.82rem' }}>
-          <option>🆓 Bepul (Virtual)</option><option>💰 Oddiy (100,000 UZS) — Shaxsan</option><option>🎓 Talaba (50,000 UZS) — Shaxsan</option><option>⭐ VIP (300,000 UZS) — Birinchi qator + tushlik</option>
-        </select></div>
-      <div style={{ marginBottom: '0.5rem' }}><label style={{ fontSize: '0.78rem', fontWeight: 600, display: 'block', marginBottom: '0.15rem' }}>Accessibility ehtiyojlari</label>
-        <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
-          {['Imo-ishora', 'Subtitr', 'Wheelchair', 'Tinch xona', 'Hamroh chipta', 'Maxsus ovqat'].map(a => (
-            <label key={a} style={{ display: 'flex', gap: '0.25rem', fontSize: '0.75rem', alignItems: 'center' }}><input type="checkbox" /> {a}</label>))}
-        </div></div>
-      <button className="evt-btn evt-btn-primary" style={{ width: '100%' }} onClick={() => setRegistered(true)}>✅ Ro'yxatdan o'tish</button>
-    </div>}
-    {tab === 'register' && registered && <div style={{ textAlign: 'center', padding: '1.5rem', background: '#f0fdf4', borderRadius: '16px', border: '2px solid #bbf7d0' }}>
-      <div style={{ fontSize: '2.5rem' }}>🎉</div>
-      <h3 style={{ fontWeight: 800, fontSize: '1.1rem', color: '#065f46' }}>Ro'yxatdan o'tdingiz!</h3>
-      <p style={{ fontSize: '0.82rem', color: '#065f46' }}>Tasdiqlash emailingizga yuborildi. Kalendar qo'shildi.</p>
-      <div style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: '0.3rem' }}>Chipta kodi: <strong>EVT-2026-8472</strong></div>
-    </div>}
-  </div>);
+  );
 }

@@ -1,1 +1,78 @@
-﻿{}
+{
+  "hero": {
+    "badge": "Research Lab",
+    "title": "IMKON Research Lab",
+    "subtitle": "Disability research that includes the people it serves. Explore ongoing projects, read published findings, and take part in studies.",
+    "publications": "View publications",
+    "participate": "Take part"
+  },
+  "stats": {
+    "projects": "Projects",
+    "recruiting": "Recruiting",
+    "publications": "Publications"
+  },
+  "projects": {
+    "title": "Research projects",
+    "filter_label": "Filter projects by status",
+    "filter": {
+      "all": "All",
+      "recruiting": "Recruiting",
+      "active": "Active",
+      "completed": "Completed"
+    },
+    "status": {
+      "recruiting": "Recruiting",
+      "active": "Active",
+      "completed": "Completed"
+    },
+    "ethics_approved": "Ethics approved",
+    "lead": "Lead researcher",
+    "institution": "Institution",
+    "criteria": "Participation criteria",
+    "join": "Take part"
+  },
+  "publications": {
+    "title": "Publications",
+    "subtitle": "Findings and reports from completed research",
+    "read": "Read publication",
+    "empty_title": "No publications yet",
+    "empty_desc": "Published findings and reports will appear here as projects complete."
+  },
+  "opportunities": {
+    "title": "Participation opportunities",
+    "subtitle": "Open calls for research participants",
+    "empty_title": "No open opportunities right now",
+    "empty_desc": "When studies are recruiting, their participation calls will appear here. You can also take part directly from a recruiting project above."
+  },
+  "ethics": {
+    "title": "Research ethics",
+    "body": "All IMKON research follows informed-consent and data-protection principles. Taking part is voluntary, and you can withdraw at any time. Projects marked \"Ethics approved\" have passed an ethics review."
+  },
+  "apply": {
+    "title": "Take part in this study",
+    "desc": "Express your interest in joining \"{{project}}\". The research team will review and contact you.",
+    "honest_note": "This records your interest and notifies the research team. It is not an automatic enrolment — a researcher will contact you to confirm eligibility and next steps.",
+    "cancel": "Cancel",
+    "confirm": "Confirm interest"
+  },
+  "notify": {
+    "apply_title": "Research participation",
+    "apply_body": "You expressed interest in taking part in the research project \"{{project}}\". The research team will review and contact you."
+  },
+  "toast": {
+    "auth_required": "Please sign in to continue.",
+    "applied": "Interest recorded",
+    "applied_desc": "The research team will review and contact you.",
+    "apply_failed": "Could not record your interest. Please try again."
+  },
+  "state": {
+    "loading": "Loading",
+    "retry": "Retry",
+    "error_title": "Could not load projects",
+    "error_desc": "Something went wrong while loading research projects. Please try again.",
+    "empty_title": "No projects yet",
+    "empty_desc": "Research projects will appear here once they are added.",
+    "empty_filtered_title": "No matching projects",
+    "empty_filtered_desc": "Try a different status filter."
+  }
+}

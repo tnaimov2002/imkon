@@ -1,40 +1,123 @@
-import { ArrowLeft, Download, Clock, MapPin } from 'lucide-react';
+/**
+ * TravelGuides — Accessible travel guides from real data.
+ *
+ * Guides come from tour_travel_guides (localized jsonb). The PDF action is
+ * honest: when download_url is present we render a real download link; when it is
+ * NULL (the current seeded state for every guide) we show an aria-disabled
+ * "PDF being prepared" note instead of a dead button — no fabricated files.
+ */
+import { ArrowLeft, Download, FileText, MapPin, Hourglass } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useTravelGuides } from './useTourismData';
+import { localized } from './localized';
+import { TourismGridSkeleton, TourismErrorState, TourismEmptyState } from './TourismStates';
 
-interface Props { onBack: () => void; }
+interface Props {
+  onBack: () => void;
+}
 
-const GUIDES = [
-  { emoji: '📕', title: "Samarqand — to'liq sayohat qo'llanmasi", loc: 'Samarqand', pages: 48, readTime: '30 daq', topics: ['Tarixiy joylar', 'Moslashtirilgan mehmonxonalar', 'Transport', 'Ovqatlanish'], color: 'linear-gradient(135deg, #b45309, #f59e0b)' },
-  { emoji: '📗', title: "Buxoro — qadimiy shahar sayohati", loc: 'Buxoro', pages: 42, readTime: '25 daq', topics: ['Masjidlar', 'Bozorlar', 'Hammomlar', 'Aravachaga mos yo\'laklar'], color: 'linear-gradient(135deg, #059669, #10b981)' },
-  { emoji: '📘', title: "Xiva — Ichan-Qal'a va atroflar", loc: 'Xiva', pages: 36, readTime: '20 daq', topics: ['UNESCO meros', 'Muzeylar', 'Hunarmandchilik', 'Transport'], color: 'linear-gradient(135deg, #0369a1, #0ea5e9)' },
-  { emoji: '📙', title: "Toshkent — zamonaviy poytaxt", loc: 'Toshkent', pages: 56, readTime: '35 daq', topics: ['Metro', 'Muzeylar', 'Parklar', 'Restoran va kafelar'], color: 'linear-gradient(135deg, #7c3aed, #a78bfa)' },
-  { emoji: '📒', title: "Chimgan-Charvak — tabiat sayohati", loc: 'Toshkent vil.', pages: 28, readTime: '15 daq', topics: ['Tog\' yo\'laklari', 'Suv sporti', 'Dam olish maskani', 'Kanatli yo\'l'], color: 'linear-gradient(135deg, #15803d, #22c55e)' },
-  { emoji: '📓', title: "Farg'ona vodiysi — eko-turizm", loc: "Farg'ona", pages: 32, readTime: '18 daq', topics: ['Hunarmandchilik', 'Dehqonchilik', 'Tabiat', 'Mahalliy taom'], color: 'linear-gradient(135deg, #dc2626, #f97316)' },
+const GUIDE_GRADIENTS = [
+  'linear-gradient(135deg, #b45309, #f59e0b)',
+  'linear-gradient(135deg, #0369a1, #0ea5e9)',
+  'linear-gradient(135deg, #059669, #10b981)',
+  'linear-gradient(135deg, #7c3aed, #a78bfa)',
+  'linear-gradient(135deg, #dc2626, #f97316)',
 ];
 
 export function TravelGuides({ onBack }: Props) {
+  const { t, i18n } = useTranslation('tourism');
+  const lang = i18n.language;
+  const { data: guides, loading, error, refetch } = useTravelGuides();
+
   return (
     <div>
-      <button className="tr-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-      <h1 className="tr-section-title" style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>📖 Sayohat qo'llanmalari</h1>
-      <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '1.5rem' }}>Moslashtirilgan sayohat bo'yicha batafsil qo'llanmalar — bepul yuklab olish mumkin</p>
+      <button className="tr-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('back', 'Orqaga')}
+      </button>
 
-      <div className="tr-grid">
-        {GUIDES.map(g => (
-          <div key={g.title} className="tr-card" tabIndex={0} role="article" aria-label={g.title}>
-            <div className="tr-card-banner" style={{ background: g.color }}>{g.emoji}</div>
-            <div className="tr-card-body">
-              <div className="tr-card-title">{g.title}</div>
-              <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: '0.5rem' }}>
-                <MapPin size={11} style={{ display: 'inline', verticalAlign: '-2px' }} /> {g.loc} · <Clock size={11} style={{ display: 'inline', verticalAlign: '-2px' }} /> {g.readTime} · {g.pages} sahifa
+      <h1 className="tr-section-title tr-page-title">
+        <span aria-hidden="true">📖</span> {t('guides.title', "Sayohat qo'llanmalari")}
+      </h1>
+      <p className="tr-page-sub">
+        {t('guides.subtitle', "Moslashtirilgan sayohat bo'yicha batafsil qo'llanmalar")}
+      </p>
+
+      {loading ? (
+        <TourismGridSkeleton count={3} />
+      ) : error ? (
+        <TourismErrorState message={error} onRetry={refetch} />
+      ) : guides.length === 0 ? (
+        <TourismEmptyState
+          emoji="📖"
+          title={t('guides.empty_title', 'Hozircha qoʻllanmalar yoʻq')}
+        />
+      ) : (
+        <div className="tr-grid">
+          {guides.map((g, idx) => {
+            const title = localized(g.title, lang);
+            const desc = localized(g.description, lang);
+            const gradient = GUIDE_GRADIENTS[idx % GUIDE_GRADIENTS.length];
+            const hasFile = Boolean(g.download_url);
+            const topics = g.topics ?? [];
+
+            return (
+              <div key={g.id} className="tr-card" role="article" aria-label={title}>
+                <div className="tr-card-banner" style={{ background: gradient }} aria-hidden="true">
+                  <FileText size={40} color="white" />
+                </div>
+                <div className="tr-card-body">
+                  <div className="tr-card-title">{title}</div>
+                  <div className="tr-card-sub">
+                    {g.location && (
+                      <>
+                        <MapPin size={11} aria-hidden="true" style={{ verticalAlign: '-2px' }} />{' '}
+                        {g.location}
+                      </>
+                    )}
+                    {g.page_count ? (
+                      <>
+                        {g.location ? ' · ' : ''}
+                        {t('guides.pages', '{{count}} sahifa', { count: g.page_count })}
+                      </>
+                    ) : null}
+                  </div>
+                  {desc && <p className="tr-card-desc">{desc}</p>}
+                  {topics.length > 0 && (
+                    <div className="tr-card-meta" style={{ marginBottom: '0.75rem' }}>
+                      {topics.map((code) => (
+                        <span key={code} className="tr-badge tr-badge-sky">
+                          {t(`topic.${code}`, code)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {hasFile ? (
+                    <a
+                      className="tr-btn tr-btn-primary tr-btn-block"
+                      href={g.download_url as string}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      download
+                    >
+                      <Download size={14} aria-hidden="true" /> {t('guides.download', 'Yuklab olish (PDF)')}
+                    </a>
+                  ) : (
+                    <div
+                      className="tr-pending"
+                      role="note"
+                      aria-disabled="true"
+                    >
+                      <Hourglass size={14} aria-hidden="true" />{' '}
+                      <span>{t('guides.pdf_pending', 'PDF tayyorlanmoqda — tez orada mavjud boʻladi')}</span>
+                    </div>
+                  )}
+                </div>
               </div>
-              <div className="tr-card-meta" style={{ marginBottom: '0.75rem' }}>
-                {g.topics.map(t => <span key={t} className="tr-badge tr-badge-sky">{t}</span>)}
-              </div>
-              <button className="tr-btn tr-btn-primary" style={{ width: '100%', fontSize: '0.8rem' }}><Download size={14} /> Yuklab olish (PDF)</button>
-            </div>
-          </div>
-        ))}
-      </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

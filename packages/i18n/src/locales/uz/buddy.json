@@ -1,1 +1,245 @@
-﻿{}
+{
+  "common": {
+    "back": "Orqaga",
+    "toHome": "Bosh sahifaga",
+    "loading": "Yuklanmoqda…",
+    "retry": "Qayta urinish",
+    "cancel": "Bekor qilish",
+    "next": "Keyingisi",
+    "errorTitle": "Xatolik yuz berdi",
+    "signInRequired": "Davom etish uchun tizimga kiring.",
+    "backendMissing": "Bu funksiya hali mavjud emas. Iltimos, keyinroq urinib ko'ring."
+  },
+  "hero": {
+    "badge": "Siz yolg'iz emassiz",
+    "title": "Buddyingizni toping",
+    "subtitle": "Sizning yo'lingizni tushunadigan inson bilan bog'laning — algoritmlar emas, balki shaxsiy tajribaga asoslangan tengdoshlar yordami.",
+    "findCta": "Buddy topish",
+    "becomeCta": "Buddy bo'lish"
+  },
+  "stats": {
+    "title": "Buddy dasturi statistikasi",
+    "buddyMatches": "Buddy juftliklari",
+    "totalUsers": "Hamjamiyat a'zolari",
+    "unavailable": "Statistika vaqtincha mavjud emas.",
+    "empty": "Hozircha statistika e'lon qilinmagan."
+  },
+  "how": {
+    "title": "Qanday ishlaydi",
+    "stepLabel": "{{n}}-qadam",
+    "s1": { "title": "O'zingiz haqingizda ayting", "desc": "Tajribangiz va qanday yordam izlayotganingizni ulashing." },
+    "s2": { "title": "Juftlikka tushing", "desc": "Mos buddy topilganda jamoamiz sizni unga juftlashtiradi." },
+    "s3": { "title": "Juftlikni tasdiqlang", "desc": "Buddyingizni ko'rib chiqing va bog'lanishni tasdiqlang." },
+    "s4": { "title": "Suhbatni boshlang", "desc": "Xavfsiz suhbat orqali real vaqtda yozishing." },
+    "s5": { "title": "Muntazam uchrashing", "desc": "Check-inlarni rejalashtiring va sheriklik qanday borayotganini kuzating." },
+    "s6": { "title": "Birga o'sing", "desc": "O'z sur'atingizda barqaror va qo'llab-quvvatlovchi munosabat quring." }
+  },
+  "stories": {
+    "title": "Buddy yordami qanday ko'rinishi mumkin",
+    "disclaimer": "Bular buddylar beradigan yordamning namunaviy misollari — haqiqiy a'zolar emas.",
+    "e1": { "title": "Boshlanish", "body": "Yangi juftlangan buddy birovga platformani o'rganishga va dastlabki haftalarda yolg'iz his qilmaslikka yordam beradi." },
+    "e2": { "title": "Ish qidirish", "body": "Buddy CV tayyorlash va ish joyidagi sharoitlar bo'yicha amaliy maslahatlar ulashadi." },
+    "e3": { "title": "Kundalik hayot", "body": "Muntazam check-inlar qiyinchiliklarni muhokama qilish va kichik yutuqlarni nishonlash imkonini beradi." }
+  },
+  "nav": {
+    "label": "Buddy bo'limlari",
+    "find": "Buddy topish",
+    "myBuddy": "Mening buddyim",
+    "checkIns": "Check-inlar",
+    "circles": "Buddy doiralari"
+  },
+  "find": {
+    "title": "Buddy topish",
+    "intro": "O'zingiz haqingizda ayting, jamoamiz sizni o'xshash tajribaga ega buddy bilan juftlashtiradi. Biz hech qachon soxta juftlik ko'rsatmaymiz — haqiqiy buddy topilganda sizga xabar beriladi.",
+    "disabilityLabel": "Nogironlik turi",
+    "lifeStageLabel": "Hayot bosqichi",
+    "commLabel": "Muloqot uslubi (istalganini tanlang)",
+    "challengesLabel": "Qaysi sohada yordam kerak?",
+    "challengesPlaceholder": "Buddy yordam berishini istagan qiyinchilik yoki maqsadlarni yozing…",
+    "challengesError": "Iltimos, 2000 belgidan oshmang.",
+    "regionLabel": "Hudud",
+    "submit": "Buddylarni topish",
+    "submitting": "Yuborilmoqda…",
+    "honesty": "Yuborish haqiqiy buddy so'rovini yaratadi. Biz soxta juftliklarni ko'rsatmaymiz — buddy topilganda sizga xabar beriladi.",
+    "successStatus": "Buddy so'rovingiz yuborildi.",
+    "successToast": "Buddy so'rovi yuborildi.",
+    "pendingTitle": "So'rovingiz kutilmoqda",
+    "pendingBody": "Sizda allaqachon ochiq buddy so'rovi mavjud. Mos buddy topilishi bilan sizga xabar beramiz.",
+    "pendingNextTitle": "Keyin nima bo'ladi",
+    "pendingNext": {
+      "n1": "Jamoamiz so'rovingizni ko'rib chiqadi va mos buddy izlaydi.",
+      "n2": "Buddy mavjud bo'lganda sizga xabar beriladi.",
+      "n3": "Tasdiqlaganingizdan so'ng darhol suhbatni boshlashingiz mumkin."
+    }
+  },
+  "myBuddy": {
+    "title": "Mening buddyim",
+    "partnerFallback": "Buddyingiz",
+    "since": "{{date}} dan beri",
+    "message": "Xabar yozish",
+    "chatOpen": "Suhbat ochiq",
+    "video": "Video qo'ng'iroq",
+    "videoPending": "Video qo'ng'iroq hali ulanmagan. Hozircha suhbatdan foydalaning.",
+    "videoBanner": "Video qo'ng'iroq tez orada qo'shiladi. Real vaqt suhbati hozir mavjud.",
+    "emptyTitle": "Sizda hali buddy yo'q",
+    "emptyBody": "Tajribangizga o'xshash buddy toping va qo'llab-quvvatlovchi aloqani boshlang.",
+    "findCta": "Buddy topish",
+    "pendingTitle": "So'rovingiz kutilmoqda",
+    "pendingBody": "Mos buddy topilishi bilan sizga xabar beramiz."
+  },
+  "checkIns": {
+    "title": "Check-in tarixi",
+    "logNew": "Check-in qo'shish",
+    "formTitle": "Yangi check-in qo'shish",
+    "durationLabel": "Davomiyligi (daqiqa)",
+    "durationError": "1 dan 600 gacha daqiqa kiriting.",
+    "moodBeforeLabel": "Oldingi kayfiyat",
+    "moodAfterLabel": "Keyingi kayfiyat",
+    "moodLevel": "5 dan {{n}}-daraja",
+    "topicsLabel": "Mavzular (vergul bilan ajrating)",
+    "topicsPlaceholder": "masalan, ish qidirish, CV tayyorlash",
+    "noteLabel": "Izoh (ixtiyoriy)",
+    "notePlaceholder": "Nima haqida gaplashdingiz? Qanday o'tdi?",
+    "save": "Check-inni saqlash",
+    "saving": "Saqlanmoqda…",
+    "savedStatus": "Check-in saqlandi.",
+    "savedToast": "Check-in saqlandi.",
+    "entryTitle": "Check-in {{n}}",
+    "minutes": "{{count}} daqiqa",
+    "moodSummary": "Kayfiyat",
+    "emptyTitle": "Hali check-in yo'q",
+    "emptyBody": "Buddyingiz bilan uchrashganingizdan so'ng birinchi check-inni qo'shing.",
+    "noBuddyTitle": "Hali buddy yo'q",
+    "noBuddyBody": "Check-inlar buddy bilan juftlangandan so'ng mavjud bo'ladi.",
+    "pendingTitle": "So'rovingiz kutilmoqda",
+    "pendingBody": "Mos buddy topilishi bilan sizga xabar beramiz, keyin check-in qo'sha olasiz.",
+    "findCta": "Buddy topish"
+  },
+  "become": {
+    "title": "Tajribali buddy bo'ling",
+    "intro": "Yangi foydalanuvchilarga IMKON platformasida birinchi qadamlarini qo'yishda yordam bering va o'z tajribangizga asoslangan qo'llab-quvvatlash taklif eting.",
+    "stepStatus": "{{total}} dan {{current}}-qadam",
+    "steps": {
+      "eligibility": "Muvofiqlik",
+      "training": "Trening",
+      "profile": "Profil",
+      "confirm": "Tasdiqlash"
+    },
+    "eligibilityTitle": "Muvofiqlik tekshiruvi",
+    "eligibilityIntro": "Buddy bo'lish uchun quyidagilarga javob bera olishingiz kerak:",
+    "eligibility": {
+      "e1": "IMKON platformasida 6+ oy faol foydalanuvchi",
+      "e2": "Yaxshi obro' va ijobiy tarix",
+      "e3": "Haftada kamida 2-3 soat vaqt ajrata olish",
+      "e4": "Boshqalarga yordam berishga chinakam ishtiyoq",
+      "e5": "Sabr-toqatli va hamdard muloqot"
+    },
+    "eligibilityConfirm": "Yuqoridagi muvofiqlik talablariga javob berishimni tasdiqlayman.",
+    "eligibilityError": "Iltimos, muvofiqlik talablariga javob berishingizni tasdiqlang.",
+    "trainingTitle": "Buddy treningi (3 modul)",
+    "moduleN": "{{n}}-modul",
+    "training": {
+      "m1": { "title": "Faol tinglash va empatiya", "dur": "40 daqiqa" },
+      "m2": { "title": "Chegaralar va krizisni aniqlash", "dur": "45 daqiqa" },
+      "m3": { "title": "Madaniy sezgirlik va umumiy qiyinchiliklar", "dur": "35 daqiqa" }
+    },
+    "trainingNotice": "Interaktiv trening modullari tez orada qo'shiladi. Hozircha mavjud bo'lganda kerakli treningni tugatishingizni tasdiqlang.",
+    "trainingAck": "Tasdiqlanishimdan oldin buddy treningini tugatishim kerakligini tushunaman.",
+    "profileTitle": "Buddy profilingiz",
+    "bioLabel": "Tanishuv xati",
+    "bioPlaceholder": "Yangi foydalanuvchilarga o'zingiz va qanday yordam bera olishingiz haqida ayting…",
+    "bioError": "Iltimos, kamida 20 ta belgi yozing.",
+    "areasLabel": "Yordam bera oladigan sohalar",
+    "areasError": "Iltimos, kamida bitta sohani tanlang.",
+    "videoPending": "Tanishuv videosini yuklash hali mavjud emas. Funksiya tayyor bo'lgach keyinroq qo'shishingiz mumkin.",
+    "submit": "Arizani yuborish",
+    "submitting": "Yuborilmoqda…",
+    "successToast": "Arizangiz yuborildi.",
+    "successTitle": "Arizangiz qabul qilindi!",
+    "successBody": "IMKON jamoasi arizangizni ko'rib chiqadi. 3-5 ish kuni ichida javob beriladi. Tasdiqlangach, birinchi buddy juftligingiz taklif etiladi.",
+    "benefitsTitle": "Buddy imtiyozlari",
+    "benefits": {
+      "b1": "Bepul IMKON Premium",
+      "b2": "Yillik tan olish tadbirlari",
+      "b3": "Volontyor sertifikati",
+      "b4": "Tadbirlarga bepul kirish"
+    }
+  },
+  "circles": {
+    "title": "Buddy doiralari",
+    "intro": "O'xshash tajriba va qiziqishlarga asoslangan kichik tengdoshlar guruhlari.",
+    "members": "{{count}} / {{capacity}} a'zo",
+    "join": "Qo'shilish",
+    "leave": "Chiqish",
+    "full": "To'lgan",
+    "fullReason": "Bu doira to'lgan.",
+    "memberBadge": "Siz a'zosiz",
+    "joinedToast": "{{name}} ga qo'shildingiz.",
+    "leftToast": "{{name}} dan chiqdingiz.",
+    "emptyTitle": "Hali doiralar yo'q",
+    "emptyBody": "Hozircha faol buddy doiralari yo'q. Tez orada qayta tekshiring."
+  },
+  "chat": {
+    "headerWith": "{{name}} bilan suhbat",
+    "logLabel": "Suhbat xabarlari",
+    "empty": "Hali xabarlar yo'q. Suhbatni boshlash uchun salom yozing.",
+    "you": "Siz",
+    "inputLabel": "Xabar yozing",
+    "placeholder": "Xabar yozing…",
+    "send": "Yuborish"
+  },
+  "enums": {
+    "disability": {
+      "physical": "Jismoniy",
+      "visual": "Ko'rish",
+      "hearing": "Eshitish",
+      "intellectual": "Intellektual",
+      "mental_health": "Ruhiy salomatlik",
+      "other": "Boshqa"
+    },
+    "lifeStage": {
+      "student": "Talaba",
+      "worker": "Ishlayotgan",
+      "job_seeker": "Ish qidiruvchi",
+      "parent": "Ota-ona",
+      "retiree": "Nafaqada"
+    },
+    "commStyle": {
+      "talkative": "Gapdon",
+      "reflective": "O'ylanuvchi",
+      "calm": "Tinch"
+    },
+    "helpArea": {
+      "platform_guide": "Platforma yo'riqnomasi",
+      "job_search": "Ish qidirish",
+      "technology": "Texnologiya",
+      "sport": "Sport",
+      "education": "Ta'lim",
+      "emotional_support": "Ruhiy qo'llab-quvvatlash",
+      "art": "San'at",
+      "entrepreneurship": "Tadbirkorlik"
+    },
+    "region": {
+      "tashkent_city": "Toshkent (shahar)",
+      "tashkent_region": "Toshkent viloyati",
+      "samarkand": "Samarqand",
+      "bukhara": "Buxoro",
+      "fergana": "Farg'ona",
+      "andijan": "Andijon",
+      "namangan": "Namangan",
+      "khorezm": "Xorazm",
+      "navoi": "Navoiy",
+      "kashkadarya": "Qashqadaryo",
+      "surkhandarya": "Surxondaryo",
+      "syrdarya": "Sirdaryo",
+      "karakalpakstan": "Qoraqalpog'iston"
+    },
+    "status": {
+      "searching": "Qidirilmoqda",
+      "matched": "Juftlandi",
+      "active": "Faol",
+      "completed": "Tugallangan",
+      "cancelled": "Bekor qilingan"
+    }
+  }
+}

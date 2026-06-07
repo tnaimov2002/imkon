@@ -1,1 +1,116 @@
-{ "listings": "Property Listings", "adaptation": "Home Adaptation" }
+{
+  "hero": {
+    "badge": "IMKON Housing",
+    "title": "Find accessible housing 🏠",
+    "subtitle": "Specially adapted homes, apartments and home adaptation services for people with disabilities.",
+    "stat_listings": "listings",
+    "stat_verified": "verified"
+  },
+  "nav": {
+    "search": "Search housing",
+    "adaptation": "Home adaptation"
+  },
+  "landing": {
+    "featured": "Featured listings"
+  },
+  "highlights": {
+    "wheelchair": {
+      "title": "Wheelchair accessible",
+      "desc": "Wide doors and pathways"
+    },
+    "elevator": {
+      "title": "Elevator available",
+      "desc": "Step-free access to all floors"
+    },
+    "bathroom": {
+      "title": "Adapted bathroom",
+      "desc": "Grab bars and low bathtub"
+    },
+    "parking": {
+      "title": "Accessible parking",
+      "desc": "Parking located nearby"
+    }
+  },
+  "listings": {
+    "heading": "Search housing",
+    "count": "{{count}} accessible housing listings",
+    "loading_count": "Loading…",
+    "empty": "No matching listings yet",
+    "untitled": "Listing",
+    "rooms": "{{n}} rooms",
+    "floor": "Floor",
+    "per_month": "UZS/mo",
+    "total": "UZS",
+    "price_unknown": "Price negotiable",
+    "rating_aria": "Rating {{rating}}"
+  },
+  "filters": {
+    "aria": "Listing type",
+    "all": "All",
+    "rent": "Rent",
+    "sale": "Sale"
+  },
+  "features": {
+    "aria": "Accessibility features",
+    "wide_doors": "Wide doors",
+    "ramp": "Ramp",
+    "elevator": "Elevator",
+    "accessible_bathroom": "Adapted bathroom",
+    "parking": "Accessible parking"
+  },
+  "adaptation": {
+    "heading": "Home adaptation services",
+    "subtitle": "Professional services to make your home more comfortable and safer",
+    "empty": "No services available yet",
+    "untitled": "Service",
+    "days": "{{days}} days",
+    "warranty": "{{n}} months warranty",
+    "subsidy_badge": "Subsidy",
+    "from": "UZS from",
+    "order_prefill": "I would like to order the following service: {{title}}",
+    "subsidy": {
+      "title": "Government subsidy",
+      "body": "For people with disabilities, the government may cover up to 50% of home adaptation costs. To apply, submit a request through MTSS (Ministry of Employment and Social Protection).",
+      "doc_mtss": "MTSS application",
+      "doc_vtek": "VTEK conclusion",
+      "doc_housing": "Housing documents"
+    }
+  },
+  "inquiry": {
+    "title": "Send a request",
+    "note_property": "Your request will be sent to the listing owner. They will get in touch with you.",
+    "note_service": "Your request will be sent to the service provider. They will get in touch with you.",
+    "message_label": "Your message",
+    "message_placeholder": "Briefly describe your interest…",
+    "or_call": "Or call",
+    "submit": "Send",
+    "sign_in_hint": "Sign in to send a request."
+  },
+  "actions": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "contact": "Contact",
+    "order": "Order",
+    "retry": "Retry",
+    "view_all": "View all →",
+    "favorite_aria": "Save {{title}}",
+    "unfavorite_aria": "Remove {{title}} from saved"
+  },
+  "toasts": {
+    "favorite_added": "Added to saved",
+    "favorite_removed": "Removed from saved",
+    "inquiry_sent": "Your request has been sent"
+  },
+  "errors": {
+    "listings_load": "Could not load listings",
+    "services_load": "Could not load services",
+    "favorites_load": "Could not load saved items",
+    "favorite_failed": "An error occurred while saving",
+    "inquiry_failed": "An error occurred while sending the request",
+    "message_too_short": "Message is too short",
+    "message_too_long": "Message is too long",
+    "target_required": "Invalid request",
+    "sign_in_required": "Sign in to save",
+    "sign_in_required_inquiry": "Sign in to send a request"
+  }
+}

@@ -196,5 +196,51 @@
       "suggestedFix": "Use nested routes or URL search params (URL-as-state) for screen + selected event id so detail/calendar views are linkable and survive refresh."
     }
   ],
-  "summary": "The entire /dashboard/events feature is a non-functional UI shell: all six components render hardcoded inline mock data (landing stats, upcoming list, calendar, event detail, speakers/schedule, and 'My Events' registrations) with zero Supabase/useAuth/i18n integration (dataLayer: none). The two primary write flows are fake — EventDetail registration and the EventCreate wizard only flip local state and show fabricated success screens (fake ticket code 'EVT-2026-8472', 'email sent', 'event published') without persisting to public.events or public.event_registrations. Multiple controls mutate nothing (calendar filters, format/ticket selectors), every clickable card opens the same static detail with no id, and there are pervasive a11y gaps (div onClick not keyboard-operable, unlabeled form fields, color-only wizard progress, no aria-live on success). All copy is hardcoded single-language Uzbek with no t(). Priority work: wire registration and event-create to Supabase, replace mock lists with real queries, and add keyboard/labeling/i18n fixes."
+  "summary": "The entire /dashboard/events feature is a non-functional UI shell: all six components render hardcoded inline mock data (landing stats, upcoming list, calendar, event detail, speakers/schedule, and 'My Events' registrations) with zero Supabase/useAuth/i18n integration (dataLayer: none). The two primary write flows are fake — EventDetail registration and the EventCreate wizard only flip local state and show fabricated success screens (fake ticket code 'EVT-2026-8472', 'email sent', 'event published') without persisting to public.events or public.event_registrations. Multiple controls mutate nothing (calendar filters, format/ticket selectors), every clickable card opens the same static detail with no id, and there are pervasive a11y gaps (div onClick not keyboard-operable, unlabeled form fields, color-only wizard progress, no aria-live on success). All copy is hardcoded single-language Uzbek with no t(). Priority work: wire registration and event-create to Supabase, replace mock lists with real queries, and add keyboard/labeling/i18n fixes.",
+  "remediation": {
+    "resolvedAt": "2026-06-07",
+    "status": "complete",
+    "dataLayerNow": "apps/web/src/features/events/eventsApi.ts + useEventsData.ts",
+    "tablesReferencedNow": ["public.events", "public.event_registrations", "public.notifications"],
+    "dbVerified": {
+      "events.rls": "SELECT-only public read ('Events viewable by all', qual=true). NO user INSERT/UPDATE/DELETE policy — confirmed via pg_policies on the live project.",
+      "event_registrations.rls": "ALL where auth.uid()=user_id ('Users manage own registrations').",
+      "event_registrations.columns": "id,event_id,user_id,accommodations_needed,status(default 'registered'),created_at — NO ticket column.",
+      "ticketStrategy": "Ticket reference DERIVED from registration id (EVT-<first 8 hex chars, upper>), deterministic and unique — not fabricated, not stored.",
+      "liveData": "4 events exist; 0 are upcoming as of 2026-06-07 (start_times Apr 30 – May 14 2026 are past). UI honestly shows empty 'no upcoming' on Landing and lists them under My events > Past. Date refresh tracked in db-requests-events.sql."
+    },
+    "findingsResolution": [
+      {"finding": "Landing stats hardcoded (P1)", "resolution": "EventsLanding stats are now computed from the real events list (total/cities/online/accessible); hidden until loaded; honest empty state."},
+      {"finding": "Summit highlight + cards open same static detail with no id (P1/fake-control)", "resolution": "Static highlight removed; EventCard/EventsPage thread the real event id through onOpenEvent -> EventDetail reads by id."},
+      {"finding": "Landing upcoming list hardcoded (P1)", "resolution": "Replaced with useEvents() filtered by real start_time; skeleton/error/empty states."},
+      {"finding": "Cards not keyboard operable (P2/a11y)", "resolution": "EventCard and MyEvents rows are real <button>s with aria-label; CSS adds :focus-visible rings."},
+      {"finding": "role=banner duplicate landmark (P2)", "resolution": "Hero is a plain <header> with no banner role in the rewritten Landing."},
+      {"finding": "Single-language hardcoded strings (P3/i18n)", "resolution": "Full 'events' namespace populated in uz, uz-cyrl, ru, en; every component uses useTranslation('events')."},
+      {"finding": "Calendar hardcoded + dead filter buttons (P1)", "resolution": "EventsCalendar reads real events grouped by month; format/category/city/accessible filters derived from real data and wired with state + aria-pressed/labeled selects."},
+      {"finding": "EventDetail static fake event + no id (P1)", "resolution": "EventDetail accepts eventId and reads the real row via useEvent(id); loading/error/not-found states."},
+      {"finding": "Registration fake-success + fabricated ticket + no aria-live (P1/P2)", "resolution": "registerForEvent inserts a real event_registrations row; ticket ref derived from the returned id; success announced via role=status aria-live=polite; cancel is a destructive confirm Dialog."},
+      {"finding": "Unlabeled form fields (P2/a11y)", "resolution": "All detail and wizard fields have htmlFor/id labels; wizard uses fieldset/legend and grouped roles."},
+      {"finding": "EventCreate persists nothing + fake 'event created' (P1/missing-backend)", "resolution": "Rewritten as honest 4-step submit-for-review wizard: zod-validated, useSubmitEvent inserts a real notification (events has no INSERT policy); honest 'Submitted for review' terminal state, never claims publication."},
+      {"finding": "Wizard progress color-only, no aria-current (P2/a11y)", "resolution": "Step indicator is an <ol> with aria-current='step' on the active step and numbered markers."},
+      {"finding": "MyEvents fully hardcoded with fake codes/ratings (P1)", "resolution": "Reads useMyRegisteredEvents() (user-scoped join); splits upcoming/past by real start_time; shows derived ticket ref; no ratings/attendance fabricated; signed-out/loading/error/empty states."},
+      {"finding": "No id carried into detail / URL-as-state (P2)", "resolution": "selectedEventId threaded through EventsPage state and into EventDetail (full URL-as-state deferred; not fabricated)."}
+    ],
+    "filesChangedThisTask": [
+      "apps/web/src/features/events/MyEvents.tsx",
+      "apps/web/src/features/events/EventCreate.tsx",
+      "apps/web/src/features/events/events.css",
+      "packages/i18n/src/locales/uz/events.json",
+      "packages/i18n/src/locales/uz-cyrl/events.json",
+      "packages/i18n/src/locales/ru/events.json",
+      "packages/i18n/src/locales/en/events.json"
+    ],
+    "verification": {
+      "typeCheckOwnFiles": "clean (no events/* diagnostics)",
+      "lint": "clean (fixed 1 unused import)",
+      "i18n": "all four locales parse and cover every key"
+    },
+    "sharedRequests": "audit/raw/shared-requests-events.md",
+    "dbRequests": "audit/raw/db-requests-events.sql",
+    "remlog": "audit/raw/remlog-events.md"
+  }
 }

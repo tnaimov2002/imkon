@@ -6,8 +6,28 @@
   "files": [
     "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx"
   ],
-  "dataLayer": "mock",
-  "tablesReferenced": [],
+  "dataLayer": "real",
+  "remediated": true,
+  "remediatedAt": "2026-06-07",
+  "remediationSummary": "GovStatisticsPage now reads real public.platform_statistics rows via statsApi.ts (fetchStatistics + pure selectors). All five mock arrays removed: overview cards render only metrics actually present (region=null rows); regional breakdown is built from real total_users-by-region rows with table caption + scope + role=progressbar bars; disability/policy/reports panels render honest 'integration pending' states (no fabrication). The dead Download button was removed; the Overview card now exports a REAL client-side CSV Blob (UTF-8 BOM) built from the live query. Consent selector is an accessible radiogroup persisted to localStorage with an explicit device-local scope note + honest toast (no fabricated backend effect). Full i18n across uz/uz-cyrl/ru/en (79 keys, parity verified). a11y: radiogroup w/ arrow-key nav + aria-checked, table caption/scope, progressbar aria-valuenow, prefers-reduced-motion guard, AAA focus ring, no color-only signaling. type-check own-files-clean + lint zero-errors.",
+  "filesImplemented": [
+    "apps/web/src/features/gov-statistics/statsApi.ts",
+    "apps/web/src/features/gov-statistics/consent.ts",
+    "apps/web/src/features/gov-statistics/useStatsData.ts",
+    "apps/web/src/features/gov-statistics/statsLabels.ts",
+    "apps/web/src/features/gov-statistics/StatsStates.tsx",
+    "apps/web/src/features/gov-statistics/gov-statistics.css",
+    "apps/web/src/features/gov-statistics/GovStatisticsPage.tsx",
+    "packages/i18n/src/locales/uz/gov-statistics.json",
+    "packages/i18n/src/locales/uz-cyrl/gov-statistics.json",
+    "packages/i18n/src/locales/ru/gov-statistics.json",
+    "packages/i18n/src/locales/en/gov-statistics.json"
+  ],
+  "sharedRequests": "audit/raw/shared-requests-gov-statistics.md",
+  "dbRequests": "audit/raw/db-requests-gov-statistics.sql",
+  "tablesReferenced": [
+    "public.platform_statistics"
+  ],
   "tablesIntended": [
     "public.platform_statistics",
     "identity.disability_profiles",

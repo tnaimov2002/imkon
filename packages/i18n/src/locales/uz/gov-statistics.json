@@ -1,1 +1,125 @@
-﻿{}
+{
+  "page": {
+    "title": "Davlat statistikasi",
+    "subtitle": "IMKON platformasidan ochiq, jamlanma ko'rsatkichlar — siyosatni yaxshilash uchun"
+  },
+  "ethics": {
+    "anonymous": {
+      "label": "Anonim",
+      "desc": "Individual ma'lumot ko'rsatilmaydi"
+    },
+    "consent": {
+      "label": "Rozilik",
+      "desc": "Ishtirok ixtiyoriy"
+    },
+    "transparent": {
+      "label": "Shaffof",
+      "desc": "Nima ko'rsatilayotgani ochiq"
+    },
+    "minGroup": {
+      "label": "Faqat jamlanma",
+      "desc": "Faqat umumiy ko'rsatkichlar"
+    }
+  },
+  "consent": {
+    "title": "Statistik ishtirok",
+    "subtitle": "Roziligingiz darajasini shu qurilmada belgilang",
+    "groupLabel": "Statistik ishtirok darajasi",
+    "scopeNote": "Diqqat: bu tanlov hozircha faqat shu qurilmaga (brauzeringizga) saqlanadi. U serverga yuborilmaydi va ma'lumotlar qanday jamlanishini o'zgartirmaydi. Bu xohishingizni mahalliy qayd etadi; haqiqiy rozilik ustuni qo'shilgach, server tomonida amal qiladi.",
+    "savedLocal": "Tanlov shu qurilmada saqlandi (server tomonida hali amal qilmaydi)",
+    "badges": {
+      "minimal": "Minimal",
+      "basic": "Asosiy",
+      "recommended": "Tavsiya",
+      "special": "Maxsus"
+    },
+    "options": {
+      "none": {
+        "label": "Ishtirok etmayman",
+        "desc": "Bu xohish shu qurilmada qayd etiladi"
+      },
+      "basic_demographics": {
+        "label": "Asosiy demografiya",
+        "desc": "Faqat yosh, jins, viloyat, toifa — ism yo'q"
+      },
+      "full_anonymized": {
+        "label": "To'liq anonim",
+        "desc": "Barcha ma'lumotlar anonim holatda — siyosat uchun foydali"
+      },
+      "identified_research": {
+        "label": "Tadqiqot ishtiroki",
+        "desc": "Ilmiy tadqiqotlarda ism bilan ishtirok etish"
+      }
+    }
+  },
+  "overview": {
+    "title": "Umumiy ko'rsatkichlar",
+    "subtitle": "IMKON platformasi holati — joriy davr uchun haqiqiy raqamlar",
+    "periodLabel": "Davr",
+    "download": "CSV yuklab olish",
+    "downloadLabel": "Statistikani CSV faylga yuklab olish",
+    "downloadDone": "{{count}} ta yozuv CSV faylga yuklab olindi",
+    "downloadEmpty": "Yuklab olish uchun ma'lumot yo'q",
+    "downloadError": "Faylni yuklab bo'lmadi"
+  },
+  "regional": {
+    "title": "Mintaqaviy taqsimot",
+    "subtitle": "Foydalanuvchilar soni viloyatlar bo'yicha",
+    "caption": "Ro'yxatdan o'tgan foydalanuvchilar soni viloyatlar bo'yicha (haqiqiy ma'lumot)",
+    "colRegion": "Viloyat",
+    "colUsers": "Foydalanuvchilar",
+    "colShare": "Ulush",
+    "total": "Jami (mintaqaviy)",
+    "barLabel": "{{region}}: {{value}} foydalanuvchi, umumiy mintaqaviy ulushning {{percent}}%",
+    "pending": "Foydalanuvchilar soni hozircha viloyatlar bo'yicha jamlanmagan. Rasmiy statistika integratsiyasi yo'lga qo'yilgach, bu yerda haqiqiy taqsimot ko'rsatiladi."
+  },
+  "disability": {
+    "title": "Nogironlik toifalari",
+    "subtitle": "Toifa bo'yicha taqsimot",
+    "pendingTitle": "Toifa bo'yicha taqsimot mavjud emas",
+    "pending": "Nogironlik toifalari bo'yicha jamlanma ko'rsatkichlar hali platforma statistikasiga ulanmagan. Soxta raqamlar o'rniga bu panel halol kutish holatini ko'rsatadi. Rasmiy manba (identity.disability_profiles) bog'langach, bu yerda haqiqiy taqsimot paydo bo'ladi."
+  },
+  "policy": {
+    "title": "Siyosat ta'siri",
+    "subtitle": "Davlat dasturlari samaradorligi",
+    "pendingTitle": "Ta'sir kuzatuvi mavjud emas",
+    "pending": "Dasturlarning maqsad va natija ko'rsatkichlari hali tizimda jamlanmagan. Tasdiqlangan maqsad/natija ma'lumotlari kiritilgach, bu yerda haqiqiy taqqoslash ko'rsatiladi."
+  },
+  "reports": {
+    "title": "Hisobotlar",
+    "subtitle": "Davlat organlari uchun muntazam tahliliy hisobotlar",
+    "pendingTitle": "Hisobotlar hali tayyor emas",
+    "pending": "Rasmiy davriy hisobotlar (oylik, choraklik, yillik) hali generatsiya qilinmagan. Hisobot quvuri ishga tushgach, ular shu yerda yuklab olish uchun paydo bo'ladi."
+  },
+  "transparency": {
+    "title": "Shaffoflik eslatmasi",
+    "body": "Bu sahifadagi har bir raqam IMKON platformasining ochiq jamlanma jadvalidan olingan. Hali mavjud bo'lmagan ko'rsatkichlar (toifa taqsimoti, siyosat ta'siri, hisobotlar) soxta to'ldirilmaydi — ular halol 'integratsiya kutilmoqda' holatida ko'rsatiladi."
+  },
+  "metrics": {
+    "total_users": "Jami foydalanuvchilar",
+    "active_users_monthly": "Oylik faol foydalanuvchilar",
+    "jobs_placed": "Ish bilan ta'minlanganlar",
+    "courses_completed": "Yakunlangan kurslar",
+    "support_requests_resolved": "Hal qilingan murojaatlar",
+    "events_held": "O'tkazilgan tadbirlar",
+    "buddy_matches": "Hamroh moslashuvlari",
+    "time_bank_hours_exchanged": "Vaqt banki soatlari",
+    "donations_total_uzs": "Jami xayriya"
+  },
+  "regions": {
+    "tashkent": "Toshkent",
+    "samarkand": "Samarqand",
+    "bukhara": "Buxoro",
+    "fergana": "Farg'ona",
+    "khorezm": "Xorazm",
+    "other": "Boshqa"
+  },
+  "states": {
+    "loading": "Statistika yuklanmoqda…",
+    "errorTitle": "Statistikani yuklab bo'lmadi",
+    "retry": "Qayta urinish",
+    "emptyTitle": "Ma'lumot yo'q",
+    "emptyOverview": "Joriy davr uchun ko'rsatkichlar topilmadi",
+    "pendingBadge": "Integratsiya kutilmoqda"
+  }
+}

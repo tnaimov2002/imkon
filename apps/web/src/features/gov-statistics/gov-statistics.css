@@ -1,0 +1,247 @@
+/* ═══════════════════════════════════════════
+   IMKON Davlat statistikasi — Design System
+   Theme: Teal → Emerald civic palette
+   WCAG 2.2 AAA: focus-visible, reduced-motion,
+   text labels alongside every visual bar.
+   ═══════════════════════════════════════════ */
+
+.gs-root {
+  --gs-50: #f0fdfa;
+  --gs-100: #ccfbf1;
+  --gs-200: #99f6e4;
+  --gs-300: #5eead4;
+  --gs-400: #2dd4bf;
+  --gs-500: #14b8a6;
+  --gs-600: #0d9488;
+  --gs-700: #0f766e;
+  --gs-800: #115e59;
+  --gs-900: #134e4a;
+  --gs-accent: #0d9488;
+  --gs-track: var(--theme-border-light, #e5e7eb);
+  --gs-gradient: linear-gradient(135deg, #0f766e, #14b8a6);
+  --gs-shadow: 0 4px 20px rgba(13, 148, 136, 0.12);
+}
+
+/* ── Section icon chips ── */
+.gs-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.625rem;
+  background: var(--gs-100);
+  color: var(--gs-700);
+  flex-shrink: 0;
+}
+
+/* ── Metric cards ── */
+.gs-metric-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+@media (min-width: 1024px) {
+  .gs-metric-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.gs-metric {
+  padding: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--theme-border, #e5e7eb);
+  background: var(--theme-surface, #fff);
+}
+
+/* ── Bar rows (progressbar pattern) ── */
+.gs-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.gs-bar-track {
+  position: relative;
+  flex: 1;
+  height: 0.625rem;
+  border-radius: 9999px;
+  background: var(--gs-track);
+  overflow: hidden;
+  min-width: 4rem;
+}
+
+.gs-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--gs-gradient);
+  transition: width 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── Async-state panels ── */
+.gs-state {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--theme-border, #e5e7eb);
+  background: var(--theme-surface, #fff);
+}
+.gs-state__icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  margin-top: 0.125rem;
+}
+.gs-state__body {
+  flex: 1;
+  min-width: 0;
+}
+.gs-state__title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.gs-state__title {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--theme-text, #111827);
+}
+.gs-state__msg {
+  font-size: 0.8125rem;
+  color: var(--theme-text-secondary, #4b5563);
+  margin-top: 0.125rem;
+}
+.gs-state__action {
+  flex-shrink: 0;
+}
+.gs-state--error {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+.gs-state--error .gs-state__icon {
+  color: #dc2626;
+}
+.gs-state--empty .gs-state__icon {
+  color: var(--theme-text-muted, #6b7280);
+}
+.gs-state--pending {
+  border-color: var(--gs-200);
+  background: var(--gs-50);
+}
+.gs-state--pending .gs-state__icon {
+  color: var(--gs-700);
+}
+.gs-pending-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background: var(--gs-100);
+  color: var(--gs-800);
+}
+
+/* ── Skeleton ── */
+.gs-skeleton-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.gs-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.gs-skeleton-bar {
+  height: 0.875rem;
+  border-radius: 0.375rem;
+  background: linear-gradient(90deg, var(--gs-track) 25%, #f3f4f6 37%, var(--gs-track) 63%);
+  background-size: 400% 100%;
+  animation: gs-shimmer 1.4s ease infinite;
+}
+.gs-skeleton-bar--label {
+  flex: 1;
+}
+.gs-skeleton-bar--value {
+  width: 4rem;
+}
+
+@keyframes gs-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+/* ── Data table ── */
+.gs-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+.gs-table caption {
+  text-align: left;
+  font-size: 0.8125rem;
+  color: var(--theme-text-secondary, #4b5563);
+  padding-bottom: 0.5rem;
+}
+.gs-table th,
+.gs-table td {
+  padding: 0.5rem;
+}
+.gs-table th {
+  font-weight: 600;
+  color: var(--theme-text, #111827);
+  border-bottom: 1px solid var(--theme-border, #e5e7eb);
+}
+.gs-table tbody tr {
+  border-bottom: 1px solid var(--theme-border-light, #f3f4f6);
+}
+.gs-table tfoot td {
+  border-top: 2px solid var(--theme-border, #e5e7eb);
+  font-weight: 700;
+}
+
+/* ── Consent radiogroup ── */
+.gs-consent-option {
+  display: block;
+  width: 100%;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  border: 1px solid var(--theme-border, #e5e7eb);
+  background: var(--theme-surface, #fff);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.gs-consent-option:hover {
+  border-color: var(--gs-400);
+}
+.gs-consent-option[aria-checked='true'] {
+  border-color: var(--gs-500);
+  box-shadow: 0 0 0 2px var(--gs-300);
+}
+
+/* ── AAA focus ring (visible, high-contrast) ── */
+.gs-root :is(button, a, [role='radio'], [tabindex='0']):focus-visible {
+  outline: 3px solid #ff6b00;
+  outline-offset: 2px;
+  border-radius: 0.5rem;
+}
+
+/* ── Reduced motion: kill shimmer + bar transitions ── */
+@media (prefers-reduced-motion: reduce) {
+  .gs-bar-fill {
+    transition: none;
+  }
+  .gs-skeleton-bar {
+    animation: none;
+    background: var(--gs-track);
+  }
+}

@@ -1,39 +1,107 @@
-import { ArrowLeft, Bus, Train, Plane, Car } from 'lucide-react';
+/**
+ * AccessibleTransport — Accessible transport options from real data.
+ *
+ * Rows come from tour_transport (localized jsonb). Type/route/price and the
+ * accessibility chips are read from the DB; the "available" badge only shows
+ * when the row is genuinely marked available. Every emoji has a text label.
+ */
+import { ArrowLeft, Check } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useTransport } from './useTourismData';
+import { localized } from './localized';
+import { TRANSPORT_EMOJI, a11yEmoji, formatUzs } from './tourismLabels';
+import { TourismListSkeleton, TourismErrorState, TourismEmptyState } from './TourismStates';
 
-interface Props { onBack: () => void; }
-
-const TRANSPORT = [
-  { emoji: '🚇', name: "Toshkent Metrosi", type: 'Metro', desc: "3 ta liniya, 29 ta stansiya. Liftlar, rampa va taktil chiziqlar barcha stansiyalarda mavjud. Aravachaga to'liq mos.", a11y: ['♿', '🦯', '🔊', '📢'], available: true },
-  { emoji: '🚌', name: "Shaharlar aro avtobus", type: 'Avtobus', desc: "Toshkent-Samarqand-Buxoro yo'nalishi. Past polkali avtobuslar. Aravachasi lifti bor.", a11y: ['♿', '🦽'], available: true },
-  { emoji: '🚄', name: "Afrosiyob tezkor poyezdi", type: 'Poyezd', desc: "Toshkent-Samarqand (2 soat). Aravachaga mos vagon va hammom. Maxsus o'rindiq.", a11y: ['♿', '🦽', '🚿'], available: true },
-  { emoji: '✈️', name: "Uzbekistan Airways", type: 'Aviatsiya', desc: "Maxsus xizmat — aeroportda hamrohlik, aravachasi bo'yicha yordam. Oldindan buyurtma.", a11y: ['♿', '🦽', '🔊'], available: true },
-  { emoji: '🚕', name: "Moslashtirilgan taksi", type: 'Taksi', desc: "Yandex Go va MyTaxi — aravachaga mos avtomobillar. 30 daqiqada yetib keladi.", a11y: ['♿', '🦽'], available: true },
-  { emoji: '🚐', name: "Maxsus transport xizmati", type: "Ijaraga", desc: "Rampali mikroavtobuslar va moslashtirilgan avtomobillar ijarasi. Haydovchi bilan yoki o'zi boshqariladigan.", a11y: ['♿', '🦽', '🚗'], available: true },
-  { emoji: '🛤️', name: "Sharq poyezdi", type: 'Poyezd', desc: "Tungi poyezd Toshkent-Buxoro-Xiva. Maxsus kupe va hammom jihozlari.", a11y: ['♿', '🚿'], available: true },
-  { emoji: '🚲', name: "Moslashtirilgan velosiped ijarasi", type: "Ijaraga", desc: "Qo'l bilan haydash velosipedlari va tandem velosipedlar. Toshkent parklari yo'nalishi.", a11y: ['♿', '🦽'], available: true },
-];
+interface Props {
+  onBack: () => void;
+}
 
 export function AccessibleTransport({ onBack }: Props) {
+  const { t, i18n } = useTranslation('tourism');
+  const lang = i18n.language;
+  const { data: transport, loading, error, refetch } = useTransport();
+
   return (
     <div>
-      <button className="tr-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-      <h1 className="tr-section-title" style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>🚌 Moslashtirilgan transport</h1>
-      <p style={{ color: '#6b7280', fontSize: '0.9rem', marginBottom: '1.5rem' }}>O'zbekiston bo'ylab moslashtirilgan transport vositalari</p>
+      <button className="tr-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('back', 'Orqaga')}
+      </button>
 
-      {TRANSPORT.map(t => (
-        <div key={t.name} style={{ background: 'white', borderRadius: '14px', padding: '1.25rem', border: '1.5px solid #f3f4f6', display: 'flex', gap: '1rem', marginBottom: '0.75rem', transition: 'all 0.2s' }} tabIndex={0} role="article" aria-label={t.name}>
-          <div style={{ width: '56px', height: '56px', borderRadius: '14px', background: 'var(--tr-gradient)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.5rem', flexShrink: 0 }}>{t.emoji}</div>
-          <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.2rem' }}>
-              <span style={{ fontWeight: 700, fontSize: '0.95rem', color: '#111827' }}>{t.name}</span>
-              <span className="tr-badge tr-badge-sky">{t.type}</span>
-              {t.available && <span className="tr-badge tr-badge-green">✓ Mavjud</span>}
+      <h1 className="tr-section-title tr-page-title">
+        <span aria-hidden="true">🚌</span> {t('transport.title', 'Moslashtirilgan transport')}
+      </h1>
+      <p className="tr-page-sub">
+        {t('transport.subtitle', "O'zbekiston bo'ylab moslashtirilgan transport vositalari")}
+      </p>
+
+      {loading ? (
+        <TourismListSkeleton count={4} />
+      ) : error ? (
+        <TourismErrorState message={error} onRetry={refetch} />
+      ) : transport.length === 0 ? (
+        <TourismEmptyState
+          emoji="🚌"
+          title={t('transport.empty_title', 'Hozircha transport maʼlumoti yoʻq')}
+        />
+      ) : (
+        transport.map((tr) => {
+          const name = localized(tr.name, lang);
+          const desc = localized(tr.description, lang);
+          const typeLabel = tr.transport_type
+            ? t(`transport_type.${tr.transport_type}`, tr.transport_type)
+            : null;
+          const emoji = (tr.transport_type && TRANSPORT_EMOJI[tr.transport_type]) || '🚐';
+          const price = formatUzs(tr.price_uzs);
+          const features = tr.accessibility_features ?? [];
+
+          return (
+            <div key={tr.id} className="tr-transport-row" role="article" aria-label={name}>
+              <div className="tr-transport-icon" aria-hidden="true">
+                {emoji}
+              </div>
+              <div style={{ flex: 1 }}>
+                <div className="tr-transport-head">
+                  <span className="tr-transport-name">{name}</span>
+                  {typeLabel && <span className="tr-badge tr-badge-sky">{typeLabel}</span>}
+                  {tr.available && (
+                    <span className="tr-badge tr-badge-green">
+                      <Check size={11} aria-hidden="true" /> {t('transport.available', 'Mavjud')}
+                    </span>
+                  )}
+                </div>
+                {tr.route && (
+                  <div className="tr-transport-meta">
+                    {t('transport.route', 'Yoʻnalish')}: {tr.route}
+                    {price && (
+                      <>
+                        {' · '}
+                        {price} {t('soum', "so'm")}
+                      </>
+                    )}
+                  </div>
+                )}
+                {desc && <p className="tr-transport-desc">{desc}</p>}
+                {features.length > 0 && (
+                  <ul
+                    className="tr-a11y-badges"
+                    aria-label={t('a11y.list_label', 'Maxsus imkoniyatlar')}
+                  >
+                    {features.map((code) => {
+                      const lbl = t(`a11y.${code}`, code);
+                      return (
+                        <li key={code} className="tr-a11y-badge" title={lbl}>
+                          <span aria-hidden="true">{a11yEmoji(code)}</span>
+                          <span className="tr-sr-only">{lbl}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
             </div>
-            <p style={{ fontSize: '0.8rem', color: '#6b7280', lineHeight: 1.4, margin: '0.3rem 0' }}>{t.desc}</p>
-            <div className="tr-a11y-badges">{t.a11y.map(a => <span key={a} className="tr-a11y-badge">{a}</span>)}</div>
-          </div>
-        </div>
-      ))}
+          );
+        })
+      )}
     </div>
   );
 }

@@ -1,138 +1,149 @@
 /**
- * MentorInsights — AI-powered personalized insights and recommendations
+ * MentorInsights — Honest wellbeing analysis.
+ *
+ * Trends are computed from the user's real check-ins (mh_mood_entries); when
+ * there is not enough data the screen says so instead of inventing numbers. The
+ * "tips" section is explicitly labelled curated general advice (NOT personalized
+ * AI). Goal progress reflects real public.goals. For tailored coaching the user
+ * is pointed at the real Mentor AI chat.
  */
-import { ArrowLeft, Sparkles, TrendingUp, TrendingDown, Minus, Award, BarChart3 } from 'lucide-react';
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import {
+  ArrowLeft, TrendingUp, TrendingDown, Minus, Target, BarChart3, MessageCircle, Lightbulb,
+} from 'lucide-react';
+import { useCheckIns, useGoals } from './useMentorData';
+import { computeWellnessTrends, computeGoalStats, type WellnessTrend } from './mentorApi';
 
 interface MentorInsightsProps {
   onBack: () => void;
+  onGoChat: () => void;
 }
 
-type TrendDir = 'up' | 'down' | 'stable';
+const AREA_EMOJI: Record<WellnessTrend['area'], string> = {
+  mood: '😊', energy: '⚡', sleep: '🌙', social: '🤝', pain: '🩹', nutrition: '🍎',
+};
+const TIP_KEYS = ['tip1', 'tip2', 'tip3', 'tip4'] as const;
+const MAX_TREND = 5;
 
-interface InsightCard {
-  id: string;
-  title: string;
-  description: string;
-  category: string;
-  priority: 'high' | 'medium' | 'low';
-  emoji: string;
-}
+export function MentorInsights({ onBack, onGoChat }: MentorInsightsProps) {
+  const { t } = useTranslation('mentor');
+  const { entries, loading: checkInsLoading, error: checkInsError } = useCheckIns();
+  const { goals, loading: goalsLoading, error: goalsError } = useGoals();
 
-interface WellnessTrend {
-  area: string;
-  current: number;
-  previous: number;
-  trend: TrendDir;
-  emoji: string;
-}
+  const trends = useMemo(() => computeWellnessTrends(entries), [entries]);
+  const goalStats = useMemo(() => computeGoalStats(goals), [goals]);
 
-const WELLNESS_TRENDS: WellnessTrend[] = [
-  { area: 'Kayfiyat', current: 3.8, previous: 3.2, trend: 'up', emoji: '😊' },
-  { area: 'Energiya', current: 3.5, previous: 3.7, trend: 'down', emoji: '⚡' },
-  { area: 'Uyqu', current: 3.2, previous: 3.2, trend: 'stable', emoji: '🌙' },
-  { area: 'Muloqot', current: 4.0, previous: 3.1, trend: 'up', emoji: '🤝' },
-  { area: "Jismoniy holat", current: 3.8, previous: 3.0, trend: 'up', emoji: '💪' },
-];
+  const areaLabel = (area: WellnessTrend['area']) =>
+    t(`insights.area${area.charAt(0).toUpperCase()}${area.slice(1)}`);
 
-const AI_INSIGHTS: InsightCard[] = [
-  {
-    id: '1', title: "Muloqatingiz yaxshilanmoqda!", priority: 'high', emoji: '🎉',
-    description: "So'nggi haftada ijtimoiy faolligingiz 29% ga oshdi. Sport klubi va oila uchrashuvalari ijobiy ta'sir ko'rsatmoqda. Shu tempda davom eting!",
-    category: "G'alaba",
-  },
-  {
-    id: '2', title: 'Energiya darajangizga e\'tibor bering', priority: 'medium', emoji: '⚡',
-    description: "Energiya darajangiz biroz pasaygan. Uyqu sifati va ovqatlanish tartibingizni tekshiring. Har kuni 7-8 soat uxlash va suv ichish tavsiya etiladi.",
-    category: 'Maslahat',
-  },
-  {
-    id: '3', title: "Yangi maqsad tavsiyasi", priority: 'low', emoji: '🎯',
-    description: "Siz jismoniy mashqlarni muvaffaqiyatli davom ettiryapsiz. Endi meditatsiya yoki nafas olish mashqlarini ham qo'shishni sinab ko'ring.",
-    category: 'Tavsiya',
-  },
-];
-
-const ACHIEVEMENTS = [
-  { emoji: '🔥', title: '7 kunlik streak', description: 'Ketma-ket 7 kun tekshiruv' },
-  { emoji: '🏆', title: 'Birinchi maqsad', description: "Kompyuter kursi yakunlandi" },
-  { emoji: '📝', title: 'Jurnal ustasi', description: "10+ jurnal yozuvi" },
-  { emoji: '💪', title: "Sport boshlovchi", description: "Sport klubiga yozildi" },
-];
-
-export function MentorInsights({ onBack }: MentorInsightsProps) {
   return (
     <div className="mentor-insights">
       <div className="mentor-section-header">
-        <button className="mentor-back-btn" onClick={onBack} aria-label="Orqaga">
-          <ArrowLeft className="h-5 w-5" />
+        <button className="mentor-back-btn" onClick={onBack} aria-label={t('common.back')}>
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <div>
-          <h1 className="mentor-section-title">AI tahlil va tavsiyalar</h1>
-          <p className="mentor-section-subtitle">Shaxsiy o'sish tahlili</p>
+        <div className="mentor-section-header__text">
+          <h1 className="mentor-section-title">{t('insights.title')}</h1>
+          <p className="mentor-section-subtitle">{t('insights.subtitle')}</p>
         </div>
       </div>
 
-      {/* Wellness Trends */}
-      <section className="mentor-insights__trends">
-        <h2 className="mentor-insights__section-title">
-          <BarChart3 className="h-5 w-5" /> Haftalik tendentsiya
+      {/* Wellness Trends — real, with honest empty/error/loading */}
+      <section className="mentor-insights__trends" aria-labelledby="insights-trends-title">
+        <h2 id="insights-trends-title" className="mentor-insights__section-title">
+          <BarChart3 className="h-5 w-5" aria-hidden="true" /> {t('insights.trendsTitle')}
         </h2>
-        <div className="mentor-trends-grid">
-          {WELLNESS_TRENDS.map((trend) => {
-            const TrendIcon = trend.trend === 'up' ? TrendingUp : trend.trend === 'down' ? TrendingDown : Minus;
-            const trendColor = trend.trend === 'up' ? '#16a34a' : trend.trend === 'down' ? '#ef4444' : '#6b7280';
-            return (
-              <div key={trend.area} className="mentor-trend-card">
-                <span className="mentor-trend-card__emoji">{trend.emoji}</span>
-                <span className="mentor-trend-card__area">{trend.area}</span>
-                <div className="mentor-trend-card__values">
-                  <span className="mentor-trend-card__current">{trend.current.toFixed(1)}</span>
-                  <TrendIcon className="h-4 w-4" style={{ color: trendColor }} />
+        {checkInsLoading ? (
+          <div className="mentor-trends-grid" aria-hidden="true">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="mentor-trend-card mentor-skeleton-card" />
+            ))}
+          </div>
+        ) : checkInsError ? (
+          <p className="mentor-state mentor-state--error" role="alert">{t('insights.trendsError')}</p>
+        ) : trends.length === 0 ? (
+          <p className="mentor-state mentor-state--empty">{t('insights.trendsEmpty')}</p>
+        ) : (
+          <div className="mentor-trends-grid">
+            {trends.map((tr) => {
+              const TrendIcon = tr.trend === 'up' ? TrendingUp : tr.trend === 'down' ? TrendingDown : Minus;
+              const trendColor = tr.trend === 'up' ? '#16a34a' : tr.trend === 'down' ? '#ef4444' : '#6b7280';
+              const trendLabel = tr.trend === 'up' ? t('insights.trendUp') : tr.trend === 'down' ? t('insights.trendDown') : t('insights.trendStable');
+              return (
+                <div key={tr.area} className="mentor-trend-card">
+                  <span className="mentor-trend-card__emoji" aria-hidden="true">{AREA_EMOJI[tr.area]}</span>
+                  <span className="mentor-trend-card__area">{areaLabel(tr.area)}</span>
+                  <div className="mentor-trend-card__values">
+                    <span className="mentor-trend-card__current">{tr.current.toFixed(1)}</span>
+                    <TrendIcon className="h-4 w-4" style={{ color: trendColor }} aria-hidden="true" />
+                  </div>
+                  <span className="mentor-trend-card__trend-label" style={{ color: trendColor }}>{trendLabel}</span>
+                  <div className="mentor-trend-card__bar" aria-hidden="true">
+                    <div
+                      className="mentor-trend-card__bar-fill"
+                      style={{ width: `${Math.min(100, (tr.current / MAX_TREND) * 100)}%`, backgroundColor: trendColor }}
+                    />
+                  </div>
                 </div>
-                <div className="mentor-trend-card__bar">
-                  <div className="mentor-trend-card__bar-fill" style={{ width: `${trend.current * 20}%`, backgroundColor: trendColor }} />
-                </div>
-              </div>
-            );
-          })}
-        </div>
+              );
+            })}
+          </div>
+        )}
       </section>
 
-      {/* AI Insights */}
-      <section className="mentor-insights__cards">
-        <h2 className="mentor-insights__section-title">
-          <Sparkles className="h-5 w-5" /> AI tavsiyalar
+      {/* Goal progress — real */}
+      <section className="mentor-insights__goals" aria-labelledby="insights-goals-title">
+        <h2 id="insights-goals-title" className="mentor-insights__section-title">
+          <Target className="h-5 w-5" aria-hidden="true" /> {t('insights.goalsTitle')}
         </h2>
+        {goalsLoading ? (
+          <div className="mentor-trend-card mentor-skeleton-card" aria-hidden="true" />
+        ) : goalsError ? (
+          <p className="mentor-state mentor-state--error" role="alert">{t('goals.error')}</p>
+        ) : goalStats.total === 0 ? (
+          <p className="mentor-state mentor-state--empty">{t('insights.goalsEmpty')}</p>
+        ) : (
+          <div className="mentor-goal-progress-summary">
+            <p className="mentor-goal-progress-summary__text">
+              {t('insights.goalsSummary', { completed: goalStats.completed, total: goalStats.total })}
+            </p>
+            {goalStats.averageProgress != null && (
+              <div className="mentor-goal-progress-summary__bar" aria-hidden="true">
+                <div className="mentor-goal-progress-summary__fill" style={{ width: `${goalStats.averageProgress}%` }} />
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Curated tips — explicitly NOT personalized AI */}
+      <section className="mentor-insights__cards" aria-labelledby="insights-tips-title">
+        <h2 id="insights-tips-title" className="mentor-insights__section-title">
+          <Lightbulb className="h-5 w-5" aria-hidden="true" /> {t('insights.tipsTitle')}
+        </h2>
+        <p className="mentor-insights__note">{t('insights.tipsNote')}</p>
         <div className="mentor-insights-list">
-          {AI_INSIGHTS.map((insight) => (
-            <div key={insight.id} className={`mentor-insight-card mentor-insight-card--${insight.priority}`}>
+          {TIP_KEYS.map((key, i) => (
+            <div key={key} className="mentor-insight-card mentor-insight-card--curated">
               <div className="mentor-insight-card__header">
-                <span className="mentor-insight-card__emoji">{insight.emoji}</span>
+                <span className="mentor-insight-card__emoji" aria-hidden="true">💡</span>
                 <div>
-                  <h3 className="mentor-insight-card__title">{insight.title}</h3>
-                  <span className="mentor-insight-card__badge">{insight.category}</span>
+                  <h3 className="mentor-insight-card__title">{t(`insights.tip${i + 1}Title`)}</h3>
+                  <span className="mentor-insight-card__badge">{t('hub.tipCurated')}</span>
                 </div>
               </div>
-              <p className="mentor-insight-card__desc">{insight.description}</p>
+              <p className="mentor-insight-card__desc">{t(`insights.tip${i + 1}Desc`)}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Achievements */}
-      <section className="mentor-insights__achievements">
-        <h2 className="mentor-insights__section-title">
-          <Award className="h-5 w-5" /> Yutuqlarim
-        </h2>
-        <div className="mentor-achievements-grid">
-          {ACHIEVEMENTS.map((ach) => (
-            <div key={ach.title} className="mentor-achievement">
-              <span className="mentor-achievement__emoji">{ach.emoji}</span>
-              <span className="mentor-achievement__title">{ach.title}</span>
-              <span className="mentor-achievement__desc">{ach.description}</span>
-            </div>
-          ))}
-        </div>
+      {/* Real AI entry point */}
+      <section className="mentor-insights__chat-cta">
+        <button className="mentor-btn mentor-btn--primary mentor-btn--full" onClick={onGoChat}>
+          <MessageCircle className="h-4 w-4" aria-hidden="true" /> {t('insights.openChat')}
+        </button>
       </section>
     </div>
   );

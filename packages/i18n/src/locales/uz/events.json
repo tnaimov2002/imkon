@@ -1,1 +1,168 @@
-﻿{}
+{
+  "back": "Orqaga",
+  "keep": "Yoʻq, qoldirish",
+  "online": "Onlayn",
+  "location_tbd": "Joyi aniqlanmoqda",
+  "registered_short": "Roʻyxatda",
+  "hero": {
+    "badge": "IMKON Tadbirlar",
+    "title": "Jamoaga qoʻshiling",
+    "subtitle": "Onlayn va shaxsan tadbirlar — uchrashuv, vebinar, master-klass, networking. Barchasi maxsus imkoniyatlar bilan."
+  },
+  "actions": {
+    "calendar": "Kalendar",
+    "create": "Tadbir taklif qilish"
+  },
+  "stats": {
+    "label": "Tadbirlar statistikasi",
+    "total": "Tadbirlar",
+    "cities": "Shaharlar",
+    "online": "Onlayn",
+    "accessible": "Moslashtirilgan"
+  },
+  "upcoming": {
+    "title": "Yaqinlashayotgan tadbirlar",
+    "empty_title": "Hozircha yaqin tadbirlar yoʻq",
+    "empty_desc": "Yangi tadbirlar qoʻshilganda shu yerda koʻrinadi."
+  },
+  "quicklinks": {
+    "label": "Tadbir boʻlimlari",
+    "calendar": "Toʻliq kalendar",
+    "my_events": "Mening tadbirlarim",
+    "create": "Tadbir taklif qilish"
+  },
+  "calendar": {
+    "title": "Tadbirlar kalendari",
+    "filter_format": "Format boʻyicha filtrlash",
+    "filter_category": "Kategoriya",
+    "filter_city": "Shahar",
+    "filter_accessible": "Faqat moslashtirilgan",
+    "empty_title": "Tadbir topilmadi",
+    "empty_desc": "Tanlangan filtrlar boʻyicha tadbir yoʻq."
+  },
+  "filter": {
+    "all": "Barchasi",
+    "all_categories": "Barcha kategoriyalar",
+    "all_cities": "Barcha shaharlar"
+  },
+  "card": {
+    "open_aria": "{{title}} — batafsil"
+  },
+  "format": {
+    "online": "Onlayn",
+    "in_person": "Shaxsan",
+    "hybrid": "Gibrid"
+  },
+  "category": {
+    "technology": "Texnologiya",
+    "employment": "Bandlik",
+    "legal": "Huquqiy",
+    "cultural": "Madaniy",
+    "meetup": "Uchrashuv",
+    "webinar": "Vebinar",
+    "workshop": "Master-klass",
+    "networking": "Networking"
+  },
+  "a11y": {
+    "list_label": "Maxsus imkoniyatlar",
+    "wheelchair": "Nogironlar aravachasi uchun qulay",
+    "sign_language": "Imo-ishora tarjimoni",
+    "captions": "Real vaqt subtitrlari",
+    "braille": "Brayl yozuvi",
+    "audio_guide": "Audio yoʻriqnoma",
+    "audio_description": "Audio tavsif",
+    "parking": "Maxsus toʻxtash joyi",
+    "quiet_room": "Tinch xona",
+    "loop_system": "Eshitish halqasi tizimi",
+    "service_animals": "Xizmat hayvonlari qabul qilinadi",
+    "companion_free": "Hamroh uchun bepul kirish",
+    "special_diet": "Maxsus ovqatlanish hisobga olinadi"
+  },
+  "detail": {
+    "not_found_title": "Tadbir topilmadi",
+    "not_found_desc": "Bu tadbir mavjud emas yoki olib tashlangan.",
+    "capacity": "{{count}} joy",
+    "about": "Tadbir haqida",
+    "no_description": "Tavsif hozircha qoʻshilmagan.",
+    "accessibility": "Maxsus imkoniyatlar",
+    "accessible_generic": "Tadbir moslashtirilgan. Aniq imkoniyatlar uchun tashkilotchi bilan bogʻlaning.",
+    "a11y_unknown": "Maxsus imkoniyatlar haqida maʼlumot koʻrsatilmagan.",
+    "registration": "Roʻyxatdan oʻtish",
+    "reg_success_aria": "Roʻyxatdan oʻtdingiz. Chipta: {{ref}}",
+    "registered_confirmed": "Roʻyxatdan oʻtgansiz",
+    "ticket_label": "Chipta",
+    "join_link": "Ulanish havolasi",
+    "cancel_registration": "Roʻyxatdan oʻtishni bekor qilish",
+    "accommodations_label": "Maxsus ehtiyojlar (ixtiyoriy)",
+    "accommodations_ph": "Masalan: imo-ishora tarjimoni, gʻildirakli aravacha kirishi…",
+    "register": "Roʻyxatdan oʻtish",
+    "sign_in_note": "Roʻyxatdan oʻtish uchun tizimga kiring.",
+    "cancel_title": "Roʻyxatdan oʻtishni bekor qilasizmi?",
+    "cancel_desc": "Tadbir: {{title}}",
+    "cancel_confirm": "Ha, bekor qilish"
+  },
+  "my": {
+    "title": "Mening tadbirlarim",
+    "sign_in_title": "Tizimga kiring",
+    "sign_in_desc": "Roʻyxatdan oʻtgan tadbirlaringizni koʻrish uchun tizimga kiring.",
+    "empty_title": "Hozircha roʻyxatdan oʻtgan tadbiringiz yoʻq",
+    "empty_desc": "Tadbirga roʻyxatdan oʻtganingizda chiptangiz shu yerda koʻrinadi.",
+    "upcoming": "Kelgusi tadbirlar",
+    "past": "Oʻtgan tadbirlar"
+  },
+  "create": {
+    "title": "Tadbir taklif qilish",
+    "review_note": "Tadbirlar IMKON jamoasi koʻrib chiqqanidan soʻng eʼlon qilinadi. Bu forma orqali taklifingizni yuborasiz.",
+    "steps_label": "Yuborish bosqichlari",
+    "step_info": "Maʼlumot",
+    "step_format": "Format",
+    "step_a11y": "Imkoniyatlar",
+    "step_review": "Yuborish",
+    "format_place": "Format va joy",
+    "a11y_title": "Maxsus imkoniyatlar",
+    "a11y_features": "Mavjud imkoniyatlar",
+    "is_accessible": "Tadbir maxsus imkoniyatlar bilan moslashtirilgan",
+    "review_title": "Yuborishdan oldin tekshiring",
+    "none": "Belgilanmagan",
+    "sign_in_note": "Tadbir yuborish uchun tizimga kiring.",
+    "f_title": "Tadbir nomi",
+    "f_desc": "Tavsifi",
+    "f_category": "Kategoriya",
+    "f_format": "Tadbir formati",
+    "f_start": "Boshlanish vaqti",
+    "f_end": "Tugash vaqti",
+    "f_capacity": "Maksimal ishtirokchilar",
+    "f_city": "Shahar",
+    "f_location": "Manzil",
+    "f_meeting_url": "Onlayn havola",
+    "prev": "Orqaga",
+    "next": "Keyingisi",
+    "submit": "Koʻrib chiqishga yuborish",
+    "sent_title": "Koʻrib chiqishga yuborildi",
+    "sent_desc": "Tadbiringiz IMKON jamoasiga koʻrib chiqish uchun yuborildi. Tasdiqlangach, kalendarda eʼlon qilinadi va sizga bildirishnoma yuboriladi.",
+    "back_home": "Bosh sahifaga",
+    "err_title": "Tadbir nomi kamida 3 belgidan iborat boʻlishi kerak.",
+    "err_start": "Sana va vaqtni tanlang.",
+    "err_generic": "Maʼlumotni tekshiring."
+  },
+  "state": {
+    "loading": "Yuklanmoqda",
+    "error_title": "Maʼlumotni yuklab boʻlmadi",
+    "error_desc": "Iltimos, keyinroq qayta urinib koʻring.",
+    "retry": "Qayta urinish",
+    "saving": "Saqlanmoqda…"
+  },
+  "toasts": {
+    "registered": "Tadbirga roʻyxatdan oʻtdingiz",
+    "cancelled": "Roʻyxatdan oʻtish bekor qilindi",
+    "submitted": "Tadbir koʻrib chiqishga yuborildi"
+  },
+  "errors": {
+    "registrations_load": "Roʻyxatdan oʻtganlaringizni yuklab boʻlmadi",
+    "sign_in_required": "Roʻyxatdan oʻtish uchun tizimga kiring",
+    "register_failed": "Roʻyxatdan oʻtishda xatolik yuz berdi",
+    "cancel_failed": "Bekor qilishda xatolik yuz berdi",
+    "sign_in_required_create": "Tadbir yuborish uchun tizimga kiring",
+    "submit_failed": "Yuborishda xatolik yuz berdi"
+  }
+}

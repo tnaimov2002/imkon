@@ -1,27 +1,150 @@
-import { ArrowLeft } from 'lucide-react';
-interface Props { onBack: () => void; }
+/**
+ * MyEvents — the current user's real event registrations.
+ *
+ * Reads event_registrations joined with their event row (user-scoped RLS) and
+ * splits into upcoming vs. past by the real start_time. Each row shows the
+ * DERIVED ticket reference (EVT-XXXXXXXX from the registration id) — no
+ * fabricated codes, ratings, or attendance. Honest loading/error/empty/signed-out
+ * states. Rows are keyboard-accessible buttons that open the real event by id.
+ */
+import { useMemo } from 'react';
+import { ArrowLeft, Ticket, CalendarDays, MapPin, Wifi } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useMyRegisteredEvents } from './useEventsData';
+import { EventsListSkeleton, EventsErrorState, EventsEmptyState } from './EventStates';
+import { deriveFormat, CATEGORY_EMOJI } from './eventLabels';
+import { formatDate, formatTimeRange, intlLocale, isPast } from './eventFormat';
+import type { MyRegistration } from './eventsApi';
 
-export function MyEvents({ onBack }: Props) {
-  return (<div><button className="evt-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-    <h1 className="evt-section-title" style={{ fontSize: '1.3rem', marginBottom: '1rem' }}>🎫 Mening tadbirlarim</h1>
-    <h2 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#ea580c', marginBottom: '0.5rem' }}>📅 Kelgusi tadbirlar</h2>
-    {[{ title: 'Haftalik jamoaviy uchrashuv', date: '2026-04-25 19:00', format: 'Virtual', code: 'EVT-8472' },
-      { title: "Assistiv texnologiya ko'rgazmasi", date: '2026-05-10 09:00', format: 'Shaxsan', code: 'EVT-8501' },
-    ].map(e => (
-      <div key={e.code} style={{ background: 'white', borderRadius: '14px', padding: '0.85rem', border: '1.5px solid #f3f4f6', marginBottom: '0.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div><div style={{ fontWeight: 700, fontSize: '0.88rem' }}>{e.title}</div>
-          <div style={{ fontSize: '0.72rem', color: '#6b7280' }}>📅 {e.date} · {e.format}</div></div>
-        <span style={{ fontSize: '0.65rem', fontWeight: 600, color: '#065f46', background: '#d1fae5', padding: '0.15rem 0.4rem', borderRadius: '6px' }}>✓ Tasdiqlangan</span>
-      </div>))}
-    <h2 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#6b7280', marginTop: '1rem', marginBottom: '0.5rem' }}>📂 O'tgan tadbirlar</h2>
-    {[{ title: 'IT karyerasi vebinari', date: '2026-04-15', rating: 5 },
-      { title: 'Haftalik uchrashuv #42', date: '2026-04-11', rating: 4 },
-      { title: "Toshkent PWD networking", date: '2026-04-05', rating: 5 },
-    ].map(e => (
-      <div key={e.title} style={{ background: '#f9fafb', borderRadius: '12px', padding: '0.75rem', marginBottom: '0.35rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div><div style={{ fontWeight: 600, fontSize: '0.82rem', color: '#6b7280' }}>{e.title}</div>
-          <div style={{ fontSize: '0.68rem', color: '#9ca3af' }}>📅 {e.date}</div></div>
-        <span style={{ fontSize: '0.72rem', color: '#f59e0b' }}>{'⭐'.repeat(e.rating)}</span>
-      </div>))}
-  </div>);
+interface Props {
+  onBack: () => void;
+  onOpenEvent: (id: string) => void;
+}
+
+export function MyEvents({ onBack, onOpenEvent }: Props) {
+  const { t, i18n } = useTranslation('events');
+  const locale = intlLocale(i18n.language);
+  const { data, loading, error, refetch, isSignedIn } = useMyRegisteredEvents();
+
+  const { upcoming, past } = useMemo(() => {
+    const withEvent = data.filter((r): r is MyRegistration & { event: NonNullable<MyRegistration['event']> } =>
+      Boolean(r.event),
+    );
+    return {
+      upcoming: withEvent.filter((r) => !isPast(r.event.start_time)),
+      past: withEvent.filter((r) => isPast(r.event.start_time)),
+    };
+  }, [data]);
+
+  return (
+    <div>
+      <button className="evt-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('back', 'Orqaga')}
+      </button>
+
+      <h1 className="evt-section-title evt-page-title">
+        <span aria-hidden="true">🎫</span> {t('my.title', 'Mening tadbirlarim')}
+      </h1>
+
+      {!isSignedIn ? (
+        <EventsEmptyState
+          emoji="🔐"
+          title={t('my.sign_in_title', 'Tizimga kiring')}
+          description={t('my.sign_in_desc', 'Roʻyxatdan oʻtgan tadbirlaringizni koʻrish uchun tizimga kiring.')}
+        />
+      ) : loading ? (
+        <EventsListSkeleton count={3} />
+      ) : error ? (
+        <EventsErrorState message={error} onRetry={refetch} />
+      ) : upcoming.length === 0 && past.length === 0 ? (
+        <EventsEmptyState
+          emoji="🎟️"
+          title={t('my.empty_title', 'Hozircha roʻyxatdan oʻtgan tadbiringiz yoʻq')}
+          description={t('my.empty_desc', 'Tadbirga roʻyxatdan oʻtganingizda chiptangiz shu yerda koʻrinadi.')}
+        />
+      ) : (
+        <>
+          {upcoming.length > 0 && (
+            <section className="evt-my-group" aria-labelledby="evt-my-upcoming">
+              <h2 id="evt-my-upcoming" className="evt-my-group-title">
+                <span aria-hidden="true">📅</span> {t('my.upcoming', 'Kelgusi tadbirlar')}
+              </h2>
+              <ul className="evt-my-list">
+                {upcoming.map((r) => (
+                  <MyEventRow key={r.id} reg={r} locale={locale} onOpen={onOpenEvent} t={t} />
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {past.length > 0 && (
+            <section className="evt-my-group" aria-labelledby="evt-my-past">
+              <h2 id="evt-my-past" className="evt-my-group-title evt-muted">
+                <span aria-hidden="true">📂</span> {t('my.past', 'Oʻtgan tadbirlar')}
+              </h2>
+              <ul className="evt-my-list">
+                {past.map((r) => (
+                  <MyEventRow key={r.id} reg={r} locale={locale} onOpen={onOpenEvent} past t={t} />
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+interface RowProps {
+  reg: MyRegistration & { event: NonNullable<MyRegistration['event']> };
+  locale: string;
+  onOpen: (id: string) => void;
+  past?: boolean;
+  t: ReturnType<typeof useTranslation>['t'];
+}
+
+function MyEventRow({ reg, locale, onOpen, past = false, t }: RowProps) {
+  const { event, ticketRef } = reg;
+  const format = deriveFormat(event.is_online, event.city, event.location);
+  const time = formatTimeRange(event.start_time, event.end_time, locale);
+  const place =
+    event.is_online && format === 'online'
+      ? t('online', 'Onlayn')
+      : event.location || event.city || t('location_tbd', 'Joyi aniqlanmoqda');
+
+  return (
+    <li>
+      <button
+        type="button"
+        className={`evt-my-row${past ? ' evt-my-row-past' : ''}`}
+        onClick={() => onOpen(event.id)}
+        aria-label={t('card.open_aria', '{{title}} — batafsil', { title: event.title })}
+      >
+        <span className="evt-my-row-body">
+          <span className="evt-my-row-title">
+            <span aria-hidden="true">{CATEGORY_EMOJI[event.category ?? ''] ?? '📅'}</span>{' '}
+            {event.title}
+          </span>
+          <span className="evt-my-row-meta">
+            <CalendarDays size={12} aria-hidden="true" className="evt-icon" />{' '}
+            {formatDate(event.start_time, locale)}
+            {time && <> · {time}</>}
+          </span>
+          <span className="evt-my-row-meta">
+            {format === 'online' ? (
+              <Wifi size={12} aria-hidden="true" className="evt-icon" />
+            ) : (
+              <MapPin size={12} aria-hidden="true" className="evt-icon" />
+            )}{' '}
+            {place}
+          </span>
+        </span>
+        <span className="evt-my-row-ticket">
+          <Ticket size={12} aria-hidden="true" />
+          <span className="evt-sr-only">{t('detail.ticket_label', 'Chipta')}: </span>
+          <span className="evt-my-ticket-ref">{ticketRef}</span>
+        </span>
+      </button>
+    </li>
+  );
 }

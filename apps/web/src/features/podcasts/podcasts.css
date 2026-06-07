@@ -1,0 +1,65 @@
+/* ═══════════════════════════════════════════
+   IMKON Podkastlar — player & list styling
+   ═══════════════════════════════════════════ */
+
+.pc-player {
+  background: linear-gradient(135deg, var(--theme-surface), var(--theme-surface-2));
+}
+
+/* Native range seek bar — visible, large hit area, AAA focus ring */
+.pc-seek {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--theme-surface-2, #e2e8f0);
+  cursor: pointer;
+  outline: none;
+}
+
+.pc-seek:focus-visible {
+  outline: 3px solid #ff6b00;
+  outline-offset: 4px;
+}
+
+.pc-seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0050b3;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.pc-seek::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #0050b3;
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.pc-seek:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Filled progress track (left of thumb) for sighted users */
+.pc-seek::-moz-range-progress {
+  background: #0050b3;
+  height: 6px;
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pc-player *,
+  .pc-player *::before,
+  .pc-player *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

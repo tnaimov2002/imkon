@@ -1,1 +1,88 @@
-﻿{}
+{
+  "hero": {
+    "badge": "Audio",
+    "title": "IMKON Podcasts",
+    "subtitle": "Stories, conversations, and guidance for people with disabilities and their families — accessible audio you can listen to anywhere.",
+    "subscribe": "Notify me about new episodes",
+    "become_contributor": "Become a contributor"
+  },
+  "search": {
+    "placeholder": "Search episodes, speakers, topics",
+    "label": "Search episodes"
+  },
+  "filter": {
+    "label": "Filter by category",
+    "all": "All"
+  },
+  "list": {
+    "title": "Episodes",
+    "play_episode": "Play episode: {{title}}",
+    "favorite": "Add to favorites: {{title}}",
+    "unfavorite": "Remove from favorites: {{title}}",
+    "share": "Share episode: {{title}}",
+    "minutes": "{{count}} min",
+    "listens": "{{count}} listens",
+    "has_transcript": "Transcript available",
+    "no_transcript": "No transcript"
+  },
+  "player": {
+    "section_label": "Now playing",
+    "region_label": "Audio player: {{title}}",
+    "play": "Play",
+    "pause": "Pause",
+    "skip_back": "Skip back {{seconds}} seconds",
+    "skip_forward": "Skip forward {{seconds}} seconds",
+    "speed_label": "Playback speed: {{speed}}x. Activate to change.",
+    "seek_label": "Seek position",
+    "seek_valuetext": "{{current}} of {{total}}",
+    "status_playing": "Playing",
+    "status_paused": "Paused",
+    "status_error": "Audio could not be played",
+    "audio_unavailable": "This episode's audio is being uploaded and is not available to play yet. Please check back soon.",
+    "transcript_unavailable": "A transcript for this episode is not available yet."
+  },
+  "contributor": {
+    "title": "Become a contributor",
+    "desc": "Tell us you'd like to host or contribute to an IMKON podcast. The team will review your interest and follow up.",
+    "message_label": "Your message (optional)",
+    "message_placeholder": "Share what you'd like to talk about or how you'd like to contribute.",
+    "honest_note": "This sends your interest to the IMKON team. There is no automated self-publishing yet — a person will contact you.",
+    "cancel": "Cancel",
+    "submit": "Send interest"
+  },
+  "a11y": {
+    "title": "Accessibility",
+    "body": "Episodes play in a fully keyboard-operable player with screen-reader announcements. Transcripts are shown when available. We are working to add transcripts to every episode."
+  },
+  "notify": {
+    "subscribe_title": "Podcast updates",
+    "subscribe_body": "You asked to be notified about new IMKON podcast episodes. We will let you know when new episodes are published.",
+    "contributor_title": "Contributor interest",
+    "contributor_body": "You expressed interest in contributing to IMKON podcasts. The team will review and contact you."
+  },
+  "toast": {
+    "auth_required": "Please sign in to continue.",
+    "favorited": "Added to favorites",
+    "unfavorited": "Removed from favorites",
+    "favorite_scope": "Saved on this device.",
+    "share_copied": "Link copied to clipboard",
+    "share_unsupported": "Sharing is not supported on this device.",
+    "share_failed": "Could not share. Please try again.",
+    "subscribed": "You will be notified",
+    "subscribed_desc": "We will let you know about new episodes.",
+    "subscribe_failed": "Could not save your request. Please try again.",
+    "interest_sent": "Interest sent",
+    "interest_desc": "The team will review and contact you.",
+    "interest_failed": "Could not send your interest. Please try again."
+  },
+  "state": {
+    "loading": "Loading",
+    "retry": "Retry",
+    "error_title": "Could not load episodes",
+    "error_desc": "Something went wrong while loading podcasts. Please try again.",
+    "empty_title": "No episodes yet",
+    "empty_desc": "Podcast episodes will appear here once they are published.",
+    "empty_filtered_title": "No matching episodes",
+    "empty_filtered_desc": "Try a different search or category."
+  }
+}

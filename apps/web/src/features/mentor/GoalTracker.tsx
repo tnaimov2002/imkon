@@ -1,260 +1,434 @@
 /**
- * GoalTracker — Set and track personal goals with milestones
+ * GoalTracker — Create, edit, progress, complete and delete personal goals.
+ *
+ * Backed by public.goals (own CRUD, RLS-scoped) through useGoals. Every mutation
+ * goes through the DB and refetches; completing or deleting a goal asks for
+ * confirmation. The expand control is a real button with aria-expanded, the
+ * average-progress stat is guarded against an empty list, and all copy is i18n.
  */
-import { useState, useCallback } from 'react';
-import { ArrowLeft, Plus, Target, Check, X, ChevronDown, ChevronUp, Flame, Star, Trophy } from 'lucide-react';
+import { useState, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import {
+  ArrowLeft, Plus, Target, Trash2, ChevronDown, ChevronUp, Star, Trophy, CheckCircle2, RotateCcw, Loader2,
+} from 'lucide-react';
+import { Dialog, useDialog } from '@/components/ui';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useGoals } from './useMentorData';
+import {
+  GOAL_CATEGORY_KEYS, computeGoalStats,
+  type GoalCategory, type GoalRow,
+} from './mentorApi';
 
 interface GoalTrackerProps {
   onBack: () => void;
 }
 
-type GoalStatus = 'active' | 'completed' | 'paused';
-type GoalCategory = 'health' | 'education' | 'career' | 'social' | 'personal';
+type Filter = 'all' | 'active' | 'completed';
 
-interface GoalStep {
-  id: string;
-  title: string;
-  completed: boolean;
-}
-
-interface Goal {
-  id: string;
-  title: string;
-  category: GoalCategory;
-  status: GoalStatus;
-  progress: number;
-  deadline: string;
-  steps: GoalStep[];
-  createdAt: string;
-}
-
-const CATEGORY_CONFIG: Record<GoalCategory, { label: string; color: string; emoji: string }> = {
-  health: { label: "Sog'liq", color: '#16a34a', emoji: '💚' },
-  education: { label: "Ta'lim", color: '#3b82f6', emoji: '📚' },
-  career: { label: 'Karyera', color: '#8b5cf6', emoji: '💼' },
-  social: { label: 'Ijtimoiy', color: '#d97706', emoji: '🤝' },
-  personal: { label: 'Shaxsiy', color: '#ec4899', emoji: '🌟' },
+const CATEGORY_META: Record<GoalCategory, { color: string; emoji: string }> = {
+  personal: { color: '#ec4899', emoji: '🌟' },
+  education: { color: '#3b82f6', emoji: '📚' },
+  employment: { color: '#8b5cf6', emoji: '💼' },
+  health: { color: '#16a34a', emoji: '💚' },
+  social: { color: '#d97706', emoji: '🤝' },
 };
 
-const DEMO_GOALS: Goal[] = [
-  {
-    id: '1', title: 'Har kuni 30 daqiqa mashq qilish', category: 'health', status: 'active',
-    progress: 60, deadline: '2026-06-01',
-    steps: [
-      { id: 's1', title: 'Mashq rejasini tuzish', completed: true },
-      { id: 's2', title: 'Birinchi hafta — 15 daqiqa', completed: true },
-      { id: 's3', title: 'Ikkinchi hafta — 20 daqiqa', completed: true },
-      { id: 's4', title: 'Uchinchi hafta — 25 daqiqa', completed: false },
-      { id: 's5', title: 'To\'rtinchi hafta — 30 daqiqa', completed: false },
-    ],
-    createdAt: '2026-03-15',
-  },
-  {
-    id: '2', title: 'Ingliz tilini B1 gacha o\'rganish', category: 'education', status: 'active',
-    progress: 40, deadline: '2026-09-01',
-    steps: [
-      { id: 's1', title: 'A1 darajasini yakunlash', completed: true },
-      { id: 's2', title: 'A2 darajasini yakunlash', completed: true },
-      { id: 's3', title: 'B1 kursga yozilish', completed: false },
-      { id: 's4', title: 'B1 imtihonidan o\'tish', completed: false },
-    ],
-    createdAt: '2026-01-10',
-  },
-  {
-    id: '3', title: 'Haftalik oilaviy tushlik an\'anasi', category: 'social', status: 'active',
-    progress: 75, deadline: '2026-12-31',
-    steps: [
-      { id: 's1', title: 'Dastlabki 4 hafta', completed: true },
-      { id: 's2', title: '8 hafta ketma-ket', completed: true },
-      { id: 's3', title: '12 hafta ketma-ket', completed: true },
-      { id: 's4', title: '6 oy ketma-ket', completed: false },
-    ],
-    createdAt: '2026-02-01',
-  },
-  {
-    id: '4', title: 'Kompyuter savodxonligi kursi', category: 'career', status: 'completed',
-    progress: 100, deadline: '2026-03-30',
-    steps: [
-      { id: 's1', title: 'Kursga yozilish', completed: true },
-      { id: 's2', title: 'Asosiy qismni yakunlash', completed: true },
-      { id: 's3', title: 'Sertifikat olish', completed: true },
-    ],
-    createdAt: '2026-01-01',
-  },
-];
-
 export function GoalTracker({ onBack }: GoalTrackerProps) {
-  const [goals, setGoals] = useState<Goal[]>(DEMO_GOALS);
+  const { t } = useTranslation('mentor');
+  const { user } = useAuth();
+  const { goals, loading, error, create, update, remove, mutating } = useGoals();
+
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [showAdd, setShowAdd] = useState(false);
-  const [newTitle, setNewTitle] = useState('');
-  const [newCategory, setNewCategory] = useState<GoalCategory>('personal');
-  const [filter, setFilter] = useState<'all' | 'active' | 'completed'>('all');
+  const [filter, setFilter] = useState<Filter>('all');
 
-  const toggleStep = useCallback((goalId: string, stepId: string) => {
-    setGoals((prev) => prev.map((g) => {
-      if (g.id !== goalId) return g;
-      const steps = g.steps.map((s) => s.id === stepId ? { ...s, completed: !s.completed } : s);
-      const completed = steps.filter((s) => s.completed).length;
-      const progress = Math.round((completed / steps.length) * 100);
-      return { ...g, steps, progress, ...(progress === 100 ? { status: 'completed' as GoalStatus } : {}) };
-    }));
-  }, []);
+  // Add/edit form modal
+  const formDialog = useDialog();
+  const [editing, setEditing] = useState<GoalRow | null>(null);
+  const [fTitle, setFTitle] = useState('');
+  const [fDescription, setFDescription] = useState('');
+  const [fCategory, setFCategory] = useState<GoalCategory>('personal');
+  const [fTargetDate, setFTargetDate] = useState('');
 
-  const addGoal = useCallback(() => {
-    if (!newTitle.trim()) return;
-    const goal: Goal = {
-      id: Date.now().toString(),
-      title: newTitle.trim(),
-      category: newCategory,
-      status: 'active',
-      progress: 0,
-      deadline: '',
-      steps: [],
-      createdAt: new Date().toISOString().split('T')[0] ?? '',
-    };
-    setGoals((prev) => [goal, ...prev]);
-    setNewTitle('');
-    setShowAdd(false);
-  }, [newTitle, newCategory]);
+  // Confirm dialogs
+  const deleteDialog = useDialog();
+  const [pendingDelete, setPendingDelete] = useState<GoalRow | null>(null);
+  const completeDialog = useDialog();
+  const [pendingComplete, setPendingComplete] = useState<GoalRow | null>(null);
 
-  const activeGoals = goals.filter((g) => g.status === 'active');
-  const completedGoals = goals.filter((g) => g.status === 'completed');
-  const displayGoals = filter === 'active' ? activeGoals : filter === 'completed' ? completedGoals : goals;
+  const stats = useMemo(() => computeGoalStats(goals), [goals]);
+
+  const displayGoals = useMemo(() => {
+    if (filter === 'active') return goals.filter((g) => g.status === 'active');
+    if (filter === 'completed') return goals.filter((g) => g.status === 'completed');
+    return goals;
+  }, [goals, filter]);
+
+  const openAdd = useCallback(() => {
+    if (!user?.id) {
+      toast.error(t('goals.loginRequired'));
+      return;
+    }
+    setEditing(null);
+    setFTitle('');
+    setFDescription('');
+    setFCategory('personal');
+    setFTargetDate('');
+    formDialog.open();
+  }, [user?.id, t, formDialog]);
+
+  const openEdit = useCallback((goal: GoalRow) => {
+    setEditing(goal);
+    setFTitle(goal.title);
+    setFDescription(goal.description ?? '');
+    setFCategory(goal.category);
+    setFTargetDate(goal.target_date ?? '');
+    formDialog.open();
+  }, [formDialog]);
+
+  const submitForm = useCallback(async () => {
+    const title = fTitle.trim();
+    if (!title) return;
+    if (editing) {
+      const ok = await update(editing.id, {
+        title,
+        description: fDescription.trim() || null,
+        category: fCategory,
+        target_date: fTargetDate || null,
+      });
+      if (ok) {
+        toast.success(t('goals.updateSuccess'));
+        formDialog.close();
+      } else {
+        toast.error(t('goals.updateError'));
+      }
+      return;
+    }
+    const desc = fDescription.trim();
+    const ok = await create({
+      title,
+      category: fCategory,
+      targetDate: fTargetDate || null,
+      ...(desc ? { description: desc } : {}),
+    });
+    if (ok) {
+      toast.success(t('goals.createSuccess'));
+      formDialog.close();
+    } else {
+      toast.error(t('goals.createError'));
+    }
+  }, [fTitle, fDescription, fCategory, fTargetDate, editing, update, create, t, formDialog]);
+
+  const changeProgress = useCallback(async (goal: GoalRow, progress: number) => {
+    const next = Math.max(0, Math.min(100, progress));
+    const status = next >= 100 ? 'completed' : goal.status === 'completed' ? 'active' : goal.status;
+    const ok = await update(goal.id, { progress: next, status });
+    if (!ok) toast.error(t('goals.updateError'));
+  }, [update, t]);
+
+  const confirmComplete = useCallback(async () => {
+    if (!pendingComplete) return;
+    const ok = await update(pendingComplete.id, { status: 'completed', progress: 100 });
+    completeDialog.close();
+    setPendingComplete(null);
+    if (ok) toast.success(t('goals.completeSuccess'));
+    else toast.error(t('goals.updateError'));
+  }, [pendingComplete, update, completeDialog, t]);
+
+  const reopenGoal = useCallback(async (goal: GoalRow) => {
+    const ok = await update(goal.id, { status: 'active', progress: Math.min(goal.progress, 99) });
+    if (ok) toast.success(t('goals.updateSuccess'));
+    else toast.error(t('goals.updateError'));
+  }, [update, t]);
+
+  const confirmDelete = useCallback(async () => {
+    if (!pendingDelete) return;
+    const ok = await remove(pendingDelete.id);
+    deleteDialog.close();
+    setPendingDelete(null);
+    if (ok) toast.success(t('goals.deleteSuccess'));
+    else toast.error(t('goals.deleteError'));
+  }, [pendingDelete, remove, deleteDialog, t]);
+
+  const subtitle =
+    stats.total === 0
+      ? t('goals.subtitleEmpty')
+      : t('goals.subtitle', { active: stats.active, completed: stats.completed });
 
   return (
     <div className="mentor-goals">
       {/* Header */}
       <div className="mentor-section-header">
-        <button className="mentor-back-btn" onClick={onBack} aria-label="Orqaga">
-          <ArrowLeft className="h-5 w-5" />
+        <button className="mentor-back-btn" onClick={onBack} aria-label={t('common.back')}>
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </button>
-        <div>
-          <h1 className="mentor-section-title">Maqsadlarim</h1>
-          <p className="mentor-section-subtitle">{activeGoals.length} faol, {completedGoals.length} bajarilgan</p>
+        <div className="mentor-section-header__text">
+          <h1 className="mentor-section-title">{t('goals.title')}</h1>
+          <p className="mentor-section-subtitle">{subtitle}</p>
         </div>
-        <button className="mentor-btn mentor-btn--primary" onClick={() => setShowAdd(true)}>
-          <Plus className="h-4 w-4" /> Yangi maqsad
+        <button className="mentor-btn mentor-btn--primary" onClick={openAdd}>
+          <Plus className="h-4 w-4" aria-hidden="true" /> {t('goals.add')}
         </button>
       </div>
 
-      {/* Stats Bar */}
+      {/* Stats Bar — real, guarded average */}
       <div className="mentor-goals__stats">
         <div className="mentor-goals__stat">
-          <Trophy className="h-5 w-5" style={{ color: '#f59e0b' }} />
-          <span>{completedGoals.length} yakunlangan</span>
+          <Trophy className="h-5 w-5" style={{ color: '#f59e0b' }} aria-hidden="true" />
+          <span>{t('goals.statCompleted', { count: stats.completed })}</span>
         </div>
         <div className="mentor-goals__stat">
-          <Flame className="h-5 w-5" style={{ color: '#ef4444' }} />
-          <span>7 kunlik streak</span>
+          <Target className="h-5 w-5" style={{ color: '#ef4444' }} aria-hidden="true" />
+          <span>{t('goals.statActive', { count: stats.active })}</span>
         </div>
         <div className="mentor-goals__stat">
-          <Star className="h-5 w-5" style={{ color: '#8b5cf6' }} />
-          <span>{Math.round(goals.reduce((sum, g) => sum + g.progress, 0) / goals.length)}% o'rtacha</span>
+          <Star className="h-5 w-5" style={{ color: '#8b5cf6' }} aria-hidden="true" />
+          <span>
+            {stats.averageProgress == null
+              ? t('goals.statAverageNone')
+              : t('goals.statAverage', { value: stats.averageProgress })}
+          </span>
         </div>
       </div>
 
       {/* Filter Tabs */}
-      <div className="mentor-filter-tabs">
-        {(['all', 'active', 'completed'] as const).map((f) => (
+      <div className="mentor-filter-tabs" role="tablist" aria-label={t('goals.title')}>
+        {(['all', 'active', 'completed'] as Filter[]).map((f) => (
           <button
             key={f}
+            type="button"
+            role="tab"
+            aria-selected={filter === f}
             className={`mentor-filter-tab ${filter === f ? 'mentor-filter-tab--active' : ''}`}
             onClick={() => setFilter(f)}
           >
-            {f === 'all' ? 'Barchasi' : f === 'active' ? 'Faol' : 'Bajarilgan'}
+            {f === 'all' ? t('goals.filterAll') : f === 'active' ? t('goals.filterActive') : t('goals.filterCompleted')}
           </button>
         ))}
       </div>
 
       {/* Goals List */}
-      <div className="mentor-goals__list">
-        {displayGoals.map((goal) => {
-          const config = CATEGORY_CONFIG[goal.category];
-          const isExpanded = expandedId === goal.id;
-          return (
-            <div key={goal.id} className={`mentor-goal-card ${goal.status === 'completed' ? 'mentor-goal-card--done' : ''}`}>
-              <div className="mentor-goal-card__header" onClick={() => setExpandedId(isExpanded ? null : goal.id)}>
-                <span className="mentor-goal-card__emoji">{config.emoji}</span>
-                <div className="mentor-goal-card__info">
-                  <h3 className="mentor-goal-card__title">{goal.title}</h3>
-                  <span className="mentor-goal-card__category" style={{ color: config.color }}>{config.label}</span>
-                </div>
-                <div className="mentor-goal-card__progress-ring">
-                  <svg viewBox="0 0 36 36" className="mentor-mini-ring">
-                    <circle cx="18" cy="18" r="15.5" fill="none" stroke="#e5e7eb" strokeWidth="3" />
-                    <circle cx="18" cy="18" r="15.5" fill="none" stroke={config.color} strokeWidth="3"
-                      strokeDasharray={`${goal.progress * 0.975} 97.5`} strokeLinecap="round" transform="rotate(-90 18 18)" />
-                  </svg>
-                  <span className="mentor-mini-ring__text">{goal.progress}%</span>
-                </div>
-                {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-              </div>
+      {loading ? (
+        <div className="mentor-goals__list" aria-hidden="true">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="mentor-goal-card mentor-skeleton-card" />
+          ))}
+        </div>
+      ) : error ? (
+        <p className="mentor-state mentor-state--error" role="alert">{t('goals.error')}</p>
+      ) : goals.length === 0 ? (
+        <p className="mentor-state mentor-state--empty">{t('goals.empty')}</p>
+      ) : displayGoals.length === 0 ? (
+        <p className="mentor-state mentor-state--empty">{t('goals.emptyFiltered')}</p>
+      ) : (
+        <div className="mentor-goals__list">
+          {displayGoals.map((goal) => {
+            const meta = CATEGORY_META[goal.category];
+            const isExpanded = expandedId === goal.id;
+            const isDone = goal.status === 'completed';
+            const panelId = `goal-panel-${goal.id}`;
+            return (
+              <div key={goal.id} className={`mentor-goal-card ${isDone ? 'mentor-goal-card--done' : ''}`}>
+                <button
+                  type="button"
+                  className="mentor-goal-card__header"
+                  aria-expanded={isExpanded}
+                  aria-controls={panelId}
+                  onClick={() => setExpandedId(isExpanded ? null : goal.id)}
+                >
+                  <span className="mentor-goal-card__emoji" aria-hidden="true">{meta.emoji}</span>
+                  <span className="mentor-goal-card__info">
+                    <span className="mentor-goal-card__title">{goal.title}</span>
+                    <span className="mentor-goal-card__category" style={{ color: meta.color }}>
+                      {t(`goals.category${goal.category.charAt(0).toUpperCase()}${goal.category.slice(1)}`)}
+                    </span>
+                  </span>
+                  <span className="mentor-goal-card__progress-ring" aria-hidden="true">
+                    <svg viewBox="0 0 36 36" className="mentor-mini-ring">
+                      <circle cx="18" cy="18" r="15.5" fill="none" stroke="#e5e7eb" strokeWidth="3" />
+                      <circle cx="18" cy="18" r="15.5" fill="none" stroke={meta.color} strokeWidth="3"
+                        strokeDasharray={`${goal.progress * 0.975} 97.5`} strokeLinecap="round" transform="rotate(-90 18 18)" />
+                    </svg>
+                    <span className="mentor-mini-ring__text">{goal.progress}%</span>
+                  </span>
+                  <span className="mentor-goal-card__chevron" aria-hidden="true">
+                    {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                  </span>
+                </button>
 
-              {/* Progress bar */}
-              <div className="mentor-goal-card__bar">
-                <div className="mentor-goal-card__bar-fill" style={{ width: `${goal.progress}%`, backgroundColor: config.color }} />
-              </div>
+                <div className="mentor-goal-card__bar" aria-hidden="true">
+                  <div className="mentor-goal-card__bar-fill" style={{ width: `${goal.progress}%`, backgroundColor: meta.color }} />
+                </div>
 
-              {/* Expanded Steps */}
-              {isExpanded && goal.steps.length > 0 && (
-                <div className="mentor-goal-card__steps">
-                  {goal.steps.map((step) => (
-                    <div key={step.id} className={`mentor-step ${step.completed ? 'mentor-step--done' : ''}`}>
-                      <button
-                        className="mentor-step__check"
-                        onClick={() => toggleStep(goal.id, step.id)}
-                        style={step.completed ? { backgroundColor: config.color, borderColor: config.color } : { borderColor: config.color }}
-                      >
-                        {step.completed && <Check className="h-3 w-3" />}
+                {isExpanded && (
+                  <div id={panelId} className="mentor-goal-card__panel">
+                    {goal.description && <p className="mentor-goal-card__desc">{goal.description}</p>}
+
+                    {!isDone && (
+                      <div className="mentor-goal-card__progress-edit">
+                        <label htmlFor={`progress-${goal.id}`} className="mentor-goal-card__progress-label">
+                          {t('goals.progressTitle')}
+                        </label>
+                        <div className="mentor-goal-card__slider-row">
+                          <input
+                            id={`progress-${goal.id}`}
+                            type="range"
+                            min={0}
+                            max={100}
+                            step={5}
+                            value={goal.progress}
+                            disabled={mutating}
+                            aria-label={t('goals.progressSlider')}
+                            aria-valuetext={t('goals.progressLabel', { value: goal.progress })}
+                            onChange={(e) => changeProgress(goal, Number(e.target.value))}
+                            className="mentor-range"
+                          />
+                          <span className="mentor-goal-card__progress-val">{goal.progress}%</span>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="mentor-goal-card__actions">
+                      {isDone ? (
+                        <button className="mentor-btn mentor-btn--outline" onClick={() => reopenGoal(goal)} disabled={mutating}>
+                          <RotateCcw className="h-4 w-4" aria-hidden="true" /> {t('goals.reopen')}
+                        </button>
+                      ) : (
+                        <button
+                          className="mentor-btn mentor-btn--primary"
+                          onClick={() => { setPendingComplete(goal); completeDialog.open(); }}
+                          disabled={mutating}
+                        >
+                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t('goals.markComplete')}
+                        </button>
+                      )}
+                      <button className="mentor-btn mentor-btn--outline" onClick={() => openEdit(goal)} disabled={mutating}>
+                        {t('common.edit')}
                       </button>
-                      <span className="mentor-step__title">{step.title}</span>
+                      <button
+                        className="mentor-btn mentor-btn--danger"
+                        onClick={() => { setPendingDelete(goal); deleteDialog.open(); }}
+                        disabled={mutating}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" /> {t('common.delete')}
+                      </button>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Add Goal Modal */}
-      {showAdd && (
-        <div className="mentor-modal-backdrop" onClick={() => setShowAdd(false)}>
-          <div className="mentor-modal" onClick={(e) => e.stopPropagation()} role="dialog">
-            <div className="mentor-modal__header">
-              <h2>Yangi maqsad qo'shish</h2>
-              <button onClick={() => setShowAdd(false)}><X className="h-5 w-5" /></button>
-            </div>
-            <div className="mentor-modal__body">
-              <div className="mentor-form-group">
-                <label>Maqsad nomi</label>
-                <input type="text" className="mentor-input" value={newTitle} onChange={(e) => setNewTitle(e.target.value)} placeholder="Masalan: Har kuni kitob o'qish" autoFocus />
+                  </div>
+                )}
               </div>
-              <div className="mentor-form-group">
-                <label>Kategoriya</label>
-                <div className="mentor-category-selector">
-                  {(Object.entries(CATEGORY_CONFIG) as [GoalCategory, typeof CATEGORY_CONFIG[GoalCategory]][]).map(([key, config]) => (
-                    <button key={key}
-                      className={`mentor-category-option ${newCategory === key ? 'mentor-category-option--active' : ''}`}
-                      onClick={() => setNewCategory(key)}
-                      style={newCategory === key ? { borderColor: config.color, color: config.color } : {}}
-                    >
-                      {config.emoji} {config.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-            <div className="mentor-modal__footer">
-              <button className="mentor-btn mentor-btn--outline" onClick={() => setShowAdd(false)}>Bekor qilish</button>
-              <button className="mentor-btn mentor-btn--primary" onClick={addGoal} disabled={!newTitle.trim()}>
-                <Target className="h-4 w-4" /> Qo'shish
-              </button>
-            </div>
-          </div>
+            );
+          })}
         </div>
       )}
+
+      {/* Add / Edit Modal */}
+      <Dialog
+        isOpen={formDialog.isOpen}
+        onClose={formDialog.close}
+        title={editing ? t('goals.modalEditTitle') : t('goals.modalAddTitle')}
+        size="md"
+      >
+        <div className="mentor-form">
+          <div className="mentor-form-group">
+            <label htmlFor="goal-title">{t('goals.fieldTitle')}</label>
+            <input
+              id="goal-title"
+              type="text"
+              className="mentor-input"
+              value={fTitle}
+              onChange={(e) => setFTitle(e.target.value)}
+              placeholder={t('goals.fieldTitlePlaceholder')}
+            />
+          </div>
+          <div className="mentor-form-group">
+            <label htmlFor="goal-desc">{t('goals.fieldDescription')}</label>
+            <textarea
+              id="goal-desc"
+              className="mentor-textarea"
+              value={fDescription}
+              onChange={(e) => setFDescription(e.target.value)}
+              placeholder={t('goals.fieldDescriptionPlaceholder')}
+              rows={3}
+            />
+          </div>
+          <div className="mentor-form-group">
+            <span className="mentor-form-label" id="goal-cat-label">{t('goals.fieldCategory')}</span>
+            <div className="mentor-category-selector" role="radiogroup" aria-labelledby="goal-cat-label">
+              {GOAL_CATEGORY_KEYS.map((key) => {
+                const meta = CATEGORY_META[key];
+                const active = fCategory === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    className={`mentor-category-option ${active ? 'mentor-category-option--active' : ''}`}
+                    onClick={() => setFCategory(key)}
+                    style={active ? { borderColor: meta.color, color: meta.color } : {}}
+                  >
+                    <span aria-hidden="true">{meta.emoji}</span>{' '}
+                    {t(`goals.category${key.charAt(0).toUpperCase()}${key.slice(1)}`)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="mentor-form-group">
+            <label htmlFor="goal-date">{t('goals.fieldTargetDate')}</label>
+            <input
+              id="goal-date"
+              type="date"
+              className="mentor-input"
+              value={fTargetDate}
+              onChange={(e) => setFTargetDate(e.target.value)}
+            />
+          </div>
+          <div className="mentor-form-actions">
+            <button className="mentor-btn mentor-btn--outline" onClick={formDialog.close}>{t('common.cancel')}</button>
+            <button className="mentor-btn mentor-btn--primary" onClick={submitForm} disabled={!fTitle.trim() || mutating}>
+              {mutating ? <Loader2 className="h-4 w-4 mentor-spin" aria-hidden="true" /> : <Target className="h-4 w-4" aria-hidden="true" />}
+              {editing ? t('goals.saveConfirm') : t('goals.addConfirm')}
+            </button>
+          </div>
+        </div>
+      </Dialog>
+
+      {/* Complete confirm */}
+      <Dialog
+        isOpen={completeDialog.isOpen}
+        onClose={() => { completeDialog.close(); setPendingComplete(null); }}
+        title={t('goals.markComplete')}
+        {...(pendingComplete ? { description: pendingComplete.title } : {})}
+        size="sm"
+      >
+        <div className="mentor-form-actions">
+          <button className="mentor-btn mentor-btn--outline" onClick={() => { completeDialog.close(); setPendingComplete(null); }}>
+            {t('common.cancel')}
+          </button>
+          <button className="mentor-btn mentor-btn--primary" onClick={confirmComplete} disabled={mutating}>
+            <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t('goals.markComplete')}
+          </button>
+        </div>
+      </Dialog>
+
+      {/* Delete confirm */}
+      <Dialog
+        isOpen={deleteDialog.isOpen}
+        onClose={() => { deleteDialog.close(); setPendingDelete(null); }}
+        title={t('goals.deleteTitle')}
+        {...(pendingDelete ? { description: t('goals.deleteBody', { title: pendingDelete.title }) } : {})}
+        size="sm"
+      >
+        <div className="mentor-form-actions">
+          <button className="mentor-btn mentor-btn--outline" onClick={() => { deleteDialog.close(); setPendingDelete(null); }}>
+            {t('common.cancel')}
+          </button>
+          <button className="mentor-btn mentor-btn--danger" onClick={confirmDelete} disabled={mutating}>
+            <Trash2 className="h-4 w-4" aria-hidden="true" /> {t('goals.deleteConfirm')}
+          </button>
+        </div>
+      </Dialog>
     </div>
   );
 }

@@ -44,3 +44,25 @@
 .acad-tab { padding: 0.5rem 1rem; font-size: 0.82rem; font-weight: 600; color: #6b7280; cursor: pointer; border: none; background: none; border-bottom: 2px solid transparent; margin-bottom: -2px; white-space: nowrap; min-height: 44px; }
 .acad-tab-active { color: var(--acad-700); border-bottom-color: var(--acad-500); }
 @media (max-width: 768px) { .acad-hero-title { font-size: 1.4rem; } .acad-grid { grid-template-columns: 1fr; } }
+
+/* Loading spinner (used by all academy data states). */
+@keyframes acad-spin { to { transform: rotate(360deg); } }
+.acad-spin { animation: acad-spin 0.8s linear infinite; }
+
+/* WCAG 2.2 AAA — visible, high-contrast focus indicator on every interactive
+   academy control. 3px ring + offset keeps a >=3:1 contrast against surfaces. */
+.acad-btn:focus-visible,
+.acad-back:focus-visible,
+.acad-card:focus-visible,
+.acad-tab:focus-visible {
+  outline: 3px solid #064e3b;
+  outline-offset: 2px;
+}
+
+/* Honor reduced-motion: disable spin/transition/hover-lift for users who ask. */
+@media (prefers-reduced-motion: reduce) {
+  .acad-spin { animation: none; }
+  .acad-card,
+  .acad-progress-bar { transition: none; }
+  .acad-card:hover { transform: none; }
+}
