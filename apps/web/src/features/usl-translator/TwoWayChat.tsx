@@ -17,7 +17,7 @@ export function TwoWayChat({ onBack }: Props) {
 
   const send = () => {
     if (!input.trim()) return;
-    setMessages(prev => [...prev, { from: mode, text: input, sign: mode === 'deaf' ? '🤟' : undefined, time: new Date().toLocaleTimeString('uz', { hour: '2-digit', minute: '2-digit' }) }]);
+    setMessages(prev => [...prev, { from: mode, text: input, ...(mode === 'deaf' ? { sign: '🤟' } : {}), time: new Date().toLocaleTimeString('uz', { hour: '2-digit', minute: '2-digit' }) }]);
     setInput('');
   };
 

@@ -28,7 +28,7 @@ class ErrorBoundaryInner extends Component<ErrorBoundaryProps, ErrorBoundaryStat
     return { hasError: true, error };
   }
 
-  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+  override componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error(`[IMKON Error Boundary${this.props.module ? ` — ${this.props.module}` : ''}]`, error, errorInfo);
   }
 
@@ -36,7 +36,7 @@ class ErrorBoundaryInner extends Component<ErrorBoundaryProps, ErrorBoundaryStat
     this.setState({ hasError: false, error: null });
   };
 
-  render() {
+  override render() {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
 
@@ -57,7 +57,7 @@ class ErrorBoundaryInner extends Component<ErrorBoundaryProps, ErrorBoundaryStat
           <p className="text-sm mb-4" style={{ color: 'var(--theme-text-muted, #6b7280)' }}>
             Sahifani qayta yuklash orqali muammoni hal qilishga urinib ko'ring
           </p>
-          {process.env.NODE_ENV === 'development' && this.state.error && (
+          {import.meta.env.DEV && this.state.error && (
             <details className="mb-4 max-w-lg text-left">
               <summary className="text-xs cursor-pointer text-red-500">Xatolik tafsilotlari (dev)</summary>
               <pre className="mt-2 p-3 bg-red-50 rounded-lg text-xs overflow-auto max-h-40 text-red-700">
@@ -95,7 +95,7 @@ class ErrorBoundaryInner extends Component<ErrorBoundaryProps, ErrorBoundaryStat
 /** Wrapper to use ErrorBoundary easily */
 export function ErrorBoundary({ children, module, fallback }: ErrorBoundaryProps) {
   return (
-    <ErrorBoundaryInner module={module} fallback={fallback}>
+    <ErrorBoundaryInner {...(module !== undefined ? { module } : {})} fallback={fallback}>
       {children}
     </ErrorBoundaryInner>
   );

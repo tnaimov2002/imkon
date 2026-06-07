@@ -5,7 +5,7 @@
  * and provides a list of unread notifications with actions.
  */
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseAny } from '@/lib/supabase';
 import { useAuth } from '@/features/auth/AuthProvider';
 
 export interface Notification {
@@ -43,7 +43,7 @@ export function useRealtimeNotifications(): UseRealtimeNotificationsReturn {
 
     (async () => {
       try {
-        const { data } = await supabase
+        const { data } = await supabaseAny
           .from('notifications')
           .select('*')
           .eq('user_id', user.id)
@@ -118,7 +118,7 @@ export function useRealtimeNotifications(): UseRealtimeNotificationsReturn {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)),
     );
-    await supabase
+    await supabaseAny
       .from('notifications')
       .update({ is_read: true })
       .eq('id', id);
@@ -127,7 +127,7 @@ export function useRealtimeNotifications(): UseRealtimeNotificationsReturn {
   const markAllAsRead = useCallback(async () => {
     if (!user?.id) return;
     setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
-    await supabase
+    await supabaseAny
       .from('notifications')
       .update({ is_read: true })
       .eq('user_id', user.id)
@@ -136,7 +136,7 @@ export function useRealtimeNotifications(): UseRealtimeNotificationsReturn {
 
   const dismiss = useCallback(async (id: string) => {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
-    await supabase.from('notifications').delete().eq('id', id);
+    await supabaseAny.from('notifications').delete().eq('id', id);
   }, []);
 
   return {

@@ -54,7 +54,7 @@ export function LearningMode({ onBack }: Props) {
       </div>
 
       {/* Lessons */}
-      {LEVELS[selectedLevel].lessons.map((lesson, i) => (
+      {LEVELS[selectedLevel]?.lessons.map((lesson, i) => (
         <div key={lesson.title} style={{ background: lesson.unlocked ? 'white' : '#f9fafb', borderRadius: '14px', padding: '1rem', border: `1.5px solid ${lesson.unlocked ? '#f3f4f6' : '#e5e7eb'}`, marginBottom: '0.6rem', display: 'flex', gap: '0.75rem', alignItems: 'center', opacity: lesson.unlocked ? 1 : 0.6, cursor: lesson.unlocked ? 'pointer' : 'default' }} tabIndex={lesson.unlocked ? 0 : -1}>
           <div style={{ width: 40, height: 40, borderRadius: 12, background: lesson.unlocked ? 'var(--usl-gradient)' : '#e5e7eb', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 700, fontSize: '0.85rem', flexShrink: 0 }}>
             {lesson.unlocked ? (i < 3 ? <CheckCircle size={18} /> : `${i + 1}`) : <Lock size={14} />}

@@ -34,11 +34,13 @@ export function AudioNavigation({ onBack }: Props) {
         </div>
 
         {/* Current step */}
+        {(() => { const step = DEMO_STEPS[currentStep]; return step ? (
         <div style={{ background: 'rgba(0,245,212,0.1)', borderRadius: '14px', padding: '1rem', border: '1px solid rgba(0,245,212,0.2)', marginBottom: '1rem', textAlign: 'center' }}>
-          <div style={{ fontSize: '1.5rem', marginBottom: '0.3rem' }}>{DEMO_STEPS[currentStep].emoji}</div>
-          <div style={{ fontWeight: 700, fontSize: '0.9rem', marginBottom: '0.2rem' }}>{DEMO_STEPS[currentStep].text}</div>
-          {DEMO_STEPS[currentStep].distance && <span className="ar-badge ar-badge-neon">{DEMO_STEPS[currentStep].distance}</span>}
+          <div style={{ fontSize: '1.5rem', marginBottom: '0.3rem' }}>{step.emoji}</div>
+          <div style={{ fontWeight: 700, fontSize: '0.9rem', marginBottom: '0.2rem' }}>{step.text}</div>
+          {step.distance && <span className="ar-badge ar-badge-neon">{step.distance}</span>}
         </div>
+        ) : null; })()}
 
         {/* Playback controls */}
         <div style={{ display: 'flex', justifyContent: 'center', gap: '0.75rem', alignItems: 'center', marginBottom: '1rem' }}>

@@ -41,8 +41,8 @@ export function AIParentingCoach({ onBack }: Props) {
     setLoading(true);
     setTimeout(() => {
       const key = Object.keys(AI_RESPONSES).find(k => q.toLowerCase().includes(k));
-      const response = key ? AI_RESPONSES[key] : "Rahmat, savolingizni tushundim. Bu mavzu bo'yicha sizga amaliy maslahatlar beraman:\n\n1️⃣ Har bir bola va oila noyob — sizga mos yechim topish muhim\n2️⃣ Professional maslahat olishdan tortinmang — bu kuchlilik belgisi\n3️⃣ Boshqa ota-onalar tajribasidan o'rganing — hamjamiyat kuchi katta\n\nBatafsil savol bersangiz, aniqroq maslahat bera olaman. 💕";
-      setMessages(prev => [...prev, { role: 'ai', text: response }]);
+      const response = (key ? AI_RESPONSES[key] : undefined) ?? "Rahmat, savolingizni tushundim. Bu mavzu bo'yicha sizga amaliy maslahatlar beraman:\n\n1️⃣ Har bir bola va oila noyob — sizga mos yechim topish muhim\n2️⃣ Professional maslahat olishdan tortinmang — bu kuchlilik belgisi\n3️⃣ Boshqa ota-onalar tajribasidan o'rganing — hamjamiyat kuchi katta\n\nBatafsil savol bersangiz, aniqroq maslahat bera olaman. 💕";
+      setMessages(prev => [...prev, { role: 'ai' as const, text: response }]);
       setLoading(false);
     }, 1200);
   };

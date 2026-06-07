@@ -46,7 +46,7 @@ export function IndoorNavigation({ onBack }: Props) {
       ) : (
         <>
           <button className="ar-back" onClick={() => setSelectedBuilding(null)} style={{ marginBottom: '0.5rem' }}>
-            <ArrowLeft size={14} /> {BUILDINGS[selectedBuilding].name}
+            <ArrowLeft size={14} /> {BUILDINGS[selectedBuilding]?.name}
           </button>
 
           {/* Floor selector */}
@@ -59,13 +59,13 @@ export function IndoorNavigation({ onBack }: Props) {
           {/* Indoor Map */}
           <div className="ar-map">
             <div className="ar-map-header">
-              <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>{FLOORS[selectedFloor].name} — {BUILDINGS[selectedBuilding].name}</span>
+              <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>{FLOORS[selectedFloor]?.name} — {BUILDINGS[selectedBuilding]?.name}</span>
               <span className="ar-badge ar-badge-neon">Jonli</span>
             </div>
             <div className="ar-map-body">
               {/* Simulated floor plan */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem' }}>
-                {FLOORS[selectedFloor].rooms.map((room, i) => (
+                {FLOORS[selectedFloor]?.rooms.map((room, i) => (
                   <div key={room} style={{ background: room.includes('Lift') ? 'linear-gradient(135deg, #dbeafe, #bfdbfe)' : room.includes('♿') ? 'linear-gradient(135deg, #d1fae5, #a7f3d0)' : '#f8fafc', borderRadius: '10px', padding: '0.75rem', textAlign: 'center', border: '1px solid #e5e7eb', cursor: 'pointer', transition: 'all 0.2s' }}>
                     <div style={{ fontSize: '1.2rem', marginBottom: '0.2rem' }}>{room.includes('Lift') ? '🛗' : room.includes('♿') ? '♿' : room.includes('Rampa') ? '📐' : '🚪'}</div>
                     <div style={{ fontWeight: 600, fontSize: '0.72rem', color: '#374151' }}>{room}</div>
@@ -89,7 +89,7 @@ export function IndoorNavigation({ onBack }: Props) {
 
           {/* Accessibility features */}
           <div style={{ marginTop: '1rem', display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-            {FLOORS[selectedFloor].a11y.map(a => <span key={a} className="ar-badge ar-badge-green">{a}</span>)}
+            {FLOORS[selectedFloor]?.a11y.map(a => <span key={a} className="ar-badge ar-badge-green">{a}</span>)}
           </div>
 
           <button className="ar-btn ar-btn-neon" style={{ width: '100%', marginTop: '1rem' }}>📸 AR navigatsiyani boshlash</button>

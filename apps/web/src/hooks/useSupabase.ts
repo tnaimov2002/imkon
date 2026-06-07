@@ -12,7 +12,7 @@
  */
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabaseAny as supabase } from '@/lib/supabase';
 import { useAuth } from '@/features/auth/AuthProvider';
 
 /* ── Types ── */
@@ -265,7 +265,7 @@ export function useUserData<T = Record<string, unknown>>(
       user_id: user?.id,
       ...options.extraFilters,
     },
-    skip: !user?.id || options.skip,
+    skip: !user?.id || (options.skip ?? false),
   });
 }
 

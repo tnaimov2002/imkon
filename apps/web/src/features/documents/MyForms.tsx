@@ -41,7 +41,7 @@ export function MyForms({ onBack }: Props) {
       </div>
 
       {FORMS.map(f => {
-        const st = STATUS_MAP[f.status] || STATUS_MAP.draft;
+        const st = STATUS_MAP[f.status] ?? { label: f.status, color: '#6b7280', bg: '#f3f4f6' };
         return (
           <div key={f.ref + f.name} className="doc-template" tabIndex={0}>
             <div style={{ fontSize: '1.3rem' }}>{f.emoji}</div>

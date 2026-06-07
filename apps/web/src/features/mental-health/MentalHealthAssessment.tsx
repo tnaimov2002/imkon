@@ -33,7 +33,7 @@ function getSeverity(score: number): { level: string; color: string; text: strin
 export function MentalHealthAssessment({ onBack, onGoCrisis }: Props) {
   const [answers, setAnswers] = useState<(number | null)[]>(Array(9).fill(null));
   const [showResults, setShowResults] = useState(false);
-  const total = answers.reduce((s, a) => s + (a ?? 0), 0);
+  const total = answers.reduce<number>((s, a) => s + (a ?? 0), 0);
   const allAnswered = answers.every(a => a !== null);
   const severity = getSeverity(total);
   const progress = (answers.filter(a => a !== null).length / 9) * 100;
@@ -85,7 +85,7 @@ export function MentalHealthAssessment({ onBack, onGoCrisis }: Props) {
             <p style={{ fontSize: '0.82rem', color: '#6b7280', lineHeight: 1.5 }}>📌 {severity.action}</p>
           </div>
 
-          {answers[8] !== null && answers[8] >= 1 && (
+          {(answers[8] ?? null) !== null && (answers[8] ?? 0) >= 1 && (
             <div style={{ background: '#fee2e2', borderRadius: '14px', padding: '1rem', border: '1.5px solid #fecaca', marginBottom: '1rem' }}>
               <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#991b1b', marginBottom: '0.35rem' }}>⚠️ Muhim xabar</div>
               <p style={{ fontSize: '0.8rem', color: '#991b1b', lineHeight: 1.5 }}>Siz o'z-o'zingizga zarar yetkazish haqidagi fikrlar borligini bildirdingiz. Iltimos, yordam oling:</p>

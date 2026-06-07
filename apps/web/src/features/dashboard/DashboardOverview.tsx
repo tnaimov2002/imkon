@@ -14,7 +14,7 @@ import { Badge } from '@/components/ui/Badge';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
-import { supabase } from '@/lib/supabase';
+import { supabaseAny } from '@/lib/supabase';
 import '@/features/recovery/recovery.css';
 
 /* ── Widget Definition ── */
@@ -103,7 +103,7 @@ function EventsWidget() {
   ]);
 
   useEffect(() => {
-    supabase.from('events').select('title, start_time, category').eq('status', 'upcoming')
+    supabaseAny.from('events').select('title, start_time, category').eq('status', 'upcoming')
       .order('start_time').limit(3)
       .then(({ data }) => {
         if (data && data.length > 0) {
@@ -141,7 +141,7 @@ function StatsWidget() {
   ]);
 
   useEffect(() => {
-    supabase.from('platform_statistics').select('metric_name, metric_value')
+    supabaseAny.from('platform_statistics').select('metric_name, metric_value')
       .in('metric_name', ['courses_completed', 'jobs_placed', 'active_users_monthly', 'events_held'])
       .is('region', null)
       .then(({ data }) => {
@@ -285,7 +285,7 @@ function loadLayout(): string[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return JSON.parse(raw);
   } catch { /**/ }
-  return PRESET_LAYOUTS.default.widgets;
+  return PRESET_LAYOUTS['default']?.widgets ?? [];
 }
 
 function saveLayout(widgets: string[]) {
@@ -329,14 +329,14 @@ export function DashboardOverview() {
       const next = [...prev];
       const swap = dir === 'up' ? idx - 1 : idx + 1;
       if (swap < 0 || swap >= next.length) return prev;
-      [next[idx], next[swap]] = [next[swap], next[idx]];
+      const tmp = next[idx] as string; next[idx] = next[swap] as string; next[swap] = tmp;
       saveLayout(next);
       return next;
     });
   }, []);
 
   const applyPreset = useCallback((key: string) => {
-    const widgets = PRESET_LAYOUTS[key]?.widgets ?? PRESET_LAYOUTS.default.widgets;
+    const widgets = PRESET_LAYOUTS[key]?.widgets ?? PRESET_LAYOUTS['default']?.widgets ?? [];
     setActiveWidgets(widgets);
     saveLayout(widgets);
     setPresetMenuOpen(false);

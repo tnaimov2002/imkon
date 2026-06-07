@@ -9,7 +9,7 @@ export function LiveTranslator({ onBack }: Props) {
 
   const simulateTranslation = () => {
     const signs = ["Salom", "Rahmat", "Iltimos", "Ha", "Yo'q", "Yordam", "Men", "Siz", "Yaxshi", "Kechirasiz"];
-    const newSign = signs[Math.floor(Math.random() * signs.length)];
+    const newSign = signs[Math.floor(Math.random() * signs.length)] ?? signs[0]!;
     setTranslations(prev => [newSign, ...prev].slice(0, 10));
   };
 

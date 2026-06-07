@@ -115,7 +115,7 @@ function CategoryFilter({ selected, onSelect }: { selected: string; onSelect: (k
 
 /* ── Artisan Card ── */
 function ArtisanCard({ artisan }: { artisan: typeof FEATURED_ARTISANS[0] }) {
-  const lvl = LEVEL_CONFIG[artisan.level];
+  const lvl = LEVEL_CONFIG[artisan.level] ?? { label: artisan.level, color: 'bg-gray-100 text-gray-700', emoji: '🎨' };
   return (
     <div className="rounded-2xl border overflow-hidden transition-shadow hover:shadow-lg" style={{ borderColor: 'var(--theme-border)', background: 'var(--theme-surface)' }}>
       <div className="h-24 relative" style={{ background: 'linear-gradient(135deg, #92400e 0%, #b45309 50%, #d97706 100%)' }}>

@@ -13,8 +13,8 @@ import { cn } from '@/lib/utils';
 
 /* ── Current Alerts ── */
 const ALERTS = [
-  { id: 'a1', type: 'weather', severity: 'watch' as const, title: "Kuchli issiqlik — 40°C+", region: 'Toshkent', activeFrom: '2026-04-23', emoji: '🌡️', guidance: "Salqin joyda bo'ling, suv iching, dorilaringizni sovuq saqlang" },
-  { id: 'a2', type: 'infrastructure', severity: 'advisory' as const, title: "Suv ta'minoti — rejalashtirilgan uzilish", region: "Samarqand, Urgut tumani", activeFrom: '2026-04-25', emoji: '🚰', guidance: "25-aprel soat 8-14 oralig'ida suv uziladi. Zaxira suv tayyorlang." },
+  { id: 'a1', type: 'weather', severity: 'watch' as 'warning' | 'watch' | 'advisory', title: "Kuchli issiqlik — 40°C+", region: 'Toshkent', activeFrom: '2026-04-23', emoji: '🌡️', guidance: "Salqin joyda bo'ling, suv iching, dorilaringizni sovuq saqlang" },
+  { id: 'a2', type: 'infrastructure', severity: 'advisory' as 'warning' | 'watch' | 'advisory', title: "Suv ta'minoti — rejalashtirilgan uzilish", region: "Samarqand, Urgut tumani", activeFrom: '2026-04-25', emoji: '🚰', guidance: "25-aprel soat 8-14 oralig'ida suv uziladi. Zaxira suv tayyorlang." },
 ];
 
 /* ── Emergency Plan Status ── */

@@ -2,7 +2,7 @@
  * educationApi.ts — Centralized API service for the Education module.
  * Wraps all Supabase RPC calls for the education feature.
  */
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseAny } from '@/lib/supabase';
 
 // ─── Types ──────────────────────────────────────────────
 
@@ -216,7 +216,7 @@ export async function listInstitutions(params?: {
 
   // Fallback: query the public.institutions table directly
   console.info('[Education] Falling back to public.institutions table');
-  let query = supabase.from('institutions').select('*')
+  let query = supabaseAny.from('institutions').select('*')
     .order('rating', { ascending: false })
     .limit(params?.limit ?? 20);
 

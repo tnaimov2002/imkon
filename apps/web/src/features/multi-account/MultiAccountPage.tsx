@@ -36,7 +36,7 @@ interface DelegationRequest {
 
 /* ── Mock Data ── */
 const MOCK_RELATIONSHIPS: AccountRelationship[] = [
-  { id: '1', type: 'parent_child', targetName: 'Bobur (Farzand)', targetAvatar: '👦', status: 'active', permissions: ['view_profile', 'edit_profile', 'view_medical', 'education'], grantedAt: '2025-06-15', expiresAt: undefined },
+  { id: '1', type: 'parent_child', targetName: 'Bobur (Farzand)', targetAvatar: '👦', status: 'active', permissions: ['view_profile', 'edit_profile', 'view_medical', 'education'], grantedAt: '2025-06-15' },
   { id: '2', type: 'caregiver', targetName: 'Zulfiya (Parvarishchi)', targetAvatar: '👩‍⚕️', status: 'active', permissions: ['view_profile', 'view_medical', 'appointments'], grantedAt: '2026-01-10', expiresAt: '2026-07-10' },
 ];
 

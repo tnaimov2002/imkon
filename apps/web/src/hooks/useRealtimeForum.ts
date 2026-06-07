@@ -5,7 +5,7 @@
  * and provides live comment count updates and new post notifications.
  */
 import { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseAny } from '@/lib/supabase';
 import { useAuth } from '@/features/auth/AuthProvider';
 
 export interface ForumPost {
@@ -73,7 +73,7 @@ export function useRealtimeForum({
       try {
         if (postId) {
           // Fetch comments for a specific post
-          const { data } = await supabase
+          const { data } = await supabaseAny
             .from('forum_comments')
             .select('*')
             .eq('post_id', postId)
@@ -82,7 +82,7 @@ export function useRealtimeForum({
           setComments((data as ForumComment[]) ?? []);
         } else {
           // Fetch posts list
-          let query = supabase
+          let query = supabaseAny
             .from('forum_posts')
             .select('*')
             .order('is_pinned', { ascending: false })
@@ -182,7 +182,7 @@ export function useRealtimeForum({
   const createPost = useCallback(
     async (title: string, content: string, tags: string[] = []) => {
       if (!user?.id) return null;
-      const { data, error } = await supabase
+      const { data, error } = await supabaseAny
         .from('forum_posts')
         .insert({
           author_id: user.id,
@@ -202,7 +202,7 @@ export function useRealtimeForum({
   const createComment = useCallback(
     async (targetPostId: string, content: string, parentId?: string) => {
       if (!user?.id) return null;
-      const { data, error } = await supabase
+      const { data, error } = await supabaseAny
         .from('forum_comments')
         .insert({
           post_id: targetPostId,
@@ -224,7 +224,7 @@ export function useRealtimeForum({
         p.id === targetPostId ? { ...p, upvotes: p.upvotes + 1 } : p,
       ),
     );
-    await supabase.rpc('increment_post_upvotes', { post_id: targetPostId });
+    await supabaseAny.rpc('increment_post_upvotes', { post_id: targetPostId });
   }, []);
 
   const markAsSolution = useCallback(async (commentId: string) => {
@@ -233,7 +233,7 @@ export function useRealtimeForum({
         c.id === commentId ? { ...c, is_solution: true } : c,
       ),
     );
-    await supabase
+    await supabaseAny
       .from('forum_comments')
       .update({ is_solution: true })
       .eq('id', commentId);
@@ -244,7 +244,7 @@ export function useRealtimeForum({
     const oldest = posts[posts.length - 1];
     if (!oldest) return;
 
-    let query = supabase
+    let query = supabaseAny
       .from('forum_posts')
       .select('*')
       .lt('created_at', oldest.created_at)

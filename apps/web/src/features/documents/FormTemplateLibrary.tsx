@@ -99,8 +99,8 @@ export function FormTemplateLibrary({ onBack, onSelectTemplate }: Props) {
         </div>
       ) : (
         <>
-          <button className="doc-back" onClick={() => setSelectedCat(null)}><ArrowLeft size={14} /> {CATEGORIES[selectedCat].emoji} {CATEGORIES[selectedCat].name}</button>
-          {CATEGORIES[selectedCat].templates.map(t => (
+          <button className="doc-back" onClick={() => setSelectedCat(null)}><ArrowLeft size={14} /> {CATEGORIES[selectedCat]?.emoji} {CATEGORIES[selectedCat]?.name}</button>
+          {CATEGORIES[selectedCat]?.templates.map(t => (
             <div key={t.id} className="doc-template" onClick={() => onSelectTemplate(t.id)} tabIndex={0}>
               <div style={{ width: 36, height: 36, borderRadius: 10, background: 'var(--doc-gradient)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '0.9rem', flexShrink: 0 }}>📄</div>
               <div style={{ flex: 1 }}>

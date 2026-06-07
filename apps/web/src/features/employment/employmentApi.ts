@@ -1,7 +1,7 @@
 /**
  * employmentApi.ts — Centralized API for the Employment module.
  */
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseAny } from '@/lib/supabase';
 
 // Helper: cast supabase.from() for employment views not in generated types
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -213,7 +213,7 @@ export async function listVacancies(filters: VacancyFilters = {}): Promise<Vacan
 
   // Fallback: query the public.vacancies table (simpler schema)
   console.info('[Employment] Falling back to public.vacancies table');
-  let fallbackQuery = supabase
+  let fallbackQuery = supabaseAny
     .from('vacancies')
     .select('*')
     .eq('status', 'active')

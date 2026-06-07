@@ -19,7 +19,7 @@ const OVERVIEW_METRICS = [
   { label: "Ish bilan ta'minlangan", value: '3,456', change: '+15.7%', trend: 'up' as const, icon: Briefcase, color: 'purple' },
   { label: "Tibbiy xizmat olgan", value: '12,890', change: '+5.2%', trend: 'up' as const, icon: Heart, color: 'rose' },
   { label: "Ta'lim kurslari", value: '8,912', change: '+22.0%', trend: 'up' as const, icon: GraduationCap, color: 'amber' },
-  { label: "Viloyat qamrovi", value: '14/14', change: '100%', trend: 'neutral' as const, icon: MapPin, color: 'teal' },
+  { label: "Viloyat qamrovi", value: '14/14', change: '100%', trend: 'neutral' as 'up' | 'down' | 'neutral', icon: MapPin, color: 'teal' },
 ];
 
 /* ── Disability Distribution ── */

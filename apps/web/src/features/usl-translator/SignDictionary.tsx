@@ -49,9 +49,9 @@ export function SignDictionary({ onBack }: Props) {
         </div>
       ) : (
         <>
-          <button className="usl-back" onClick={() => setSelectedCat(null)}><ArrowLeft size={14} /> {filtered[selectedCat].name}</button>
+          <button className="usl-back" onClick={() => setSelectedCat(null)}><ArrowLeft size={14} /> {filtered[selectedCat]?.name}</button>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: '0.75rem' }}>
-            {filtered[selectedCat].signs.map(s => (
+            {filtered[selectedCat]?.signs.map(s => (
               <div key={s} className="usl-sign-card" tabIndex={0}>
                 <div className="usl-sign-emoji">🤟</div>
                 <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#111827' }}>{s}</div>

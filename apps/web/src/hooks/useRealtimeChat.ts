@@ -6,7 +6,7 @@
  * and message delivery status tracking.
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseAny } from '@/lib/supabase';
 import { useAuth } from '@/features/auth/AuthProvider';
 
 export interface ChatMessage {
@@ -61,7 +61,7 @@ export function useRealtimeChat({
     (async () => {
       setLoading(true);
       try {
-        const { data } = await supabase
+        const { data } = await supabaseAny
           .from('chat_messages')
           .select('*')
           .eq('conversation_id', conversationId)
@@ -174,7 +174,7 @@ export function useRealtimeChat({
 
       setMessages((prev) => [...prev, optimisticMsg]);
 
-      const { data, error } = await supabase
+      const { data, error } = await supabaseAny
         .from('chat_messages')
         .insert({
           conversation_id: conversationId,
@@ -215,7 +215,7 @@ export function useRealtimeChat({
     const oldest = messages[0];
     if (!oldest) return;
 
-    const { data } = await supabase
+    const { data } = await supabaseAny
       .from('chat_messages')
       .select('*')
       .eq('conversation_id', conversationId)
@@ -244,7 +244,7 @@ export function useRealtimeChat({
   // Mark message as read
   const markAsRead = useCallback(
     async (messageId: string) => {
-      await supabase
+      await supabaseAny
         .from('chat_messages')
         .update({ status: 'read' })
         .eq('id', messageId)
