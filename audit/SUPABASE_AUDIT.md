@@ -107,6 +107,19 @@ Empty (will need additive catalog seeds when pages are wired): health.facilities
 
 Advisors after all of the above: **98 findings, 0 ERROR, no new lint types** (Δ from 97: +1 definer-fn [get_public_profiles, intended], +1 always-true [audit partition INSERT mirror, intended], −1 INFO [partition no-policy resolved]).
 
+### Batch 3–9 enablement migrations (2026-06-07, additive)
+| Migration | Contents |
+|---|---|
+| `fix_list_courses_fabricated_rating` | S-11 fixed — real AVG over education.reviews (was `AVG(4.5+random())`, produced 5.11/5 live) |
+| `seed_marketplace_catalog` | 8 categories, 4 sellers, 14 assistive-tech/handicraft products (verified via mk_products view) |
+| `create_premium_billing_schema` | billing_plans (3 seeded) / subscriptions / invoices / payment_methods (token-only, last4) / discount_applications + RLS |
+| `batch1_shared_requests_rpc_views_tables` | get_vitek_shared_analysis(token) anon RPC; consent_language col; hlth_teleconsultations aliased view; mh_group_memberships; content_* bridges |
+| `bridge_views_business_enterprise_usl_arnav_accessibility_aimemory_twin_emotion` | 36 security_invoker views (biz_*, ent_*, usl_*, arn_*, acc_*, aim_*, twin_*, emo_*) + grants |
+| `create_chat_goals_family_milestones_tables` | chat_conversations + chat_messages (participants model, realtime, matches useRealtimeChat shape); goals; family_events/messages; child_milestones |
+| `create_timebank_estate_speakers_oralhistory_gaming_embed_tables` | time_bank_offers/circles/members; estate_progress; speakers + bookings; oral_history_recordings (consent-gated public read); games (4 seeded) + sessions; embed_configs |
+
+**Bridge coverage is now complete: every domain schema is client-reachable** through 100+ security_invoker views, all RLS-scoped. Edge functions deployed this session: analyze-recovery v2 (real, replaced fake simulator), ai-analyze-vitek v3 (superset merge), mygov-oauth v1 (honest unconfigured state).
+
 ## 5. Remaining DB backlog
 - [ ] Phase 4: create missing relations wired by code (`notifications` shim or repoint code to a new public notifications table; `chat_messages`; forum comments naming) — additive tables + RLS.
 - [ ] Phase 5 (perf): `auth_rls_initplan` rewrite ×197, consolidate `multiple_permissive_policies` ×122, add 70 FK indexes.
