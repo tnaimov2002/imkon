@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseAny } from '@/lib/supabase';
 import { useAuth } from '@/features/auth/AuthProvider';
 
 interface CreateProfileInput {
@@ -13,8 +13,14 @@ interface CreateProfileInput {
 }
 
 /**
- * Hook to create or fetch an identity.users profile linked to the auth user.
- * Should be called after sign-up or on first login.
+ * Hook to create/update and fetch the user's profile.
+ *
+ * The `identity.users` row and the `public.user_profiles` row are both
+ * created automatically by the `identity.handle_new_user` trigger on
+ * sign-up, so `createProfile` is an upsert of the client-editable
+ * profile fields. Reads/writes go through `public.user_profiles`
+ * (PostgREST only exposes the `public` schema; the previous
+ * `.schema('identity')` calls could never succeed from the browser).
  */
 export function useProfile() {
   const { user } = useAuth();
@@ -31,25 +37,34 @@ export function useProfile() {
     setError(null);
 
     try {
-      const { data, error: insertError } = await supabase
-        .schema('identity')
-        .from('users')
-        .insert({
-          auth_user_id: user.id,
+      const { data, error: upsertError } = await supabaseAny
+        .from('user_profiles')
+        .upsert({
+          id: user.id,
           full_name: input.fullName,
-          account_type: input.accountType,
           phone: input.phone ?? null,
           date_of_birth: input.dateOfBirth ?? null,
-          gender: input.gender ?? null,
           region: input.region ?? null,
           preferred_language: input.preferredLanguage ?? 'uz',
         })
         .select()
         .single();
 
-      if (insertError) {
-        setError(insertError.message);
+      if (upsertError) {
+        setError(upsertError.message);
         return null;
+      }
+
+      // account_type / gender live in auth metadata → identity.users
+      // (kept in sync by the signup trigger; updated here for completeness)
+      const { error: metaError } = await supabase.auth.updateUser({
+        data: {
+          account_type: input.accountType,
+          ...(input.gender ? { gender: input.gender } : {}),
+        },
+      });
+      if (metaError && import.meta.env.DEV) {
+        console.warn('[useProfile] metadata update failed:', metaError.message);
       }
 
       return data;
@@ -64,12 +79,11 @@ export function useProfile() {
   const getProfile = async () => {
     if (!user) return null;
 
-    const { data, error: fetchError } = await supabase
-      .schema('identity')
-      .from('users')
-      .select('*, disability_profiles(*)')
-      .eq('auth_user_id', user.id)
-      .single();
+    const { data, error: fetchError } = await supabaseAny
+      .from('user_profiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle();
 
     if (fetchError) {
       setError(fetchError.message);
