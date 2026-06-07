@@ -56,7 +56,18 @@ The intended data path is **client → `public` RPCs (SECURITY DEFINER) → doma
 | S-5 | P2 | `campaign-documents` bucket readable by all authenticated users — verify intent (fundraising docs may contain personal medical justifications) | storage.objects policies | Add owner/admin-scoped policy guidance; flag |
 | S-6 | P2 | `course-assets` insert policy named "instructor_upload" enforces no instructor role | storage.objects policies | Add role check via additive policy revision — needs care; flag |
 | S-7 | P3 | `vector` extension installed in `public` schema | list_extensions | Flag only (move is disruptive) |
-| S-8 | P0-data | **Live DB completely empty (0 rows in all 188 tables)** — every page renders empty/mock regardless of wiring; `supabase/seed.sql` never executed | row counts | Run seed (additive inserts) after review — candidate for early action |
+| S-8 | P0-data | **Live DB completely empty (0 rows in all 188 tables)** — every page renders empty/mock regardless of wiring; `supabase/seed.sql` never executed | row counts | Run seed (additive inserts) after review — candidate for early action. Verified: seed.sql = 7 pure `INSERT ... ON CONFLICT DO NOTHING` blocks into public.courses/institutions/vacancies/podcast_episodes/research_projects/events/platform_statistics |
+| S-9 | **P0** | `public.user_profiles` exposes `disability_category`, `date_of_birth`, `phone`, `accessibility_settings` to **every authenticated user** via policy `Profiles viewable by authenticated` | pg_policies + columns | Same class as S-1 — needs policy tightening (approval) or additive safe-view + column-level grants |
+| S-10 | P2 | `social_support.volunteer_references` has RLS enabled but **zero policies** → all access blocked (functional dead-end if referenced) | pg_policies | Add appropriate scoped policies when feature is wired |
+| S-11 | P2 | `public.list_courses()` **fabricates ratings** (`AVG(4.5 + random())`) instead of aggregating `education.reviews` | pg_get_functiondef | Replace expression with real AVG over education.reviews (CREATE OR REPLACE — reversible) |
+
+### Positive verifications
+- Sensitive `public.*` user tables (health_records, medications, emergency_contacts/plans, estate_documents, children_profiles, mentor_conversations, recovery_plans, resumes, support_requests) all correctly scoped `auth.uid() = user_id` (ALL).
+- Storage own-folder pattern correct for avatars/cv-files/medical-documents/certificates.
+- `/dashboard` routes guarded client-side (DashboardLayout.tsx:158 → Navigate /sign-in) + RLS server-side.
+
+### Build baseline (pre-existing, recorded 2026-06-07)
+- `vite build` ✅ green · `tsc --noEmit` ❌ fails (duplicate `@types/react@19.1.17` from apps/mobile graph leaking into shared-package compilation; fix: declare `@types/react@^18` devDep in packages/ui, i18n, voice-first) · `eslint` ❌ 538 errors / 37 warnings (predominantly unused imports)
 
 ## 3. Pending (agents in flight)
 - Full security advisors triage (137KB) → `audit/raw/advisors-security.json`

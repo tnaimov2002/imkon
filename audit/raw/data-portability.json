@@ -1,0 +1,141 @@
+{
+  "feature": "data-portability",
+  "routes": ["/dashboard/data-portability"],
+  "files": ["apps/web/src/features/data-portability/DataPortabilityPage.tsx"],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "identity.users",
+    "identity.disability_profiles",
+    "health.medical_documents",
+    "public.forum_posts",
+    "public.forum_replies",
+    "education.enrollments",
+    "documents.certificates",
+    "employment.cv_profiles",
+    "employment.applications",
+    "marketplace.orders",
+    "social_support.donations",
+    "accessibility.usage_telemetry",
+    "ai_memory.conversations",
+    "ai_memory.user_facts",
+    "twin.profiles",
+    "accessibility.user_preferences",
+    "audit.log"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 16,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "DATA_CATEGORIES is a hardcoded inline array of fabricated record counts and sizes (identity count:12, health count:34/156KB, behavioral count:450, ai count:67, etc.) rendered as the user's actual personal data inventory. On a P0 GDPR Right-of-Access surface this is dangerous: it tells the user a specific, false picture of what PII is stored about them. No Supabase query backs any of it. Should aggregate live counts per category from the real schema-qualified tables (identity.users, health.medical_documents, public.forum_posts, ai_memory.conversations, accessibility.usage_telemetry, etc.) scoped to the authenticated user.",
+      "suggestedFix": "Replace the static array with real per-category counts derived from useSupabaseQuery/useUserData against the live user-owned tables (scoped by auth.uid via RLS). Show real byte/size estimates or omit size if unknowable, rather than inventing them."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 41,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "MOCK_EXPORTS is a hardcoded array of fake prior export requests (full-export ZIP 'ready' with a fabricated expiry, a medical PDF 'downloaded') rendered in 'Avvalgi eksportlar' (Previous exports). Users on a data-rights page will believe these export artifacts genuinely exist and contain their data. There is no export-requests table in the canon schema, so this entire history is fabricated.",
+      "suggestedFix": "Back export history with a real persisted table (e.g. an export_requests table created additively) populated by the export-request mutation, with real status/size/expiry. Until a backend exists, do not render fabricated completed exports on a safety-critical surface."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 185,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "The export 'Eksport qilish' (Export) flow is purely cosmetic: step 1->2->3 only call setStep. Step 3 (line 214-230) shows 'Eksport so'rovi yuborildi!' (Export request sent) with fabricated '~12 MB / ~5 daqiqa / 7 kun' figures, but NO mutation, NO supabase call, NO storage write, NO edge function is ever invoked. This is a GDPR Article 20 (data portability) control that lies to the user — it claims their export was requested when nothing happened. Safety-critical: a disabled user relying on this to extract medical/disability records gets a false success and no data.",
+      "suggestedFix": "Wire the final step to a real export request (useSupabaseMutation to an export_requests table and/or invoke a Supabase edge function that assembles the user's data into the chosen format). Show real loading/error/success states tied to the actual request lifecycle; remove the fabricated size/time/expiry numbers."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 416,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "The Download button on a 'ready' export (PreviousExports) has no onClick handler at all — it renders an icon and does nothing when activated. A user trying to download their (fabricated) export gets zero behavior, no file, no error. On a P0 data-rights flow a non-functional download of personal data is a broken legal-compliance control.",
+      "suggestedFix": "Attach a handler that fetches the real export artifact (useSupabaseStorage signed URL or edge-function download) and triggers the browser download, with error feedback if the artifact is missing/expired."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 291,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "The 'O'chirishni boshlash' (Start deletion) button — the GDPR Article 17 Right-to-Erasure control, including the 'Hisobni butunlay' (delete entire account) option selected at line 256 — has no onClick handler and performs no mutation. It is also a DESTRUCTIVE action with no confirmation dialog and no backend. The amber notice (line 275) promises a 30-day soft-delete / legal-retention policy that nothing implements. Users believe they can exercise erasure of medical, disability, and account data; the control does nothing. This is the single most safety-critical fake control on the page.",
+      "suggestedFix": "Implement a real deletion request via useSupabaseMutation (soft-delete flag / deletion_requests table / edge function enforcing the stated 30-day window and legal-retention carve-outs). Gate account/category deletion behind an explicit confirmation step (typed confirmation or modal) before any mutation, with loading/error/success states."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 336,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "The processing-restriction toggles (ai_training, research, marketing, personalization, data_sharing) only flip local React state via toggleRestriction (line 306). They never persist to accessibility.user_preferences or a consent table — on reload every choice is lost and no backend ever enforces the restriction. This is a GDPR Article 18/21 (restriction of / objection to processing, including AI-training opt-out and data-sharing opt-out) consent control that silently discards the user's legally meaningful choices. Defaults also pre-enable marketing:true and data_sharing:true (opt-out rather than opt-in consent), which is itself a consent-design problem.",
+      "suggestedFix": "Persist each toggle to a real consent/preferences table (e.g. accessibility.user_preferences) via useSupabaseMutation, hydrate initial state from the stored values, and ensure downstream processing actually honors the flags. Default sensitive processing (marketing, data_sharing, ai_training) to OFF (opt-in) for valid consent."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 382,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "All four 'Yuklash' (Upload) import buttons (medical records, work history, education docs, contacts) have no onClick handler, no file input, and no upload logic. The entire DataImport section is a dead facade — no useSupabaseStorage, no parsing, no mutation. Primary advertised capability ('Boshqa platformalardan ma'lumotlaringizni olib keling') is non-functional.",
+      "suggestedFix": "Wire each card to a real file picker + useSupabaseStorage upload (and downstream parse/ingest), or remove the section until import is implemented. Add accept= constraints matching the stated formats and surface upload progress/error states."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 445,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The four top-level 'User Rights' cards (Ko'rish/Eksport/Tuzatish/O'chirish huquqi — View/Export/Rectify/Delete) are static, non-interactive divs. They advertise a 'Tuzatish huquqi' (Right to rectification) for which there is NO corresponding section anywhere on the page — the page never lets the user correct/edit their stored data. The advertised right is entirely absent (missing-backend + missing UI), on a P0 compliance surface.",
+      "suggestedFix": "Either implement a rectification flow (editable user-profile fields persisted via mutation) or remove the claim. Make the rights cards anchor/scroll to their corresponding functional sections so they are not dead decoration."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 429,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "useTranslation() is imported and destructured (const { t }) but t() is never called — the page imports auth/i18n scaffolding while shipping zero real data wiring. There is no useAuth(), no useSupabaseQuery, no useSupabaseMutation, no '@/lib/supabase' anywhere in the file. The entire data-portability feature has dataLayer:'mock' end to end, with no loading/error/empty states on any flow.",
+      "suggestedFix": "Introduce real data hooks (useAuth + useSupabaseQuery/useUserData/useSupabaseMutation) for every flow and add loading/error/empty handling. Remove the unused t binding or actually use it (see i18n finding)."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 17,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Pervasive hardcoded single-language (Uzbek-Latin) UI strings throughout the file despite useTranslation being imported. Examples: header 'Ma'lumotlar huquqlari' (line 437), all DATA_CATEGORIES labels/descriptions (lines 17-26), all step/format/deletion/restriction labels, the legal notice (line 485). Nothing routes through t(), so ru / uz-cyrl / en locales render Uzbek text. Worst offenders: the full legal-basis paragraph (line 485) and every category description (lines 17-26).",
+      "suggestedFix": "Move all user-facing strings into the i18n locale files (en/ru/uz/uz-cyrl) and render via t(). Category/format/restriction metadata should reference translation keys, not literal labels."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 56,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Headings use raw color via inline style with no semantic landmark structure: the page is a flat div (line 432) with no <main>/<section> landmarks, and section <h2> elements (e.g. line 56, 149, 246, 316, 363, 399) are not associated with their regions via aria-labelledby. Card emoji icons (e.g. lines 86, 180, 265, 324) convey category meaning but are plain text with no aria-hidden and no accessible alternative, so screen readers announce raw emoji. WCAG 2.2 AAA target (1.3.1 / 4.1.2) not met.",
+      "suggestedFix": "Wrap content in <main> and use <section aria-labelledby> tied to each heading id. Mark decorative emoji aria-hidden=\"true\" and ensure the meaningful label text carries the semantics."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 100,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The category accordion toggle button (line 80) expands/collapses a detail panel (line 100) but has no aria-expanded and no aria-controls linking the trigger to the revealed region, and the disclosed content is not announced via aria-live. Async/state-revealed content is invisible to assistive tech as a state change. WCAG 4.1.2.",
+      "suggestedFix": "Add aria-expanded={selectedCategory===cat.key} and aria-controls pointing to the detail panel id; give the panel a role/region and an id. Consider aria-live polite if content updates asynchronously."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 159,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "The export step indicator (numbered 1/2/3 circles) is purely visual with color-only signaling (bg-blue-500 vs bg-gray-100) and no aria-current / progress semantics, so a screen-reader user cannot tell which step they are on. Color/visual is the only cue. WCAG 1.4.1 / 4.1.2.",
+      "suggestedFix": "Expose the step state with an accessible name (e.g. aria-current=\"step\" on the active indicator, or an sr-only 'Step 2 of 3' live region) so progress is conveyed non-visually."
+    },
+    {
+      "file": "apps/web/src/features/data-portability/DataPortabilityPage.tsx",
+      "line": 291,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Beyond being a fake control, the deletion flow has no confirmation gate for a destructive irreversible action (account/category erasure) and no loading/error/success feedback. Even once wired, the current UX would fire deletion on a single click. Destructive-action confirmation is required.",
+      "suggestedFix": "Add a confirmation modal (typed confirmation for full-account deletion), with proper focus trapping/restore, plus loading/error/success states once the mutation is wired."
+    }
+  ],
+  "summary": "data-portability is a single-file (DataPortabilityPage.tsx), entirely mocked P0 SAFETY-CRITICAL surface: it presents IMKON's GDPR/Uzbek-data-law rights (access, export, erasure, restriction-of-processing, import, rectification) but has zero data layer — no useAuth, no Supabase query/mutation/storage, no '@/lib/supabase'. Every legally meaningful control is fake: the data inventory and prior-exports are fabricated arrays, the export wizard fakes a success with invented size/time figures, the Download button has no handler, the erasure ('Start deletion') and consent/processing-restriction toggles persist nothing and have no confirmation, and all import buttons are dead. It falsely tells disabled users they have exercised access/export/deletion of medical and disability data when nothing occurred — 6 P0 findings. Secondary issues: an advertised 'rectification' right with no implementation (P1), pervasive hardcoded Uzbek strings despite an unused useTranslation (P3), and multiple concrete WCAG AAA a11y gaps plus missing loading/error/confirmation states (P2)."
+}

@@ -1,0 +1,89 @@
+{
+  "feature": "embed-widgets",
+  "routes": [
+    "/dashboard/embed-widgets"
+  ],
+  "files": [
+    "apps/web/src/features/embed-widgets/EmbedWidgetsPage.tsx"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "accessibility.usage_telemetry"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/embed-widgets/EmbedWidgetsPage.tsx",
+      "line": 101,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "generateEmbedCode() produces a <script src=\"https://cdn.imkon.uz/widget/v1/loader.js\"> snippet for a hardcoded, non-existent CDN/loader. There is no widget delivery backend, no persisted widget configuration, and no record that a partner generated/embedded a widget. The entire 'embeddable widget' feature is a non-functional mockup: the copyable code points at an endpoint that does not exist, so any partner who pastes it gets a dead embed.",
+      "suggestedFix": "Either ship a real loader.js served from an actual origin and persist widget instances (e.g. an embed_configs table) so generated codes resolve, or clearly mark the page as a 'coming soon / preview' surface. At minimum gate copy behind a real backend before presenting it as production-ready."
+    },
+    {
+      "file": "apps/web/src/features/embed-widgets/EmbedWidgetsPage.tsx",
+      "line": 262,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Ariza topshirish' (Submit application) button to become an IMKON partner has no onClick handler and no href — it is a fully dead actionable control. It renders as a clickable button (with an ExternalLink icon implying navigation) but does nothing on click.",
+      "suggestedFix": "Wire to the real partnership flow (route to /partnership or open the partner application) via onClick navigation or render it as an anchor/Link with a valid destination. If no flow exists yet, disable with an explanatory state rather than presenting a live-looking button."
+    },
+    {
+      "file": "apps/web/src/features/embed-widgets/EmbedWidgetsPage.tsx",
+      "line": 278,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Analytics panel (Ko'rishlar / Kliklar / CTR) renders hardcoded placeholder em-dashes '—' as the stat values from an inline array, never reads any real metrics. The caption 'Widget joylashtirilganda analitika ishlaydi' admits the data is not real. This is the primary data surface of the panel and it is entirely static; intended source would be accessibility.usage_telemetry (the only telemetry table that exists).",
+      "suggestedFix": "Fetch real impression/click/CTR aggregates via useSupabaseQuery against accessibility.usage_telemetry (filtered to this user's widgets), with loading/empty states. If telemetry capture is not yet implemented, render an explicit empty-state instead of fake stat tiles."
+    },
+    {
+      "file": "apps/web/src/features/embed-widgets/EmbedWidgetsPage.tsx",
+      "line": 26,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "EMBED_WIDGETS is a hardcoded inline array of 8 widgets with baked-in fake counters inside previewHtml strings: '245 ta faol muhokama' (forum, line 79), '12 ta yangi ish' (jobs, line 70), '2.3M+ imkoniyati cheklangan shaxs' (info, line 97), event dates '15 okt' / '5 may' (line 61), and 'IMKON Verified 2026' badge (line 52). These present as live data inside the rendered preview but are static literals.",
+      "suggestedFix": "If previews are meant to reflect live content (active discussions, open jobs, events), source them from the real tables (public.forum_posts, employment.vacancies, public.events). If they are purely illustrative chrome, label them as sample previews so they are not mistaken for live counters."
+    },
+    {
+      "file": "apps/web/src/features/embed-widgets/EmbedWidgetsPage.tsx",
+      "line": 123,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "copyCode() calls navigator.clipboard.writeText(embedCode) with no try/catch. clipboard access can reject (permissions, insecure context, unsupported browser); on failure the user gets no error feedback and the 'Nusxalandi!' (Copied) success state never appears, leaving them to believe nothing happened with no recovery path.",
+      "suggestedFix": "Await the promise in a try/catch; on success show the copied state, on failure surface a sonner toast error (and optionally a manual-select fallback). Handle the error explicitly rather than letting the rejection be swallowed."
+    },
+    {
+      "file": "apps/web/src/features/embed-widgets/EmbedWidgetsPage.tsx",
+      "line": 234,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Copy action provides only a visual label swap ('Nusxalash' -> 'Nusxalandi!') with no aria-live region, so screen-reader users get no announcement that the code was copied. The success transition is purely visual/transient (2s timeout), which is a WCAG status-message gap.",
+      "suggestedFix": "Add an aria-live=\"polite\" status region (e.g. a visually-hidden span) that announces the copy success, or set aria-live on the button label container so the state change is announced to assistive tech."
+    },
+    {
+      "file": "apps/web/src/features/embed-widgets/EmbedWidgetsPage.tsx",
+      "line": 193,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Widget preview is injected via dangerouslySetInnerHTML from previewHtml. The injected markup contains interactive-looking <button> elements (e.g. 'Tekshirish ->', 'Yozilish ->') that are real focusable buttons with no accessible context and no action — a keyboard/SR user can tab into dead buttons inside the preview. The preview container also has no role/label indicating it is a non-interactive preview.",
+      "suggestedFix": "Render the preview inside an inert/aria-hidden container (or a sandboxed iframe) so its decorative buttons are not focusable, and label the region (e.g. aria-label 'Widget preview'). Since content is static authored HTML (not user input) XSS risk is low, but isolating it also prevents the dead-control tab traps."
+    },
+    {
+      "file": "apps/web/src/features/embed-widgets/EmbedWidgetsPage.tsx",
+      "line": 113,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "useTranslation() is imported and destructured (const { t } = useTranslation()) at line 114 but t() is never called anywhere in the file. Every user-facing string is hardcoded single-language Uzbek: title 'IMKON Widgetlar' (136), 'O'z saytingizga IMKON widgetlarini joylashtiring' (138), banner text (146), section headings 'Widget tanlang' (153) / 'Ko'rinish' (188) / 'Sozlamalar' (203) / 'Analitika' (273), Select labels 'Mavzu' (209) / 'O'lcham' (219) and their option labels, 'HTML kodi' (233), 'Nusxalash'/'Nusxalandi!' (236), partner card copy (255,260,264), analytics labels (279-281), caption (291). The widget name/description/category fields in EMBED_WIDGETS (lines 29-97) are also Uzbek-only. No en/ru/uz-cyrl translations exist for this page (the i18n 'widgets' keys in dashboard.json belong to the dashboard-overview widgets, not this page), so the page ships untranslated to all other locales.",
+      "suggestedFix": "Add an embedWidgets namespace/keys to packages/i18n locales (en, ru, uz, uz-cyrl) and route all visible strings through t(). The unused t import is dead code that signals intended-but-unimplemented i18n."
+    },
+    {
+      "file": "apps/web/src/features/embed-widgets/EmbedWidgetsPage.tsx",
+      "line": 282,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Analytics stat tiles are keyed by array index (key={i}) and use emoji glyphs (eye/finger/chart) as the only visual icon with no aria-hidden and no text alternative; emoji are announced literally by some screen readers, adding noise. Minor but a polish/a11y gap.",
+      "suggestedFix": "Wrap decorative emoji in an aria-hidden span and rely on the visible text label, and use a stable key (e.g. stat.label) instead of the array index."
+    }
+  ],
+  "summary": "EmbedWidgetsPage is a single-file, fully static marketing/configurator surface with no data layer (dataLayer: none) and no Supabase wiring at all. Its core value proposition is broken: the generated embed snippet points at a non-existent CDN loader (cdn.imkon.uz/widget/v1/loader.js) with no backend to serve or persist widgets, the 'become a partner' button is a dead control with no handler/href, and the analytics panel renders hardcoded '—' placeholders (intended source accessibility.usage_telemetry). Widget previews embed fake counters (245 discussions, 12 jobs, 2.3M people) via dangerouslySetInnerHTML and contain focusable dead buttons. Secondary issues: clipboard copy lacks error handling and aria-live announcement, and the page imports useTranslation but never calls t(), shipping entirely hardcoded Uzbek text with no en/ru/uz-cyrl translations."
+}

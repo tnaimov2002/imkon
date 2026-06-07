@@ -1,0 +1,220 @@
+{
+  "feature": "digital-twin",
+  "routes": ["/dashboard/digital-twin"],
+  "files": [
+    "apps/web/src/features/digital-twin/DigitalTwinPage.tsx",
+    "apps/web/src/features/digital-twin/TwinLanding.tsx",
+    "apps/web/src/features/digital-twin/TwinCreation.tsx",
+    "apps/web/src/features/digital-twin/TwinDashboard.tsx",
+    "apps/web/src/features/digital-twin/ScenarioPractice.tsx",
+    "apps/web/src/features/digital-twin/AdvocacyPreparation.tsx",
+    "apps/web/src/features/digital-twin/FamilyTwin.tsx",
+    "apps/web/src/features/digital-twin/digital-twin.css"
+  ],
+  "dataLayer": "none",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "twin.profiles",
+    "twin.scenarios",
+    "twin.practice_sessions",
+    "twin.advocacy_prep",
+    "twin.family_interactions",
+    "identity.users",
+    "identity.disability_profiles"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/digital-twin/DigitalTwinPage.tsx",
+      "line": 12,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "The entire feature is a client-only screen switcher (useState 'screen'). No Supabase hook (useSupabaseQuery/useUserData/useSupabaseMutation), no useAuth, no data fetch anywhere in the folder. The live DB has dedicated tables (twin.profiles, twin.scenarios, twin.practice_sessions, twin.advocacy_prep, twin.family_interactions) that are never touched. This is a fully static prototype masquerading as a working AI digital-twin product.",
+      "suggestedFix": "Wire each screen to its intended table via the canon hooks: load/create twin.profiles with useUserData('profiles', {schema not usable - move twin.* into public or expose via RPC}), persist creation via useSupabaseMutation, render scenarios from twin.scenarios, persist practice turns to twin.practice_sessions. NOTE: supabase-js can only reach the public schema, so twin.* tables are currently unreachable through these hooks (known schema bug) — a backend/migration decision is required before wiring."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinCreation.tsx",
+      "line": 92,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "The 5-step 'Create your twin' wizard collects nothing and persists nothing. onComplete (line 92) merely navigates to the dashboard; no twin.profiles row is created, no react-hook-form/zod, no mutation. The user 'creates' a twin that does not exist after navigation.",
+      "suggestedFix": "Collect the selected data scopes, communication-style answers, and avatar into form state (react-hook-form + zod) and write a twin.profiles row via useSupabaseMutation on the final step before navigating. Show loading/error/success states."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinCreation.tsx",
+      "line": 44,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Data-sharing consent toggles are non-functional: they are presentational <div>s whose on/off position is driven by a hardcoded boolean (s.enabled) with cursor:pointer but no onClick and no state. The user cannot actually choose which data the twin ingests — a privacy-critical control that does nothing.",
+      "suggestedFix": "Replace with a real controlled <input type='checkbox'> / accessible switch (role='switch', aria-checked) backed by component state, and feed the result into the twin.profiles consent payload."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinCreation.tsx",
+      "line": 64,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Communication-style calibration buttons (Rasman/Erkin/Aralash etc.) have no onClick; selection is hardcoded to index 0 (j === 0). The user cannot change any answer and nothing is recorded.",
+      "suggestedFix": "Make each group a controlled single-select (radiogroup) with state; persist answers into the twin profile."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinCreation.tsx",
+      "line": 79,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Avatar picker tiles are <div>s with cursor:pointer but no onClick; the selected avatar is hardcoded (a === '🧑'). Avatar choice cannot be made or saved.",
+      "suggestedFix": "Make avatars selectable buttons with state and aria-pressed, save to the twin profile."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinDashboard.tsx",
+      "line": 20,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "The twin 'AI summary' is a hardcoded paragraph describing a fictional 38-year-old male developer with group II disability. Presented as the user's own AI-generated profile but identical for every user. Intended source: twin.profiles + identity.users + identity.disability_profiles.",
+      "suggestedFix": "Render the summary from the authenticated user's twin.profiles row; show empty/onboarding state when no twin exists."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinDashboard.tsx",
+      "line": 16,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Static 'Oxirgi yangilash: bugun, 14:30' (last updated) timestamp is hardcoded, never reflects real data.",
+      "suggestedFix": "Bind to twin.profiles.updated_at and format with the i18n locale."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinDashboard.tsx",
+      "line": 28,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Key facts (Kasb: Dasturchi, Tajriba: 5 yil, Nogironlik: II guruh, etc.) are a hardcoded inline array — fake records shown where per-user twin/profile data belongs.",
+      "suggestedFix": "Derive from twin.profiles / identity.disability_profiles for the current user."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinDashboard.tsx",
+      "line": 48,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "'Recent patterns' (sleep stable, social activity down, etc.) are hardcoded inline records implying behavioral analytics that do not exist. Misleading health/behavior claims rendered as if computed.",
+      "suggestedFix": "Compute from real telemetry (e.g. accessibility.usage_telemetry) or remove until backed by data; never present fabricated behavioral inferences."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/ScenarioPractice.tsx",
+      "line": 35,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Copy claims '50+ hayotiy stsenariyda mashq qiling' but only 12 hardcoded scenarios exist in the SCENARIOS array (lines 5-26). Overstated/fake count plus mock scenario catalog (intended: twin.scenarios).",
+      "suggestedFix": "Load scenarios from twin.scenarios and render the real count dynamically."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/ScenarioPractice.tsx",
+      "line": 58,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "The practice conversation is a hardcoded scripted AI/user exchange (doctor role) identical for every scenario id selected — the core 'AI realistic environment' value prop is faked with static text. No model call, no twin.practice_sessions persistence.",
+      "suggestedFix": "Drive the dialogue from a real AI backend keyed by the selected scenario and persist turns to twin.practice_sessions; show loading/streaming and error states."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/ScenarioPractice.tsx",
+      "line": 72,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Primary action buttons 'Javob yozish' (reply) and 'Qayta boshlash' (restart) have no onClick handlers — the central interaction of the practice feature is dead.",
+      "suggestedFix": "Implement reply input + send to AI and a restart that resets the session; wire to twin.practice_sessions."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/AdvocacyPreparation.tsx",
+      "line": 14,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "'Upcoming important meetings' (VITEK re-exam, IMKON LLC interview, child IEP) are hardcoded inline records with fixed 2026-05 dates and fabricated AI recommendations. Intended source: twin.advocacy_prep.",
+      "suggestedFix": "Load from twin.advocacy_prep for the current user; add empty state."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/AdvocacyPreparation.tsx",
+      "line": 36,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'🎭 Mashq qilish' (practice) and '📝 Nutq tayyorlash' (prepare speech) buttons have no onClick — the actionable advocacy controls do nothing.",
+      "suggestedFix": "Navigate to ScenarioPractice with the meeting context / generate a speech draft via backend, and persist to twin.advocacy_prep."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/FamilyTwin.tsx",
+      "line": 14,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "Family access grants (Onam Dilnoza, Akam Sardor, Dr. Karimova) are hardcoded inline records with static granted/pending state. This is a privacy/sharing control surface backed by fake data and no persistence (intended: twin.family_interactions). Users cannot see or trust who actually has access.",
+      "suggestedFix": "Load real grants from twin.family_interactions and reflect actual permission rows; never fabricate access state on a privacy control."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/FamilyTwin.tsx",
+      "line": 28,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'➕ Yangi oila a'zosini qo'shish' (add family member) button has no onClick and no mutation — the only way to grant/revoke family access is dead.",
+      "suggestedFix": "Open an add-member form and insert/update a twin.family_interactions grant via useSupabaseMutation with confirmation."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/FamilyTwin.tsx",
+      "line": 34,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "'Sample conversation' between mother and the twin is hardcoded scripted text presented as a live family-facing twin interaction, including medication/wellbeing claims.",
+      "suggestedFix": "Replace static demo with real interaction data or clearly label as an illustrative example; do not surface fabricated health statements."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/ScenarioPractice.tsx",
+      "line": 42,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Scenario list items are clickable <div>s with onClick and tabIndex={0} but no role='button' and no onKeyDown handler — keyboard users can focus but cannot activate with Enter/Space. WCAG 2.1.1 keyboard operability violation.",
+      "suggestedFix": "Use a <button> element (or add role='button' + onKeyDown for Enter/Space) for each scenario row."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinCreation.tsx",
+      "line": 44,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Consent toggle is a <div> with cursor:pointer styled as a switch but is not focusable, has no role='switch', no aria-checked, and no keyboard support. A privacy control is entirely inaccessible to keyboard/AT users (WCAG 4.1.2 / 2.1.1).",
+      "suggestedFix": "Implement as an accessible switch: native checkbox or role='switch' with aria-checked, tabIndex, and key handling."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinCreation.tsx",
+      "line": 79,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Avatar selection tiles are non-focusable <div>s with no role, no aria-label, and emoji-only labels — not operable by keyboard or screen reader (WCAG 2.1.1 / 1.1.1).",
+      "suggestedFix": "Render selectable avatars as buttons with descriptive aria-labels and aria-pressed."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinLanding.tsx",
+      "line": 6,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "role='banner' is applied to the hero section inside a routed dashboard page. The landmark 'banner' role is reserved for the top-level site header; duplicating it here creates a conflicting/duplicate banner landmark (WCAG 1.3.1).",
+      "suggestedFix": "Remove role='banner' from the hero div; use a plain section with an aria-labelledby heading."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinDashboard.tsx",
+      "line": 49,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Pattern severity is signaled by color + emoji only (green vs amber backgrounds for positive vs caution) with no text/aria alternative; emoji are decorative and not labeled. Color-only signaling risks WCAG 1.4.1.",
+      "suggestedFix": "Add a visible/aria text label for status (e.g. 'Ogohlantirish'/'Ijobiy') alongside the color."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinLanding.tsx",
+      "line": 8,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Entire feature ships hardcoded Uzbek-Latin strings with no react-i18next t() usage anywhere in the folder (canon requires useTranslation with en/ru/uz/uz-cyrl). Every visible string is a single-language literal — headings, body copy, button labels, scenario names, dialogue. Worst offenders: TwinLanding (hero/feature cards), ScenarioPractice (SCENARIOS array + scripted dialogue), AdvocacyPreparation (meeting cards + AI tips), FamilyTwin (access grants + sample chat).",
+      "suggestedFix": "Move all user-facing copy into the packages/i18n locale files and render via useTranslation t(); externalize the SCENARIOS/STEPS data and labels as translation keys."
+    },
+    {
+      "file": "apps/web/src/features/digital-twin/TwinCreation.tsx",
+      "line": 87,
+      "severity": "P3",
+      "category": "state-feedback",
+      "description": "No loading/error/success feedback on the creation flow because nothing async happens; once wired to a mutation the final step will need pending/error handling. Currently the 'Dublyoringiz tayyor!' success screen is shown unconditionally regardless of any real outcome.",
+      "suggestedFix": "When persistence is added, gate the success screen on the mutation result and surface errors via sonner toast and inline messaging."
+    }
+  ],
+  "summary": "The digital-twin feature (mounted at /dashboard/digital-twin) is a fully static, front-end-only prototype with zero backend integration: no Supabase hooks, no useAuth, no mutations, and no persistence anywhere in the folder. Every screen renders hardcoded inline mock records (twin AI summary, key facts, behavioral 'patterns', scenarios, scripted practice/family conversations, advocacy meetings, and family access grants) while the dedicated live tables (twin.profiles, twin.scenarios, twin.practice_sessions, twin.advocacy_prep, twin.family_interactions) are never queried — and currently cannot be, since supabase-js only reaches the public schema. Core actionable controls are dead (creation wizard saves nothing, consent toggles/calibration/avatar pickers are non-functional decorative divs, and reply/restart/practice/prepare/add-family-member buttons have no handlers), and several controls double as keyboard-inaccessible a11y violations. The feature also ships entirely in hardcoded Uzbek with no i18n. Priority work: wire creation + family-access (privacy-sensitive) to real persistence and replace mocked data; this is P1 across the board for a feature that presents fabricated health/behavioral claims as the user's own."
+}

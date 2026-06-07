@@ -1,0 +1,189 @@
+{
+  "feature": "culture",
+  "routes": ["/dashboard/culture"],
+  "files": [
+    "apps/web/src/features/culture/CulturePage.tsx",
+    "apps/web/src/features/culture/CultureLanding.tsx",
+    "apps/web/src/features/culture/AccessibleEvents.tsx",
+    "apps/web/src/features/culture/VirtualMuseums.tsx",
+    "apps/web/src/features/culture/AccessibleFilms.tsx",
+    "apps/web/src/features/culture/ArtGallery.tsx",
+    "apps/web/src/features/culture/ArtistShowcase.tsx",
+    "apps/web/src/features/culture/CreativeWorkshops.tsx"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "culture.events",
+    "culture.event_registrations",
+    "culture.virtual_tours",
+    "culture.films",
+    "culture.artworks",
+    "culture.artists",
+    "culture.workshops",
+    "culture.workshop_enrollments"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/culture/CreativeWorkshops.tsx",
+      "line": 104,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Yozilish' (Enroll) button has no onClick handler and no form/mutation. It is the primary action of the workshops screen yet does nothing on click. There is no enrollment flow, no auth check, no write to culture.workshop_enrollments.",
+      "suggestedFix": "Wire onClick to a useSupabaseMutation('workshop_enrollments') call (table lives in culture schema — note: the supabase-js client only reaches public, so this enrollment table is currently unreachable via the standard hooks; a public-schema enrollment table or RPC is required). Add loading/disabled state, success/error toast via sonner, and an auth guard via useAuth()."
+    },
+    {
+      "file": "apps/web/src/features/culture/VirtualMuseums.tsx",
+      "line": 85,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The 'Virtual turni boshlash' (Start virtual tour) button has no onClick handler. It is the primary CTA for every museum card (8 cards) and is completely inert — no navigation, no external link, no modal. The ExternalLink icon implies it opens a tour URL that does not exist.",
+      "suggestedFix": "Source tour URLs from culture.virtual_tours and either navigate to a tour viewer route or render an anchor/window.open to the tour URL. If no backend, at minimum disable with an explained state instead of a clickable no-op."
+    },
+    {
+      "file": "apps/web/src/features/culture/CultureLanding.tsx",
+      "line": 25,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "FEATURED_EVENTS is a hardcoded inline array of fake event records rendered in the landing hero/section. Should come from culture.events. Duplicates the same fabricated events in AccessibleEvents.tsx (drift risk).",
+      "suggestedFix": "Replace with useSupabaseQuery against an events source and render top N upcoming events; add loading/empty states."
+    },
+    {
+      "file": "apps/web/src/features/culture/CultureLanding.tsx",
+      "line": 31,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "FEATURED_ART is a hardcoded inline array of fake artwork records (titles, artists, media). Should be sourced from culture.artworks. Static decorative emoji used in place of real artwork images.",
+      "suggestedFix": "Query culture.artworks (or a public-schema equivalent) and render real artwork thumbnails with alt text; add loading/empty states."
+    },
+    {
+      "file": "apps/web/src/features/culture/CultureLanding.tsx",
+      "line": 60,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Hero stat counters are hardcoded literals ('15' tadbir, '40+' rassom, '8' virtual muzey) presented as live platform metrics. These are static fake counters not derived from any data.",
+      "suggestedFix": "Derive counts from the corresponding culture tables (count queries) or remove the implied-live framing. If kept static, do not present as current totals."
+    },
+    {
+      "file": "apps/web/src/features/culture/AccessibleEvents.tsx",
+      "line": 9,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "EVENTS is a hardcoded array of 8 fabricated cultural events (the entire screen content). Live table culture.events exists and is unused. No way to register for an event (no link to culture.event_registrations). No loading/error/empty states.",
+      "suggestedFix": "Replace EVENTS with useSupabaseQuery, add filter as a query param, add registration action wired to event_registrations, and add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/culture/AccessibleFilms.tsx",
+      "line": 9,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "FILMS is a hardcoded array of 8 fabricated films (entire screen). Live table culture.films exists and is unused. Film cards have no play/watch/details action — they are display-only with no actionable control.",
+      "suggestedFix": "Source films from culture.films; add a play/watch or detail action; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/culture/ArtGallery.tsx",
+      "line": 9,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "ARTWORKS is a hardcoded array of 12 fabricated artworks (entire screen). Live table culture.artworks exists and is unused. Artworks display a price ('so'm') but there is no buy/inquire/contact action — a price is shown with no purchase path.",
+      "suggestedFix": "Source from culture.artworks; if commerce is intended, add an inquiry/purchase action wired to a real table; otherwise drop the price affordance. Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/culture/ArtistShowcase.tsx",
+      "line": 8,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "ARTISTS is a hardcoded array of 8 fabricated artist profiles with fabricated stats (works/awards/exhibitions counts). Live table culture.artists exists and is unused. Profiles also expose disability category as a fixed UI badge — fabricated sensitive-category data.",
+      "suggestedFix": "Source artist profiles from culture.artists with real counts; treat disability/health category as opt-in display data governed by RLS, not a hardcoded badge."
+    },
+    {
+      "file": "apps/web/src/features/culture/CreativeWorkshops.tsx",
+      "line": 8,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "WORKSHOPS is a hardcoded array of 8 fabricated workshops with fake enrolled/max seat counts. Live tables culture.workshops and culture.workshop_enrollments exist and are unused. Seat counts are static and never reflect real availability.",
+      "suggestedFix": "Source workshops from culture.workshops, derive seat counts from enrollments, and wire the enroll button (see line 104). Add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/culture/AccessibleEvents.tsx",
+      "line": 101,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Filter chips are toggle controls but lack aria-pressed (active state conveyed by CSS class only). Screen-reader users cannot perceive which filter is selected. Same pattern in AccessibleFilms.tsx line 90 and ArtGallery.tsx line 44.",
+      "suggestedFix": "Add aria-pressed={filter === f} to each filter chip button (and corresponding props in films/gallery), or model as a radiogroup with aria-checked."
+    },
+    {
+      "file": "apps/web/src/features/culture/AccessibleEvents.tsx",
+      "line": 105,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Filtering changes the rendered list with no aria-live region, so screen-reader users get no announcement that results updated (and no announcement of result count / empty result). Same gap in AccessibleFilms.tsx and ArtGallery.tsx.",
+      "suggestedFix": "Wrap the results list (or add a visually-hidden status node) with role='status'/aria-live='polite' announcing the count after filter change."
+    },
+    {
+      "file": "apps/web/src/features/culture/AccessibleEvents.tsx",
+      "line": 86,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Filtering can yield an empty array (e.g. a category with no matches), but there is no empty-state UI — the screen just renders nothing below the filters. Same in AccessibleFilms.tsx (line 75) and ArtGallery.tsx (line 29).",
+      "suggestedFix": "Render an explicit empty state ('No results for this filter') when filtered.length === 0 in all three screens."
+    },
+    {
+      "file": "apps/web/src/features/culture/CulturePage.tsx",
+      "line": 59,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Sub-screen navigation is local useState (screen switch) rather than routes. On switching screens there is no focus management — focus is not moved to the new screen heading or the back button, so keyboard/screen-reader users are stranded at the previous focus position. Affects all 6 sub-screens.",
+      "suggestedFix": "On screen change, move focus to the new screen's h1 (tabIndex=-1 + ref.focus()) and/or announce the view change via aria-live."
+    },
+    {
+      "file": "apps/web/src/features/culture/VirtualMuseums.tsx",
+      "line": 75,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Decorative emoji (museum icons) are rendered as text inside cards while also being the only visual representation of the item; combined with cards using tabIndex={0} role='article', emoji are read verbatim by screen readers as their unicode names with no meaningful alt. Pervasive across all culture screens (gallery, films, artworks, workshops use emoji as primary imagery).",
+      "suggestedFix": "Mark purely decorative emoji with aria-hidden='true'; rely on the real text title for the accessible name. When emoji is the only 'image', provide real images with alt text."
+    },
+    {
+      "file": "apps/web/src/features/culture/culture.css",
+      "line": 155,
+      "severity": "P3",
+      "category": "a11y",
+      "description": "Multiple transitions/transforms are defined (lines 121,155,165,211,302,369,418,472,488,528,554,572) but there is no @media (prefers-reduced-motion: reduce) block anywhere in culture.css, so motion-sensitive users get unmitigated hover/scale animations.",
+      "suggestedFix": "Add a prefers-reduced-motion: reduce media query that disables/zeroes transitions and transforms."
+    },
+    {
+      "file": "apps/web/src/features/culture/CultureLanding.tsx",
+      "line": 95,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Event cards use role='article' with tabIndex={0} but contain no interactive control and no accessible label, making them focusable dead stops for keyboard users (focus lands on a non-actionable region). Same focusable-but-inert pattern on gallery items (CultureLanding line 117, ArtGallery line 50), film cards, artist cards, museum cards.",
+      "suggestedFix": "Either make the card a real link/button to a detail view, or remove tabIndex={0} from non-interactive cards so keyboard focus only lands on actionable elements."
+    },
+    {
+      "file": "apps/web/src/features/culture/CultureLanding.tsx",
+      "line": 55,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "A culture i18n namespace exists (packages/i18n/.../culture.json) but only contains 3 keys (quick_actions, featured_events, featured_art). Virtually all user-facing copy is hardcoded Uzbek-Latin string literals shipped directly in JSX — hero title 'San'at — ruhning oziq-ovqati', subtitle, stat labels 'tadbir'/'rassom'/'virtual muzey', and 'Barchasini ko'rish →' / 'Galeriyaga o'tish →' links. Only one of four supported languages is served for this content.",
+      "suggestedFix": "Move all visible strings to the culture namespace and call t(); supply en/ru/uz-cyrl translations."
+    },
+    {
+      "file": "apps/web/src/features/culture/AccessibleEvents.tsx",
+      "line": 9,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Worst-offender i18n pattern: entire datasets are authored as hardcoded Uzbek-Latin strings inside the component (event titles, descriptions, locations, a11y labels, filter chip labels at line 81). None pass through t(). Identical pattern in AccessibleFilms.tsx, ArtGallery.tsx, ArtistShowcase.tsx, CreativeWorkshops.tsx, VirtualMuseums.tsx — the whole feature is effectively single-language.",
+      "suggestedFix": "When data moves to Supabase, store localized fields or use translation keys; for static UI chrome (filters, headings, back button 'Orqaga'), route through i18n with all four locales."
+    },
+    {
+      "file": "apps/web/src/features/culture/ArtistShowcase.tsx",
+      "line": 69,
+      "severity": "P2",
+      "category": "security",
+      "description": "Artist profiles render a disability/medical category (e.g. 'Serebral falaj', 'Orqa miya jarohati', 'Eshitish zaif') as a fixed public badge tied to named individuals. Currently this is fabricated mock data, but the design pattern — surfacing health/disability category as un-gated public profile data — is a PII/sensitive-category exposure risk once wired to real culture.artists records.",
+      "suggestedFix": "Treat disability/health category as sensitive: make its display opt-in by the artist, govern via RLS, and avoid presenting it as a default public attribute keyed to a real person."
+    }
+  ],
+  "summary": "The culture feature (/dashboard/culture) is a fully mocked UI: all six sub-screens (events, museums, films, gallery, artists, workshops) plus the landing page render hardcoded inline arrays, with zero Supabase usage despite eight matching live tables in the culture schema (events, films, artworks, artists, workshops, virtual_tours and their registration/enrollment tables). The two primary actionable controls — 'Yozilish' (enroll) and 'Virtual turni boshlash' (start tour) — have no handlers and do nothing, and gallery prices imply commerce with no purchase path. Because there is no async data, there are no loading/error/empty states, and concrete a11y gaps exist (filter chips lack aria-pressed, no aria-live on filtered results, no focus management between screens, non-interactive cards made focusable, decorative emoji not hidden, no prefers-reduced-motion). i18n coverage is near-zero (3 keys total) so the entire feature ships only in Uzbek-Latin; a fabricated disability/medical category badge on named artist profiles is a sensitive-data pattern to fix before wiring real data."
+}

@@ -1,0 +1,291 @@
+{
+  "feature": "dashboard",
+  "routes": [
+    "/dashboard (index -> DashboardOverview)",
+    "/dashboard/profile (ProfilePage)",
+    "/dashboard/settings (SettingsPage)"
+  ],
+  "files": [
+    "apps/web/src/features/dashboard/DashboardOverview.tsx",
+    "apps/web/src/features/dashboard/profile/ProfilePage.tsx",
+    "apps/web/src/features/dashboard/settings/SettingsPage.tsx"
+  ],
+  "dataLayer": "mixed",
+  "tablesReferenced": [
+    "public.events (via unqualified supabase.from('events'))",
+    "public.platform_statistics (via unqualified supabase.from('platform_statistics'))",
+    "auth.users user_metadata (via supabase.auth.updateUser)"
+  ],
+  "tablesIntended": [
+    "public.user_profiles / identity.users (profile fields persisted to auth user_metadata instead of a real profile table)",
+    "documents.user_profile_data or employment.cv_profiles (CV headline/summary/skills persisted to user_metadata instead)",
+    "identity.disability_profiles (disability categories/group/VITEK cert stored only in user_metadata)",
+    "accessibility.user_preferences / emotion_aware.user_config (settings persisted to user_metadata instead of preferences tables)",
+    "education.enrollments / public.enrollments (CoursesWidget progress is hardcoded)",
+    "employment.applications / public.job_applications (JobsWidget counts hardcoded)",
+    "predictive_health.appointments / public.health_records (HealthWidget appointment hardcoded)",
+    "mental_health.mood_entries (MoodWidget emojis hardcoded)",
+    "sports.workout_sessions / sports.user_programs (SportsWidget progress hardcoded)",
+    "notifications.queue (NotificationsWidget items hardcoded)",
+    "public.buddy_matches (BuddyWidget contact hardcoded)"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 49,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "CoursesWidget renders fully hardcoded course names and progress percentages ([65,23,89]% via i18n keys coursesWidget.*). No Supabase query. Presented as the user's real course progress on the primary dashboard.",
+      "suggestedFix": "Fetch the authenticated user's enrollments via useSupabaseQuery on public.enrollments (or education.enrollments if reachable through public) filtered by user_id; show real course titles and progress, with loading/empty states."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 64,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "JobsWidget renders hardcoded static counters (New Jobs 12, Applications 3, Interviews 1). No data layer; these are decorative numbers masquerading as live employment stats.",
+      "suggestedFix": "Query public.job_applications / public.vacancies counts for the current user via useSupabaseQuery; render real counts with loading/error/empty handling."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 75,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "HealthWidget shows a hardcoded 'Next Appointment' (Dr. Karimov, Cardiologist 10:00 via healthWidget.* keys). Fake medical/appointment data on a P1 core surface; could mislead a user about a real appointment.",
+      "suggestedFix": "Query predictive_health.appointments (or public.health_records) for the user's next upcoming appointment; show an explicit empty state when none exists."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 86,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "MoodWidget renders a hardcoded 7-day emoji array ['😊','😐','😔',...]. Static fake mood history rendered as the user's week.",
+      "suggestedFix": "Query mental_health.mood_entries for the last 7 days by user_id; render real mood trend or an empty/onboarding state."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 187,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "MentorWidget shows a hardcoded quote ('Har qanday yo'l...' / Lao Tzu). Static placeholder content, not user-specific and not from any data source.",
+      "suggestedFix": "Either drive from a content table (content.help_articles / a quotes source) or label it clearly as a static daily quote; at minimum route the strings through t()."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 197,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "SportsWidget renders a hardcoded weekly progress (5/7 kun, 71% bar). Static fake fitness data presented as the user's activity.",
+      "suggestedFix": "Query sports.workout_sessions / sports.user_programs for the current week; compute real completion ratio with loading/empty states."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 211,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "NotificationsWidget renders two hardcoded notifications with fake timestamps ('2 soat oldin', 'kecha'). No query to notifications.queue.",
+      "suggestedFix": "Query notifications.queue for the user's recent unread notifications; render real items with relative timestamps and an empty state."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 227,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "WeatherWidget shows a fully hardcoded forecast (28°C, Toshkent, ochiq, ☀️). Static fabricated weather with no API/data source.",
+      "suggestedFix": "Either wire to a weather API/geolocation or remove the widget; do not ship static fake weather. Route remaining strings through t()."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 239,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "BuddyWidget renders a hardcoded buddy ('Aziza R.', '● Onlayn'). Fabricated person and online presence indicator.",
+      "suggestedFix": "Query public.buddy_matches for the user's active match; show real buddy + presence, or an empty/CTA state when unmatched."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 99,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "EventsWidget seeds state with hardcoded fake events ('IMKON Summit 2026', 'Webinar: Huquqlar') and only replaces them if the Supabase query returns rows. On query error or empty result the fake events stay visible. No loading or error state, and the Supabase .then() has no error branch.",
+      "suggestedFix": "Initialize to [] (or a loading skeleton), handle the error from the destructured response, and render an explicit empty state. Do not display fabricated events as a fallback."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 135,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "StatsWidget queries public.platform_statistics (real) but ignores the error from the destructured response and shows '—' placeholders indefinitely on failure. No loading or error state distinguishes 'loading' from 'failed' from 'genuinely zero'.",
+      "suggestedFix": "Destructure and handle { data, error }; show a loading skeleton, an error indicator, and keep '—' only for true nulls."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 518,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Edit mode shows a GripVertical drag handle with cursor-grab styling implying drag-to-reorder, but there is no drag-and-drop implementation. Reordering is only possible via the up/down buttons. The handle is a non-functional affordance.",
+      "suggestedFix": "Either implement keyboard-accessible drag-and-drop (e.g. dnd-kit) or remove the grip handle to avoid implying an interaction that does not exist."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 497,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Move-up / move-down controls use Minimize2 (line 497) and Maximize2 (line 504) icons, which visually signify shrink/expand, not reorder. Misleading iconography for sighted users; aria-labels say 'Move up'/'Move down' so semantics conflict with the glyph.",
+      "suggestedFix": "Use ChevronUp/ChevronDown (or ArrowUp/ArrowDown) icons to match the 'Move up'/'Move down' action and aria-labels."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 492,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Widget move/remove control aria-labels ('Move up', 'Move down', 'Remove widget') are hardcoded English, not via t(), and are generic (not scoped to which widget). Screen-reader users in uz/ru get English labels and cannot tell which widget the control affects.",
+      "suggestedFix": "Localize via t() and include the widget name, e.g. t('widgets.moveUp', { name: widget.name })."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 394,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Preset dropdown menu is a plain div of buttons toggled by presetMenuOpen with no focus management, no Escape-to-close, no outside-click-to-close, and no aria-expanded/role=menu on the trigger. Keyboard users cannot dismiss it and focus is not trapped/returned.",
+      "suggestedFix": "Add aria-expanded/aria-haspopup to the trigger, role=menu/menuitem, Escape and outside-click handlers, and focus management. Consider a headless menu primitive."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 363,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Date is formatted with hardcoded 'uz-UZ' locale (also lines 113, 364) regardless of the active i18n language; ru/en/uz-cyrl users see Uzbek-formatted dates.",
+      "suggestedFix": "Derive the locale from i18n.language (map to a BCP-47 tag) instead of hardcoding 'uz-UZ'."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/DashboardOverview.tsx",
+      "line": 173,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Major i18n drift: dashboard.json defines keys for statsWidget, quickActions, mentorWidget, sportsWidget, notificationsWidget, weatherWidget, buddyWidget, and the widget registry names/categories, but QuickActionsWidget (173), MentorWidget (187), SportsWidget (197), NotificationsWidget (211), WeatherWidget (227), BuddyWidget (239), the StatsWidget labels (136-155), ALL_WIDGETS names/categories (255-269), PRESET_LAYOUTS names (272-279), and the 'Barcha widgetlar qo'shilgan' empty text (430) all ship hardcoded Uzbek and never call t(). Translations exist but are unused.",
+      "suggestedFix": "Replace the hardcoded Uzbek literals in these widgets and registries with the existing t() keys in dashboard.json (and add missing keys for registry names/categories)."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/profile/ProfilePage.tsx",
+      "line": 86,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Profile save persists ALL profile data (name, phone, bio, region, gender, DOB, disability categories/group, mobility aids, CV headline/summary/skills) into auth user_metadata via supabase.auth.updateUser, not into any real domain table (user_profiles, identity.disability_profiles, employment.cv_profiles). The form also never loads these values back (bio/region/gender/dob/disability/CV all start empty on mount), so saved data is invisible on return — effectively a write-only black hole and a data-model drift.",
+      "suggestedFix": "Persist to and hydrate from the appropriate tables via useUserData/useSupabaseMutation (public.user_profiles for profile, identity.disability_profiles for disability, employment.cv_profiles for CV). Load existing values into state on mount."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/profile/ProfilePage.tsx",
+      "line": 134,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "'Rasm yuklash' (avatar upload) button has no onClick handler and no file input — it does nothing. Dead control on the primary profile surface.",
+      "suggestedFix": "Wire to useSupabaseStorage(bucket) with a hidden file input, validate type/size, upload, and persist the avatar URL."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/profile/ProfilePage.tsx",
+      "line": 199,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Career tab 'PDF yuklab olish' and '✨ AI bilan yaxshilash' buttons have no onClick handlers — both dead. Also the 'Kurslarni ko'rish' button in the achievements tab (line 213) has no handler/link.",
+      "suggestedFix": "Implement PDF export (generate from CV fields), wire the AI-improve action to the real AI flow, and turn 'Kurslarni ko'rish' into a Link to /dashboard/education."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/profile/ProfilePage.tsx",
+      "line": 224,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Security tab: 'Parolni yangilash' (update password) form (current/new/confirm inputs + button) has no onClick handler and no state — the password change does nothing. Uncontrolled inputs, no validation, no supabase.auth.updateUser({password}) call. Security-sensitive control that is fake.",
+      "suggestedFix": "Make inputs controlled, validate match + length with zod, and call supabase.auth.updateUser({ password }) with success/error feedback."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/profile/ProfilePage.tsx",
+      "line": 245,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Security tab data-management controls are dead: 'Ma'lumotlarimni yuklab olish' (export, line 245) and 'Hisobimni o'chirish' (delete account, line 247) have no handlers. Account deletion is a destructive action that is non-functional AND lacks any confirmation dialog.",
+      "suggestedFix": "Implement export, and gate account deletion behind a typed confirmation dialog wired to a real delete flow (edge function / RPC)."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/profile/ProfilePage.tsx",
+      "line": 259,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Connections tab renders hardcoded social accounts ([{Telegram, connected:false},{Google, connected:true}]) with non-functional 'Ulash' (connect) buttons (no handler). Fabricated connection state plus dead controls.",
+      "suggestedFix": "Query the user's real linked identities (supabase.auth identities) and wire connect/disconnect to OAuth linking."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/profile/ProfilePage.tsx",
+      "line": 183,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Disability tab inputs 'VITEK guvohnoma raqami', 'Berilgan sana', 'Amal qilish muddati' (lines 183-186) are uncontrolled (no value/onChange) and not included in handleSave's payload, so they are never captured or persisted.",
+      "suggestedFix": "Make them controlled state and include them in the save payload to identity.disability_profiles."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/profile/ProfilePage.tsx",
+      "line": 154,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Personal tab 'Interfeys tili' Select (line 154) is uncontrolled (no value/onChange) and not saved; it duplicates the language control in Settings and changes nothing.",
+      "suggestedFix": "Either wire it to i18n.changeLanguage + persistence or remove the duplicate; do not ship a control that mutates nothing."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/profile/ProfilePage.tsx",
+      "line": 61,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "ProfilePage ships almost entirely hardcoded Uzbek user-facing strings (page subtitle line 290, all tab labels 273-278, every Input/Select label, avatar helper, save-state labels 'Saqlandi'/'Xatolik', security/connections headings). useTranslation() is imported but only used for the page title. Single-language UI shipped.",
+      "suggestedFix": "Move all user-facing strings into a profile i18n namespace and render via t() across en/ru/uz/uz-cyrl."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/profile/ProfilePage.tsx",
+      "line": 106,
+      "severity": "P3",
+      "category": "security",
+      "description": "console.error('Failed to save profile:', err) logs raw error objects to the browser console in production (also SettingsPage line 133). Minor: can leak backend/error detail to the client console.",
+      "suggestedFix": "Replace console.error with a proper logger or a user-facing toast; avoid logging raw error objects in production builds."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/settings/SettingsPage.tsx",
+      "line": 103,
+      "severity": "P1",
+      "category": "missing-backend",
+      "description": "Settings save writes notification/privacy/interface preferences into auth user_metadata via supabase.auth.updateUser, not into accessibility.user_preferences / emotion_aware.user_config. Settings are also never loaded back: all toggles/selects use hardcoded default initial state (e.g. emailNotif=true, theme='system'), so on every visit they reset and saved values never re-hydrate. Write-only + wrong data model.",
+      "suggestedFix": "Persist to and hydrate from accessibility.user_preferences via useUserData/useSupabaseMutation; initialize state from the loaded row, not hardcoded defaults."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/settings/SettingsPage.tsx",
+      "line": 269,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Language & region section: 'Interfeys tili' Select (269) and 'Sana formati' Select (278) are uncontrolled (no value/onChange) and not part of handleSave — selecting a language/date format does nothing. The theme/fontSize/density controls also do not apply live (only stored to metadata), so changing the theme has no visible effect.",
+      "suggestedFix": "Wire language to i18n.changeLanguage and persist; apply theme/fontSize/density to the live document (CSS vars / ThemeProvider) immediately, not just on save."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/settings/SettingsPage.tsx",
+      "line": 305,
+      "severity": "P2",
+      "category": "fake-control",
+      "description": "Data-management section buttons 'Ma'lumotlarimni eksport qilish (JSON)' (305), 'AI suhbat tarixini tozalash' (308), 'Kesh va oflayn ma'lumotlarni tozalash' (311) have no onClick handlers — all dead. 'Clear AI chat history' is destructive and lacks both a handler and a confirmation.",
+      "suggestedFix": "Implement export, wire AI-history clear (ai_memory.conversations/messages delete) behind a confirmation dialog, and implement cache clear; provide success/error feedback."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/settings/SettingsPage.tsx",
+      "line": 295,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Accessibility section uses window.location.href = '/dashboard/accessibility' for navigation inside a Button onClick, forcing a full-page reload instead of client-side react-router navigation (breaks SPA state and focus). Should be a Link/useNavigate.",
+      "suggestedFix": "Use react-router <Link> or useNavigate() instead of window.location.href."
+    },
+    {
+      "file": "apps/web/src/features/dashboard/settings/SettingsPage.tsx",
+      "line": 75,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "SettingsPage ships hardcoded Uzbek for nearly all user-facing strings (subtitle 149, every section title/Toggle label/Select label/option, save-state labels). useTranslation() imported but only used for the page title. Single-language UI.",
+      "suggestedFix": "Move all strings into a settings i18n namespace and render via t() across all four locales."
+    }
+  ],
+  "summary": "The dashboard tier is mixed: only EventsWidget and StatsWidget touch real Supabase tables (public.events, public.platform_statistics), and even those keep fabricated fallback data and lack error/loading states. Eight overview widgets (courses, jobs, health, mood, sports, notifications, weather, buddy) render fully hardcoded fake data on a P1 core surface where live per-user data is expected. ProfilePage and SettingsPage are the worst offenders: they persist everything to auth user_metadata instead of the real domain tables (user_profiles, identity.disability_profiles, employment.cv_profiles, accessibility.user_preferences), never hydrate saved values back (write-only), and carry many dead controls including security-sensitive ones (password change, account delete, avatar upload, data export, clear AI history) with no handlers and, for destructive actions, no confirmation. There is also broad i18n drift — dashboard.json translation keys exist but the widgets ship hardcoded Uzbek, and Profile/Settings are almost entirely single-language."
+}

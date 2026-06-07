@@ -1,0 +1,178 @@
+{
+  "feature": "documents",
+  "routes": ["/dashboard/documents"],
+  "files": [
+    "apps/web/src/features/documents/DocumentsPage.tsx",
+    "apps/web/src/features/documents/DocumentsLanding.tsx",
+    "apps/web/src/features/documents/FormTemplateLibrary.tsx",
+    "apps/web/src/features/documents/FormFillFlow.tsx",
+    "apps/web/src/features/documents/MyForms.tsx",
+    "apps/web/src/features/documents/FormUploadAnalyze.tsx",
+    "apps/web/src/features/documents/CertificateLibrary.tsx",
+    "apps/web/src/features/documents/DigitalSignatures.tsx"
+  ],
+  "dataLayer": "mock",
+  "tablesReferenced": [],
+  "tablesIntended": [
+    "documents.templates",
+    "documents.user_forms",
+    "documents.certificates",
+    "documents.form_analytics",
+    "documents.user_profile_data"
+  ],
+  "findings": [
+    {
+      "file": "apps/web/src/features/documents/FormFillFlow.tsx",
+      "line": 135,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "Step 5 'Ariza tayyor!' (Application ready!) success screen with 'Onlayn yuborish' (Submit online), 'PDF chop etish' (Print PDF) and 'Email orqali yuborish' (Send via email) buttons. None have onClick handlers (lines 141-143) — the multi-step wizard for SAFETY-CRITICAL government/medical applications (disability certification, free medication, pension) reaches a fake success state and submits NOTHING to any backend. A disabled user believes they have filed a legally required application (e.g. VITEK disability confirmation) and will never receive a response. This is the most dangerous deception in the feature.",
+      "suggestedFix": "Wire submission to a real mutation against documents.user_forms (status='submitted') with a confirmation dialog, real reference generation, error/success states, and a clear disclaimer if online government submission is not actually integrated. Until a real submission channel exists, do not present a 'submitted successfully' state."
+    },
+    {
+      "file": "apps/web/src/features/documents/FormFillFlow.tsx",
+      "line": 7,
+      "severity": "P0",
+      "category": "security",
+      "description": "AI_FIELDS hardcodes a fabricated person's full PII into the client bundle and renders it as the current user's data: full name 'Toshmatov Anvar Karimovich', DOB '15.03.1985', passport 'AB 1234567', home address, phone '+998 90 123 45 67', VITEK number '12/2023-456', disability group 'II guruh', diagnosis 'Eshitish buzilishi'. On a P0 disability/medical flow this means every user sees and could submit someone else's identity/medical data as their own. Sensitive PII (passport, diagnosis, disability group) is shipped as static literals instead of being read from the authenticated user's documents.user_profile_data / health records.",
+      "suggestedFix": "Remove all hardcoded PII. Load field values from documents.user_profile_data scoped by useAuth() user_id (note: non-public schema is unreachable via supabase-js — coordinate a public-schema view or RPC). Never embed real-looking passport/medical data in source."
+    },
+    {
+      "file": "apps/web/src/features/documents/FormFillFlow.tsx",
+      "line": 61,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "Step 1 (AI fill) is theater: clicking 'AI to'ldirishni boshlash' just calls setStep(1), then step 1's 'To'ldirish tayyor' calls setStep(2). No AI call, no profile read, no analysis happens — the 'AI profilingizni tahlil qilmoqda...' spinner panel is purely cosmetic. The reviewed/filled values (AI_FIELDS) are static. The product promises 'AI fills 80%+ of fields from your profile' but nothing is read or written.",
+      "suggestedFix": "Either implement a real autofill (read user profile data, call the AI service) with genuine loading/error/empty states, or remove the AI claims. Do not show a fake analysis spinner that gates a hardcoded result."
+    },
+    {
+      "file": "apps/web/src/features/documents/FormFillFlow.tsx",
+      "line": 113,
+      "severity": "P0",
+      "category": "fake-control",
+      "description": "Step 4 'Imzo' (Signature) — the three signature method rows (Raqamli imzo / E-imzo davlat / Chop etib imzolash) are plain non-interactive divs (className 'doc-template', no onClick). Selecting a signing method does nothing; clicking 'Imzo bosqichi' / 'Yuborish bosqichi' just advances the step counter. The application is presented as digitally signed via the Uzbekistan state E-imzo system but no signing occurs. Signing a legal/government document is safety- and legally-critical.",
+      "suggestedFix": "Integrate real signing (e.g. the existing e-imzo feature) and persist the signature/result. Make method rows selectable controls with keyboard handlers. Do not advance to 'submit' implying a valid signature was applied."
+    },
+    {
+      "file": "apps/web/src/features/documents/MyForms.tsx",
+      "line": 4,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "FORMS is a hardcoded array of fabricated application records with fake official reference numbers and statuses (e.g. 'VTK-2026-0412' submitted, 'PF-2026-1187' approved, 'SSV-2026-0834' approved, 'HKM-2026-0211' rejected). On a SAFETY-CRITICAL flow this fakes the legal status of disability/benefit/medication applications — a user could believe their disability benefit was 'Tasdiqlangan' (approved) or 'Rad etilgan' (rejected) when no such application exists. Summary counters (lines 31-34: Jami 6, Tasdiqlangan 3, etc.) are also hardcoded. Intended table: documents.user_forms.",
+      "suggestedFix": "Replace with useUserData('user_forms', ...) scoped to the authenticated user (via a reachable public view/RPC since documents schema is non-public). Add loading/error/empty states. Never fabricate application approval/rejection statuses."
+    },
+    {
+      "file": "apps/web/src/features/documents/DigitalSignatures.tsx",
+      "line": 34,
+      "severity": "P0",
+      "category": "mock-data",
+      "description": "Imzo tarixi (signature history) is a hardcoded array claiming three government applications (VITEK arizasi, Nafaqa arizasi, Stipendiya arizasi) were successfully E-signed. This fabricates legally meaningful signing events. Combined with line 55 'blockchain orqali himoyalangan' (protected via blockchain) — an unverifiable security claim presented to vulnerable users about non-existent signatures.",
+      "suggestedFix": "Load real signature history from the backend per user; remove unsubstantiated 'blockchain' security claim or back it with the actual implementation."
+    },
+    {
+      "file": "apps/web/src/features/documents/DigitalSignatures.tsx",
+      "line": 26,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Signature-method action buttons 'Imzo yaratish' / 'Sozlash' / 'Ulash' (Create signature / Set up / Connect) have no onClick handlers — they mutate nothing. The signature management screen is entirely non-functional.",
+      "suggestedFix": "Wire each action to the real e-imzo / OneID integration flows, or remove the buttons."
+    },
+    {
+      "file": "apps/web/src/features/documents/FormUploadAnalyze.tsx",
+      "line": 16,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "The file dropzone has no real file input — clicking it only calls setUploaded(true). No <input type=file>, no drag/drop handler, no actual upload to useSupabaseStorage. After the fake upload it displays a hardcoded file 'ariza_vitek_2026.pdf · 245 KB' (lines 32-33) regardless of what (if anything) the user selected. 'AI tahlilni boshlash' (line 36) just calls setAnalyzed(true) and shows hardcoded analysis results (lines 45-51). No file is ever uploaded or analyzed.",
+      "suggestedFix": "Add a real file input + validation (size/type), upload via useSupabaseStorage, and call a real analysis backend with loading/error states. Do not display a fabricated filename and analysis."
+    },
+    {
+      "file": "apps/web/src/features/documents/FormUploadAnalyze.tsx",
+      "line": 60,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Post-analysis action buttons 'AI bilan to'ldirish' and 'Shablonga qo'shish' (lines 60-61) have no onClick handlers — dead controls.",
+      "suggestedFix": "Wire to real autofill / save-as-template behavior, or remove."
+    },
+    {
+      "file": "apps/web/src/features/documents/CertificateLibrary.tsx",
+      "line": 4,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "CERTS is a hardcoded array of fake certificates (IT asoslari, Mehnat huquqi, etc.) with fabricated 'verified' badges. Summary counters (lines 23-25) derive from this mock. Intended table: documents.certificates. Presents unearned credentials as verified.",
+      "suggestedFix": "Load from documents.certificates (via reachable public view/RPC) scoped to the user; add loading/error/empty states; only show '✅ Tasdiqlangan' when actually verified server-side."
+    },
+    {
+      "file": "apps/web/src/features/documents/CertificateLibrary.tsx",
+      "line": 48,
+      "severity": "P1",
+      "category": "fake-control",
+      "description": "Per-certificate action buttons 'PDF' (download), 'Ulashish' (share), 'LinkedIn' (lines 48-50) have no onClick handlers — none download, share, or open LinkedIn. Dead controls on every certificate row.",
+      "suggestedFix": "Implement PDF download, share, and LinkedIn add-to-profile, or remove the buttons."
+    },
+    {
+      "file": "apps/web/src/features/documents/FormTemplateLibrary.tsx",
+      "line": 5,
+      "severity": "P1",
+      "category": "mock-data",
+      "description": "CATEGORIES is a large hardcoded template catalog (9 categories, 45+ templates) with hardcoded official agency names and processing times marked 'official: true' (VITEK, Pensiya fondi, SSV, Sud, FHDYO, etc.). On a P0 flow this presents an authoritative-looking but unmaintained, non-DB-backed list of government application templates. Intended table: documents.templates.",
+      "suggestedFix": "Load from documents.templates (via reachable public view/RPC) so the official catalog can be maintained/corrected server-side; add loading/error/empty states."
+    },
+    {
+      "file": "apps/web/src/features/documents/DocumentsLanding.tsx",
+      "line": 18,
+      "severity": "P2",
+      "category": "mock-data",
+      "description": "Hardcoded static stat counters ('50+' shablonlar, '80%+' avtomatik to'ldirish, '10+' kategoriyalar, '4' tillar) and a hardcoded 'Eng ko'p ishlatiladigan arizalar' (most-used applications) list (lines 57-61). These should reflect documents.form_analytics / documents.templates, not literals.",
+      "suggestedFix": "Derive counters and 'most used' from documents.templates / documents.form_analytics; keep static fallbacks only as defaults."
+    },
+    {
+      "file": "apps/web/src/features/documents/DocumentsPage.tsx",
+      "line": 1,
+      "severity": "P2",
+      "category": "state-feedback",
+      "description": "Entire feature has no data layer: no import of useSupabaseQuery/useUserData/useSupabaseMutation/useSupabaseStorage, no useAuth, no supabase client usage anywhere in the folder. Consequently there are zero loading, error, or empty states across all 8 files, and no destructive-action confirmations. Note: the intended documents.* tables live in a non-public schema, which supabase-js (and these hooks) silently cannot reach — so even a naive wiring would need a public-schema view or RPC.",
+      "suggestedFix": "Introduce real data hooks against reachable public views/RPCs mirroring documents.* tables, with standard loading/error/empty handling and confirmation on submit/sign actions."
+    },
+    {
+      "file": "apps/web/src/features/documents/FormFillFlow.tsx",
+      "line": 78,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Editable AI field rows are clickable divs (onClick=setEditingField) with no role, tabIndex, keyboard handler, or aria — not keyboard operable. editingField state is set but never used to render an editor, so 'editing' a field (e.g. correcting a wrong passport number on a legal form) is impossible by any input method. Low-confidence fields are flagged only by color + ⚠️ emoji.",
+      "suggestedFix": "Make rows real buttons/inputs with keyboard support and an actual edit affordance; ensure field correction works for a safety-critical form."
+    },
+    {
+      "file": "apps/web/src/features/documents/DocumentsLanding.tsx",
+      "line": 63,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Popular-template rows are divs with onClick + tabIndex={0} but no role='button' and no onKeyDown handler — not operable via keyboard (Enter/Space do not trigger onSelectTemplate). Same pattern in FormTemplateLibrary.tsx:104 (template rows) and MyForms.tsx:46 (tabIndex on non-interactive div). FormUploadAnalyze.tsx:16 dropzone has role='button' + tabIndex but no onKeyDown.",
+      "suggestedFix": "Convert clickable rows to <button> or add role='button' + onKeyDown (Enter/Space) handlers and visible focus styles."
+    },
+    {
+      "file": "apps/web/src/features/documents/DocumentsLanding.tsx",
+      "line": 6,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "role='banner' applied to the in-page hero div. The banner landmark is reserved for the top-level site header; nesting another banner inside the app main content creates duplicate/incorrect landmarks for screen-reader users.",
+      "suggestedFix": "Remove role='banner' from the hero; use a plain section/header without the landmark role."
+    },
+    {
+      "file": "apps/web/src/features/documents/FormFillFlow.tsx",
+      "line": 31,
+      "severity": "P2",
+      "category": "a11y",
+      "description": "Stepper progress and the async 'AI analyzing...' panel (step 1) have no aria-live region and no programmatic current-step indicator (aria-current). Screen-reader users get no announcement of step changes or analysis progress on a critical multi-step form.",
+      "suggestedFix": "Add aria-live='polite' to status panels and aria-current='step' on the active step; expose step n of m as text."
+    },
+    {
+      "file": "apps/web/src/features/documents/DocumentsLanding.tsx",
+      "line": 8,
+      "severity": "P3",
+      "category": "i18n",
+      "description": "Feature-wide: 100% of user-facing strings are hardcoded Uzbek Latin literals with zero useTranslation()/t() usage in any of the 8 files (titles, buttons, statuses, agency names, the security/blockchain notice, voice command descriptions in DocumentsPage.tsx:16-18). The platform ships en/ru/uz/uz-cyrl locales but this entire P0 feature is single-language only. Worst offenders: FormFillFlow.tsx (whole wizard), MyForms STATUS_MAP labels (lines 14-18), DigitalSignatures security notice (line 55).",
+      "suggestedFix": "Externalize all strings to packages/i18n keys and render via t(); wire useTranslation across the feature."
+    }
+  ],
+  "summary": "The entire documents feature is 100% mocked: no Supabase client, hooks, useAuth, mutations, or i18n appear in any of the 8 files, despite live documents.* tables existing (templates, user_forms, certificates, form_analytics, user_profile_data) — which are additionally unreachable through the canonical supabase-js hooks because they sit in a non-public schema. As a P0 SAFETY-CRITICAL surface this is acutely dangerous: the form wizard reaches a fake 'submitted' state with no backend (FormFillFlow.tsx:135), ships a fabricated real-person's passport/diagnosis/disability data as the user's own (FormFillFlow.tsx:7), fakes E-imzo digital signing and signature history (FormFillFlow.tsx:113, DigitalSignatures.tsx:34), and presents fabricated approval/rejection statuses for disability and benefit applications (MyForms.tsx:4). Nearly every actionable control (submit, sign, upload, download, share) is a dead handler, there are no loading/error/empty states anywhere, multiple clickable rows are not keyboard-operable, and no string is translated."
+}
