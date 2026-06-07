@@ -10,6 +10,7 @@ import { ResetPasswordForm } from '@/features/auth/ResetPasswordForm';
 import { DashboardLayout } from '@/layouts/DashboardLayout';
 import { useTranslation } from 'react-i18next';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 
 /* ── Lazy-loaded feature modules (code-splitting) ──────── */
 const DashboardOverview = lazy(() => import('@/features/dashboard/DashboardOverview').then(m => ({ default: m.DashboardOverview })));
@@ -137,10 +138,11 @@ export default function App() {
         >
           {t('skip_to_content')}
         </a>
+        <ErrorBoundary>
         <Suspense fallback={
           <div className="min-h-screen flex items-center justify-center" role="status" aria-label={t('loading')}>
             <div className="flex flex-col items-center gap-3">
-              <div className="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin" />
+              <div className="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full motion-safe:animate-spin" />
               <span className="text-sm text-gray-500">{t('loading')}</span>
             </div>
           </div>
@@ -244,6 +246,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </Suspense>
+        </ErrorBoundary>
       </AuthProvider>
     </BrowserRouter>
   );
