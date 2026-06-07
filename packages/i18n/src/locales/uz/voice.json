@@ -1,0 +1,140 @@
+{
+  "voice": {
+    "mode_name": "Ovoz rejimi",
+    "mode_description": "Platformani to'liq ovoz bilan boshqaring",
+    "enable": "Ovoz rejimini yoqish",
+    "disable": "Ovoz rejimini o'chirish",
+    "enabled_message": "Ovoz rejimi yoqildi. 'Yordam' deb ayting buyruqlar ro'yxati uchun.",
+    "disabled_message": "Ovoz rejimi o'chirildi.",
+    "shortcut": "Alt+V — yoqish/o'chirish",
+    "listening": "Gapiring...",
+    "not_listening": "Mikrofon o'chirilgan. Bosib yoqing.",
+    "processing": "Qayta ishlanmoqda...",
+    "help_hint": "\"Yordam\" deb ayting",
+
+    "activation": {
+      "title": "Ovoz rejimiga xush kelibsiz!",
+      "description": "Ovoz rejimi sizga platformani to'liq ovoz orqali boshqarish imkonini beradi. Qo'llaringizni ishlatmasdan navigatsiya qilish, formalarni to'ldirish va barcha matnlarni o'qib olish mumkin.",
+      "feature_control": "Ovoz bilan boshqaring",
+      "feature_control_desc": "\"Ta'limga bor\", \"Tugmalarni sana\" kabi buyruqlar",
+      "feature_listen": "Matnni eshiting",
+      "feature_listen_desc": "Har qanday sahifa matnini ovozli o'qib beradi",
+      "feature_forms": "Formalarni to'ldiring",
+      "feature_forms_desc": "Ovoz bilan ism, email va boshqa ma'lumotlarni kiriting",
+      "start": "Boshlash",
+      "later": "Keyinroq",
+      "permission_title": "Mikrofon ruxsati",
+      "permission_desc": "Ovoz buyruqlarini eshitish uchun mikrofon ruxsati kerak. Ovoz yozuvlari saqlanmaydi — faqat real vaqtda qayta ishlanadi.",
+      "grant_permission": "Ruxsat berish",
+      "permission_granted": "Mikrofon ruxsati berildi!",
+      "permission_denied": "Mikrofon ruxsati rad etildi. Brauzer sozlamalarida ruxsat bering.",
+      "browser_not_supported": "Bu brauzer ovoz tanishni qo'llab-quvvatlamaydi. Chrome yoki Edge brauzeridan foydalaning.",
+      "privacy_title": "Maxfiylik:",
+      "privacy_no_save": "Ovoz yozuvlari saqlanmaydi",
+      "privacy_local": "Faqat brauzerda qayta ishlanadi",
+      "privacy_disable": "Xohlagan vaqtda o'chirishingiz mumkin",
+      "calibration_title": "Ovoz sozlamalari",
+      "voice_personality": "Ovoz shaxsiyati",
+      "speech_rate": "O'qish tezligi",
+      "test_phrases": "Sinov iboralari",
+      "test_instruction": "Quyidagi iborani aytib ko'ring:",
+      "test_button": "Sinash",
+      "preview_button": "Tinglash",
+      "complete": "Tayyor!",
+      "back": "Orqaga",
+      "next": "Davom etish",
+      "slow": "Sekin",
+      "fast": "Tez"
+    },
+
+    "overlay": {
+      "hearing": "Eshitilmoqda:",
+      "last_command": "Oxirgi buyruq:",
+      "help": "Yordam",
+      "close": "Ovoz rejimini o'chirish",
+      "minimize": "Kichraytirish"
+    },
+
+    "help": {
+      "title": "Ovoz buyruqlari",
+      "subtitle": "Bu sahifada ishlaydigan buyruqlar",
+      "always_available": "Har doim ishlaydi",
+      "category_navigation": "Navigatsiya",
+      "category_content": "Kontent o'qish",
+      "category_forms": "Formalar",
+      "category_system": "Tizim",
+      "category_search": "Qidirish",
+      "category_ai": "AI yordamchi"
+    },
+
+    "numbering": {
+      "instruction": "Raqamni ayting yoki bosing",
+      "elements_counted": "{count} ta element raqamlandi. Raqamni ayting.",
+      "not_found": "Raqam {num} topilmadi",
+      "clicked": "{label} bosildi"
+    },
+
+    "forms": {
+      "fields_found": "{count} ta maydon topildi. Birinchisi: {label}",
+      "no_forms": "Bu sahifada forma topilmadi.",
+      "field_filled": "{label}: \"{value}\" kiritildi",
+      "field_error": "{label} maydoniga yozib bo'lmadi",
+      "all_complete": "Barcha maydonlar to'ldirildi",
+      "mandatory": "(majburiy)",
+      "selected": "{label}: \"{value}\" tanlandi",
+      "not_found": "\"{value}\" topilmadi. Variantlar: {options}",
+      "checked": "{label}: belgilandi",
+      "unchecked": "{label}: olib tashlandi"
+    },
+
+    "reading": {
+      "no_content": "Sahifada o'qish uchun matn topilmadi.",
+      "reading_started": "O'qish boshlandi",
+      "paused": "To'xtatildi",
+      "resumed": "Davom ettirildi",
+      "speed_up": "Tezlashtirildi",
+      "speed_down": "Sekinlashtirildi"
+    },
+
+    "commands": {
+      "navigate_home": "Bosh sahifaga o'tish",
+      "navigate_back": "Orqaga qaytish",
+      "number_elements": "Elementlarni raqamlash",
+      "read_aloud": "Sahifani ovozli o'qish",
+      "read_pause": "O'qishni to'xtatish",
+      "read_resume": "O'qishni davom ettirish",
+      "read_faster": "Tezroq o'qish",
+      "read_slower": "Sekinroq o'qish",
+      "help": "Mavjud buyruqlarni ko'rsatish",
+      "where_am_i": "Joriy sahifani aytib berish",
+      "stop_voice": "Ovoz rejimini o'chirish",
+      "next_field": "Keyingi maydon",
+      "prev_field": "Oldingi maydon"
+    },
+
+    "confirmation": {
+      "ask_yes_no": "Ha yoki Yo'q deb javob bering",
+      "navigate_confirm": "{target} sahifasiga o'tishni xohlaysizmi?",
+      "not_understood": "Tushunmadim, iltimos qaytaring.",
+      "not_supported": "Bu buyruq hali qo'llab-quvvatlanmaydi."
+    },
+
+    "errors": {
+      "mic_denied": "Mikrofon ruxsati berilmadi. Iltimos, brauzer sozlamalarida ruxsat bering.",
+      "not_supported": "Bu brauzer ovoz boshqarishni qo'llab-quvvatlamaydi. Chrome yoki Edge dan foydalaning."
+    },
+
+    "personalities": {
+      "malika": "Malika",
+      "malika_desc": "Iliq, do'stona ayol ovozi",
+      "botir": "Botir",
+      "botir_desc": "Do'stona erkak ovozi",
+      "gulnora": "Gulnora",
+      "gulnora_desc": "Professional ayol ovozi",
+      "shavkat": "Shavkat",
+      "shavkat_desc": "Ishonchli erkak ovozi",
+      "neutral": "Neytral",
+      "neutral_desc": "Standart robot ovozi"
+    }
+  }
+}

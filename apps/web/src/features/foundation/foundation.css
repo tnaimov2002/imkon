@@ -1,0 +1,22 @@
+:root {
+  --fnd-50: #fdf2f8; --fnd-100: #fce7f3; --fnd-200: #fbcfe8; --fnd-300: #f9a8d4;
+  --fnd-400: #f472b6; --fnd-500: #ec4899; --fnd-600: #db2777; --fnd-700: #be185d;
+  --fnd-800: #9d174d; --fnd-900: #831843;
+  --fnd-gradient: linear-gradient(135deg, #be185d, #db2777, #ec4899);
+  --fnd-gradient-hero: linear-gradient(135deg, #831843 0%, #9d174d 30%, #be185d 60%, #ec4899 100%);
+  --fnd-shadow: 0 4px 20px rgba(236, 72, 153, 0.15);
+}
+.fnd-hero { background: var(--fnd-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
+.fnd-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(244,114,182,0.15) 0%, transparent 70%); border-radius: 50%; }
+.fnd-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(244,114,182,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(244,114,182,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+.fnd-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+.fnd-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+.fnd-section { margin-bottom: 2rem; }
+.fnd-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem; }
+.fnd-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s; }
+.fnd-card:hover { border-color: var(--fnd-300); box-shadow: var(--fnd-shadow); transform: translateY(-3px); }
+.fnd-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+.fnd-btn-primary { background: var(--fnd-gradient); color: white; box-shadow: var(--fnd-shadow); }
+.fnd-btn-outline { background: white; color: var(--fnd-700); border: 1.5px solid var(--fnd-300); }
+.fnd-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--fnd-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+@media (max-width: 768px) { .fnd-hero-title { font-size: 1.4rem; } }

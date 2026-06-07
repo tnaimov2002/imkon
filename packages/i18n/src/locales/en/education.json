@@ -1,0 +1,65 @@
+{
+  "welcome": {
+    "title": "Choose your learning path",
+    "sub": "Discover your ideal direction with AI or browse courses directly",
+    "start_btn": "Discover my interests",
+    "ai_option_title": "Find direction with AI",
+    "ai_option_sub": "We'll suggest matching courses for you (5-10 min)",
+    "skip_option_title": "I'll search myself",
+    "skip_option_sub": "Go directly to courses and institutions",
+    "helper_text": "Whichever path you choose, you can change your mind later",
+    "step1": "AI will chat with you",
+    "step2": "Take a short quiz",
+    "step3": "Get matched courses and institutions",
+    "how_it_works": "How does AI work?",
+    "retake_btn": "Retake assessment",
+    "browse_btn": "Browse more courses",
+    "browse_all_btn": "Browse all courses",
+    "your_results": "Your results",
+    "recommended": "Recommended for you",
+    "last_assessed": "Last assessed",
+    "enrolled_courses": "Your enrolled courses",
+    "my_learning": "My learning"
+  },
+  "exit_modal": {
+    "title": "Stop the chat?",
+    "body": "Your answers will be saved. You can resume later or start over.",
+    "continue": "Continue chatting",
+    "save_resume": "Save and resume later",
+    "skip_to_catalog": "Skip to courses",
+    "quiz_title": "Stop the quiz?",
+    "quiz_body": "Your answers will be saved. You can continue from where you left off.",
+    "almost_done": "Almost done — just a couple more questions to get your results. Continue?"
+  },
+  "resume_card": {
+    "title": "You started a session before",
+    "resume": "Continue",
+    "restart": "Start over",
+    "skip_now": "Skip for now"
+  },
+  "hint_card": {
+    "text": "Want more personalized recommendations with AI?",
+    "action": "Start assessment"
+  },
+  "catalog": {
+    "popular_title": "Most popular",
+    "recommended_title": "Recommended for you"
+  },
+  "discovery": {
+    "title": "AI Interest Discovery Chat",
+    "send": "Send",
+    "placeholder": "Type your answer..."
+  },
+  "quiz": {
+    "title": "Interest Analysis Quiz",
+    "next": "Next",
+    "prev": "Previous",
+    "submit": "Finish"
+  },
+  "results": {
+    "title": "Analysis Results"
+  },
+  "institutions": {
+    "title": "Institutions"
+  }
+}

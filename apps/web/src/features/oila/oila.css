@@ -1,0 +1,869 @@
+/* ═══════════════════════════════════════════════════
+   IMKON Oila — Family Hub Design System
+   ═══════════════════════════════════════════════════ */
+
+/* ── Variables ── */
+:root {
+  --oila-primary: #7c3aed;
+  --oila-primary-light: #ede9fe;
+  --oila-primary-dark: #5b21b6;
+  --oila-blue: #3b82f6;
+  --oila-green: #16a34a;
+  --oila-amber: #d97706;
+  --oila-red: #ef4444;
+  --oila-gray: #6b7280;
+  --oila-bg: #f8fafc;
+  --oila-card: #ffffff;
+  --oila-border: #e5e7eb;
+  --oila-radius: 16px;
+  --oila-radius-sm: 10px;
+  --oila-shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --oila-shadow-md: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -2px rgba(0,0,0,.05);
+  --oila-shadow-lg: 0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -4px rgba(0,0,0,.05);
+}
+
+/* ── Hero Section ── */
+.oila-hero {
+  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #3b82f6 100%);
+  border-radius: var(--oila-radius);
+  padding: 2.5rem;
+  color: white;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.oila-hero::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -25%;
+  width: 60%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255,255,255,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.oila-hero__content { position: relative; z-index: 1; }
+.oila-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  background: rgba(255,255,255,.15);
+  backdrop-filter: blur(4px);
+  border-radius: 999px;
+  padding: .375rem .875rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.oila-hero__title {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: .625rem;
+}
+.oila-hero__subtitle {
+  font-size: 1rem;
+  opacity: .85;
+  max-width: 640px;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+.oila-hero__stats {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+.oila-hero__stat {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  background: rgba(255,255,255,.1);
+  border-radius: var(--oila-radius-sm);
+  padding: .625rem 1rem;
+}
+.oila-hero__stat-icon { font-size: 1.25rem; }
+.oila-hero__stat-value { font-weight: 700; font-size: 1.125rem; }
+.oila-hero__stat-label { font-size: .75rem; opacity: .8; }
+
+/* ── Feature Cards Grid ── */
+.oila-features__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.oila-card {
+  background: var(--oila-card);
+  border: 1px solid var(--oila-border);
+  border-radius: var(--oila-radius);
+  padding: 1.5rem;
+  text-align: left;
+  cursor: pointer;
+  transition: all .2s ease;
+  box-shadow: var(--oila-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+}
+.oila-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--oila-shadow-lg);
+  border-color: var(--oila-primary);
+}
+.oila-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+.oila-card__icon--blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+.oila-card__icon--green { background: linear-gradient(135deg, #16a34a, #15803d); }
+.oila-card__icon--amber { background: linear-gradient(135deg, #d97706, #b45309); }
+.oila-card__icon--purple { background: linear-gradient(135deg, #7c3aed, #6d28d9); }
+.oila-card__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #111827;
+}
+.oila-card__desc {
+  font-size: .875rem;
+  color: var(--oila-gray);
+  line-height: 1.5;
+  flex: 1;
+}
+.oila-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: .8125rem;
+  color: var(--oila-gray);
+  padding-top: .5rem;
+  border-top: 1px solid #f3f4f6;
+}
+.oila-card__arrow {
+  color: var(--oila-primary);
+  transition: transform .2s;
+}
+.oila-card:hover .oila-card__arrow { transform: translateX(4px); }
+
+/* ── Trust Banner ── */
+.oila-trust {
+  background: #fef3c7;
+  border: 1px solid #fde68a;
+  border-radius: var(--oila-radius);
+  padding: 1.25rem 1.5rem;
+}
+.oila-trust__content {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.oila-trust__icon { color: var(--oila-amber); flex-shrink: 0; margin-top: 2px; }
+.oila-trust__title { font-weight: 700; font-size: .9375rem; color: #92400e; margin-bottom: .25rem; }
+.oila-trust__desc { font-size: .8125rem; color: #78350f; line-height: 1.5; }
+
+/* ── Section Header ── */
+.oila-section-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+.oila-back-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--oila-border);
+  background: white;
+  cursor: pointer;
+  transition: background .15s;
+  flex-shrink: 0;
+}
+.oila-back-btn:hover { background: #f3f4f6; }
+.oila-section-title { font-size: 1.5rem; font-weight: 800; color: #111827; }
+.oila-section-subtitle { font-size: .875rem; color: var(--oila-gray); }
+.oila-section-actions {
+  display: flex;
+  gap: .5rem;
+  margin-left: auto;
+}
+
+/* ── Buttons ── */
+.oila-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  padding: .5rem 1rem;
+  border-radius: var(--oila-radius-sm);
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.oila-btn--primary {
+  background: var(--oila-primary);
+  color: white;
+  border-color: var(--oila-primary);
+}
+.oila-btn--primary:hover { background: var(--oila-primary-dark); }
+.oila-btn--primary:disabled { opacity: .5; cursor: not-allowed; }
+.oila-btn--outline {
+  background: white;
+  color: var(--oila-primary);
+  border-color: var(--oila-border);
+}
+.oila-btn--outline:hover { background: var(--oila-primary-light); border-color: var(--oila-primary); }
+.oila-btn--sm { padding: .375rem .75rem; font-size: .8125rem; }
+.oila-btn--icon {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--oila-border);
+  background: white;
+  color: var(--oila-gray);
+  cursor: pointer;
+}
+.oila-btn--icon:hover { background: #f3f4f6; color: #111827; }
+.oila-input {
+  width: 100%;
+  padding: .625rem .875rem;
+  border: 1px solid var(--oila-border);
+  border-radius: var(--oila-radius-sm);
+  font-size: .9375rem;
+  transition: border-color .15s;
+  outline: none;
+  background: white;
+}
+.oila-input:focus { border-color: var(--oila-primary); box-shadow: 0 0 0 3px rgba(124,58,237,.1); }
+
+/* ── Members Grid ── */
+.oila-members__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+.oila-member-card {
+  background: var(--oila-card);
+  border: 1px solid var(--oila-border);
+  border-radius: var(--oila-radius);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  text-align: center;
+  position: relative;
+  box-shadow: var(--oila-shadow);
+  transition: all .2s;
+  cursor: default;
+}
+.oila-member-card:hover { box-shadow: var(--oila-shadow-md); }
+.oila-member-card--add {
+  border-style: dashed;
+  color: var(--oila-gray);
+  cursor: pointer;
+  gap: .75rem;
+  justify-content: center;
+  min-height: 180px;
+}
+.oila-member-card--add:hover { border-color: var(--oila-primary); color: var(--oila-primary); background: var(--oila-primary-light); }
+.oila-member-card__header {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.oila-member-card__avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ede9fe, #c4b5fd);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--oila-primary-dark);
+  border: 3px solid;
+  position: relative;
+}
+.oila-member-card__online {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 14px;
+  height: 14px;
+  background: #16a34a;
+  border: 2px solid white;
+  border-radius: 50%;
+}
+.oila-member-card__menu {
+  color: #d1d5db;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+}
+.oila-member-card__menu:hover { color: var(--oila-red); background: #fef2f2; }
+.oila-member-card__name { font-weight: 700; color: #111827; font-size: .9375rem; }
+.oila-member-card__relationship { font-size: .8125rem; color: var(--oila-gray); }
+.oila-member-card__role {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .75rem;
+  font-weight: 600;
+  padding: .25rem .625rem;
+  border-radius: 999px;
+}
+.oila-member-card__date { font-size: .75rem; color: #9ca3af; }
+
+/* ── Modal ── */
+.oila-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.4);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.oila-modal {
+  background: white;
+  border-radius: var(--oila-radius);
+  width: 100%;
+  max-width: 480px;
+  box-shadow: var(--oila-shadow-lg);
+  overflow: hidden;
+  animation: oilaSlideUp .2s ease;
+}
+@keyframes oilaSlideUp {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.oila-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--oila-border);
+}
+.oila-modal__header h2 { font-weight: 700; font-size: 1.125rem; }
+.oila-modal__header button {
+  color: var(--oila-gray);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px;
+}
+.oila-modal__body { padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; }
+.oila-modal__footer {
+  display: flex;
+  gap: .5rem;
+  justify-content: flex-end;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--oila-border);
+  background: #fafafa;
+}
+
+/* ── Form ── */
+.oila-form-group { display: flex; flex-direction: column; gap: .375rem; }
+.oila-form-group label { font-weight: 600; font-size: .875rem; color: #374151; }
+.oila-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.oila-role-selector, .oila-type-selector {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+}
+.oila-role-option, .oila-type-option {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .375rem .75rem;
+  border: 1.5px solid var(--oila-border);
+  border-radius: 999px;
+  font-size: .8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  background: white;
+  transition: all .15s;
+  color: var(--oila-gray);
+}
+.oila-role-option:hover, .oila-type-option:hover { border-color: var(--oila-primary); }
+.oila-role-option--active, .oila-type-option--active {
+  background: var(--oila-primary-light) !important;
+  font-weight: 600;
+}
+
+/* ── Calendar ── */
+.oila-calendar__layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 1.5rem;
+}
+@media (max-width: 900px) {
+  .oila-calendar__layout { grid-template-columns: 1fr; }
+}
+.oila-calendar__grid-wrapper {
+  background: var(--oila-card);
+  border: 1px solid var(--oila-border);
+  border-radius: var(--oila-radius);
+  padding: 1.5rem;
+  box-shadow: var(--oila-shadow);
+}
+.oila-calendar__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.oila-calendar__nav button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--oila-border);
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+}
+.oila-calendar__nav button:hover { background: #f3f4f6; }
+.oila-calendar__month-label { font-weight: 700; font-size: 1.125rem; color: #111827; }
+.oila-calendar__day-names {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-bottom: .5rem;
+}
+.oila-calendar__day-name {
+  text-align: center;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--oila-gray);
+  padding: .375rem;
+}
+.oila-calendar__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.oila-calendar__day {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  background: transparent;
+  transition: all .15s;
+  font-size: .9375rem;
+  position: relative;
+}
+.oila-calendar__day:hover:not(.oila-calendar__day--empty) { background: #f3f4f6; }
+.oila-calendar__day--today .oila-calendar__day-number {
+  background: var(--oila-primary);
+  color: white;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.oila-calendar__day--selected { border-color: var(--oila-primary); background: var(--oila-primary-light); }
+.oila-calendar__day-dots {
+  display: flex;
+  gap: 3px;
+  position: absolute;
+  bottom: 4px;
+}
+.oila-calendar__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.oila-calendar__legend {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+  padding-top: .75rem;
+  border-top: 1px solid #f3f4f6;
+}
+.oila-calendar__legend-item {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .75rem;
+  color: var(--oila-gray);
+}
+.oila-calendar__legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+/* ── Calendar Sidebar ── */
+.oila-calendar__sidebar {
+  background: var(--oila-card);
+  border: 1px solid var(--oila-border);
+  border-radius: var(--oila-radius);
+  padding: 1.25rem;
+  box-shadow: var(--oila-shadow);
+}
+.oila-calendar__sidebar-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: #111827;
+  margin-bottom: 1rem;
+}
+.oila-calendar__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  padding: 2rem;
+  color: #d1d5db;
+  text-align: center;
+  font-size: .875rem;
+}
+.oila-calendar__event-list { display: flex; flex-direction: column; gap: .75rem; }
+.oila-event-card {
+  border-left: 3px solid;
+  padding: .75rem;
+  border-radius: 0 var(--oila-radius-sm) var(--oila-radius-sm) 0;
+  background: #fafafa;
+}
+.oila-event-card__type {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .75rem;
+  font-weight: 600;
+  margin-bottom: .25rem;
+}
+.oila-event-card__title { font-weight: 600; font-size: .875rem; color: #111827; margin-bottom: .375rem; }
+.oila-event-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  font-size: .75rem;
+  color: var(--oila-gray);
+}
+.oila-event-card__meta span { display: flex; align-items: center; gap: .25rem; }
+.oila-event-card__assignee {
+  display: inline-block;
+  font-size: .75rem;
+  color: var(--oila-primary);
+  margin-top: .25rem;
+}
+
+/* ── Resources ── */
+.oila-resources__important {
+  margin-bottom: 1.5rem;
+}
+.oila-resources__section-title {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: .75rem;
+}
+.oila-resources__important-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: .75rem;
+}
+.oila-important-card {
+  display: flex;
+  gap: .75rem;
+  align-items: flex-start;
+  padding: 1rem;
+  background: var(--oila-card);
+  border: 1px solid var(--oila-border);
+  border-left: 4px solid;
+  border-radius: var(--oila-radius-sm);
+  box-shadow: var(--oila-shadow);
+}
+.oila-important-card__icon { font-size: 1.5rem; flex-shrink: 0; }
+.oila-important-card__title { font-weight: 600; font-size: .875rem; color: #111827; margin-bottom: .125rem; }
+.oila-important-card__desc { font-size: .8125rem; color: var(--oila-gray); line-height: 1.4; }
+
+.oila-resources__toolbar {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.oila-search {
+  display: flex;
+  align-items: center;
+  background: white;
+  border: 1px solid var(--oila-border);
+  border-radius: var(--oila-radius-sm);
+  padding: 0 .75rem;
+  flex: 1;
+  min-width: 200px;
+}
+.oila-search__icon { color: #d1d5db; flex-shrink: 0; }
+.oila-search__input {
+  border: none;
+  outline: none;
+  padding: .625rem .5rem;
+  width: 100%;
+  font-size: .875rem;
+  background: transparent;
+}
+.oila-filter-chips {
+  display: flex;
+  gap: .375rem;
+  flex-wrap: wrap;
+}
+.oila-filter-chip {
+  padding: .375rem .75rem;
+  border: 1.5px solid var(--oila-border);
+  border-radius: 999px;
+  font-size: .8125rem;
+  background: white;
+  cursor: pointer;
+  transition: all .15s;
+  color: var(--oila-gray);
+  font-weight: 500;
+}
+.oila-filter-chip:hover { border-color: var(--oila-primary); }
+.oila-filter-chip--active {
+  background: var(--oila-primary-light);
+  border-color: var(--oila-primary) !important;
+  color: var(--oila-primary) !important;
+  font-weight: 600;
+}
+
+.oila-resources__list {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+.oila-resource-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--oila-card);
+  border: 1px solid var(--oila-border);
+  border-radius: var(--oila-radius-sm);
+  transition: box-shadow .15s;
+}
+.oila-resource-row:hover { box-shadow: var(--oila-shadow-md); }
+.oila-resource-row__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+.oila-resource-row__content { flex: 1; min-width: 0; }
+.oila-resource-row__title { font-weight: 600; font-size: .9375rem; color: #111827; margin-bottom: .125rem; }
+.oila-resource-row__desc { font-size: .8125rem; color: var(--oila-gray); line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oila-resource-row__meta {
+  display: flex;
+  gap: .75rem;
+  margin-top: .375rem;
+  font-size: .75rem;
+  color: #9ca3af;
+}
+.oila-resource-row__meta span { display: flex; align-items: center; gap: .25rem; }
+.oila-resource-row__actions { display: flex; gap: .375rem; flex-shrink: 0; }
+
+/* ── Invite Link ── */
+.oila-invite-desc { font-size: .875rem; color: var(--oila-gray); margin-bottom: 1rem; line-height: 1.5; }
+.oila-invite-link {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  background: #f8fafc;
+  border: 1px solid var(--oila-border);
+  border-radius: var(--oila-radius-sm);
+}
+.oila-invite-link code {
+  flex: 1;
+  font-size: .8125rem;
+  color: var(--oila-primary);
+  word-break: break-all;
+}
+
+/* ── Chat ── */
+.oila-chat {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 12rem);
+  max-height: 700px;
+  border: 1px solid var(--oila-border);
+  border-radius: var(--oila-radius);
+  background: var(--oila-card);
+  overflow: hidden;
+  box-shadow: var(--oila-shadow);
+}
+.oila-chat__header {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--oila-border);
+  background: white;
+}
+.oila-chat__header-info { flex: 1; }
+.oila-chat__title { font-size: 1.125rem; font-weight: 700; color: #111827; }
+.oila-chat__members { font-size: .8125rem; color: var(--oila-gray); }
+
+.oila-chat__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+  background: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+}
+.oila-chat__date-divider {
+  text-align: center;
+  padding: .75rem 0;
+}
+.oila-chat__date-divider span {
+  background: white;
+  padding: .25rem .75rem;
+  border-radius: 999px;
+  font-size: .75rem;
+  color: var(--oila-gray);
+  font-weight: 500;
+  box-shadow: var(--oila-shadow);
+}
+.oila-chat__system-msg {
+  text-align: center;
+  font-size: .8125rem;
+  color: var(--oila-gray);
+  padding: .5rem 0;
+  font-style: italic;
+}
+.oila-chat__bubble {
+  max-width: 75%;
+  padding: .75rem 1rem;
+  border-radius: 16px;
+  margin-bottom: .25rem;
+  word-wrap: break-word;
+}
+.oila-chat__bubble--own {
+  align-self: flex-end;
+  background: var(--oila-primary);
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+.oila-chat__bubble--other {
+  align-self: flex-start;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-bottom-left-radius: 4px;
+}
+.oila-chat__sender {
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--oila-primary);
+  margin-bottom: .25rem;
+  display: block;
+}
+.oila-chat__text { font-size: .9375rem; line-height: 1.45; margin: 0; }
+.oila-chat__meta {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  justify-content: flex-end;
+  margin-top: .25rem;
+}
+.oila-chat__time { font-size: .6875rem; opacity: .7; }
+.oila-chat__read { color: #60a5fa; }
+
+.oila-chat__input-bar {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem 1rem;
+  border-top: 1px solid var(--oila-border);
+  background: white;
+}
+.oila-chat__action-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  color: var(--oila-gray);
+  cursor: pointer;
+}
+.oila-chat__action-btn:hover { background: #f3f4f6; color: var(--oila-primary); }
+.oila-chat__input {
+  flex: 1;
+  border: 1px solid var(--oila-border);
+  border-radius: 999px;
+  padding: .625rem 1rem;
+  font-size: .9375rem;
+  outline: none;
+  background: #f8fafc;
+}
+.oila-chat__input:focus { border-color: var(--oila-primary); background: white; }
+.oila-chat__send-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: var(--oila-primary);
+  color: white;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background .15s;
+}
+.oila-chat__send-btn:hover { background: var(--oila-primary-dark); }
+.oila-chat__send-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .oila-hero { padding: 1.5rem; }
+  .oila-hero__title { font-size: 1.5rem; }
+  .oila-hero__stats { flex-direction: column; gap: .5rem; }
+  .oila-features__grid { grid-template-columns: 1fr; }
+  .oila-section-header { flex-direction: column; align-items: flex-start; }
+  .oila-section-actions { width: 100%; }
+  .oila-section-actions .oila-btn { flex: 1; justify-content: center; }
+  .oila-members__grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .oila-resources__important-grid { grid-template-columns: 1fr; }
+  .oila-chat__bubble { max-width: 85%; }
+}

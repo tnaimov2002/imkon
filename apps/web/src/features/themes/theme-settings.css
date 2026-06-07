@@ -1,0 +1,92 @@
+/* ============================================
+   Theme Settings — Preview Cards
+   ============================================ */
+
+.theme-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 2px solid var(--theme-border, #e5e7eb);
+  background: var(--theme-surface, #fff);
+  cursor: pointer;
+  transition: all 200ms ease;
+  text-align: left;
+}
+
+.theme-preview-card:hover {
+  border-color: var(--theme-primary, #0050b3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.theme-preview-card--active {
+  border-color: var(--theme-primary, #0050b3);
+  box-shadow: 0 0 0 3px var(--theme-primary-light, #e6f0ff);
+}
+
+.theme-preview-card__preview {
+  border-radius: 8px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.theme-preview-card__header {
+  height: 14%;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+}
+
+.theme-preview-card__dots {
+  display: flex;
+  gap: 3px;
+}
+
+.theme-preview-card__dots span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  display: block;
+}
+
+.theme-preview-card__body {
+  display: flex;
+  height: 86%;
+}
+
+.theme-preview-card__sidebar {
+  width: 28%;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.theme-preview-card__content {
+  flex: 1;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.theme-preview-card__info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.theme-preview-card__emoji {
+  font-size: 14px;
+}
+
+.theme-preview-card__name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--theme-text, #111827);
+  flex: 1;
+}

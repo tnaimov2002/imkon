@@ -1,0 +1,28 @@
+:root {
+  --bud-50: #f0fdfa; --bud-100: #ccfbf1; --bud-200: #99f6e4; --bud-300: #5eead4;
+  --bud-400: #2dd4bf; --bud-500: #14b8a6; --bud-600: #0d9488; --bud-700: #0f766e;
+  --bud-800: #115e59; --bud-900: #134e4a;
+  --bud-gradient: linear-gradient(135deg, #0f766e, #0d9488, #14b8a6);
+  --bud-gradient-hero: linear-gradient(135deg, #134e4a 0%, #115e59 30%, #0f766e 60%, #14b8a6 100%);
+  --bud-shadow: 0 4px 20px rgba(20, 184, 166, 0.15);
+}
+.bud-hero { background: var(--bud-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
+.bud-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(94,234,212,0.12) 0%, transparent 70%); border-radius: 50%; }
+.bud-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(94,234,212,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(94,234,212,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+.bud-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+.bud-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+.bud-section { margin-bottom: 2rem; }
+.bud-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem; }
+.bud-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s; }
+.bud-card:hover { border-color: var(--bud-300); box-shadow: var(--bud-shadow); transform: translateY(-3px); }
+.bud-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+.bud-btn-primary { background: var(--bud-gradient); color: white; box-shadow: var(--bud-shadow); }
+.bud-btn-outline { background: white; color: var(--bud-700); border: 1.5px solid var(--bud-300); }
+.bud-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--bud-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+.bud-match-card { background: white; border-radius: 16px; padding: 1rem; border: 2px solid #f3f4f6; transition: all 0.3s; cursor: pointer; }
+.bud-match-card:hover { border-color: var(--bud-400); box-shadow: var(--bud-shadow); }
+.bud-match-card.selected { border-color: var(--bud-500); background: var(--bud-50); }
+.bud-avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; background: var(--bud-gradient); color: white; flex-shrink: 0; }
+.bud-tag { display: inline-flex; padding: 0.15rem 0.5rem; border-radius: 6px; font-size: 0.65rem; font-weight: 600; background: var(--bud-50); color: var(--bud-700); border: 1px solid var(--bud-200); }
+.bud-checkin { background: white; border-radius: 14px; padding: 0.85rem; border: 1.5px solid #f3f4f6; margin-bottom: 0.5rem; display: flex; gap: 0.75rem; align-items: flex-start; }
+@media (max-width: 768px) { .bud-hero-title { font-size: 1.4rem; } }

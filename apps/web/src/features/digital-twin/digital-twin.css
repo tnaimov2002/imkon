@@ -1,0 +1,37 @@
+/* ═══════════════════════════════════════════
+   IMKON Digital Twin — Design System
+   Theme: Teal → Cyan → Electric Blue
+   Futuristic, reflective, mirror-like
+   ═══════════════════════════════════════════ */
+:root {
+  --twin-50: #f0fdfa; --twin-100: #ccfbf1; --twin-200: #99f6e4; --twin-300: #5eead4;
+  --twin-400: #2dd4bf; --twin-500: #14b8a6; --twin-600: #0d9488; --twin-700: #0f766e;
+  --twin-800: #115e59; --twin-900: #134e4a;
+  --twin-gradient: linear-gradient(135deg, #0f766e, #14b8a6, #2dd4bf);
+  --twin-gradient-hero: linear-gradient(135deg, #134e4a 0%, #0f766e 30%, #14b8a6 60%, #2dd4bf 100%);
+  --twin-shadow: 0 4px 20px rgba(20, 184, 166, 0.15);
+  --twin-shadow-lg: 0 8px 32px rgba(20, 184, 166, 0.25);
+}
+.twin-hero { background: var(--twin-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
+.twin-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(45,212,191,0.15) 0%, transparent 70%); border-radius: 50%; }
+.twin-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(45,212,191,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(45,212,191,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+.twin-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+.twin-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+.twin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+.twin-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s cubic-bezier(0.4,0,0.2,1); cursor: pointer; }
+.twin-card:hover { border-color: var(--twin-300); box-shadow: var(--twin-shadow); transform: translateY(-3px); }
+.twin-card-banner { height: 80px; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.twin-card-body { padding: 1.25rem; }
+.twin-card-title { font-size: 0.95rem; font-weight: 700; color: #111827; margin-bottom: 0.25rem; }
+.twin-card-desc { font-size: 0.78rem; color: #6b7280; line-height: 1.4; }
+.twin-badge { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.65rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 6px; white-space: nowrap; }
+.twin-badge-teal { background: var(--twin-50); color: var(--twin-800); border: 1px solid var(--twin-200); }
+.twin-badge-green { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+.twin-section { margin-bottom: 2rem; }
+.twin-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; }
+.twin-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+.twin-btn-primary { background: var(--twin-gradient); color: white; box-shadow: var(--twin-shadow); }
+.twin-btn-primary:hover { box-shadow: var(--twin-shadow-lg); transform: translateY(-1px); }
+.twin-btn-outline { background: white; color: var(--twin-700); border: 1.5px solid var(--twin-300); }
+.twin-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--twin-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+@media (max-width: 768px) { .twin-hero-title { font-size: 1.4rem; } .twin-grid { grid-template-columns: 1fr; } }

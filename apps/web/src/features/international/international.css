@@ -1,0 +1,22 @@
+:root {
+  --intl-50: #ecfdf5; --intl-100: #d1fae5; --intl-200: #a7f3d0; --intl-300: #6ee7b7;
+  --intl-400: #34d399; --intl-500: #10b981; --intl-600: #059669; --intl-700: #047857;
+  --intl-800: #065f46; --intl-900: #064e3b;
+  --intl-gradient: linear-gradient(135deg, #047857, #059669, #10b981);
+  --intl-gradient-hero: linear-gradient(135deg, #064e3b 0%, #065f46 30%, #047857 60%, #10b981 100%);
+  --intl-shadow: 0 4px 20px rgba(16, 185, 129, 0.15);
+}
+.intl-hero { background: var(--intl-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
+.intl-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(110,231,183,0.12) 0%, transparent 70%); border-radius: 50%; }
+.intl-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(110,231,183,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(110,231,183,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+.intl-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+.intl-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+.intl-section { margin-bottom: 2rem; }
+.intl-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem; }
+.intl-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s; }
+.intl-card:hover { border-color: var(--intl-300); box-shadow: var(--intl-shadow); transform: translateY(-3px); }
+.intl-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+.intl-btn-primary { background: var(--intl-gradient); color: white; box-shadow: var(--intl-shadow); }
+.intl-btn-outline { background: white; color: var(--intl-700); border: 1.5px solid var(--intl-300); }
+.intl-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--intl-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+@media (max-width: 768px) { .intl-hero-title { font-size: 1.4rem; } }

@@ -1,0 +1,56 @@
+{
+  "welcome": {
+    "title": "Sizga mos ish joyini AI yordamida toping",
+    "sub": "Mutaxassisligingizni va ko'nikmalaringizni aytib bering — AI sizga eng mos bo'sh ish o'rinlarini topib beradi",
+    "ai_option_title": "AI yordamida ish topish",
+    "ai_option_sub": "Mutaxassisligim haqida AI bilan suhbatlashaman (5-10 daqiqa)",
+    "skip_option_title": "O'zim izlayman",
+    "skip_option_sub": "To'g'ridan-to'g'ri bo'sh ish o'rinlarini ko'rib chiqish",
+    "choose_path": "Yo'lni tanlang",
+    "how_it_works": "AI qanday ishlaydi?",
+    "step1": "AI siz bilan suhbatlashadi (mutaxassislik, ko'nikmalar, afzalliklar)",
+    "step2": "AI analiz qiladi (qobiliyatlaringizga mos o'rinlarni tanlaydi)",
+    "step3": "Ish o'rinlari va korxonalar ro'yxati (batafsil ma'lumot bilan)",
+    "helper_text": "Qaysi yo'lni tanlaysiz, istalgan paytda o'zgartirishingiz mumkin",
+    "returning_title": "Ish joylari",
+    "returning_sub": "Bo'sh ish o'rinlarini ko'rib chiqing",
+    "returning_sub_with_spec": "Sizning mutaxassisligingiz: {{spec}}",
+    "active_apps": "Faol arizalar",
+    "cv_count": "Rezyumelar",
+    "total_apps": "Jami arizalar",
+    "browse_vacancies": "Vakansiyalarni ko'rib chiqish",
+    "reassess": "Qaytadan baholash",
+    "update_cv": "Rezyumeni yangilash"
+  },
+  "chat": {
+    "aria_label": "AI suhbat",
+    "greeting": "Salom! Men sizga mos ish topishda yordam beraman. Keling, birinchi savol — qo'lingizdan qanday ish keladi?",
+    "question_count": "Savol {{count}}/8",
+    "exit_btn": "Tashlab, ishlarga o'tish",
+    "placeholder": "Javobingizni yozing...",
+    "input_label": "Xabar yozing",
+    "send": "Yuborish",
+    "typing": "AI yozmoqda...",
+    "complete": "Rahmat! Endi sizga mos ish o'rinlarini topaman...",
+    "error": "Kechirasiz, xatolik yuz berdi. Qaytadan urinib ko'ring."
+  },
+  "exit_modal": {
+    "title": "Suhbatni to'xtatmoqchimisiz?",
+    "body": "Hozirgi javoblaringiz saqlanadi. Siz keyinroq davom ettirishingiz yoki yangidan boshlashingiz mumkin.",
+    "continue": "Suhbatni davom ettirish",
+    "save_resume": "Saqlash va keyinroq davom ettirish",
+    "skip_to_catalog": "Tashlab, ishlarga o'tish"
+  },
+  "catalog": {
+    "title_recommended": "Sizga tavsiya etilgan vakansiyalar",
+    "title_all": "Bo'sh ish o'rinlari",
+    "hint_text": "AI yordamida sizga eng mos vakansiyalarni toping. Atigi 5-10 daqiqada mutaxassisligingizga qarab tavsiyalar olasiz.",
+    "hint_action": "AI bilan boshlash",
+    "search_placeholder": "Vakansiya, kompaniya yoki ko'nikma qidirish...",
+    "search_label": "Qidirish",
+    "filters": "Filtrlar",
+    "pwd_only": "Nogironlar uchun mos",
+    "clear_filters": "Tozalash",
+    "no_results": "Hech qanday vakansiya topilmadi. Filtrlarni o'zgartirib ko'ring."
+  }
+}

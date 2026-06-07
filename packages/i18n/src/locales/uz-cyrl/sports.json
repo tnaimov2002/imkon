@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "quick_actions": "Тез ҳаракатлар"
+  },
+  "nav": {
+    "discover": "Спорт турлари",
+    "trainers": "Мураббийлар",
+    "programs": "Дастурлар",
+    "routine": "Машқ дастурим",
+    "teams": "Жамоалар",
+    "paralympic": "Паралимпик",
+    "nutrition": "Овқатланиш"
+  },
+  "today_workout": "Бугунги машқлар",
+  "upcoming_events": "Яқин тадбирлар",
+  "view_all": "Барчасини кўриш"
+}

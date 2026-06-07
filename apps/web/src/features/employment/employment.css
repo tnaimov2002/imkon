@@ -1,0 +1,975 @@
+/* ═══════════════════════════════════════════════════
+   Employment Module — Styles
+   ═══════════════════════════════════════════════════ */
+
+/* ─── Welcome Screen ─────────────────────────── */
+.emp-welcome {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.emp-welcome__hero {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.emp-welcome__icon-wrap {
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0050b3, #1890ff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.25rem;
+  box-shadow: 0 8px 24px rgba(0, 80, 179, 0.25);
+}
+
+.emp-welcome__icon-wrap svg {
+  color: #fff;
+  width: 36px;
+  height: 36px;
+}
+
+.emp-welcome__title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+}
+
+.emp-welcome__sub {
+  font-size: 1rem;
+  color: #6b7280;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* ─── Dual CTA ─────────────────────────────── */
+.emp-welcome__cta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+}
+
+.emp-cta-card {
+  border: 2px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: center;
+  background: #fff;
+  position: relative;
+  overflow: hidden;
+}
+
+.emp-cta-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.emp-cta-card:focus-visible {
+  outline: 3px solid #1890ff;
+  outline-offset: 2px;
+}
+
+.emp-cta-card--ai {
+  border-color: #c084fc;
+}
+
+.emp-cta-card--ai:hover {
+  border-color: #a855f7;
+  box-shadow: 0 8px 32px rgba(168, 85, 247, 0.2);
+}
+
+.emp-cta-card--browse {
+  border-color: #67e8f9;
+}
+
+.emp-cta-card--browse:hover {
+  border-color: #06b6d4;
+  box-shadow: 0 8px 32px rgba(6, 182, 212, 0.2);
+}
+
+.emp-cta-card__icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1rem;
+}
+
+.emp-cta-card--ai .emp-cta-card__icon {
+  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  box-shadow: 0 4px 16px rgba(168, 85, 247, 0.3);
+}
+
+.emp-cta-card--browse .emp-cta-card__icon {
+  background: linear-gradient(135deg, #06b6d4, #0891b2);
+  box-shadow: 0 4px 16px rgba(6, 182, 212, 0.3);
+}
+
+.emp-cta-card__icon svg {
+  color: #fff;
+  width: 28px;
+  height: 28px;
+}
+
+.emp-cta-card__title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 0.375rem;
+}
+
+.emp-cta-card__sub {
+  font-size: 0.875rem;
+  color: #6b7280;
+  line-height: 1.4;
+}
+
+/* ─── Process Steps ──────────────────────────── */
+.emp-welcome__steps {
+  background: #f9fafb;
+  border-radius: 16px;
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.emp-welcome__steps-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1.25rem;
+}
+
+.emp-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.75rem 0;
+}
+
+.emp-step + .emp-step {
+  border-top: 1px solid #e5e7eb;
+}
+
+.emp-step__num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0050b3, #1890ff);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.875rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.emp-step__text {
+  font-size: 0.9375rem;
+  color: #374151;
+  line-height: 1.5;
+  padding-top: 4px;
+}
+
+.emp-welcome__helper {
+  text-align: center;
+  font-size: 0.8125rem;
+  color: #9ca3af;
+  font-style: italic;
+}
+
+/* ─── Returning Visitor ──────────────────────── */
+.emp-returning {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+.emp-returning__header {
+  margin-bottom: 2rem;
+}
+
+.emp-returning__quick-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.emp-stat-card {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 1.25rem;
+  text-align: center;
+}
+
+.emp-stat-card__value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0050b3;
+}
+
+.emp-stat-card__label {
+  font-size: 0.8125rem;
+  color: #6b7280;
+  margin-top: 0.25rem;
+}
+
+.emp-returning__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* ─── Discovery Chat ─────────────────────────── */
+.emp-chat {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 200px);
+  min-height: 500px;
+}
+
+.emp-chat__header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.5rem;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px 16px 0 0;
+}
+
+.emp-chat__avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #a855f7, #7c3aed);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.emp-chat__avatar svg {
+  color: #fff;
+  width: 24px;
+  height: 24px;
+}
+
+.emp-chat__header-info {
+  flex: 1;
+}
+
+.emp-chat__header-name {
+  font-weight: 600;
+  color: #111827;
+}
+
+.emp-chat__header-status {
+  font-size: 0.8125rem;
+  color: #6b7280;
+}
+
+.emp-chat__exit-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #6b7280;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.emp-chat__exit-btn:hover {
+  border-color: #d1d5db;
+  color: #374151;
+  background: #f9fafb;
+}
+
+.emp-chat__messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.emp-msg {
+  max-width: 85%;
+  padding: 0.875rem 1.125rem;
+  border-radius: 16px;
+  line-height: 1.6;
+  font-size: 0.9375rem;
+  animation: empMsgIn 0.3s ease;
+}
+
+@keyframes empMsgIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.emp-msg--ai {
+  background: #fff;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+  border-bottom-left-radius: 4px;
+  align-self: flex-start;
+}
+
+.emp-msg--user {
+  background: linear-gradient(135deg, #0050b3, #1890ff);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+  align-self: flex-end;
+}
+
+.emp-msg--typing {
+  display: flex;
+  gap: 4px;
+  padding: 1rem 1.25rem;
+}
+
+.emp-msg--typing span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #d1d5db;
+  animation: empTyping 1.4s ease infinite;
+}
+
+.emp-msg--typing span:nth-child(2) { animation-delay: 0.2s; }
+.emp-msg--typing span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes empTyping {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-8px); }
+}
+
+.emp-chat__input-bar {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+}
+
+.emp-chat__input {
+  flex: 1;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  font-size: 0.9375rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.emp-chat__input:focus {
+  border-color: #1890ff;
+  box-shadow: 0 0 0 3px rgba(24, 144, 255, 0.1);
+}
+
+.emp-chat__send {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #0050b3, #1890ff);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.emp-chat__send:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 80, 179, 0.3);
+}
+
+.emp-chat__send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.emp-chat__send svg {
+  color: #fff;
+  width: 20px;
+  height: 20px;
+}
+
+/* ─── Exit Modal ──────────────────────────────── */
+.emp-exit-modal__overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  animation: empFadeIn 0.2s ease;
+}
+
+@keyframes empFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.emp-exit-modal {
+  background: #fff;
+  border-radius: 20px;
+  padding: 2rem;
+  max-width: 440px;
+  width: 90%;
+  position: relative;
+  animation: empSlideUp 0.3s ease;
+}
+
+@keyframes empSlideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.emp-exit-modal__close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.emp-exit-modal__close:hover {
+  background: #f3f4f6;
+}
+
+.emp-exit-modal__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 0.5rem;
+  padding-right: 2rem;
+}
+
+.emp-exit-modal__body {
+  font-size: 0.9375rem;
+  color: #6b7280;
+  margin-bottom: 1.5rem;
+  line-height: 1.5;
+}
+
+.emp-exit-modal__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.emp-exit-modal__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  width: 100%;
+}
+
+.emp-exit-modal__btn--continue {
+  background: #fff;
+  border: 2px solid #e5e7eb;
+  color: #374151;
+}
+
+.emp-exit-modal__btn--continue:hover {
+  border-color: #d1d5db;
+  background: #f9fafb;
+}
+
+.emp-exit-modal__btn--save {
+  background: linear-gradient(135deg, #0050b3, #1890ff);
+  color: #fff;
+}
+
+.emp-exit-modal__btn--save:hover {
+  box-shadow: 0 4px 12px rgba(0, 80, 179, 0.3);
+}
+
+.emp-exit-modal__btn--skip {
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  color: #fff;
+}
+
+.emp-exit-modal__btn--skip:hover {
+  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+}
+
+/* ─── Vacancy Catalog ─────────────────────────── */
+.emp-catalog {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1rem 1rem 2rem;
+}
+
+.emp-catalog__top-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.emp-catalog__back {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.emp-catalog__back:hover {
+  background: #f3f4f6;
+}
+
+.emp-catalog__title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #111827;
+  flex: 1;
+}
+
+.emp-catalog__hint {
+  background: linear-gradient(135deg, #faf5ff, #ede9fe);
+  border: 1px solid #ddd6fe;
+  border-radius: 12px;
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  animation: empMsgIn 0.4s ease;
+}
+
+.emp-catalog__hint-text {
+  flex: 1;
+  font-size: 0.875rem;
+  color: #5b21b6;
+}
+
+.emp-catalog__hint-action {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background: #7c3aed;
+  color: #fff;
+  border: none;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s;
+}
+
+.emp-catalog__hint-action:hover {
+  background: #6d28d9;
+}
+
+.emp-catalog__hint-dismiss {
+  background: none;
+  border: none;
+  color: #8b5cf6;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  display: flex;
+}
+
+.emp-catalog__hint-dismiss:hover {
+  background: rgba(139, 92, 246, 0.1);
+}
+
+/* ─── Search & Filters ──────────────────────── */
+.emp-catalog__search-row {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.emp-catalog__search-input {
+  flex: 1;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 0.75rem 1rem 0.75rem 2.75rem;
+  font-size: 0.9375rem;
+  outline: none;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") 0.875rem center no-repeat;
+}
+
+.emp-catalog__search-input:focus {
+  border-color: #1890ff;
+  box-shadow: 0 0 0 3px rgba(24, 144, 255, 0.1);
+}
+
+.emp-catalog__filter-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #374151;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.emp-catalog__filter-btn:hover {
+  background: #f3f4f6;
+}
+
+.emp-catalog__filter-btn--active {
+  background: #eff6ff;
+  border-color: #93c5fd;
+  color: #1d4ed8;
+}
+
+.emp-catalog__filters {
+  background: #f9fafb;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  animation: empMsgIn 0.2s ease;
+}
+
+.emp-catalog__filter-chip {
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #374151;
+}
+
+.emp-catalog__filter-chip:hover {
+  border-color: #d1d5db;
+}
+
+.emp-catalog__filter-chip--active {
+  background: #0050b3;
+  color: #fff;
+  border-color: #0050b3;
+}
+
+.emp-catalog__pwd-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  border: 2px solid #10b981;
+  color: #059669;
+  background: #ecfdf5;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.emp-catalog__pwd-toggle--active {
+  background: #10b981;
+  color: #fff;
+}
+
+/* ─── Vacancy Card ────────────────────────────── */
+.emp-catalog__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+}
+
+.emp-vcard {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 1.25rem;
+  transition: all 0.25s;
+  cursor: pointer;
+  position: relative;
+}
+
+.emp-vcard:hover {
+  border-color: #93c5fd;
+  box-shadow: 0 4px 20px rgba(0, 80, 179, 0.08);
+  transform: translateY(-2px);
+}
+
+.emp-vcard__top {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.emp-vcard__org-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #e5e7eb, #f3f4f6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: #6b7280;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.emp-vcard__org-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.emp-vcard__org-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.emp-vcard__org-name {
+  font-size: 0.8125rem;
+  color: #6b7280;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.emp-vcard__pwd-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  background: #ecfdf5;
+  color: #059669;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.emp-vcard__title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 0.5rem;
+  line-height: 1.3;
+}
+
+.emp-vcard__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.75rem;
+}
+
+.emp-vcard__tag {
+  padding: 0.25rem 0.625rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.emp-vcard__tag--work {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.emp-vcard__tag--salary {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.emp-vcard__tag--type {
+  background: #fefce8;
+  color: #a16207;
+}
+
+.emp-vcard__skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.emp-vcard__skill {
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 0.6875rem;
+}
+
+.emp-vcard__disabilities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.emp-vcard__disability {
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: #ecfdf5;
+  color: #059669;
+  font-size: 0.6875rem;
+}
+
+.emp-vcard__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f3f4f6;
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+.emp-vcard__save-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.emp-vcard__save-btn:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.emp-vcard__save-btn--saved {
+  background: #fef2f2;
+  border-color: #f87171;
+  color: #ef4444;
+}
+
+/* ─── Empty State ──────────────────────────────── */
+.emp-empty {
+  text-align: center;
+  padding: 4rem 2rem;
+}
+
+.emp-empty__icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  color: #d1d5db;
+}
+
+.emp-empty__text {
+  font-size: 1rem;
+  color: #6b7280;
+}
+
+/* ─── Loading ──────────────────────────────────── */
+.emp-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+}
+
+.emp-loading__spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #0050b3;
+  border-radius: 50%;
+  animation: empSpin 0.8s linear infinite;
+}
+
+@keyframes empSpin {
+  to { transform: rotate(360deg); }
+}
+
+/* ─── Responsive ──────────────────────────────── */
+@media (max-width: 640px) {
+  .emp-welcome__cta-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .emp-welcome__title {
+    font-size: 1.375rem;
+  }
+
+  .emp-catalog__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .emp-returning__quick-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .emp-chat {
+    height: calc(100vh - 160px);
+  }
+
+  .emp-catalog__hint {
+    flex-direction: column;
+    text-align: center;
+  }
+}

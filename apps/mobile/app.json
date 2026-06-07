@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "IMKON",
+    "slug": "imkon-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1d4ed8"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "uz.imkon.mobile",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Ovozli buyruqlar uchun mikrofon kerak",
+        "NSSpeechRecognitionUsageDescription": "Ovozni matnga o'girish uchun"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#1d4ed8"
+      },
+      "package": "uz.imkon.mobile",
+      "permissions": ["RECORD_AUDIO"]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    }
+  }
+}

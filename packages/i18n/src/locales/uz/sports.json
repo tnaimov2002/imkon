@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "quick_actions": "Tez harakatlar"
+  },
+  "nav": {
+    "discover": "Sport turlari",
+    "trainers": "Murabbiylar",
+    "programs": "Dasturlar",
+    "routine": "Mashq dasturim",
+    "teams": "Jamoalar",
+    "paralympic": "Paralimpik",
+    "nutrition": "Ovqatlanish"
+  },
+  "today_workout": "Bugungi mashqlar",
+  "upcoming_events": "Yaqin tadbirlar",
+  "view_all": "Barchasini ko'rish"
+}

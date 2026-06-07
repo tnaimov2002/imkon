@@ -1,0 +1,32 @@
+/* ═══════════════════════════════════════════
+   IMKON Enterprise — Design System
+   Theme: Slate → Dark Navy → Steel Gray
+   Corporate, institutional, white-label ready
+   ═══════════════════════════════════════════ */
+:root {
+  --ent-50: #f8fafc; --ent-100: #f1f5f9; --ent-200: #e2e8f0; --ent-300: #cbd5e1;
+  --ent-400: #94a3b8; --ent-500: #64748b; --ent-600: #475569; --ent-700: #334155;
+  --ent-800: #1e293b; --ent-900: #0f172a;
+  --ent-gradient: linear-gradient(135deg, #1e293b, #334155, #475569);
+  --ent-gradient-hero: linear-gradient(135deg, #0f172a 0%, #1e293b 30%, #334155 60%, #475569 100%);
+  --ent-shadow: 0 4px 20px rgba(30, 41, 59, 0.15);
+}
+.ent-hero { background: var(--ent-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
+.ent-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(148,163,184,0.1) 0%, transparent 70%); border-radius: 50%; }
+.ent-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(148,163,184,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(148,163,184,0.25); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+.ent-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+.ent-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+.ent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+.ent-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s; cursor: pointer; }
+.ent-card:hover { border-color: var(--ent-300); box-shadow: var(--ent-shadow); transform: translateY(-3px); }
+.ent-card-banner { height: 80px; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.ent-card-body { padding: 1.25rem; }
+.ent-card-title { font-size: 0.95rem; font-weight: 700; color: #111827; margin-bottom: 0.25rem; }
+.ent-card-desc { font-size: 0.78rem; color: #6b7280; line-height: 1.4; }
+.ent-section { margin-bottom: 2rem; }
+.ent-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; }
+.ent-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+.ent-btn-primary { background: var(--ent-gradient); color: white; box-shadow: var(--ent-shadow); }
+.ent-btn-outline { background: white; color: var(--ent-700); border: 1.5px solid var(--ent-300); }
+.ent-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--ent-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+@media (max-width: 768px) { .ent-hero-title { font-size: 1.4rem; } .ent-grid { grid-template-columns: 1fr; } }

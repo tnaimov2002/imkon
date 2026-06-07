@@ -1,0 +1,36 @@
+/* ═══════════════════════════════════════════
+   IMKON Business Portal — Design System
+   Theme: Amber → Gold → Warm Bronze
+   Professional, corporate, premium B2B
+   ═══════════════════════════════════════════ */
+:root {
+  --biz-50: #fffbeb; --biz-100: #fef3c7; --biz-200: #fde68a; --biz-300: #fcd34d;
+  --biz-400: #fbbf24; --biz-500: #f59e0b; --biz-600: #d97706; --biz-700: #b45309;
+  --biz-800: #92400e; --biz-900: #78350f;
+  --biz-gradient: linear-gradient(135deg, #b45309, #d97706, #f59e0b);
+  --biz-gradient-hero: linear-gradient(135deg, #78350f 0%, #b45309 30%, #d97706 60%, #f59e0b 100%);
+  --biz-shadow: 0 4px 20px rgba(245, 158, 11, 0.15);
+  --biz-shadow-lg: 0 8px 32px rgba(245, 158, 11, 0.25);
+}
+.biz-hero { background: var(--biz-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
+.biz-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(251,191,36,0.15) 0%, transparent 70%); border-radius: 50%; }
+.biz-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(251,191,36,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(251,191,36,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+.biz-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+.biz-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+.biz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+.biz-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s; cursor: pointer; }
+.biz-card:hover { border-color: var(--biz-300); box-shadow: var(--biz-shadow); transform: translateY(-3px); }
+.biz-card-banner { height: 80px; display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+.biz-card-body { padding: 1.25rem; }
+.biz-card-title { font-size: 0.95rem; font-weight: 700; color: #111827; margin-bottom: 0.25rem; }
+.biz-card-desc { font-size: 0.78rem; color: #6b7280; line-height: 1.4; }
+.biz-badge { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.65rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 6px; }
+.biz-badge-amber { background: var(--biz-50); color: var(--biz-800); border: 1px solid var(--biz-200); }
+.biz-badge-green { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+.biz-section { margin-bottom: 2rem; }
+.biz-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; }
+.biz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+.biz-btn-primary { background: var(--biz-gradient); color: white; box-shadow: var(--biz-shadow); }
+.biz-btn-outline { background: white; color: var(--biz-700); border: 1.5px solid var(--biz-300); }
+.biz-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--biz-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+@media (max-width: 768px) { .biz-hero-title { font-size: 1.4rem; } .biz-grid { grid-template-columns: 1fr; } }

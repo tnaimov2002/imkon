@@ -1,0 +1,25 @@
+:root {
+  --mkt-50: #f0fdf4; --mkt-100: #dcfce7; --mkt-200: #bbf7d0; --mkt-300: #86efac;
+  --mkt-400: #4ade80; --mkt-500: #22c55e; --mkt-600: #16a34a; --mkt-700: #15803d;
+  --mkt-800: #166534; --mkt-900: #14532d;
+  --mkt-gradient: linear-gradient(135deg, #15803d, #16a34a, #22c55e);
+  --mkt-gradient-hero: linear-gradient(135deg, #14532d 0%, #166534 30%, #15803d 60%, #22c55e 100%);
+  --mkt-shadow: 0 4px 20px rgba(34, 197, 94, 0.15);
+}
+.mkt-hero { background: var(--mkt-gradient-hero); border-radius: 20px; padding: 2.5rem; color: white; position: relative; overflow: hidden; margin-bottom: 2rem; }
+.mkt-hero::before { content: ''; position: absolute; top: -30%; right: -10%; width: 350px; height: 350px; background: radial-gradient(circle, rgba(74,222,128,0.15) 0%, transparent 70%); border-radius: 50%; }
+.mkt-hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(74,222,128,0.15); backdrop-filter: blur(8px); border: 1px solid rgba(74,222,128,0.3); border-radius: 999px; padding: 0.35rem 1rem; font-size: 0.8rem; font-weight: 600; margin-bottom: 1rem; }
+.mkt-hero-title { font-size: 1.8rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.5rem; }
+.mkt-hero-sub { font-size: 0.95rem; opacity: 0.9; max-width: 540px; line-height: 1.6; }
+.mkt-section { margin-bottom: 2rem; }
+.mkt-section-title { font-size: 1.1rem; font-weight: 700; color: #111827; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.4rem; }
+.mkt-card { background: white; border-radius: 16px; overflow: hidden; border: 1.5px solid #f3f4f6; transition: all 0.25s; cursor: pointer; }
+.mkt-card:hover { border-color: var(--mkt-300); box-shadow: var(--mkt-shadow); transform: translateY(-3px); }
+.mkt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.6rem 1.5rem; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; min-height: 44px; }
+.mkt-btn-primary { background: var(--mkt-gradient); color: white; box-shadow: var(--mkt-shadow); }
+.mkt-btn-outline { background: white; color: var(--mkt-700); border: 1.5px solid var(--mkt-300); }
+.mkt-back { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--mkt-600); cursor: pointer; background: none; border: none; padding: 0.5rem 0; margin-bottom: 1rem; min-height: 44px; }
+.mkt-badge { display: inline-flex; align-items: center; gap: 0.2rem; font-size: 0.62rem; font-weight: 600; padding: 0.15rem 0.4rem; border-radius: 6px; }
+.mkt-badge-green { background: var(--mkt-50); color: var(--mkt-800); border: 1px solid var(--mkt-200); }
+.mkt-badge-blue { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+@media (max-width: 768px) { .mkt-hero-title { font-size: 1.4rem; } }

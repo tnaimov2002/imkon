@@ -1,0 +1,147 @@
+{
+  "nav": {
+    "modules": "Modullar",
+    "partners": "Hamkorlar",
+    "help": "Yordam",
+    "sign_in": "Kirish",
+    "sign_up": "Ro'yxatdan o'tish"
+  },
+  "hero": {
+    "headline": "Har bir inson uchun teng imkoniyatlar",
+    "sub": "IMKON — O'zbekistondagi nogironligi bo'lgan shaxslar uchun ta'lim, ish, salomatlik va ijtimoiy qo'llab-quvvatlashni birlashtirgan zamonaviy AI platformasi.",
+    "cta_primary": "Bepul boshlash",
+    "cta_secondary": "Platformani o'rganish"
+  },
+  "stats": {
+    "people": "O'zbekistondagi nogironligi bo'lgan shaxslar",
+    "modules": "Integrallashgan modullar",
+    "ai": "AI yordamchi",
+    "languages": "UZ · UZ-Cyrl · RU · EN"
+  },
+  "modules_section": {
+    "heading": "Bir platforma — beshta yo'nalish",
+    "sub": "Har bir modul nogironligi bo'lgan shaxslarning aniq ehtiyojlarini qondirishga qaratilgan",
+    "learn_more": "Batafsil"
+  },
+  "module_education": {
+    "name": "IMKON Ta'lim",
+    "tagline": "Sizning qiziqishingizga mos kasb va kurslar",
+    "f1": "AI sizning qiziqishingizni aniqlaydi",
+    "f2": "Nogironlik turingizga moslashtirilgan kurslar",
+    "f3": "Imo-ishora tili va audio izohlar bilan",
+    "f4": "Davlat litsenziyali sertifikatlar"
+  },
+  "module_employment": {
+    "name": "IMKON Ish",
+    "tagline": "Sizga mos ish joyini AI yordamida toping",
+    "f1": "Nogironlarni qabul qiluvchi tashkilotlar",
+    "f2": "AI sizning CV'ingizni mukammallashtiradi",
+    "f3": "Remote ish ustuvor — uydan ishlash imkoniyati",
+    "f4": "Intervyuga AI yordamida tayyorgarlik"
+  },
+  "module_health": {
+    "name": "IMKON Salomatlik",
+    "tagline": "VITEK hujjatingizni AI tahlili va davolanish",
+    "f1": "VITEK qog'ozini AI tahlil qiladi",
+    "f2": "Bosqichma-bosqich davolanish rejasi",
+    "f3": "Onlayn shifokor maslahati (telemeditsina)",
+    "f4": "Imtiyozli dori va protezlar uchun ariza"
+  },
+  "module_social": {
+    "name": "Ijtimoiy qo'llab-quvvatlash",
+    "tagline": "Yordam, hamjamiyat va xayriya bir joyda",
+    "f1": "Volontyorlar bilan to'g'ridan-to'g'ri bog'lanish",
+    "f2": "Shaffof xayriya kampaniyalari",
+    "f3": "Bepul yuridik maslahat",
+    "f4": "Tajriba almashish hamjamiyati"
+  },
+  "module_accessibility": {
+    "name": "Maxsus imkoniyatlar",
+    "tagline": "Dastur har bir foydalanuvchiga moslashadi",
+    "f1": "Ovoz orqali boshqarish",
+    "f2": "Imo-ishora tili tarjimasi",
+    "f3": "Soddalashtirilgan til rejimi",
+    "f4": "Yuqori kontrast va katta shrift rejimlari"
+  },
+  "how_it_works": {
+    "heading": "Qanday ishlaydi?",
+    "step1_title": "Ro'yxatdan o'ting",
+    "step1_desc": "Profil yarating, nogironlik turingizni va qiziqishlaringizni ko'rsating",
+    "step2_title": "AI sizni tushunadi",
+    "step2_desc": "Bizning AI suhbat orqali sizning ehtiyojlaringizni aniqlaydi",
+    "step3_title": "Imkoniyatlardan foydalaning",
+    "step3_desc": "Sizga mos kurs, ish, davolanish va yordam topiladi"
+  },
+  "a11y_section": {
+    "heading": "Sizning ehtiyojlaringizga moslashadigan dastur",
+    "description": "IMKON WCAG 2.2 AAA standartlariga to'liq mos keladigan yagona platformadir. Har bir tugma, sahifa va funksiya barcha foydalanuvchilar uchun qulay bo'lishi kafolatlanadi.",
+    "badge_sign_language": "Imo-ishora tili",
+    "badge_voice_control": "Ovoz boshqaruvi",
+    "badge_screen_reader": "Ekran o'qish",
+    "badge_high_contrast": "Yuqori kontrast",
+    "badge_simple_language": "Soddalashtirilgan til",
+    "badge_keyboard_nav": "Klaviatura navigatsiyasi"
+  },
+  "ai_section": {
+    "heading": "AI bilan kuchaytirilgan",
+    "sub": "Zamonaviy sun'iy intellekt sizning shaxsiy yordamchingiz sifatida ishlaydi",
+    "f1_title": "Kurs tavsiyasi",
+    "f1_desc": "AI sizning qiziqishlaringiz asosida eng mos kurslarni tanlaydi",
+    "f2_title": "Ish moslashtirish",
+    "f2_desc": "Ko'nikma va imkoniyatlarga qarab mos vakansiyalarni topadi",
+    "f3_title": "Hujjat tahlili",
+    "f3_desc": "VITEK va tibbiy hujjatlarni avtomatik tahlil qiladi",
+    "f4_title": "24/7 suhbat",
+    "f4_desc": "Har qanday savolingizga tezkor javob beruvchi AI yordamchi",
+    "f5_title": "Til adaptatsiyasi",
+    "f5_desc": "Kontentni sodda tilga yoki boshqa tillarga tarjima qiladi"
+  },
+  "partners": {
+    "heading": "Hamkorlar va qo'llab-quvvatlovchilar",
+    "p1": "Mehnat va aholini ijtimoiy himoya qilish vazirligi",
+    "p2": "Sog'liqni saqlash vazirligi",
+    "p3": "Raqamli texnologiyalar vazirligi",
+    "p4": "UNDP O'zbekiston",
+    "p5": "UNICEF",
+    "p6": "IT Park"
+  },
+  "final_cta": {
+    "heading": "Bugundan boshlab imkoniyatlaringizni kashf eting",
+    "sub": "Ro'yxatdan o'tish bepul. 5 daqiqada profil yarating va sizga mos imkoniyatlardan foydalanishni boshlang.",
+    "cta_primary": "Hoziroq boshlash",
+    "cta_secondary": "Demo ko'rish"
+  },
+  "developer_contact": {
+    "heading": "Tizim dasturchisi",
+    "subtitle": "Loyiha muallifi va texnik lider bilan bog'laning",
+    "role": "Loyiha muallifi va Full-Stack dasturchi",
+    "bio": "To'lqinjon Naimov — IMKON platformasining asoschisi va asosiy dasturchisi. Nogironligi bo'lgan shaxslar uchun zamonaviy AI texnologiyalar yordamida teng imkoniyatlar yaratish uning asosiy maqsadi hisoblanadi.",
+    "telegram_button": "Telegramda yozish",
+    "telegram_aria_label": "To'lqinjon Naimov bilan Telegram orqali bog'lanish",
+    "phone_aria_label": "To'lqinjon Naimovga qo'ng'iroq qilish",
+    "email_aria_label": "To'lqinjon Naimovga email yuborish",
+    "photo_alt": "To'lqinjon Naimov — IMKON tizim dasturchisi"
+  },
+  "footer": {
+    "tagline": "Har bir inson uchun teng imkoniyatlar",
+    "col_modules": "Modullar",
+    "col_users": "Foydalanuvchilar uchun",
+    "col_org": "Tashkilot",
+    "col_legal": "Huquqiy",
+    "col_developer": "Tizim dasturchisi",
+    "help": "Yordam",
+    "faq": "FAQ",
+    "contact": "Bog'lanish",
+    "legal_consultation": "Yuridik maslahat",
+    "about": "Biz haqimizda",
+    "partnership": "Hamkorlik",
+    "careers": "Karyera",
+    "press": "Matbuot",
+    "privacy": "Maxfiylik siyosati",
+    "terms": "Foydalanish shartlari",
+    "cookies": "Cookie siyosati",
+    "accessibility_statement": "Accessibility bayonnomasi",
+    "made_in": "Buxoroda yaratilgan",
+    "copyright": "© {{year}} IMKON. Barcha huquqlar himoyalangan."
+  }
+}

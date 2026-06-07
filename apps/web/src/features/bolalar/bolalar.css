@@ -1,0 +1,689 @@
+/* ═══════════════════════════════════════════════════
+   IMKON Bolalar — Children with Disabilities Design System
+   ═══════════════════════════════════════════════════ */
+
+:root {
+  --bolalar-primary: #0d9488;
+  --bolalar-primary-light: #ccfbf1;
+  --bolalar-primary-dark: #0f766e;
+  --bolalar-bg: #f8fafc;
+  --bolalar-card: #ffffff;
+  --bolalar-border: #e5e7eb;
+  --bolalar-radius: 16px;
+  --bolalar-radius-sm: 10px;
+  --bolalar-shadow: 0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+  --bolalar-shadow-md: 0 4px 6px -1px rgba(0,0,0,.07), 0 2px 4px -2px rgba(0,0,0,.05);
+  --bolalar-shadow-lg: 0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -4px rgba(0,0,0,.05);
+}
+
+/* ── Hero ── */
+.bolalar-hero {
+  background: linear-gradient(135deg, #0d9488 0%, #0891b2 50%, #06b6d4 100%);
+  border-radius: var(--bolalar-radius);
+  padding: 2.5rem;
+  color: white;
+  margin-bottom: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+}
+.bolalar-hero::before {
+  content: '';
+  position: absolute;
+  top: -60%;
+  right: -20%;
+  width: 50%;
+  height: 220%;
+  background: radial-gradient(circle, rgba(255,255,255,.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.bolalar-hero__content { position: relative; z-index: 1; max-width: 640px; }
+.bolalar-hero__art {
+  position: absolute;
+  top: 50%;
+  right: 2rem;
+  transform: translateY(-50%);
+  opacity: .1;
+}
+.bolalar-hero__sparkle { width: 140px; height: 140px; }
+.bolalar-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  background: rgba(255,255,255,.15);
+  backdrop-filter: blur(4px);
+  border-radius: 999px;
+  padding: .375rem .875rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+.bolalar-hero__title {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-bottom: .625rem;
+}
+.bolalar-hero__subtitle {
+  font-size: 1rem;
+  opacity: .85;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+.bolalar-hero__stats { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.bolalar-hero__stat {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  background: rgba(255,255,255,.1);
+  border-radius: var(--bolalar-radius-sm);
+  padding: .625rem 1rem;
+}
+.bolalar-hero__stat-icon { font-size: 1.25rem; }
+.bolalar-hero__stat-value { font-weight: 700; font-size: 1.125rem; }
+.bolalar-hero__stat-label { font-size: .75rem; opacity: .8; }
+
+/* ── Feature Cards ── */
+.bolalar-features__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.bolalar-card {
+  background: var(--bolalar-card);
+  border: 1px solid var(--bolalar-border);
+  border-radius: var(--bolalar-radius);
+  padding: 1.5rem;
+  text-align: left;
+  cursor: pointer;
+  transition: all .2s;
+  box-shadow: var(--bolalar-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+}
+.bolalar-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--bolalar-shadow-lg);
+  border-color: var(--bolalar-primary);
+}
+.bolalar-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+.bolalar-card__icon--teal { background: linear-gradient(135deg, #0d9488, #0f766e); }
+.bolalar-card__icon--rose { background: linear-gradient(135deg, #f43f5e, #e11d48); }
+.bolalar-card__icon--blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+.bolalar-card__icon--amber { background: linear-gradient(135deg, #d97706, #b45309); }
+.bolalar-card__title { font-size: 1.125rem; font-weight: 700; color: #111827; }
+.bolalar-card__desc { font-size: .875rem; color: #6b7280; line-height: 1.5; flex: 1; }
+.bolalar-card__tags { display: flex; flex-wrap: wrap; gap: .375rem; }
+.bolalar-tag {
+  font-size: .6875rem;
+  font-weight: 600;
+  padding: .1875rem .5rem;
+  border-radius: 999px;
+  background: var(--bolalar-primary-light);
+  color: var(--bolalar-primary-dark);
+}
+.bolalar-card__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: .5rem;
+  border-top: 1px solid #f3f4f6;
+  font-size: .8125rem;
+  color: var(--bolalar-primary);
+  font-weight: 600;
+}
+
+/* ── Trust Banner ── */
+.bolalar-trust {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  border-radius: var(--bolalar-radius);
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.bolalar-trust__icon { color: var(--bolalar-primary); flex-shrink: 0; margin-top: 2px; }
+.bolalar-trust__title { font-weight: 700; font-size: .9375rem; color: #065f46; margin-bottom: .25rem; }
+.bolalar-trust__desc { font-size: .8125rem; color: #047857; line-height: 1.5; }
+
+/* ── Section Header ── */
+.bolalar-section-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.bolalar-back-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--bolalar-border);
+  background: white;
+  cursor: pointer;
+  transition: background .15s;
+  flex-shrink: 0;
+}
+.bolalar-back-btn:hover { background: #f3f4f6; }
+.bolalar-section-title { font-size: 1.5rem; font-weight: 800; color: #111827; }
+.bolalar-section-subtitle { font-size: .875rem; color: #6b7280; }
+
+/* ── Buttons ── */
+.bolalar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .375rem;
+  padding: .5rem 1rem;
+  border-radius: var(--bolalar-radius-sm);
+  font-size: .875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+  border: 1px solid transparent;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.bolalar-btn--primary {
+  background: var(--bolalar-primary);
+  color: white;
+  border-color: var(--bolalar-primary);
+}
+.bolalar-btn--primary:hover { background: var(--bolalar-primary-dark); }
+.bolalar-btn--outline {
+  background: white;
+  color: var(--bolalar-primary);
+  border-color: var(--bolalar-border);
+}
+.bolalar-btn--outline:hover { background: var(--bolalar-primary-light); border-color: var(--bolalar-primary); }
+.bolalar-btn--sm { padding: .375rem .75rem; font-size: .8125rem; }
+
+/* ── Development Tracker ── */
+.bolalar-progress-overview {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  background: white;
+  border: 1px solid var(--bolalar-border);
+  border-radius: var(--bolalar-radius);
+  padding: 1.5rem;
+  box-shadow: var(--bolalar-shadow);
+}
+.bolalar-progress-ring {
+  position: relative;
+  width: 120px;
+  height: 120px;
+}
+.bolalar-progress-ring__svg { width: 100%; height: 100%; transform: scaleX(-1); }
+.bolalar-progress-ring__text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.bolalar-progress-ring__percent { font-size: 1.5rem; font-weight: 800; color: var(--bolalar-primary); }
+.bolalar-progress-ring__label { font-size: .75rem; color: #6b7280; }
+
+.bolalar-category-bars { display: flex; flex-direction: column; gap: .5rem; }
+.bolalar-category-bar {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  padding: .5rem .75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  background: transparent;
+  transition: all .15s;
+  text-align: left;
+}
+.bolalar-category-bar:hover { background: #f9fafb; }
+.bolalar-category-bar--active { border-color: var(--bolalar-primary); background: var(--bolalar-primary-light); }
+.bolalar-category-bar__header {
+  display: flex;
+  justify-content: space-between;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: #374151;
+}
+.bolalar-category-bar__count { color: #9ca3af; font-weight: 500; }
+.bolalar-category-bar__track {
+  height: 6px;
+  background: #e5e7eb;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.bolalar-category-bar__fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width .3s ease;
+}
+
+/* ── Milestones ── */
+.bolalar-milestones { display: flex; flex-direction: column; gap: .5rem; }
+.bolalar-milestone {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: 1rem;
+  background: white;
+  border: 1px solid var(--bolalar-border);
+  border-radius: var(--bolalar-radius-sm);
+  transition: box-shadow .15s;
+}
+.bolalar-milestone:hover { box-shadow: var(--bolalar-shadow-md); }
+.bolalar-milestone--done { opacity: .7; }
+.bolalar-milestone__check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: white;
+  background: transparent;
+  transition: all .15s;
+}
+.bolalar-milestone__content { flex: 1; cursor: pointer; min-width: 0; }
+.bolalar-milestone__header {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+}
+.bolalar-milestone__title {
+  font-weight: 600;
+  font-size: .9375rem;
+  color: #111827;
+}
+.bolalar-milestone--done .bolalar-milestone__title { text-decoration: line-through; color: #9ca3af; }
+.bolalar-milestone__age {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .75rem;
+  color: #9ca3af;
+  margin-left: auto;
+}
+.bolalar-milestone__category {
+  font-size: .75rem;
+  font-weight: 600;
+  margin-top: .125rem;
+  display: block;
+}
+.bolalar-milestone__details {
+  margin-top: .5rem;
+  padding-top: .5rem;
+  border-top: 1px solid #f3f4f6;
+  font-size: .8125rem;
+  color: #6b7280;
+  line-height: 1.5;
+}
+.bolalar-milestone__date { color: var(--bolalar-primary); font-weight: 600; margin-top: .25rem; }
+
+/* ── Therapy Finder ── */
+.bolalar-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+.bolalar-search {
+  display: flex;
+  align-items: center;
+  background: white;
+  border: 1px solid var(--bolalar-border);
+  border-radius: var(--bolalar-radius-sm);
+  padding: 0 .75rem;
+}
+.bolalar-search__icon { color: #d1d5db; flex-shrink: 0; }
+.bolalar-search__input {
+  border: none;
+  outline: none;
+  padding: .625rem .5rem;
+  width: 100%;
+  font-size: .875rem;
+  background: transparent;
+}
+.bolalar-filter-chips { display: flex; gap: .375rem; flex-wrap: wrap; }
+.bolalar-filter-chip {
+  padding: .375rem .75rem;
+  border: 1.5px solid var(--bolalar-border);
+  border-radius: 999px;
+  font-size: .8125rem;
+  background: white;
+  cursor: pointer;
+  transition: all .15s;
+  color: #6b7280;
+  font-weight: 500;
+}
+.bolalar-filter-chip:hover { border-color: var(--bolalar-primary); }
+.bolalar-filter-chip--active {
+  background: var(--bolalar-primary-light);
+  border-color: var(--bolalar-primary) !important;
+  color: var(--bolalar-primary) !important;
+  font-weight: 600;
+}
+
+/* ── Specialist Cards ── */
+.bolalar-specialists {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 1rem;
+}
+.bolalar-specialist-card {
+  background: white;
+  border: 1px solid var(--bolalar-border);
+  border-radius: var(--bolalar-radius);
+  padding: 1.25rem;
+  box-shadow: var(--bolalar-shadow);
+  transition: box-shadow .2s;
+}
+.bolalar-specialist-card:hover { box-shadow: var(--bolalar-shadow-lg); }
+.bolalar-specialist-card__header {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin-bottom: .75rem;
+}
+.bolalar-specialist-card__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.bolalar-specialist-card__info { flex: 1; }
+.bolalar-specialist-card__name { font-weight: 700; font-size: .9375rem; color: #111827; }
+.bolalar-specialist-card__type { font-size: .8125rem; font-weight: 600; }
+.bolalar-fav-btn {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--bolalar-border);
+  background: white;
+  cursor: pointer;
+  color: #d1d5db;
+  transition: all .15s;
+}
+.bolalar-fav-btn:hover { color: #f43f5e; border-color: #fecdd3; }
+.bolalar-fav-btn--active { color: #f43f5e; background: #fff1f2; border-color: #fecdd3; }
+.bolalar-specialist-card__rating {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  font-size: .8125rem;
+  margin-bottom: .75rem;
+}
+.bolalar-specialist-card__rating-value { font-weight: 700; color: #111827; }
+.bolalar-specialist-card__reviews { color: #9ca3af; }
+.bolalar-specialist-card__exp { margin-left: auto; color: #6b7280; }
+.bolalar-specialist-card__specs { display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: .75rem; }
+.bolalar-spec-tag {
+  font-size: .6875rem;
+  font-weight: 500;
+  padding: .1875rem .5rem;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #374151;
+}
+.bolalar-specialist-card__footer { border-top: 1px solid #f3f4f6; padding-top: .75rem; }
+.bolalar-specialist-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+  font-size: .75rem;
+  color: #9ca3af;
+  margin-bottom: .5rem;
+}
+.bolalar-specialist-card__meta span { display: flex; align-items: center; gap: .25rem; }
+.bolalar-specialist-card__actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.bolalar-availability { font-size: .75rem; font-weight: 600; }
+.bolalar-availability--yes { color: #16a34a; }
+.bolalar-availability--no { color: #dc2626; }
+
+/* ── Education ── */
+.bolalar-edu-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+}
+.bolalar-edu-type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  padding: 1rem .75rem;
+  border: 1.5px solid var(--bolalar-border);
+  border-radius: var(--bolalar-radius-sm);
+  background: white;
+  cursor: pointer;
+  transition: all .15s;
+  font-size: .8125rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-align: center;
+}
+.bolalar-edu-type:hover { border-color: var(--bolalar-primary); }
+.bolalar-edu-type--active { background: var(--bolalar-primary-light); }
+.bolalar-edu-type__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f3f4f6;
+  color: #6b7280;
+  transition: all .15s;
+}
+.bolalar-edu-type--active .bolalar-edu-type__icon { color: white; }
+
+.bolalar-edu-list { display: flex; flex-direction: column; gap: .75rem; }
+.bolalar-edu-card {
+  background: white;
+  border: 1px solid var(--bolalar-border);
+  border-radius: var(--bolalar-radius);
+  padding: 1.25rem;
+  box-shadow: var(--bolalar-shadow);
+}
+.bolalar-edu-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .75rem;
+  font-weight: 600;
+  padding: .25rem .625rem;
+  border-radius: 999px;
+  margin-bottom: .5rem;
+}
+.bolalar-edu-card__title { font-weight: 700; font-size: 1rem; color: #111827; margin-bottom: .375rem; }
+.bolalar-edu-card__desc { font-size: .875rem; color: #6b7280; line-height: 1.5; margin-bottom: .75rem; }
+.bolalar-edu-card__features { display: flex; flex-wrap: wrap; gap: .375rem; margin-bottom: .75rem; }
+.bolalar-edu-feature {
+  font-size: .6875rem;
+  font-weight: 500;
+  padding: .1875rem .5rem;
+  border-radius: 999px;
+  background: var(--bolalar-primary-light);
+  color: var(--bolalar-primary-dark);
+}
+.bolalar-edu-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  font-size: .75rem;
+  color: #9ca3af;
+  margin-bottom: .75rem;
+}
+.bolalar-edu-card__meta span { display: flex; align-items: center; gap: .25rem; }
+.bolalar-edu-card__action { text-align: right; }
+
+/* ── Community ── */
+.bolalar-tabs {
+  display: flex;
+  gap: .375rem;
+  margin-bottom: 1.5rem;
+  background: #f3f4f6;
+  border-radius: var(--bolalar-radius-sm);
+  padding: .25rem;
+}
+.bolalar-tab {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  padding: .5rem 1rem;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: .875rem;
+  font-weight: 600;
+  color: #6b7280;
+  transition: all .15s;
+  flex: 1;
+  justify-content: center;
+}
+.bolalar-tab--active { background: white; color: var(--bolalar-primary); box-shadow: var(--bolalar-shadow); }
+
+.bolalar-forum { display: flex; flex-direction: column; gap: .75rem; }
+.bolalar-forum-post {
+  background: white;
+  border: 1px solid var(--bolalar-border);
+  border-radius: var(--bolalar-radius-sm);
+  padding: 1.25rem;
+  transition: box-shadow .15s;
+}
+.bolalar-forum-post:hover { box-shadow: var(--bolalar-shadow-md); }
+.bolalar-forum-post__header {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .5rem;
+}
+.bolalar-forum-post__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--bolalar-primary-light), #99f6e4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--bolalar-primary-dark);
+}
+.bolalar-forum-post__author { font-weight: 600; font-size: .8125rem; color: #111827; }
+.bolalar-forum-post__time {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .6875rem;
+  color: #9ca3af;
+}
+.bolalar-forum-post__category {
+  margin-left: auto;
+  font-size: .6875rem;
+  font-weight: 600;
+  padding: .125rem .5rem;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #6b7280;
+}
+.bolalar-forum-post__title { font-weight: 700; font-size: .9375rem; color: #111827; margin-bottom: .375rem; }
+.bolalar-forum-post__preview { font-size: .8125rem; color: #6b7280; line-height: 1.5; margin-bottom: .75rem; }
+.bolalar-forum-post__actions { display: flex; gap: .75rem; }
+.bolalar-forum-action {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .8125rem;
+  color: #9ca3af;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: .375rem .5rem;
+  border-radius: 6px;
+  transition: all .15s;
+}
+.bolalar-forum-action:hover { background: #f3f4f6; color: var(--bolalar-primary); }
+
+.bolalar-groups { display: flex; flex-direction: column; gap: .75rem; }
+.bolalar-group-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: white;
+  border: 1px solid var(--bolalar-border);
+  border-radius: var(--bolalar-radius-sm);
+  transition: box-shadow .15s;
+}
+.bolalar-group-card:hover { box-shadow: var(--bolalar-shadow-md); }
+.bolalar-group-card__emoji {
+  font-size: 2rem;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bolalar-primary-light);
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+.bolalar-group-card__content { flex: 1; min-width: 0; }
+.bolalar-group-card__name { font-weight: 700; font-size: .9375rem; color: #111827; margin-bottom: .25rem; }
+.bolalar-group-card__desc { font-size: .8125rem; color: #6b7280; line-height: 1.4; margin-bottom: .375rem; }
+.bolalar-group-card__meta {
+  display: flex;
+  gap: .75rem;
+  font-size: .75rem;
+  color: #9ca3af;
+}
+.bolalar-group-card__meta span { display: flex; align-items: center; gap: .25rem; }
+.bolalar-group-card__meeting { color: var(--bolalar-primary); font-weight: 600; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .bolalar-hero { padding: 1.5rem; }
+  .bolalar-hero__title { font-size: 1.5rem; }
+  .bolalar-hero__stats { flex-direction: column; gap: .5rem; }
+  .bolalar-features__grid { grid-template-columns: 1fr; }
+  .bolalar-progress-overview { grid-template-columns: 1fr; justify-items: center; }
+  .bolalar-specialists { grid-template-columns: 1fr; }
+  .bolalar-edu-types { grid-template-columns: repeat(2, 1fr); }
+  .bolalar-group-card { flex-direction: column; text-align: center; }
+  .bolalar-group-card__meta { justify-content: center; }
+}

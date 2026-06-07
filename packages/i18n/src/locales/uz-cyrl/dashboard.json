@@ -1,0 +1,107 @@
+{
+  "greeting": {
+    "morning": "Xayrli tong",
+    "afternoon": "Xayrli kun",
+    "evening": "Xayrli kech",
+    "question": "Bugun nima qilmoqchisiz?"
+  },
+  "platform": "IMKON Platformasi",
+  "widgets": {
+    "customize": "Sozlash",
+    "addWidget": "Widget qo'shish",
+    "presets": "Shablonlar",
+    "reset": "Qaytarish",
+    "availableWidgets": "Mavjud widgetlar",
+    "allAdded": "Barcha widgetlar qo'shilgan ✓",
+    "profile": "Profil",
+    "courses": "Kurslar",
+    "jobs": "Ish joylari",
+    "health": "Sog'liq",
+    "mood": "Kayfiyat",
+    "events": "Tadbirlar",
+    "stats": "Statistika",
+    "quickActions": "Tez amallar",
+    "mentor": "Murshid",
+    "sports": "Sport",
+    "notifications": "Bildirishnomalar",
+    "weather": "Ob-havo",
+    "buddy": "Buddy"
+  },
+  "presets": {
+    "default": "Standart",
+    "health": "Sog'liq",
+    "career": "Karera",
+    "community": "Jamiyat",
+    "minimal": "Minimal",
+    "everything": "Hammasi"
+  },
+  "profile": {
+    "user": "Foydalanuvchi",
+    "subtitle": "IMKON foydalanuvchisi"
+  },
+  "coursesWidget": {
+    "frontend": "Frontend asoslari",
+    "python": "Python ML",
+    "ux": "UX Design"
+  },
+  "jobsWidget": {
+    "newJobs": "Yangi ishlar",
+    "applications": "Arizalar",
+    "interviews": "Suhbatlar"
+  },
+  "healthWidget": {
+    "nextAppointment": "Keyingi uchrashuv",
+    "doctor": "Dr. Karimov — 28 apr",
+    "specialty": "Kardiolog, 10:00"
+  },
+  "moodWidget": {
+    "thisWeek": "Bu hafta kayfiyat"
+  },
+  "statsWidget": {
+    "courses": "Kurslar",
+    "employed": "Ishga joylashgan",
+    "users": "Foydalanuvchilar",
+    "events": "Tadbirlar"
+  },
+  "quickActions": {
+    "aiHelp": "AI Yordam",
+    "course": "Kurs",
+    "forum": "Forum",
+    "events": "Tadbirlar"
+  },
+  "mentorWidget": {
+    "dailyThought": "Bugungi fikr",
+    "quote": "\"Har qanday yo'l birinchi qadamdan boshlanadi.\"",
+    "author": "— Lao Tzu"
+  },
+  "sportsWidget": {
+    "thisWeek": "Bu hafta"
+  },
+  "notificationsWidget": {
+    "newCourse": "Yangi kurs qo'shildi",
+    "appAccepted": "Ariza qabul qilindi",
+    "hoursAgo": "2 soat oldin",
+    "yesterday": "kecha"
+  },
+  "weatherWidget": {
+    "city": "Toshkent, ochiq"
+  },
+  "buddyWidget": {
+    "yourBuddy": "Sizning buddy",
+    "online": "Onlayn"
+  },
+  "sections": {
+    "modules": "Modullar"
+  },
+  "categories": {
+    "personal": "Shaxsiy",
+    "education": "Ta'lim",
+    "career": "Karera",
+    "health": "Sog'liq",
+    "mental": "Ruhiy",
+    "community": "Jamiyat",
+    "general": "Umumiy",
+    "mentor": "Murshid",
+    "sport": "Sport"
+  }
+}

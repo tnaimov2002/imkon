@@ -1,0 +1,107 @@
+{
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening",
+    "question": "What would you like to do today?"
+  },
+  "platform": "IMKON Platform",
+  "widgets": {
+    "customize": "Customize",
+    "addWidget": "Add Widget",
+    "presets": "Presets",
+    "reset": "Reset",
+    "availableWidgets": "Available Widgets",
+    "allAdded": "All widgets added ✓",
+    "profile": "Profile",
+    "courses": "Courses",
+    "jobs": "Jobs",
+    "health": "Health",
+    "mood": "Mood",
+    "events": "Events",
+    "stats": "Statistics",
+    "quickActions": "Quick Actions",
+    "mentor": "Mentor",
+    "sports": "Sports",
+    "notifications": "Notifications",
+    "weather": "Weather",
+    "buddy": "Buddy"
+  },
+  "presets": {
+    "default": "Default",
+    "health": "Health",
+    "career": "Career",
+    "community": "Community",
+    "minimal": "Minimal",
+    "everything": "Everything"
+  },
+  "profile": {
+    "user": "User",
+    "subtitle": "IMKON user"
+  },
+  "coursesWidget": {
+    "frontend": "Frontend Basics",
+    "python": "Python ML",
+    "ux": "UX Design"
+  },
+  "jobsWidget": {
+    "newJobs": "New Jobs",
+    "applications": "Applications",
+    "interviews": "Interviews"
+  },
+  "healthWidget": {
+    "nextAppointment": "Next Appointment",
+    "doctor": "Dr. Karimov — Apr 28",
+    "specialty": "Cardiologist, 10:00"
+  },
+  "moodWidget": {
+    "thisWeek": "This week's mood"
+  },
+  "statsWidget": {
+    "courses": "Courses",
+    "employed": "Employed",
+    "users": "Users",
+    "events": "Events"
+  },
+  "quickActions": {
+    "aiHelp": "AI Help",
+    "course": "Course",
+    "forum": "Forum",
+    "events": "Events"
+  },
+  "mentorWidget": {
+    "dailyThought": "Daily thought",
+    "quote": "\"Every journey begins with a single step.\"",
+    "author": "— Lao Tzu"
+  },
+  "sportsWidget": {
+    "thisWeek": "This week"
+  },
+  "notificationsWidget": {
+    "newCourse": "New course added",
+    "appAccepted": "Application accepted",
+    "hoursAgo": "2 hours ago",
+    "yesterday": "yesterday"
+  },
+  "weatherWidget": {
+    "city": "Tashkent, clear"
+  },
+  "buddyWidget": {
+    "yourBuddy": "Your buddy",
+    "online": "Online"
+  },
+  "sections": {
+    "modules": "Modules"
+  },
+  "categories": {
+    "personal": "Personal",
+    "education": "Education",
+    "career": "Career",
+    "health": "Health",
+    "mental": "Mental",
+    "community": "Community",
+    "general": "General",
+    "mentor": "Mentor",
+    "sport": "Sport"
+  }
+}
