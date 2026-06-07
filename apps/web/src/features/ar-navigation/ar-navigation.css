@@ -74,3 +74,50 @@
 .ar-path-waypoint { background: var(--ar-neon); border: 2px solid white; box-shadow: var(--ar-glow); }
 
 @media (max-width: 768px) { .ar-hero-title { font-size: 1.4rem; } .ar-grid { grid-template-columns: 1fr; } .ar-grid-2 { grid-template-columns: 1fr; } }
+
+/* ── Keyboard-operable rows (real buttons/role) ───────────────────────────── */
+.ar-topic-row:focus-visible,
+.ar-card:focus-visible,
+.ar-back:focus-visible,
+.ar-btn:focus-visible,
+.ar-cell:focus-visible { outline: 3px solid var(--ar-700); outline-offset: 2px; }
+.ar-topic-row.selected { border-color: var(--ar-400); background: var(--ar-50); }
+button.ar-topic-row { width: 100%; text-align: left; font: inherit; color: inherit; }
+
+/* ── Live camera feed (real getUserMedia) ─────────────────────────────────── */
+.ar-camera-feed { width: 100%; max-height: 60vh; border-radius: 16px; background: #000; object-fit: cover; display: block; }
+.ar-camera-shell { position: relative; border-radius: 16px; overflow: hidden; }
+.ar-camera-overlay { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; text-align: center; padding: 1rem; }
+.ar-camera-overlay-note { position: absolute; top: 0.75rem; left: 0.75rem; right: 0.75rem; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); border-radius: 10px; padding: 0.5rem 0.75rem; font-size: 0.72rem; line-height: 1.4; }
+
+/* ── State blocks (loading / empty / error / unavailable) ─────────────────── */
+.ar-state { background: white; border: 1.5px solid #f3f4f6; border-radius: 16px; padding: 2rem 1.25rem; text-align: center; color: #374151; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
+.ar-state svg { color: var(--ar-600); }
+.ar-skeleton-card { height: 84px; border-radius: 14px; background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 37%, #f3f4f6 63%); background-size: 400% 100%; animation: ar-shimmer 1.4s ease infinite; margin-bottom: 0.6rem; }
+@keyframes ar-shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+
+/* ── Audio progress bar (role=progressbar) ────────────────────────────────── */
+.ar-progress-track { height: 6px; background: rgba(255,255,255,0.15); border-radius: 3px; overflow: hidden; }
+.ar-progress-fill { height: 100%; background: var(--ar-neon); border-radius: 3px; transition: width 0.3s; }
+
+/* ── Spinner ──────────────────────────────────────────────────────────────── */
+.ar-spin { animation: ar-rotate 0.9s linear infinite; }
+@keyframes ar-rotate { to { transform: rotate(360deg); } }
+
+/* ── Toggle row (audio settings) ──────────────────────────────────────────── */
+.ar-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; background: white; border-radius: 10px; padding: 0.6rem 0.75rem; border: 1px solid #e5e7eb; }
+.ar-toggle-row label { font-weight: 600; color: #374151; font-size: 0.8rem; }
+
+/* ── Reduced-motion: disable all decorative/simulation animation ──────────── */
+@media (prefers-reduced-motion: reduce) {
+  .ar-card,
+  .ar-card:hover,
+  .ar-topic-row,
+  .ar-btn,
+  .ar-btn-primary:hover { transition: none; transform: none; }
+  .ar-waypoint,
+  .ar-direction-arrow,
+  .ar-skeleton-card,
+  .ar-progress-fill,
+  .ar-spin { animation: none !important; transition: none !important; }
+}

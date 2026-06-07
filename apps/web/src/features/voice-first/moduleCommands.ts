@@ -3,6 +3,15 @@
  *
  * Each module exports an array of VoiceCommand objects
  * to be used with useVoiceCommands(commands, routeScope).
+ *
+ * HONEST CATALOG: a command may only appear here if it has genuine behavior —
+ * either a concrete `defaultTarget` route that the VoiceNavigator can reach, or
+ * an `action` callback that performs a real effect. Commands whose only behavior
+ * would be an in-page screen switch that the owning page does not yet consume
+ * (e.g. enroll/apply/filter forms) are intentionally NOT advertised here, so the
+ * help panel never lists a command that does nothing. See
+ * audit/raw/shared-requests-voice-first.md for the page-side wiring needed to
+ * restore them.
  */
 import type { VoiceCommand } from '@imkon/voice-first';
 
@@ -44,18 +53,10 @@ export const EDUCATION_COMMANDS: VoiceCommand[] = [
     category: 'navigation',
     priority: 8,
   },
-  {
-    id: 'edu-enroll',
-    patterns: ["kursga yozilish", "ro'yxatdan o'tish", "yozilish"],
-    keywords: ['yozilish', "ro'yxat"],
-    intentType: 'form_fill',
-    defaultTarget: null,
-    activeRoutes: ['/dashboard/education*'],
-    description: "Kursga yozilish",
-    emoji: '✍️',
-    category: 'forms',
-    priority: 7,
-  },
+  // NOTE: 'edu-enroll' (kursga yozilish) was removed — it was a form_fill command
+  // with defaultTarget:null and no action, so it appeared in the help panel but
+  // did nothing. Re-add it once EducationPage consumes the form_fill intent to
+  // open the real enrollment form. See shared-requests-voice-first.md.
 ];
 
 /* ── Employment Module ── */
@@ -84,30 +85,12 @@ export const EMPLOYMENT_COMMANDS: VoiceCommand[] = [
     category: 'navigation',
     priority: 8,
   },
-  {
-    id: 'emp-apply',
-    patterns: ["ish uchun ariza", "ariza topshirish", "resume jo'natish"],
-    keywords: ['ariza', 'resume'],
-    intentType: 'form_fill',
-    defaultTarget: null,
-    activeRoutes: ['/dashboard/employment*'],
-    description: "Ishga ariza topshirish",
-    emoji: '📄',
-    category: 'forms',
-    priority: 7,
-  },
-  {
-    id: 'emp-filter-remote',
-    patterns: ["masofaviy ishlar", "remote ishlar", "uydan ishlash"],
-    keywords: ['masofaviy', 'remote', 'uydan'],
-    intentType: 'filter',
-    defaultTarget: 'remote',
-    activeRoutes: ['/dashboard/employment*'],
-    description: "Masofaviy ishlarni filtrlash",
-    emoji: '🏠',
-    category: 'search',
-    priority: 6,
-  },
+  // NOTE: 'emp-apply' (ish uchun ariza — form_fill) and 'emp-filter-remote'
+  // (masofaviy ishlar — filter) were removed: both had no action and no
+  // reachable route (the catalog/filter live in EmploymentPage screen state,
+  // which does not consume voice intents), so they were advertised no-ops.
+  // Re-add once EmploymentPage subscribes to form_fill / filter intents. See
+  // shared-requests-voice-first.md.
 ];
 
 /* ── Health Module ── */
@@ -136,18 +119,9 @@ export const HEALTH_COMMANDS: VoiceCommand[] = [
     category: 'navigation',
     priority: 8,
   },
-  {
-    id: 'health-appointment',
-    patterns: ["uchrashuv belgilash", "qabulga yozilish", "vaqt belgilash"],
-    keywords: ['uchrashuv', 'qabul', 'vaqt'],
-    intentType: 'form_fill',
-    defaultTarget: null,
-    activeRoutes: ['/dashboard/health*'],
-    description: "Shifokorga yozilish",
-    emoji: '📅',
-    category: 'forms',
-    priority: 7,
-  },
+  // NOTE: 'health-appointment' (qabulga yozilish — form_fill) was removed for the
+  // same reason as edu-enroll/emp-apply: no action, no reachable target. Re-add
+  // once HealthPage consumes the form_fill intent. See shared-requests-voice-first.md.
 ];
 
 /* ── Social Module ── */

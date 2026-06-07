@@ -9,6 +9,8 @@
  *  5. Syncs across browser tabs via BroadcastChannel
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { toast } from 'sonner';
+import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/features/auth/AuthProvider';
 
@@ -156,10 +158,18 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 export function useAccessibility() {
   const { user } = useAuth();
+  const { t } = useTranslation('accessibility');
   const [prefs, setPrefsState] = useState<AccessibilityPreferences>(loadFromStorage);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [isLoaded, setIsLoaded] = useState(false);
   const channelRef = useRef<BroadcastChannel | null>(null);
+  // Guard so the non-blocking hydrate-failure toast fires at most once per mount,
+  // even if the auth user id changes / effect re-runs.
+  const hydrateWarnedRef = useRef(false);
+  // Mirror of the latest prefs so reset/undo can snapshot synchronously without
+  // depending on setState updater timing.
+  const prefsRef = useRef(prefs);
+  prefsRef.current = prefs;
 
   // Apply to DOM whenever prefs change
   useEffect(() => {
@@ -183,7 +193,13 @@ export function useAccessibility() {
 
         if (cancelled) return;
 
-        if (!error && data && typeof data === 'object') {
+        // A genuine RPC failure (network / permission). data === null simply means
+        // "no saved row yet" — that is NOT an error and must not warn the user.
+        if (error) {
+          throw error;
+        }
+
+        if (data && typeof data === 'object') {
           const d = data as Record<string, unknown>;
           const dbPrefs: AccessibilityPreferences = {
             high_contrast_mode: (d.high_contrast_mode as AccessibilityPreferences['high_contrast_mode']) ?? DEFAULTS.high_contrast_mode,
@@ -212,7 +228,21 @@ export function useAccessibility() {
           setPrefsState(dbPrefs);
         }
       } catch (err) {
+        if (cancelled) return;
         console.warn('Failed to load accessibility preferences from DB:', err);
+        // Non-blocking: local/localStorage prefs are already applied and keep working.
+        // Warn once so the user knows their saved (cross-device) prefs could not load.
+        if (!hydrateWarnedRef.current) {
+          hydrateWarnedRef.current = true;
+          toast.warning(
+            t('toast.hydrateFailed.title', { defaultValue: 'Saqlangan sozlamalarni yuklab boʻlmadi' }),
+            {
+              description: t('toast.hydrateFailed.description', {
+                defaultValue: 'Joriy sozlamalar shu qurilmada ishlashda davom etadi.',
+              }),
+            },
+          );
+        }
       } finally {
         if (!cancelled) setIsLoaded(true);
       }
@@ -220,7 +250,7 @@ export function useAccessibility() {
 
     fetchFromDB();
     return () => { cancelled = true; };
-  }, [user?.id]);
+  }, [user?.id, t]);
 
   // Cross-tab sync via BroadcastChannel
   useEffect(() => {
@@ -258,11 +288,23 @@ export function useAccessibility() {
     });
   }, []);
 
-  // Reset to defaults
-  const resetToDefaults = useCallback(() => {
+  // Reset to defaults. Returns the snapshot of the prefs *before* the reset so the
+  // caller can offer an Undo (restore) without losing the user's previous config.
+  const resetToDefaults = useCallback((): AccessibilityPreferences => {
+    const snapshot: AccessibilityPreferences = { ...prefsRef.current };
     setPrefsState({ ...DEFAULTS });
     try {
       channelRef.current?.postMessage({ type: 'a11y_update', prefs: DEFAULTS });
+    } catch { /* ignore */ }
+    return snapshot;
+  }, []);
+
+  // Restore a previously captured snapshot (used by the post-reset Undo action).
+  const restorePrefs = useCallback((snapshot: AccessibilityPreferences) => {
+    const restored = { ...DEFAULTS, ...snapshot };
+    setPrefsState(restored);
+    try {
+      channelRef.current?.postMessage({ type: 'a11y_update', prefs: restored });
     } catch { /* ignore */ }
   }, []);
 
@@ -295,6 +337,7 @@ export function useAccessibility() {
     prefs,
     updatePref,
     resetToDefaults,
+    restorePrefs,
     saveToDatabase,
     saveStatus,
     isLoaded,

@@ -1,69 +1,221 @@
-import { useState } from 'react';
-import { ArrowLeft, Camera, Volume2, Type, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, Camera, CameraOff, Volume2, Trash2, Save, Plus } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useCamera, useSpeechSynthesis } from './uslHooks';
+import { useSigns } from './useUslData';
+import { insertSession } from './uslApi';
+import { localizedWord } from './localized';
 
-interface Props { onBack: () => void; }
+interface Props {
+  onBack: () => void;
+}
 
 export function LiveTranslator({ onBack }: Props) {
-  const [isActive, setIsActive] = useState(false);
-  const [translations, setTranslations] = useState<string[]>([]);
+  const { t, i18n } = useTranslation('usl-translator');
+  const { user } = useAuth();
+  const camera = useCamera();
+  const tts = useSpeechSynthesis();
+  const { data: signs, loading: signsLoading } = useSigns();
 
-  const simulateTranslation = () => {
-    const signs = ["Salom", "Rahmat", "Iltimos", "Ha", "Yo'q", "Yordam", "Men", "Siz", "Yaxshi", "Kechirasiz"];
-    const newSign = signs[Math.floor(Math.random() * signs.length)] ?? signs[0]!;
-    setTranslations(prev => [newSign, ...prev].slice(0, 10));
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const startedAtRef = useRef<number | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+
+  // Attach the real MediaStream to the <video> element when active.
+  useEffect(() => {
+    const el = videoRef.current;
+    if (el && camera.stream) {
+      el.srcObject = camera.stream;
+    }
+    if (camera.status === 'active' && startedAtRef.current === null) {
+      startedAtRef.current = Date.now();
+    }
+  }, [camera.stream, camera.status]);
+
+  const handleStop = () => {
+    camera.stop();
+    startedAtRef.current = null;
   };
+
+  const addSign = (word: string) => {
+    setPicked((prev) => [...prev, word]);
+  };
+
+  const speakResult = () => {
+    if (!tts.supported) {
+      toast.error(t('common.demoMode'), { description: t('liveScreen.speak') });
+      return;
+    }
+    if (picked.length === 0) return;
+    tts.speak(picked.join(', '), i18n.language === 'ru' ? 'ru' : 'uz');
+  };
+
+  const saveSession = async () => {
+    if (!user?.id) {
+      toast.error(t('common.signInRequired'));
+      return;
+    }
+    if (picked.length === 0) return;
+    setSaving(true);
+    const duration = startedAtRef.current
+      ? Math.round((Date.now() - startedAtRef.current) / 1000)
+      : 0;
+    const { error } = await insertSession({
+      user_id: user.id,
+      session_type: 'sign-to-text',
+      input_data: { mode: 'demo-manual' },
+      output_data: { words: picked },
+      duration_seconds: duration,
+    });
+    setSaving(false);
+    if (error) {
+      toast.error(t('common.saveFailed'), { description: error });
+      return;
+    }
+    toast.success(t('liveScreen.sessionSaved'));
+    setPicked([]);
+  };
+
+  const overlayText = useMemo(() => {
+    switch (camera.status) {
+      case 'requesting':
+        return t('liveScreen.requesting');
+      case 'active':
+        return t('liveScreen.active');
+      case 'denied':
+        return t('liveScreen.denied');
+      case 'unsupported':
+        return t('liveScreen.unsupported');
+      case 'error':
+        return camera.errorMessage ?? t('liveScreen.errorTitle');
+      default:
+        return t('liveScreen.enableHint');
+    }
+  }, [camera.status, camera.errorMessage, t]);
 
   return (
     <div>
-      <button className="usl-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-      <h1 className="usl-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>📹 Jonli tarjima</h1>
-      <p style={{ color: '#6b7280', fontSize: '0.82rem', marginBottom: '1rem' }}>Kamera orqali imo-ishora → matn/ovoz</p>
+      <button className="usl-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('back')}
+      </button>
+      <h1 className="usl-screen-title">📹 {t('liveScreen.title')}</h1>
+      <p className="usl-screen-sub">{t('liveScreen.subtitle')}</p>
 
       {/* Camera viewport */}
       <div className="usl-camera">
         <div className="usl-camera-view">
-          <div className="usl-camera-overlay" />
-          {!isActive ? (
-            <div style={{ textAlign: 'center', zIndex: 1 }}>
-              <div className="usl-hand">🤟</div>
-              <p style={{ marginTop: '1rem', fontWeight: 700, fontSize: '0.9rem' }}>Kamerani yoqing</p>
-              <p style={{ fontSize: '0.75rem', opacity: 0.6 }}>Qo'llaringizni kamera oldida harakatlantiring</p>
-              <button className="usl-btn usl-btn-primary" onClick={() => setIsActive(true)} style={{ marginTop: '1rem' }}><Camera size={16} /> Boshlash</button>
-            </div>
-          ) : (
-            <div style={{ textAlign: 'center', zIndex: 1 }}>
-              <div className="usl-hand" style={{ borderColor: '#10b981' }}>✋</div>
-              <p style={{ marginTop: '0.5rem', fontWeight: 700, fontSize: '1rem', color: '#34d399' }}>AI ishga tushdi...</p>
-              <p style={{ fontSize: '0.75rem', opacity: 0.6 }}>MediaPipe Hands qo'l harakatlarini kuzatmoqda</p>
+          <video
+            ref={videoRef}
+            className="usl-camera-video"
+            autoPlay
+            playsInline
+            muted
+            aria-label={t('liveScreen.active')}
+            style={{ display: camera.status === 'active' ? 'block' : 'none' }}
+          />
+          {camera.status !== 'active' && (
+            <div className="usl-camera-placeholder">
+              <div className="usl-hand" aria-hidden="true">🤟</div>
+              <p className="usl-camera-placeholder-title">{t('liveScreen.enableCamera')}</p>
+              <p className="usl-camera-placeholder-hint">{overlayText}</p>
+              {(camera.status === 'idle' || camera.status === 'denied' || camera.status === 'error') && (
+                <button className="usl-btn usl-btn-primary usl-mt" onClick={camera.start}>
+                  <Camera size={16} aria-hidden="true" /> {t('liveScreen.start')}
+                </button>
+              )}
             </div>
           )}
+          {/* Honest demo label — always present, never claims recognition */}
+          <div className="usl-demo-overlay" role="note">
+            🧪 {t('common.demoMode')} — {t('liveScreen.activeHint')}
+          </div>
         </div>
         <div className="usl-camera-controls">
-          <button onClick={() => setIsActive(!isActive)} style={{ background: isActive ? '#ef4444' : '#10b981', border: 'none', borderRadius: '50%', width: 48, height: 48, cursor: 'pointer', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Camera size={20} /></button>
-          <button onClick={simulateTranslation} style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 12, padding: '0.5rem 1rem', color: 'white', cursor: 'pointer', fontSize: '0.8rem' }}>🔄 Simulatsiya</button>
-          <button style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: '50%', width: 40, height: 40, cursor: 'pointer', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Volume2 size={16} /></button>
+          <button
+            type="button"
+            className="usl-camera-toggle"
+            onClick={camera.status === 'active' ? handleStop : camera.start}
+            aria-label={camera.status === 'active' ? t('liveScreen.stop') : t('liveScreen.start')}
+            data-active={camera.status === 'active'}
+          >
+            {camera.status === 'active' ? <CameraOff size={20} aria-hidden="true" /> : <Camera size={20} aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            className="usl-camera-secondary"
+            onClick={speakResult}
+            disabled={picked.length === 0 || !tts.supported}
+            aria-label={t('liveScreen.speak')}
+          >
+            <Volume2 size={16} aria-hidden="true" />
+          </button>
         </div>
       </div>
 
-      {/* Translation output */}
-      <div style={{ marginTop: '1rem' }}>
-        <h3 style={{ fontWeight: 700, fontSize: '0.9rem', color: '#111827', marginBottom: '0.5rem' }}>📝 Tarjima natijasi</h3>
-        <div style={{ background: 'white', borderRadius: '14px', padding: '1rem', border: '1.5px solid #f3f4f6', minHeight: 80 }}>
-          {translations.length > 0 ? (
-            <div style={{ display: 'flex', gap: '0.3rem', flexWrap: 'wrap' }}>
-              {translations.map((t, i) => (
-                <span key={i} className="usl-badge usl-badge-green" style={{ fontSize: '0.85rem', padding: '0.3rem 0.6rem' }}>{t}</span>
+      {/* Manual sign picker (honest: no auto recognition) */}
+      <div className="usl-section usl-mt">
+        <h2 className="usl-h3">{t('liveScreen.manualTitle')}</h2>
+        <p className="usl-screen-sub">{t('liveScreen.manualHint')}</p>
+        {signsLoading ? (
+          <div className="usl-chip-row" aria-hidden="true">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <span key={i} className="usl-chip usl-chip-skeleton" />
+            ))}
+          </div>
+        ) : (
+          <div className="usl-chip-row" role="group" aria-label={t('liveScreen.manualTitle')}>
+            {signs.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                className="usl-chip"
+                onClick={() => addSign(localizedWord(s, i18n.language))}
+              >
+                <Plus size={12} aria-hidden="true" /> {localizedWord(s, i18n.language)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Session result */}
+      <div className="usl-section usl-mt">
+        <div className="usl-result-head">
+          <h2 className="usl-h3">📝 {t('liveScreen.resultTitle')}</h2>
+          <div className="usl-result-actions">
+            <button
+              type="button"
+              className="usl-btn usl-btn-outline usl-btn-sm"
+              onClick={() => setPicked([])}
+              disabled={picked.length === 0}
+            >
+              <Trash2 size={14} aria-hidden="true" /> {t('liveScreen.clear')}
+            </button>
+            <button
+              type="button"
+              className="usl-btn usl-btn-primary usl-btn-sm"
+              onClick={saveSession}
+              disabled={picked.length === 0 || saving}
+              aria-busy={saving || undefined}
+            >
+              <Save size={14} aria-hidden="true" /> {t('liveScreen.saveSession')}
+            </button>
+          </div>
+        </div>
+        <div className="usl-result-box" role="status" aria-live="polite">
+          {picked.length > 0 ? (
+            <div className="usl-chip-row">
+              {picked.map((word, i) => (
+                <span key={`${word}-${i}`} className="usl-badge usl-badge-green usl-badge-lg">{word}</span>
               ))}
             </div>
           ) : (
-            <p style={{ color: '#9ca3af', fontSize: '0.82rem', textAlign: 'center' }}>Tarjima natijalari bu yerda paydo bo'ladi</p>
+            <p className="usl-empty-text">{t('liveScreen.resultEmpty')}</p>
           )}
         </div>
-      </div>
-
-      {/* Accuracy info */}
-      <div style={{ background: '#ecfdf5', borderRadius: '10px', padding: '0.6rem 0.8rem', fontSize: '0.72rem', color: '#065f46', marginTop: '0.75rem', display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-        🧪 Beta: Aniqlik ~95%. Yaxshi yoritilgan muhitda ishlatish tavsiya etiladi.
       </div>
     </div>
   );

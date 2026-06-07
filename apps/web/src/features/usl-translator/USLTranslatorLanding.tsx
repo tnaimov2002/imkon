@@ -1,49 +1,71 @@
-import { Camera, BookOpen, MessageSquare, GraduationCap, ArrowRightLeft, Info } from 'lucide-react';
+import { Camera, BookOpen, GraduationCap, ArrowRightLeft, Info, MessageSquare } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { useDictionaryStats } from './useUslData';
 
 interface Props {
-  onGoLive: () => void; onGoDict: () => void; onGoTextToSign: () => void;
-  onGoLearn: () => void; onGoChat: () => void; onGoAbout: () => void;
+  onGoLive: () => void;
+  onGoDict: () => void;
+  onGoTextToSign: () => void;
+  onGoLearn: () => void;
+  onGoChat: () => void;
+  onGoAbout: () => void;
 }
 
-export function USLTranslatorLanding({ onGoLive, onGoDict, onGoTextToSign, onGoLearn, onGoChat, onGoAbout }: Props) {
+export function USLTranslatorLanding({
+  onGoLive,
+  onGoDict,
+  onGoTextToSign,
+  onGoLearn,
+  onGoChat,
+  onGoAbout,
+}: Props) {
+  const { t } = useTranslation('usl-translator');
+  const { data: stats, loading: statsLoading } = useDictionaryStats();
+
+  const features = [
+    { key: 'live', emoji: '📹', Icon: Camera, desc: t('features.liveDesc'), handler: onGoLive, badge: t('badges.demo'), color: 'var(--usl-gradient)' },
+    { key: 'dictionary', emoji: '📖', Icon: BookOpen, desc: t('features.dictDesc'), handler: onGoDict, badge: t('badges.dictionary'), color: 'linear-gradient(135deg, #059669, #34d399)' },
+    { key: 'textToSign', emoji: '✍️', Icon: ArrowRightLeft, desc: t('features.textToSignDesc'), handler: onGoTextToSign, badge: t('badges.real'), color: 'linear-gradient(135deg, #0ea5e9, #38bdf8)' },
+    { key: 'learn', emoji: '🎓', Icon: GraduationCap, desc: t('features.learnDesc'), handler: onGoLearn, badge: t('badges.learn'), color: 'linear-gradient(135deg, #8b5cf6, #a78bfa)' },
+    { key: 'chat', emoji: '💬', Icon: MessageSquare, desc: t('features.chatDesc'), handler: onGoChat, badge: t('badges.chat'), color: 'linear-gradient(135deg, #f59e0b, #fbbf24)' },
+    { key: 'about', emoji: 'ℹ️', Icon: Info, desc: t('features.aboutDesc'), handler: onGoAbout, badge: t('badges.info'), color: 'linear-gradient(135deg, #6b7280, #9ca3af)' },
+  ];
+
   return (
     <div>
-      <div className="usl-hero" role="banner">
-        <div className="usl-hero-badge">🤟 IMKON Imo-Ishora Tili Tarjimoni</div>
-        <h1 className="usl-hero-title">O'zbek imo-ishora tilini AI tarjimoni 🧠</h1>
-        <p className="usl-hero-sub">Sun'iy intellekt yordamida imo-ishora tilini matn va ovozga, matn va ovozni imo-ishora tiliga real vaqtda tarjima qiling.</p>
-        <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1.25rem', flexWrap: 'wrap' }}>
-          <button className="usl-btn" onClick={onGoLive} style={{ background: 'rgba(255,255,255,0.2)', color: 'white', border: '1.5px solid rgba(255,255,255,0.3)' }}><Camera size={16} /> Jonli tarjima</button>
-          <button className="usl-btn" onClick={onGoDict} style={{ background: 'rgba(255,255,255,0.1)', color: 'white', border: '1.5px solid rgba(255,255,255,0.2)' }}><BookOpen size={16} /> Ishoralar lug'ati</button>
+      <section className="usl-hero" aria-labelledby="usl-hero-heading">
+        <div className="usl-hero-badge">🤟 {t('hero.badge')}</div>
+        <h1 id="usl-hero-heading" className="usl-hero-title">{t('hero.title')}</h1>
+        <p className="usl-hero-sub">{t('hero.subtitle')}</p>
+        <div className="usl-hero-actions">
+          <button className="usl-btn usl-btn-hero-primary" onClick={onGoLive}>
+            <Camera size={16} aria-hidden="true" /> {t('hero.ctaLive')}
+          </button>
+          <button className="usl-btn usl-btn-hero-ghost" onClick={onGoDict}>
+            <BookOpen size={16} aria-hidden="true" /> {t('hero.ctaDict')}
+          </button>
         </div>
-      </div>
+      </section>
 
-      {/* AI Banner */}
-      <div style={{ background: 'linear-gradient(135deg, #064e3b, #047857)', borderRadius: '16px', padding: '1.25rem', marginBottom: '1.5rem', color: 'white', display: 'flex', gap: '1rem', alignItems: 'center', flexWrap: 'wrap' }}>
-        <div style={{ fontSize: '2rem' }}>🧪</div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontWeight: 700, fontSize: '0.9rem', marginBottom: '0.15rem' }}>AI asosidagi tarjima texnologiyasi</div>
-          <div style={{ fontSize: '0.75rem', opacity: 0.7 }}>MediaPipe Hands + TensorFlow.js yordamida qo'l harakatlari tanib olinadi. Hozircha beta holatda.</div>
+      {/* Honest demo banner — no fabricated capability claims */}
+      <div className="usl-demo-banner" role="note">
+        <div className="usl-demo-banner-icon" aria-hidden="true">🧪</div>
+        <div className="usl-demo-banner-text">
+          <div className="usl-demo-banner-title">{t('demoBanner.title')}</div>
+          <div className="usl-demo-banner-body">{t('demoBanner.body')}</div>
         </div>
-        <span className="usl-badge usl-badge-green" style={{ background: 'rgba(52,211,153,0.2)', border: '1px solid rgba(52,211,153,0.4)', color: 'white' }}>Beta</span>
+        <span className="usl-badge usl-badge-amber">{t('demoBanner.badge')}</span>
       </div>
 
       {/* Features */}
       <div className="usl-section">
-        <h2 className="usl-section-title">🎯 Asosiy imkoniyatlar</h2>
+        <h2 className="usl-section-title">🎯 {t('featuresTitle')}</h2>
         <div className="usl-grid">
-          {[
-            { emoji: '📹', title: "Jonli tarjima", desc: "Kamera orqali imo-ishora → matn/ovoz tarjimasi", handler: onGoLive, badge: 'Real-time', color: 'var(--usl-gradient)' },
-            { emoji: '📖', title: "Ishoralar lug'ati", desc: "500+ ishoraning batafsil ko'rsatmalari va animatsiyalari", handler: onGoDict, badge: '500+ ishora', color: 'linear-gradient(135deg, #059669, #34d399)' },
-            { emoji: '✍️', title: "Matn → Ishora", desc: "Matn yoki ovozni imo-ishora tiliga aylantirish", handler: onGoTextToSign, badge: 'AI', color: 'linear-gradient(135deg, #0ea5e9, #38bdf8)' },
-            { emoji: '🎓', title: "O'rganish rejimi", desc: "Bosqichma-bosqich imo-ishora tilini o'rganing", handler: onGoLearn, badge: '20+ dars', color: 'linear-gradient(135deg, #8b5cf6, #a78bfa)' },
-            { emoji: '💬', title: "Ikki tomonlama suhbat", desc: "Kar va eshituvchi shaxslar o'rtasida muloqot", handler: onGoChat, badge: 'Suhbat', color: 'linear-gradient(135deg, #f59e0b, #fbbf24)' },
-            { emoji: 'ℹ️', title: "UzISL haqida", desc: "O'zbek imo-ishora tili tarixi va madaniyati", handler: onGoAbout, badge: 'Ma\'lumot', color: 'linear-gradient(135deg, #6b7280, #9ca3af)' },
-          ].map(f => (
-            <button key={f.title} className="usl-card" onClick={f.handler} tabIndex={0} aria-label={f.title}>
-              <div className="usl-card-banner" style={{ background: f.color }}>{f.emoji}</div>
+          {features.map((f) => (
+            <button key={f.key} className="usl-card" onClick={f.handler} aria-label={t(f.key)}>
+              <div className="usl-card-banner" style={{ background: f.color }} aria-hidden="true">{f.emoji}</div>
               <div className="usl-card-body">
-                <div className="usl-card-title">{f.title}</div>
+                <div className="usl-card-title">{t(f.key)}</div>
                 <div className="usl-card-desc">{f.desc}</div>
                 <span className="usl-badge usl-badge-green">{f.badge}</span>
               </div>
@@ -52,20 +74,26 @@ export function USLTranslatorLanding({ onGoLive, onGoDict, onGoTextToSign, onGoL
         </div>
       </div>
 
-      {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '0.75rem', marginBottom: '2rem' }}>
-        {[
-          { num: '500+', label: 'Ishoralar' },
-          { num: '95%', label: 'Aniqlik' },
-          { num: '<1s', label: 'Tarjima tezligi' },
-          { num: '20+', label: 'Darslar' },
-        ].map(s => (
-          <div key={s.label} style={{ background: 'white', borderRadius: '14px', padding: '1rem', border: '1.5px solid #f3f4f6', textAlign: 'center' }}>
-            <div style={{ fontSize: '1.5rem', fontWeight: 800, color: '#047857' }}>{s.num}</div>
-            <div style={{ fontSize: '0.72rem', color: '#9ca3af' }}>{s.label}</div>
-          </div>
-        ))}
+      {/* Real aggregate stats (from usl_dictionary_stats) */}
+      <div className="usl-stats-grid" aria-live="polite">
+        <StatCard
+          value={statsLoading ? '—' : String(stats?.total_signs ?? 0)}
+          label={t('stats.signs')}
+        />
+        <StatCard
+          value={statsLoading ? '—' : String(stats?.total_categories ?? 0)}
+          label={t('stats.categories')}
+        />
       </div>
+    </div>
+  );
+}
+
+function StatCard({ value, label }: { value: string; label: string }) {
+  return (
+    <div className="usl-stat-card">
+      <div className="usl-stat-value">{value}</div>
+      <div className="usl-stat-label">{label}</div>
     </div>
   );
 }

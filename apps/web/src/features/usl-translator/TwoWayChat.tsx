@@ -1,66 +1,181 @@
-import { useState } from 'react';
-import { ArrowLeft, Camera, Type, Send, Volume2 } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowLeft, Send, Volume2, Save } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { useSigns } from './useUslData';
+import { useSpeechSynthesis } from './uslHooks';
+import { insertSession, type SignRow } from './uslApi';
 
-interface Props { onBack: () => void; }
+interface Props {
+  onBack: () => void;
+}
 
-type Message = { from: 'hearing' | 'deaf'; text: string; sign?: string; time: string };
+type Mode = 'hearing' | 'deaf';
+
+interface ChatTurn {
+  from: Mode;
+  text: string;
+  matched: boolean;
+  time: string;
+}
+
+function normalize(word: string): string {
+  return word.toLowerCase().replace(/[.,!?;:"'`]+$/g, '').trim();
+}
 
 export function TwoWayChat({ onBack }: Props) {
-  const [messages, setMessages] = useState<Message[]>([
-    { from: 'deaf', text: 'Salom!', sign: '🤟', time: '14:30' },
-    { from: 'hearing', text: 'Salom! Qanday hollar?', time: '14:31' },
-    { from: 'deaf', text: 'Yaxshi, rahmat', sign: '👍', time: '14:31' },
-    { from: 'hearing', text: 'Menga yordam kerak', time: '14:32' },
-  ]);
+  const { t, i18n } = useTranslation('usl-translator');
+  const { user } = useAuth();
+  const { data: signs } = useSigns();
+  const tts = useSpeechSynthesis();
+
+  const [messages, setMessages] = useState<ChatTurn[]>([]);
   const [input, setInput] = useState('');
-  const [mode, setMode] = useState<'hearing' | 'deaf'>('hearing');
+  const [mode, setMode] = useState<Mode>('hearing');
+  const [saving, setSaving] = useState(false);
+
+  const signWords = useMemo(() => new Set(signs.map((s: SignRow) => normalize(s.word))), [signs]);
+
+  const timeNow = () =>
+    new Date().toLocaleTimeString(i18n.language === 'ru' ? 'ru-RU' : 'uz-UZ', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
 
   const send = () => {
-    if (!input.trim()) return;
-    setMessages(prev => [...prev, { from: mode, text: input, ...(mode === 'deaf' ? { sign: '🤟' } : {}), time: new Date().toLocaleTimeString('uz', { hour: '2-digit', minute: '2-digit' }) }]);
+    const text = input.trim();
+    if (!text) return;
+    // Deaf-mode turns are "signs": flag whether they map to the dictionary.
+    const matched =
+      mode === 'deaf'
+        ? text.split(/\s+/).some((w) => signWords.has(normalize(w)))
+        : false;
+    setMessages((prev) => [...prev, { from: mode, text, matched, time: timeNow() }]);
     setInput('');
+  };
+
+  const speak = (text: string) => {
+    if (tts.supported) tts.speak(text, i18n.language === 'ru' ? 'ru' : 'uz');
+  };
+
+  const saveConversation = async () => {
+    if (!user?.id) {
+      toast.error(t('common.signInRequired'));
+      return;
+    }
+    if (messages.length === 0) return;
+    setSaving(true);
+    const { error } = await insertSession({
+      user_id: user.id,
+      session_type: 'two-way',
+      input_data: { turns: messages.length },
+      output_data: { messages },
+    });
+    setSaving(false);
+    if (error) {
+      toast.error(t('common.saveFailed'), { description: error });
+      return;
+    }
+    toast.success(t('chatScreen.saved'));
   };
 
   return (
     <div>
-      <button className="usl-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-      <h1 className="usl-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>💬 Ikki tomonlama suhbat</h1>
-      <p style={{ color: '#6b7280', fontSize: '0.82rem', marginBottom: '1rem' }}>Kar va eshituvchi shaxslar o'rtasida bridge</p>
+      <button className="usl-back" onClick={onBack}>
+        <ArrowLeft size={16} aria-hidden="true" /> {t('back')}
+      </button>
+      <h1 className="usl-screen-title">💬 {t('chatScreen.title')}</h1>
+      <p className="usl-screen-sub">{t('chatScreen.subtitle')}</p>
 
       {/* Mode selector */}
-      <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '1rem' }}>
-        <button className={`usl-btn ${mode === 'hearing' ? 'usl-btn-primary' : 'usl-btn-outline'}`} onClick={() => setMode('hearing')} style={{ flex: 1 }}>👂 Eshituvchi</button>
-        <button className={`usl-btn ${mode === 'deaf' ? 'usl-btn-primary' : 'usl-btn-outline'}`} onClick={() => setMode('deaf')} style={{ flex: 1 }}>🤟 Kar</button>
+      <div className="usl-filter-row" role="group" aria-label={t('chatScreen.title')}>
+        <button
+          type="button"
+          className={`usl-btn ${mode === 'hearing' ? 'usl-btn-primary' : 'usl-btn-outline'} usl-flex-1`}
+          onClick={() => setMode('hearing')}
+          aria-pressed={mode === 'hearing'}
+        >
+          👂 {t('chatScreen.hearing')}
+        </button>
+        <button
+          type="button"
+          className={`usl-btn ${mode === 'deaf' ? 'usl-btn-primary' : 'usl-btn-outline'} usl-flex-1`}
+          onClick={() => setMode('deaf')}
+          aria-pressed={mode === 'deaf'}
+        >
+          🤟 {t('chatScreen.deaf')}
+        </button>
       </div>
+      {mode === 'deaf' && <p className="usl-hint-muted">{t('chatScreen.deafHint')}</p>}
 
-      {/* Chat */}
-      <div style={{ background: '#f8fafc', borderRadius: '16px', padding: '1rem', minHeight: 300, maxHeight: 400, overflowY: 'auto', marginBottom: '0.75rem' }}>
-        {messages.map((m, i) => (
-          <div key={i} style={{ display: 'flex', justifyContent: m.from === mode ? 'flex-end' : 'flex-start', marginBottom: '0.5rem' }}>
-            <div style={{ maxWidth: '75%', background: m.from === mode ? 'var(--usl-gradient)' : 'white', color: m.from === mode ? 'white' : '#111827', borderRadius: '14px', padding: '0.6rem 0.85rem', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
-              {m.sign && <span style={{ fontSize: '1.2rem', marginRight: '0.3rem' }}>{m.sign}</span>}
-              <span style={{ fontSize: '0.85rem' }}>{m.text}</span>
-              <div style={{ fontSize: '0.6rem', opacity: 0.5, textAlign: 'right', marginTop: '0.15rem' }}>{m.time}</div>
+      {/* Conversation */}
+      <div className="usl-chat" role="log" aria-live="polite" aria-label={t('chatScreen.title')}>
+        {messages.length === 0 ? (
+          <p className="usl-empty-text usl-chat-empty">{t('chatScreen.empty')}</p>
+        ) : (
+          messages.map((m, i) => (
+            <div key={i} className={`usl-chat-row ${m.from === mode ? 'is-self' : 'is-other'}`}>
+              <div className={`usl-chat-bubble ${m.from === mode ? 'is-self' : 'is-other'}`}>
+                {m.from === 'deaf' && <span className="usl-chat-sign" aria-hidden="true">🤟</span>}
+                <span className="usl-chat-text">{m.text}</span>
+                {m.from === 'deaf' && (
+                  <span className={`usl-chat-tag ${m.matched ? 'is-ok' : 'is-miss'}`}>
+                    {m.matched ? t('textScreen.matched') : t('textScreen.notFound')}
+                  </span>
+                )}
+                <span className="usl-chat-time">{m.time}</span>
+              </div>
             </div>
-          </div>
-        ))}
+          ))
+        )}
       </div>
 
       {/* Input */}
-      <div style={{ display: 'flex', gap: '0.5rem' }}>
-        {mode === 'deaf' ? (
-          <>
-            <button className="usl-btn usl-btn-outline" style={{ fontSize: '0.78rem' }}><Camera size={14} /> Kamera</button>
-            <input style={{ flex: 1, padding: '0.6rem 0.75rem', borderRadius: '12px', border: '1.5px solid #e5e7eb', fontSize: '0.85rem' }} placeholder="Matn yozing..." value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()} />
-          </>
-        ) : (
-          <>
-            <input style={{ flex: 1, padding: '0.6rem 0.75rem', borderRadius: '12px', border: '1.5px solid #e5e7eb', fontSize: '0.85rem' }} placeholder="Matn yozing..." value={input} onChange={e => setInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && send()} />
-            <button className="usl-btn usl-btn-outline" style={{ fontSize: '0.78rem' }}><Volume2 size={14} /></button>
-          </>
+      <div className="usl-chat-input-row">
+        <label htmlFor="usl-chat-input" className="usl-sr-only">{t('chatScreen.inputPlaceholder')}</label>
+        <input
+          id="usl-chat-input"
+          className="usl-chat-input"
+          placeholder={t('chatScreen.inputPlaceholder')}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') send();
+          }}
+        />
+        {mode === 'hearing' && (
+          <button
+            type="button"
+            className="usl-btn usl-btn-outline usl-btn-icon"
+            onClick={() => speak(input.trim() || (messages[messages.length - 1]?.text ?? ''))}
+            disabled={!tts.supported}
+            aria-label={t('chatScreen.speak')}
+          >
+            <Volume2 size={16} aria-hidden="true" />
+          </button>
         )}
-        <button className="usl-btn usl-btn-primary" onClick={send}><Send size={14} /></button>
+        <button
+          type="button"
+          className="usl-btn usl-btn-primary usl-btn-icon"
+          onClick={send}
+          disabled={!input.trim()}
+          aria-label={t('chatScreen.send')}
+        >
+          <Send size={16} aria-hidden="true" />
+        </button>
       </div>
+
+      {/* Save */}
+      <button
+        type="button"
+        className="usl-btn usl-btn-outline usl-w-full usl-mt"
+        onClick={saveConversation}
+        disabled={messages.length === 0 || saving}
+        aria-busy={saving || undefined}
+      >
+        <Save size={14} aria-hidden="true" /> {t('chatScreen.saveSession')}
+      </button>
     </div>
   );
 }

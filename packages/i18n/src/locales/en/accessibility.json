@@ -1,1 +1,189 @@
-﻿{}
+{
+  "title": "Accessibility",
+  "subtitle": "Adapt the platform to you — every setting is saved",
+  "livePreview": {
+    "title": "Live preview mode",
+    "body": "Every change is reflected on screen instantly. Press \"Save\" to store it to your account."
+  },
+  "actions": {
+    "reset": "Reset",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "error": "Error",
+    "undo": "Undo"
+  },
+  "status": {
+    "saving": "Saving your settings…",
+    "saved": "Settings saved",
+    "error": "Could not save your settings. Please try again.",
+    "reset": "Settings reset to defaults"
+  },
+  "resetDialog": {
+    "title": "Reset all accessibility settings?",
+    "description": "This will return every accessibility preference to its default value. You can undo this right after.",
+    "confirm": "Reset settings",
+    "cancel": "Cancel"
+  },
+  "toast": {
+    "resetDone": {
+      "title": "Settings reset",
+      "description": "All accessibility preferences are back to defaults."
+    },
+    "restored": "Previous settings restored",
+    "hydrateFailed": {
+      "title": "Couldn't load saved settings",
+      "description": "Your current settings keep working on this device."
+    }
+  },
+  "categories": {
+    "visual": {
+      "title": "Vision",
+      "description": "Screen contrast, font size and colors"
+    },
+    "auditory": {
+      "title": "Hearing",
+      "description": "Audio descriptions and text-to-speech"
+    },
+    "motor": {
+      "title": "Mobility",
+      "description": "Voice control and large targets"
+    },
+    "cognitive": {
+      "title": "Cognitive",
+      "description": "Simple language and easier reading"
+    },
+    "voiceFirst": {
+      "title": "Voice mode (Voice-First)",
+      "description": "Operate the whole platform by voice"
+    }
+  },
+  "fields": {
+    "highContrast": {
+      "label": "High contrast mode",
+      "options": {
+        "off": "Off",
+        "black_on_white": "Black on white",
+        "white_on_black": "White on black",
+        "yellow_on_black": "Yellow on black"
+      }
+    },
+    "fontSize": {
+      "label": "Font size",
+      "options": {
+        "small": "Small (80%)",
+        "standard": "Standard (100%)",
+        "large": "Large (125%)",
+        "extraLarge": "Extra large (150%)",
+        "max": "Maximum (200%)"
+      }
+    },
+    "reduceMotion": {
+      "label": "Reduce motion",
+      "description": "Stops all moving elements"
+    },
+    "colorBlind": {
+      "label": "Color vision mode",
+      "options": {
+        "off": "Standard",
+        "protanopia": "Protanopia (red)",
+        "deuteranopia": "Deuteranopia (green)",
+        "tritanopia": "Tritanopia (blue)"
+      }
+    },
+    "cursorSize": {
+      "label": "Cursor size",
+      "options": {
+        "normal": "Standard",
+        "large": "Large",
+        "extra_large": "Extra large"
+      }
+    },
+    "focusIndicator": {
+      "label": "Focus indicator style",
+      "options": {
+        "standard": "Standard",
+        "bold": "Bold indicator",
+        "glow": "Glowing indicator"
+      }
+    },
+    "audioDescriptions": {
+      "label": "Audio descriptions",
+      "description": "Spoken descriptions for video and images"
+    },
+    "tts": {
+      "label": "Text-to-speech (TTS)",
+      "description": "Reads on-screen text aloud"
+    },
+    "ttsSpeed": {
+      "label": "Reading speed",
+      "options": {
+        "slow": "Slow (0.5x)",
+        "mediumSlow": "Medium-slow (0.75x)",
+        "normal": "Normal (1x)",
+        "fast": "Fast (1.25x)",
+        "veryFast": "Very fast (1.5x)"
+      }
+    },
+    "voiceNav": {
+      "label": "Voice navigation",
+      "description": "Control the app with voice commands"
+    },
+    "dwellClick": {
+      "label": "Dwell clicking",
+      "description": "Click by holding the cursor in place"
+    },
+    "largeTargets": {
+      "label": "Large click targets",
+      "description": "Enlarges all buttons and links"
+    },
+    "inputMethod": {
+      "label": "Primary control method",
+      "options": {
+        "keyboard": "Keyboard",
+        "voice": "Voice",
+        "sign_language": "Sign language",
+        "switch": "Switch device",
+        "eye_tracking": "Eye control"
+      }
+    },
+    "simpleLanguage": {
+      "label": "Simple language mode",
+      "description": "Shows all text in plain language"
+    },
+    "readingGuide": {
+      "label": "Reading guide",
+      "description": "A line that highlights the current row"
+    },
+    "hideDistractions": {
+      "label": "Hide distracting elements",
+      "description": "Removes excess animations"
+    },
+    "readingLevel": {
+      "label": "Reading level",
+      "options": {
+        "simple": "Simple",
+        "standard": "Standard",
+        "advanced": "Advanced"
+      }
+    },
+    "ttsVoice": {
+      "label": "Voice personality",
+      "options": {
+        "uz-female-1": "Malika — warm female voice",
+        "uz-male-1": "Botir — friendly male voice",
+        "uz-female-2": "Gulnora — professional female",
+        "uz-male-2": "Shavkat — confident male",
+        "neutral": "Neutral — default robot"
+      }
+    }
+  },
+  "voiceFirst": {
+    "enable": {
+      "label": "Turn on voice mode",
+      "description": "You can also enable it with Alt+V"
+    },
+    "tip": "Tip: say \"Help\" for the list of commands. Alt+V — quick toggle.",
+    "activate": "Set up and turn on voice mode"
+  }
+}

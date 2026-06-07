@@ -4,56 +4,97 @@
  * 3 screens:
  * 1. Welcome — explains voice-first, sets expectations
  * 2. Permissions — microphone request
- * 3. Calibration — test phrases, voice/speed selection
+ * 3. Calibration — real STT test, voice/speed selection
+ *
+ * The calibration step performs an actual one-shot SpeechRecognition pass and
+ * marks a phrase successful only when the spoken transcript matches the target
+ * phrase with sufficient confidence. There is no faked success — if the
+ * browser cannot recognize speech the step reports an honest failure state.
  */
-import { useState } from 'react';
-import { Mic, Volume2, CheckCircle, ChevronRight, ArrowLeft } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Mic, Volume2, CheckCircle, ChevronRight, ArrowLeft, Loader2, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
   isSTTSupported,
   isTTSSupported,
+  SpeechToTextEngine,
   TextToSpeechEngine,
   type VoicePersonality,
+  type STTError,
 } from '@imkon/voice-first';
+import { useFocusTrap } from './useFocusTrap';
 import './voice-first.css';
 
 interface VoiceActivationFlowProps {
-  onComplete: () => void;
+  initialPersonality?: VoicePersonality;
+  initialSpeechRate?: number;
+  speechLang: string;
+  onComplete: (result: { personality: VoicePersonality; speechRate: number }) => void;
   onSkip: () => void;
 }
 
 type Step = 'welcome' | 'permissions' | 'calibration';
+type TestState = 'idle' | 'listening' | 'success' | 'mismatch' | 'error';
 
-const VOICES: Array<{ id: VoicePersonality; name: string; desc: string; emoji: string }> = [
-  { id: 'malika', name: 'Malika', desc: 'Iliq, do\'stona ayol ovozi', emoji: '👩' },
-  { id: 'botir', name: 'Botir', desc: 'Do\'stona erkak ovozi', emoji: '👨' },
-  { id: 'gulnora', name: 'Gulnora', desc: 'Professional ayol ovozi', emoji: '👩‍💼' },
-  { id: 'shavkat', name: 'Shavkat', desc: "Ishonchli erkak ovozi", emoji: '👨‍💼' },
-  { id: 'neutral', name: 'Neytral', desc: 'Standart robot ovozi', emoji: '🤖' },
-];
+const VOICE_IDS: VoicePersonality[] = ['malika', 'botir', 'gulnora', 'shavkat', 'neutral'];
+const VOICE_EMOJI: Record<VoicePersonality, string> = {
+  malika: '👩', botir: '👨', gulnora: '👩‍💼', shavkat: '👨‍💼', neutral: '🤖',
+};
 
-const TEST_PHRASES = [
-  "Bosh sahifaga o't",
-  "Tugmalarni sana",
-  "O'qib ber",
-];
+/** Test phrases (Uzbek wake-style commands the STT layer understands). */
+const TEST_PHRASES = ['bosh sahifaga ot', 'tugmalarni sana', 'oqib ber'];
 
-export function VoiceActivationFlow({ onComplete, onSkip }: VoiceActivationFlowProps) {
+/** Normalize for fuzzy phrase comparison (strip punctuation/diacritics-ish). */
+function normalize(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/['`’ʻ]/g, '')
+    .replace(/[^a-zа-яёўқғҳ0-9\s]/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Token-overlap ratio between spoken transcript and the target phrase. */
+function phraseMatchRatio(spoken: string, target: string): number {
+  const a = new Set(normalize(spoken).split(' ').filter(Boolean));
+  const b = normalize(target).split(' ').filter(Boolean);
+  if (b.length === 0) return 0;
+  const hits = b.filter((tok) => a.has(tok)).length;
+  return hits / b.length;
+}
+
+const MATCH_RATIO_THRESHOLD = 0.5;
+const CONFIDENCE_THRESHOLD = 0.4;
+
+export function VoiceActivationFlow({
+  initialPersonality = 'malika',
+  initialSpeechRate = 1.0,
+  speechLang,
+  onComplete,
+  onSkip,
+}: VoiceActivationFlowProps) {
+  const { t } = useTranslation('voice');
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState<Step>('welcome');
   const [micPermission, setMicPermission] = useState<'pending' | 'granted' | 'denied'>('pending');
-  const [selectedVoice, setSelectedVoice] = useState<VoicePersonality>('malika');
-  const [speechRate, setSpeechRate] = useState(1.0);
+  const [selectedVoice, setSelectedVoice] = useState<VoicePersonality>(initialPersonality);
+  const [speechRate, setSpeechRate] = useState(initialSpeechRate);
   const [testPhraseIndex, setTestPhraseIndex] = useState(0);
   const [testResults, setTestResults] = useState<boolean[]>([]);
+  const [testState, setTestState] = useState<TestState>('idle');
+  const [heardText, setHeardText] = useState('');
 
   const sttSupported = isSTTSupported();
   const ttsSupported = isTTSSupported();
+
+  useFocusTrap(dialogRef, true, onSkip);
 
   /* ── Request mic permission ── */
   const requestMicPermission = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      stream.getTracks().forEach((t) => t.stop()); // Release immediately
+      stream.getTracks().forEach((tr) => tr.stop()); // Release immediately
       setMicPermission('granted');
     } catch {
       setMicPermission('denied');
@@ -63,67 +104,109 @@ export function VoiceActivationFlow({ onComplete, onSkip }: VoiceActivationFlowP
   /* ── Preview TTS voice ── */
   const previewVoice = (personality: VoicePersonality, rate: number) => {
     if (!ttsSupported) return;
-    const tts = new TextToSpeechEngine({ personality, rate });
-    tts.speak("Salom! Men sizning ovozli yordamchingizman. IMKON platformasida sizga yordam beraman.").then(() => tts.destroy());
+    const tts = new TextToSpeechEngine({ personality, rate, language: speechLang });
+    tts.speak(t('activation.preview_text')).then(() => tts.destroy());
   };
 
-  /* ── Test calibration phrase ── */
-  const testCalibration = () => {
-    // Simulate successful calibration (real STT tested in VoiceFirstProvider)
-    setTestResults((prev) => [...prev, true]);
-    if (testPhraseIndex < TEST_PHRASES.length - 1) {
-      setTestPhraseIndex((i) => i + 1);
+  /* ── Real calibration test via one-shot STT ── */
+  const testCalibration = async () => {
+    if (!sttSupported) {
+      setTestState('error');
+      return;
+    }
+    setTestState('listening');
+    setHeardText('');
+    const stt = new SpeechToTextEngine(speechLang);
+    try {
+      const result = await stt.recognizeOnce(8000);
+      setHeardText(result.transcript);
+      const target = TEST_PHRASES[testPhraseIndex] ?? '';
+      const ratio = phraseMatchRatio(result.transcript, target);
+      const passed = ratio >= MATCH_RATIO_THRESHOLD && result.confidence >= CONFIDENCE_THRESHOLD;
+
+      if (passed) {
+        setTestState('success');
+        setTestResults((prev) => {
+          const next = [...prev];
+          next[testPhraseIndex] = true;
+          return next;
+        });
+        if (testPhraseIndex < TEST_PHRASES.length - 1) {
+          setTimeout(() => {
+            setTestPhraseIndex((i) => i + 1);
+            setTestState('idle');
+            setHeardText('');
+          }, 1200);
+        }
+      } else {
+        setTestState('mismatch');
+      }
+    } catch (err) {
+      const code = (err as STTError | undefined)?.code;
+      setTestState(code === 'not_allowed' ? 'error' : 'mismatch');
+    } finally {
+      stt.destroy();
     }
   };
 
+  const passedCount = testResults.filter(Boolean).length;
+  const canComplete = passedCount > 0; // at least one phrase verified
+  const testHint =
+    testState === 'listening' ? t('activation.test_listening')
+    : testState === 'success' ? t('activation.test_heard', { text: heardText })
+    : testState === 'mismatch' ? t('activation.test_mismatch', { text: heardText })
+    : testState === 'error' ? t('activation.test_error')
+    : '';
+
   return (
-    <div className="vf-activation-backdrop">
-      <div className="vf-activation" role="dialog" aria-modal="true" aria-label="Ovoz rejimini yoqish">
+    <div className="vf-activation-backdrop" role="presentation">
+      <div
+        ref={dialogRef}
+        className="vf-activation"
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('enable')}
+        tabIndex={-1}
+      >
         {/* ── Step 1: Welcome ── */}
         {step === 'welcome' && (
           <div className="vf-activation__step">
             <div className="vf-activation__icon-wrap">
               <Mic className="vf-activation__icon" aria-hidden="true" />
             </div>
-            <h2 className="vf-activation__title">
-              🎤 Ovoz rejimiga xush kelibsiz!
-            </h2>
-            <p className="vf-activation__desc">
-              Ovoz rejimi sizga platformani to'liq ovoz orqali boshqarish imkonini beradi.
-              Qo'llaringizni ishlatmasdan navigatsiya qilish, formalarni to'ldirish
-              va barcha matnlarni o'qib olish mumkin.
-            </p>
+            <h2 className="vf-activation__title">🎤 {t('activation.title')}</h2>
+            <p className="vf-activation__desc">{t('activation.description')}</p>
 
             <div className="vf-activation__features">
               <div className="vf-activation__feature">
-                <span className="vf-activation__feature-emoji">🗣️</span>
+                <span className="vf-activation__feature-emoji" aria-hidden="true">🗣️</span>
                 <div>
-                  <strong>Ovoz bilan boshqaring</strong>
-                  <p>"Ta'limga bor", "Tugmalarni sana" kabi buyruqlar</p>
+                  <strong>{t('activation.feature_control')}</strong>
+                  <p>{t('activation.feature_control_desc')}</p>
                 </div>
               </div>
               <div className="vf-activation__feature">
-                <span className="vf-activation__feature-emoji">🔊</span>
+                <span className="vf-activation__feature-emoji" aria-hidden="true">🔊</span>
                 <div>
-                  <strong>Matnni eshiting</strong>
-                  <p>Har qanday sahifa matnini ovozli o'qib beradi</p>
+                  <strong>{t('activation.feature_listen')}</strong>
+                  <p>{t('activation.feature_listen_desc')}</p>
                 </div>
               </div>
               <div className="vf-activation__feature">
-                <span className="vf-activation__feature-emoji">📝</span>
+                <span className="vf-activation__feature-emoji" aria-hidden="true">📝</span>
                 <div>
-                  <strong>Formalarni to'ldiring</strong>
-                  <p>Ovoz bilan ism, email va boshqa ma'lumotlarni kiriting</p>
+                  <strong>{t('activation.feature_forms')}</strong>
+                  <p>{t('activation.feature_forms_desc')}</p>
                 </div>
               </div>
             </div>
 
             <div className="vf-activation__actions">
               <button onClick={onSkip} className="vf-activation__btn--secondary">
-                Keyinroq
+                {t('activation.later')}
               </button>
               <button onClick={() => setStep('permissions')} className="vf-activation__btn--primary">
-                Boshlash <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                {t('activation.start')} <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -135,60 +218,54 @@ export function VoiceActivationFlow({ onComplete, onSkip }: VoiceActivationFlowP
             <div className="vf-activation__icon-wrap vf-activation__icon-wrap--blue">
               <Mic className="vf-activation__icon" aria-hidden="true" />
             </div>
-            <h2 className="vf-activation__title">
-              🔒 Mikrofon ruxsati
-            </h2>
-            <p className="vf-activation__desc">
-              Ovoz buyruqlarini eshitish uchun mikrofon ruxsati kerak.
-              Ovoz yozuvlari saqlanmaydi — faqat real vaqtda qayta ishlanadi.
-            </p>
+            <h2 className="vf-activation__title">🔒 {t('activation.permission_title')}</h2>
+            <p className="vf-activation__desc">{t('activation.permission_desc')}</p>
 
             {!sttSupported && (
-              <div className="vf-activation__warning">
-                ⚠️ Bu brauzer ovoz tanishni qo'llab-quvvatlamaydi.
-                Chrome yoki Edge brauzeridan foydalaning.
+              <div className="vf-activation__warning" role="alert">
+                ⚠️ {t('activation.browser_not_supported')}
               </div>
             )}
 
             {micPermission === 'pending' && sttSupported && (
               <button onClick={requestMicPermission} className="vf-activation__btn--primary vf-activation__btn--large">
                 <Mic className="h-5 w-5" aria-hidden="true" />
-                Ruxsat berish
+                {t('activation.grant_permission')}
               </button>
             )}
 
             {micPermission === 'granted' && (
-              <div className="vf-activation__success">
+              <div className="vf-activation__success" role="status">
                 <CheckCircle className="h-6 w-6 text-green-500" aria-hidden="true" />
-                <span>Mikrofon ruxsati berildi!</span>
+                <span>{t('activation.permission_granted')}</span>
               </div>
             )}
 
             {micPermission === 'denied' && (
-              <div className="vf-activation__warning">
-                ❌ Mikrofon ruxsati rad etildi. Brauzer sozlamalarida ruxsat bering.
+              <div className="vf-activation__warning" role="alert">
+                ❌ {t('activation.permission_denied')}
               </div>
             )}
 
             <div className="vf-activation__privacy">
-              <p>🔐 <strong>Maxfiylik:</strong></p>
+              <p>🔐 <strong>{t('activation.privacy_title')}</strong></p>
               <ul>
-                <li>Ovoz yozuvlari saqlanmaydi</li>
-                <li>Faqat brauzerda qayta ishlanadi</li>
-                <li>Xohlagan vaqtda o'chirishingiz mumkin</li>
+                <li>{t('activation.privacy_no_save')}</li>
+                <li>{t('activation.privacy_local')}</li>
+                <li>{t('activation.privacy_disable')}</li>
               </ul>
             </div>
 
             <div className="vf-activation__actions">
               <button onClick={() => setStep('welcome')} className="vf-activation__btn--secondary">
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Orqaga
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('activation.back')}
               </button>
               <button
                 onClick={() => setStep('calibration')}
                 disabled={micPermission !== 'granted'}
                 className="vf-activation__btn--primary"
               >
-                Davom etish <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                {t('activation.next')} <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -200,29 +277,30 @@ export function VoiceActivationFlow({ onComplete, onSkip }: VoiceActivationFlowP
             <div className="vf-activation__icon-wrap vf-activation__icon-wrap--green">
               <Volume2 className="vf-activation__icon" aria-hidden="true" />
             </div>
-            <h2 className="vf-activation__title">
-              🎵 Ovoz sozlamalari
-            </h2>
+            <h2 className="vf-activation__title">🎵 {t('activation.calibration_title')}</h2>
 
             {/* Voice personality selection */}
             <div className="vf-activation__section">
-              <h3 className="vf-activation__section-title">Ovoz shaxsiyati</h3>
-              <div className="vf-activation__voices">
-                {VOICES.map((voice) => (
+              <h3 className="vf-activation__section-title">{t('activation.voice_personality')}</h3>
+              <div className="vf-activation__voices" role="radiogroup" aria-label={t('activation.voice_personality')}>
+                {VOICE_IDS.map((id) => (
                   <button
-                    key={voice.id}
+                    key={id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selectedVoice === id}
                     onClick={() => {
-                      setSelectedVoice(voice.id);
-                      previewVoice(voice.id, speechRate);
+                      setSelectedVoice(id);
+                      previewVoice(id, speechRate);
                     }}
                     className={cn(
                       'vf-activation__voice-card',
-                      selectedVoice === voice.id && 'vf-activation__voice-card--selected'
+                      selectedVoice === id && 'vf-activation__voice-card--selected'
                     )}
                   >
-                    <span className="vf-activation__voice-emoji">{voice.emoji}</span>
-                    <strong>{voice.name}</strong>
-                    <span className="vf-activation__voice-desc">{voice.desc}</span>
+                    <span className="vf-activation__voice-emoji" aria-hidden="true">{VOICE_EMOJI[id]}</span>
+                    <strong>{t(`personalities.${id}`)}</strong>
+                    <span className="vf-activation__voice-desc">{t(`personalities.${id}_desc`)}</span>
                   </button>
                 ))}
               </div>
@@ -230,8 +308,8 @@ export function VoiceActivationFlow({ onComplete, onSkip }: VoiceActivationFlowP
 
             {/* Speech rate */}
             <div className="vf-activation__section">
-              <h3 className="vf-activation__section-title">
-                O'qish tezligi: {speechRate}x
+              <h3 className="vf-activation__section-title" id="vf-rate-label">
+                {t('activation.speech_rate')}: {speechRate.toFixed(1)}x
               </h3>
               <input
                 type="range"
@@ -241,31 +319,30 @@ export function VoiceActivationFlow({ onComplete, onSkip }: VoiceActivationFlowP
                 value={speechRate}
                 onChange={(e) => setSpeechRate(parseFloat(e.target.value))}
                 className="vf-activation__slider"
-                aria-label="O'qish tezligi"
+                aria-labelledby="vf-rate-label"
+                aria-valuetext={`${speechRate.toFixed(1)}x`}
               />
               <div className="vf-activation__slider-labels">
-                <span>Sekin</span>
-                <span>Tez</span>
+                <span>{t('activation.slow')}</span>
+                <span>{t('activation.fast')}</span>
               </div>
               <button
                 onClick={() => previewVoice(selectedVoice, speechRate)}
                 className="vf-activation__btn--outline"
               >
                 <Volume2 className="h-4 w-4" aria-hidden="true" />
-                Tinglash
+                {t('activation.preview_button')}
               </button>
             </div>
 
-            {/* Test phrases */}
+            {/* Test phrases — real STT */}
             <div className="vf-activation__section">
-              <h3 className="vf-activation__section-title">Sinov iboralari</h3>
-              <p className="vf-activation__section-desc">
-                Quyidagi iborani aytib ko'ring:
-              </p>
+              <h3 className="vf-activation__section-title">{t('activation.test_phrases')}</h3>
+              <p className="vf-activation__section-desc">{t('activation.test_instruction')}</p>
               <div className="vf-activation__test-phrase">
                 &quot;{TEST_PHRASES[testPhraseIndex]}&quot;
               </div>
-              <div className="vf-activation__test-results">
+              <div className="vf-activation__test-results" aria-hidden="true">
                 {TEST_PHRASES.map((phrase, i) => (
                   <span
                     key={phrase}
@@ -277,18 +354,47 @@ export function VoiceActivationFlow({ onComplete, onSkip }: VoiceActivationFlowP
                   />
                 ))}
               </div>
-              <button onClick={testCalibration} className="vf-activation__btn--outline">
+
+              {/* Honest live feedback */}
+              <div className="vf-activation__test-feedback" role="status" aria-live="polite">
+                {testState === 'success' && (
+                  <span className="vf-activation__test-feedback--ok">
+                    <CheckCircle className="h-4 w-4" aria-hidden="true" /> {testHint}
+                  </span>
+                )}
+                {(testState === 'mismatch' || testState === 'error') && (
+                  <span className="vf-activation__test-feedback--warn">
+                    <AlertCircle className="h-4 w-4" aria-hidden="true" /> {testHint}
+                  </span>
+                )}
+                {testState === 'listening' && (
+                  <span className="vf-activation__test-feedback--listening">
+                    <Loader2 className="h-4 w-4 vf-spin" aria-hidden="true" /> {testHint}
+                  </span>
+                )}
+              </div>
+
+              <button
+                onClick={testCalibration}
+                disabled={!sttSupported || testState === 'listening'}
+                className="vf-activation__btn--outline"
+              >
                 <Mic className="h-4 w-4" aria-hidden="true" />
-                Sinash
+                {testState === 'listening' ? t('activation.test_listening_short') : t('activation.test_button')}
               </button>
             </div>
 
             <div className="vf-activation__actions">
               <button onClick={() => setStep('permissions')} className="vf-activation__btn--secondary">
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Orqaga
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {t('activation.back')}
               </button>
-              <button onClick={onComplete} className="vf-activation__btn--primary">
-                <CheckCircle className="h-4 w-4" aria-hidden="true" /> Tayyor!
+              <button
+                onClick={() => onComplete({ personality: selectedVoice, speechRate })}
+                disabled={!canComplete}
+                className="vf-activation__btn--primary"
+                title={!canComplete ? t('activation.complete_disabled_hint') : undefined}
+              >
+                <CheckCircle className="h-4 w-4" aria-hidden="true" /> {t('activation.complete')}
               </button>
             </div>
           </div>

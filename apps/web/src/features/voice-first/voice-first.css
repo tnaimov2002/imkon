@@ -549,6 +549,40 @@
 .vf-activation__test-dot--active { background: #fbbf24; animation: vf-pulse 1.5s infinite; }
 .vf-activation__test-dot--success { background: #22c55e; }
 
+/* Honest calibration feedback */
+.vf-activation__test-feedback {
+  min-height: 1.25rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+.vf-activation__test-feedback--ok,
+.vf-activation__test-feedback--warn,
+.vf-activation__test-feedback--listening {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.vf-activation__test-feedback--ok { color: #15803d; }
+.vf-activation__test-feedback--warn { color: #b45309; }
+.vf-activation__test-feedback--listening { color: #1d4ed8; }
+.vf-activation__btn--primary:disabled,
+.vf-activation__btn--outline:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.vf-spin { animation: vf-spin 1s linear infinite; }
+
+/* Overlay: status region + static waveform (reduced motion) */
+.vf-overlay__status {
+  flex: 1;
+  min-width: 0;
+}
+.vf-waveform--static .vf-waveform__bar {
+  animation: none;
+  height: 50%;
+}
+
 /* ═══════════════════════════════════════════
    ANIMATIONS
    ═══════════════════════════════════════════ */
@@ -578,6 +612,10 @@
   70% { transform: scale(1.2); }
   100% { transform: scale(1); }
 }
+@keyframes vf-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
 
 /* ═══════════════════════════════════════════
    REDUCE MOTION
@@ -589,6 +627,29 @@
 [data-reduce-motion="true"] .vf-numbering__badge { animation: none; }
 [data-reduce-motion="true"] .vf-help-panel { animation: none; }
 [data-reduce-motion="true"] .vf-activation { animation: none; }
+[data-reduce-motion="true"] .vf-overlay__icon--tts { animation: none; }
+[data-reduce-motion="true"] .vf-activation__test-dot--active { animation: none; }
+[data-reduce-motion="true"] .vf-spin { animation: none; }
+
+/* OS-level reduced-motion request — honor it too (WCAG 2.2). */
+@media (prefers-reduced-motion: reduce) {
+  .vf-overlay,
+  .vf-overlay__pulse,
+  .vf-overlay__icon--tts,
+  .vf-numbering__badge,
+  .vf-help-panel,
+  .vf-help-backdrop,
+  .vf-activation,
+  .vf-activation-backdrop,
+  .vf-activation__test-dot--active,
+  .vf-spin {
+    animation: none !important;
+  }
+  .vf-waveform__bar {
+    animation: none !important;
+    height: 50%;
+  }
+}
 
 /* ═══════════════════════════════════════════
    HIGH CONTRAST

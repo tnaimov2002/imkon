@@ -1,1 +1,198 @@
-{ "live": "Jonli tarjima", "dictionary": "Ishoralar lug'ati", "textToSign": "Matn → Ishora", "learn": "O'rganish", "chat": "Ikki tomonlama suhbat", "about": "UzISL haqida" }
+{
+  "live": "Jonli tarjima",
+  "dictionary": "Ishoralar lug'ati",
+  "textToSign": "Matn → Ishora",
+  "learn": "O'rganish",
+  "chat": "Ikki tomonlama suhbat",
+  "about": "UzISL haqida",
+  "back": "Orqaga",
+  "hero": {
+    "badge": "IMKON Imo-Ishora Tili Tarjimoni",
+    "title": "O'zbek imo-ishora tili tarjimoni",
+    "subtitle": "Imo-ishora tilini o'rganing, lug'atni ko'rib chiqing va kamera orqali jonli tarjima rejimini sinab ko'ring.",
+    "ctaLive": "Jonli tarjima",
+    "ctaDict": "Ishoralar lug'ati"
+  },
+  "demoBanner": {
+    "title": "Demo rejimi",
+    "body": "Kamera oqimi haqiqiy, ammo AI imo-ishorani tanib olish modeli hali ishlab chiqilmoqda. Hech qanday avtomatik tanib olish amalga oshirilmaydi.",
+    "badge": "Demo"
+  },
+  "featuresTitle": "Asosiy imkoniyatlar",
+  "features": {
+    "liveDesc": "Kamera orqali imo-ishora rejimi (demo)",
+    "dictDesc": "Lug'atdagi ishoralarni kategoriyalar bo'yicha ko'rib chiqing",
+    "textToSignDesc": "Matnni lug'atdagi ishoralarga moslang",
+    "learnDesc": "Bosqichma-bosqich imo-ishora tilini o'rganing",
+    "chatDesc": "Kar va eshituvchi shaxslar o'rtasida yozma muloqot",
+    "aboutDesc": "O'zbek imo-ishora tili haqida ma'lumot"
+  },
+  "badges": {
+    "demo": "Demo",
+    "real": "Lug'atdan",
+    "dictionary": "Lug'at",
+    "learn": "Darslar",
+    "chat": "Suhbat",
+    "info": "Ma'lumot"
+  },
+  "stats": {
+    "signs": "Ishoralar",
+    "categories": "Kategoriyalar",
+    "lessonsCompleted": "Tugatilgan darslar",
+    "signsLearned": "O'rganilgan ishoralar"
+  },
+  "common": {
+    "loading": "Yuklanmoqda...",
+    "error": "Ma'lumotni yuklab bo'lmadi",
+    "retry": "Qayta urinish",
+    "empty": "Ma'lumot topilmadi",
+    "saved": "Saqlandi",
+    "saveFailed": "Saqlab bo'lmadi",
+    "signInRequired": "Davom etish uchun tizimga kiring",
+    "videoPending": "Video hali yozib olinmagan",
+    "demoMode": "Demo rejimi"
+  },
+  "liveScreen": {
+    "title": "Jonli tarjima",
+    "subtitle": "Kamera orqali imo-ishora rejimi — demo",
+    "enableCamera": "Kamerani yoqing",
+    "enableHint": "Demo rejimida kamera oqimi ko'rsatiladi. Avtomatik tanib olish hali mavjud emas.",
+    "start": "Kamerani yoqish",
+    "stop": "To'xtatish",
+    "requesting": "Kameraga ruxsat so'ralmoqda...",
+    "active": "Kamera yoqildi (demo)",
+    "activeHint": "AI imo-ishorani tanib olish modeli ishlab chiqilmoqda — natijalarni qo'lda kiriting.",
+    "denied": "Kameraga ruxsat berilmadi. Brauzer sozlamalaridan ruxsat bering.",
+    "unsupported": "Bu brauzer kamerani qo'llab-quvvatlamaydi.",
+    "errorTitle": "Kamerani yoqib bo'lmadi",
+    "manualTitle": "Lug'atdan ishora qo'shing",
+    "manualHint": "Demo rejimida natijalarni lug'atdan qo'lda tanlang.",
+    "addSign": "Qo'shish",
+    "resultTitle": "Sessiya natijasi",
+    "resultEmpty": "Tanlangan ishoralar bu yerda paydo bo'ladi",
+    "speak": "Ovozda eshittirish",
+    "saveSession": "Sessiyani saqlash",
+    "sessionSaved": "Sessiya saqlandi",
+    "clear": "Tozalash"
+  },
+  "dictScreen": {
+    "title": "Ishoralar lug'ati",
+    "subtitle": "Lug'atdagi ishoralar — kategoriyalar bo'yicha",
+    "searchPlaceholder": "Ishora qidirish...",
+    "searchLabel": "Ishora qidirish",
+    "allCategories": "Barcha kategoriyalar",
+    "signCount": "{{count}} ishora",
+    "noResults": "Qidiruv bo'yicha ishora topilmadi",
+    "detailTitle": "Ishora tafsilotlari",
+    "handShape": "Qo'l shakli",
+    "movement": "Harakat",
+    "location": "Joylashuv",
+    "difficulty": "Daraja",
+    "frequency": "Ishlatilish chastotasi",
+    "speak": "So'zni eshittirish"
+  },
+  "categories": {
+    "greetings": "Salomlashish",
+    "family": "Oila",
+    "needs": "Ehtiyojlar",
+    "emergency": "Favqulodda holatlar"
+  },
+  "difficulty": {
+    "beginner": "Boshlang'ich",
+    "intermediate": "O'rta",
+    "advanced": "Yuqori"
+  },
+  "textScreen": {
+    "title": "Matn → Imo-ishora",
+    "subtitle": "Matn yoki ovozni lug'atdagi ishoralarga moslang",
+    "inputLabel": "Matn kiriting",
+    "inputPlaceholder": "Matn kiriting...",
+    "voiceInput": "Ovozli kiritish",
+    "listening": "Tinglanmoqda...",
+    "voiceUnsupported": "Bu brauzer ovozli kiritishni qo'llab-quvvatlamaydi",
+    "voiceDenied": "Mikrofonga ruxsat berilmadi",
+    "translate": "Ishoraga moslash",
+    "outputLabel": "Imo-ishora",
+    "outputEmpty": "Moslangan ishoralar bu yerda paydo bo'ladi",
+    "matched": "Lug'atdan topildi",
+    "notFound": "Bu so'z lug'atda hali mavjud emas",
+    "suggestTitle": "Yangi ishora taklif qilish",
+    "suggestHint": "Lug'atda topilmagan so'zlar uchun yangi ishora taklif qiling.",
+    "suggestWord": "So'z",
+    "suggestDescription": "Tavsif (ixtiyoriy)",
+    "suggestCategory": "Kategoriya",
+    "submitSuggestion": "Taklifni yuborish",
+    "suggestionSent": "Taklif yuborildi. Rahmat!",
+    "examplesTitle": "Namuna iboralar",
+    "examples": {
+      "greeting": "Salom rahmat",
+      "help": "Yordam kerak",
+      "yesNo": "Ha yo'q",
+      "sorry": "Kechirasiz tushunmadim",
+      "doctor": "Shifokor yordam"
+    }
+  },
+  "learnScreen": {
+    "title": "O'rganish rejimi",
+    "subtitle": "Bosqichma-bosqich imo-ishora tilini o'rganing",
+    "progressTitle": "Sizning progressingiz",
+    "progressSummary": "{{completed}} dars tugatildi · {{signs}} ishora o'rganildi",
+    "noProgress": "Hali dars boshlanmagan. Quyidan boshlang.",
+    "levelBeginner": "Boshlang'ich",
+    "levelIntermediate": "O'rta",
+    "lessonSigns": "{{count}} ishora",
+    "start": "Boshlash",
+    "started": "Boshlangan",
+    "completed": "Tugatildi",
+    "continue": "Davom etish",
+    "lessonTitle": "Dars: {{category}}",
+    "lessonIntro": "Quyidagi ishoralarni o'rganing va har birini eshitib ko'ring.",
+    "markComplete": "Darsni tugatish",
+    "lessonCompleted": "Dars tugatildi!",
+    "startFailed": "Darsni boshlab bo'lmadi",
+    "backToLessons": "Darslarga qaytish"
+  },
+  "chatScreen": {
+    "title": "Ikki tomonlama suhbat",
+    "subtitle": "Kar va eshituvchi shaxslar o'rtasida yozma muloqot",
+    "hearing": "Eshituvchi",
+    "deaf": "Kar",
+    "inputPlaceholder": "Matn yozing...",
+    "send": "Yuborish",
+    "speak": "Eshittirish",
+    "empty": "Suhbatni boshlash uchun xabar yozing",
+    "saveTitle": "Suhbatni saqlash",
+    "saveSession": "Suhbatni saqlash",
+    "saved": "Suhbat saqlandi",
+    "deafHint": "Kar rejimida xabarlar ishora sifatida belgilanadi (lug'atdan moslash)."
+  },
+  "aboutScreen": {
+    "title": "O'zbek imo-ishora tili haqida",
+    "subtitle": "UzISL — O'zbekiston imo-ishora tili",
+    "sourceNote": "Quyidagi ma'lumotlar umumiy tavsif uchun keltirilgan.",
+    "history": {
+      "title": "Tarix",
+      "body": "O'zbek imo-ishora tili o'tgan asrdan beri rivojlanib kelmoqda va mahalliy kar jamoasining muloqot vositasi hisoblanadi."
+    },
+    "structure": {
+      "title": "Tuzilma",
+      "body": "Har bir ishora qo'l shakli, harakat, joylashuv va yuz ifodasidan tashkil topadi."
+    },
+    "law": {
+      "title": "Qonun",
+      "body": "Imo-ishora tili davlat darajasida tan olingan va davlat xizmatlarida qo'llab-quvvatlanadi."
+    },
+    "education": {
+      "title": "Ta'lim",
+      "body": "Maxsus ta'lim muassasalarida va onlayn kurslarda imo-ishora tili o'qitiladi. IMKON bepul o'rganish imkoniyatini beradi."
+    },
+    "ai": {
+      "title": "Texnologiya",
+      "body": "IMKON imo-ishorani avtomatik tanib olish modelini ishlab chiqmoqda. Hozircha jonli rejim demo holatida."
+    },
+    "community": {
+      "title": "Jamiyat",
+      "body": "O'zbekiston kar va zaif eshituvchilar jamoasi imo-ishora tilini saqlash va rivojlantirish ustida ishlamoqda."
+    }
+  }
+}

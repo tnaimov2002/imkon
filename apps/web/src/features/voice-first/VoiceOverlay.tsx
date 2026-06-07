@@ -6,10 +6,17 @@
  * - Current interim transcript
  * - Last executed command
  * - Quick action buttons
+ *
+ * a11y: the container is a plain wrapper (NOT a live region) so the whole bar
+ * isn't re-announced on every state change. A single polite live region
+ * carries the transcript / last-command status, and the error banner is
+ * role="alert" (assertive) so mic-permission failures are announced at once.
  */
 import { Mic, MicOff, HelpCircle, X, Volume2, VolumeX } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import type { VoiceFirstState } from '@imkon/voice-first';
+import { useReducedMotion } from './useReducedMotion';
 import './voice-first.css';
 
 interface VoiceOverlayProps {
@@ -21,17 +28,14 @@ interface VoiceOverlayProps {
 
 export function VoiceOverlay({ state, onToggleListening, onShowHelp, onStop }: VoiceOverlayProps) {
   const { isListening, currentTranscript, lastCommand, ttsStatus, error } = state;
+  const { t } = useTranslation('voice');
+  const reducedMotion = useReducedMotion();
 
   return (
-    <div
-      className="vf-overlay"
-      role="status"
-      aria-live="polite"
-      aria-label="Ovoz boshqarish paneli"
-    >
-      {/* Error banner */}
+    <div className="vf-overlay" aria-label={t('overlay.panel_label')}>
+      {/* Error banner — assertive so permission errors are announced immediately */}
       {error && (
-        <div className="vf-overlay__error">
+        <div className="vf-overlay__error" role="alert">
           <span>{error}</span>
         </div>
       )}
@@ -41,46 +45,47 @@ export function VoiceOverlay({ state, onToggleListening, onShowHelp, onStop }: V
         <button
           onClick={onToggleListening}
           className={cn('vf-overlay__mic', isListening && 'vf-overlay__mic--active')}
-          aria-label={isListening ? "Tinglashni to'xtatish" : 'Tinglashni boshlash'}
+          aria-label={isListening ? t('overlay.stop_listening') : t('overlay.start_listening')}
+          aria-pressed={isListening}
         >
           {isListening ? (
             <>
               <Mic className="vf-overlay__icon" aria-hidden="true" />
-              <span className="vf-overlay__pulse" />
+              {!reducedMotion && <span className="vf-overlay__pulse" aria-hidden="true" />}
             </>
           ) : (
             <MicOff className="vf-overlay__icon" aria-hidden="true" />
           )}
         </button>
 
-        {/* Transcript / Status */}
+        {/* Transcript / Status — single targeted live region */}
         <div className="vf-overlay__content">
-          {currentTranscript ? (
-            <div className="vf-overlay__transcript" aria-live="assertive">
-              <span className="vf-overlay__transcript-label">Eshitilmoqda:</span>
-              <span className="vf-overlay__transcript-text">{currentTranscript}</span>
-            </div>
-          ) : lastCommand ? (
-            <div className="vf-overlay__last-command">
-              <span className="vf-overlay__command-label">Oxirgi buyruq:</span>
-              <span className="vf-overlay__command-text">{lastCommand}</span>
-            </div>
-          ) : (
-            <div className="vf-overlay__hint">
-              {isListening
-                ? "Gapiring... yoki \"Yordam\" deng"
-                : "Mikrofon o'chirilgan. Bosib yoqing."}
-            </div>
-          )}
+          <div className="vf-overlay__status" role="status" aria-live="polite">
+            {currentTranscript ? (
+              <div className="vf-overlay__transcript">
+                <span className="vf-overlay__transcript-label">{t('overlay.hearing')}</span>
+                <span className="vf-overlay__transcript-text">{currentTranscript}</span>
+              </div>
+            ) : lastCommand ? (
+              <div className="vf-overlay__last-command">
+                <span className="vf-overlay__command-label">{t('overlay.last_command')}</span>
+                <span className="vf-overlay__command-text">{lastCommand}</span>
+              </div>
+            ) : (
+              <div className="vf-overlay__hint">
+                {isListening ? t('overlay.speak_hint') : t('not_listening')}
+              </div>
+            )}
+          </div>
 
-          {/* Waveform animation when listening */}
+          {/* Waveform animation when listening (suppressed for reduced motion) */}
           {isListening && (
-            <div className="vf-waveform" aria-hidden="true">
+            <div className={cn('vf-waveform', reducedMotion && 'vf-waveform--static')} aria-hidden="true">
               {[...Array(5)].map((_, i) => (
                 <span
                   key={i}
                   className="vf-waveform__bar"
-                  style={{ animationDelay: `${i * 0.1}s` }}
+                  style={reducedMotion ? undefined : { animationDelay: `${i * 0.1}s` }}
                 />
               ))}
             </div>
@@ -89,12 +94,12 @@ export function VoiceOverlay({ state, onToggleListening, onShowHelp, onStop }: V
 
         {/* TTS status */}
         {ttsStatus === 'speaking' && (
-          <div className="vf-overlay__tts" aria-label="Ovozli o'qish davom etmoqda">
+          <div className="vf-overlay__tts" aria-hidden="true">
             <Volume2 className="vf-overlay__icon vf-overlay__icon--tts" aria-hidden="true" />
           </div>
         )}
         {ttsStatus === 'paused' && (
-          <div className="vf-overlay__tts" aria-label="Ovozli o'qish to'xtatilgan">
+          <div className="vf-overlay__tts" aria-hidden="true">
             <VolumeX className="vf-overlay__icon" aria-hidden="true" />
           </div>
         )}
@@ -104,16 +109,16 @@ export function VoiceOverlay({ state, onToggleListening, onShowHelp, onStop }: V
           <button
             onClick={onShowHelp}
             className="vf-overlay__btn"
-            aria-label="Yordam"
-            title="Yordam (buyruqlar ro'yxati)"
+            aria-label={t('overlay.help')}
+            title={t('overlay.help')}
           >
             <HelpCircle className="vf-overlay__icon" aria-hidden="true" />
           </button>
           <button
             onClick={onStop}
             className="vf-overlay__btn vf-overlay__btn--close"
-            aria-label="Ovoz rejimini o'chirish"
-            title="Ovoz rejimini o'chirish"
+            aria-label={t('overlay.close')}
+            title={t('overlay.close')}
           >
             <X className="vf-overlay__icon" aria-hidden="true" />
           </button>
@@ -122,7 +127,7 @@ export function VoiceOverlay({ state, onToggleListening, onShowHelp, onStop }: V
 
       {/* Keyboard shortcut reminder */}
       <div className="vf-overlay__shortcut" aria-hidden="true">
-        Alt+V — yoqish/o'chirish
+        {t('shortcut')}
       </div>
     </div>
   );

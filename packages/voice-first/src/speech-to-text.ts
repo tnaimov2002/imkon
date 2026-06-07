@@ -92,6 +92,101 @@ export class SpeechToTextEngine {
     this.setStatus('idle');
   }
 
+  /**
+   * One-shot recognition for calibration/testing.
+   *
+   * Spins up a dedicated, single-result recognizer (independent of the
+   * continuous engine) and resolves with the best final transcript and its
+   * confidence. Used by the activation wizard to actually verify that the
+   * microphone + STT pipeline works, instead of faking success.
+   *
+   * Rejects with an STTError on permission/capture/unsupported failures or
+   * when no speech is detected within `timeoutMs`.
+   */
+  recognizeOnce(timeoutMs = 8000): Promise<STTResult> {
+    return new Promise<STTResult>((resolve, reject) => {
+      if (!this.isSupported) {
+        reject({ code: 'not_supported', message: 'Speech recognition is not supported in this browser' } as STTError);
+        return;
+      }
+
+      const SpeechRec =
+        (window as WindowWithSpeech).SpeechRecognition ||
+        (window as WindowWithSpeech).webkitSpeechRecognition;
+      if (!SpeechRec) {
+        reject({ code: 'not_supported', message: 'Speech recognition is not supported in this browser' } as STTError);
+        return;
+      }
+
+      let settled = false;
+      const rec = new SpeechRec();
+      rec.continuous = false;
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.lang = this.language;
+
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        try { rec.stop(); } catch { /* ignore */ }
+        reject({ code: 'no_speech', message: 'No speech detected' } as STTError);
+      }, timeoutMs);
+
+      const cleanup = () => {
+        clearTimeout(timer);
+        rec.onresult = null;
+        rec.onerror = null;
+        rec.onend = null;
+      };
+
+      rec.onresult = (event: { results: { length: number; [index: number]: { isFinal: boolean; [index: number]: { transcript: string; confidence?: number } | undefined } | undefined } }) => {
+        if (settled) return;
+        const result = event.results[0];
+        const alt = result?.[0];
+        const transcript = alt?.transcript?.trim() ?? '';
+        if (!transcript) return;
+        settled = true;
+        cleanup();
+        resolve({
+          transcript,
+          confidence: alt?.confidence ?? 0.8,
+          isFinal: true,
+          language: this.language,
+        });
+      };
+
+      rec.onerror = (event: { error: string }) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        const errorMap: Record<string, STTError['code']> = {
+          'not-allowed': 'not_allowed',
+          'no-speech': 'no_speech',
+          'audio-capture': 'audio_capture',
+          'network': 'network',
+          'aborted': 'aborted',
+        };
+        reject({ code: errorMap[event.error] ?? 'network', message: event.error } as STTError);
+      };
+
+      rec.onend = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject({ code: 'no_speech', message: 'No speech detected' } as STTError);
+      };
+
+      try {
+        rec.start();
+      } catch {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        reject({ code: 'audio_capture', message: 'Failed to start recognition' } as STTError);
+      }
+    });
+  }
+
   /** Destroy the engine */
   destroy(): void {
     this.stop();

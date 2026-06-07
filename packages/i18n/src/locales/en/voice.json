@@ -41,18 +41,29 @@
       "test_button": "Test",
       "preview_button": "Preview",
       "complete": "Done!",
+      "complete_disabled_hint": "Pass at least one test phrase to continue.",
       "back": "Back",
       "next": "Continue",
       "slow": "Slow",
-      "fast": "Fast"
+      "fast": "Fast",
+      "preview_text": "Hello! I'm your voice assistant. I'll help you on the IMKON platform.",
+      "test_listening": "Listening... say the phrase.",
+      "test_listening_short": "Listening...",
+      "test_heard": "Heard: \"{{text}}\" — correct!",
+      "test_mismatch": "Heard: \"{{text}}\". No match, please try again.",
+      "test_error": "The microphone didn't work. Check permission and try again."
     },
 
     "overlay": {
+      "panel_label": "Voice control panel",
       "hearing": "Hearing:",
       "last_command": "Last command:",
       "help": "Help",
       "close": "Disable voice mode",
-      "minimize": "Minimize"
+      "minimize": "Minimize",
+      "start_listening": "Start listening",
+      "stop_listening": "Stop listening",
+      "speak_hint": "Speak... or say \"Help\""
     },
 
     "help": {
@@ -64,27 +75,36 @@
       "category_forms": "Forms",
       "category_system": "System",
       "category_search": "Search",
-      "category_ai": "AI assistant"
+      "category_ai": "AI assistant",
+      "always_help": "Open this panel",
+      "always_where": "Announce current page",
+      "always_back": "Go back",
+      "always_home": "Go to home",
+      "always_stop": "Close voice mode",
+      "always_shortcut": "Toggle on/off via keyboard"
     },
 
     "numbering": {
-      "instruction": "Say a number or click",
-      "elements_counted": "{count} elements numbered. Say a number.",
-      "not_found": "Number {num} not found",
-      "clicked": "{label} clicked"
+      "instruction": "Say a number (e.g. \"Number 3\") or click",
+      "elements_counted": "{{count}} elements numbered. Say a number.",
+      "not_found": "Number {{num}} not found",
+      "clicked": "{{label}} clicked",
+      "badge_label": "Number {{number}}: {{label}}"
     },
 
     "forms": {
-      "fields_found": "{count} fields found. First: {label}",
+      "fields_found": "{{count}} fields found. First: {{label}}",
       "no_forms": "No form found on this page.",
-      "field_filled": "{label}: \"{value}\" entered",
-      "field_error": "Could not fill {label}",
+      "field_filled": "{{label}}: \"{{value}}\" entered",
+      "field_error": "Could not fill {{label}}",
       "all_complete": "All fields completed",
       "mandatory": "(required)",
-      "selected": "{label}: \"{value}\" selected",
-      "not_found": "\"{value}\" not found. Options: {options}",
-      "checked": "{label}: checked",
-      "unchecked": "{label}: unchecked"
+      "selected": "{{label}}: \"{{value}}\" selected",
+      "not_found": "\"{{value}}\" not found. Options: {{options}}",
+      "checked": "{{label}}: checked",
+      "unchecked": "{{label}}: unchecked",
+      "submitted": "Form submitted.",
+      "submit_failed": "Could not submit the form. No submit button found."
     },
 
     "reading": {
@@ -114,9 +134,11 @@
 
     "confirmation": {
       "ask_yes_no": "Please answer Yes or No",
-      "navigate_confirm": "Do you want to go to {target}?",
+      "navigate_confirm": "Do you want to go to {{target}}?",
       "not_understood": "I didn't understand. Please repeat.",
-      "not_supported": "This command is not yet supported."
+      "not_supported": "This command is not yet supported.",
+      "submit_confirm": "Confirm submitting the form? Say \"Yes\" or \"No\".",
+      "action_confirm": "Confirm this action? Say \"Yes\" or \"No\"."
     },
 
     "errors": {

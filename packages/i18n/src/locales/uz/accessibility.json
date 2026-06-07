@@ -1,1 +1,189 @@
-﻿{}
+{
+  "title": "Maxsus imkoniyatlar",
+  "subtitle": "Platformani o'zingizga moslang — barcha sozlamalar saqlanadi",
+  "livePreview": {
+    "title": "Jonli ko'rinish rejimi",
+    "body": "Barcha o'zgarishlar darhol ekranda ko'rinadi. \"Saqlash\" tugmasini bosib hisobingizga yozing."
+  },
+  "actions": {
+    "reset": "Qaytarish",
+    "save": "Saqlash",
+    "saving": "Saqlanmoqda…",
+    "saved": "Saqlandi",
+    "error": "Xatolik",
+    "undo": "Bekor qilish"
+  },
+  "status": {
+    "saving": "Sozlamalaringiz saqlanmoqda…",
+    "saved": "Sozlamalar saqlandi",
+    "error": "Sozlamalarni saqlab bo'lmadi. Qayta urinib ko'ring.",
+    "reset": "Sozlamalar standart holatga qaytarildi"
+  },
+  "resetDialog": {
+    "title": "Barcha maxsus imkoniyat sozlamalari qaytarilsinmi?",
+    "description": "Bu barcha maxsus imkoniyat sozlamalarini standart qiymatlarga qaytaradi. Buni darhol bekor qilishingiz mumkin.",
+    "confirm": "Sozlamalarni qaytarish",
+    "cancel": "Bekor qilish"
+  },
+  "toast": {
+    "resetDone": {
+      "title": "Sozlamalar qaytarildi",
+      "description": "Barcha maxsus imkoniyat sozlamalari standart holatga qaytdi."
+    },
+    "restored": "Avvalgi sozlamalar tiklandi",
+    "hydrateFailed": {
+      "title": "Saqlangan sozlamalarni yuklab bo'lmadi",
+      "description": "Joriy sozlamalar shu qurilmada ishlashda davom etadi."
+    }
+  },
+  "categories": {
+    "visual": {
+      "title": "Ko'rish imkoniyatlari",
+      "description": "Ekran kontrasti, shrift o'lchami va ranglar"
+    },
+    "auditory": {
+      "title": "Eshitish imkoniyatlari",
+      "description": "Audio tavsiflar va nutqni o'qish"
+    },
+    "motor": {
+      "title": "Harakat imkoniyatlari",
+      "description": "Ovozli boshqarish va katta tugmalar"
+    },
+    "cognitive": {
+      "title": "Kognitiv imkoniyatlar",
+      "description": "Sodda til va o'qishni osonlashtirish"
+    },
+    "voiceFirst": {
+      "title": "Ovoz rejimi (Voice-First)",
+      "description": "Platformani to'liq ovoz bilan boshqaring"
+    }
+  },
+  "fields": {
+    "highContrast": {
+      "label": "Yuqori kontrast rejimi",
+      "options": {
+        "off": "O'chirilgan",
+        "black_on_white": "Qora — oq fon",
+        "white_on_black": "Oq — qora fon",
+        "yellow_on_black": "Sariq — qora fon"
+      }
+    },
+    "fontSize": {
+      "label": "Shrift kattaligi",
+      "options": {
+        "small": "Kichik (80%)",
+        "standard": "Standart (100%)",
+        "large": "Katta (125%)",
+        "extraLarge": "Juda katta (150%)",
+        "max": "Maksimal (200%)"
+      }
+    },
+    "reduceMotion": {
+      "label": "Animatsiyalarni kamaytirish",
+      "description": "Barcha harakatlanuvchi elementlarni to'xtatadi"
+    },
+    "colorBlind": {
+      "label": "Ranglarni ko'rish rejimi",
+      "options": {
+        "off": "Standart",
+        "protanopia": "Protanopiya (qizil rang)",
+        "deuteranopia": "Deyteranopiya (yashil rang)",
+        "tritanopia": "Tritanopiya (ko'k rang)"
+      }
+    },
+    "cursorSize": {
+      "label": "Kursor o'lchami",
+      "options": {
+        "normal": "Standart",
+        "large": "Katta",
+        "extra_large": "Juda katta"
+      }
+    },
+    "focusIndicator": {
+      "label": "Fokus ko'rsatkich uslubi",
+      "options": {
+        "standard": "Standart",
+        "bold": "Qalin ko'rsatkich",
+        "glow": "Yonadigan ko'rsatkich"
+      }
+    },
+    "audioDescriptions": {
+      "label": "Audio tavsiflar",
+      "description": "Video va tasvirlar uchun audio izoh"
+    },
+    "tts": {
+      "label": "Matnni o'qish (TTS)",
+      "description": "Ekrandagi matnni ovozli o'qib beradi"
+    },
+    "ttsSpeed": {
+      "label": "O'qish tezligi",
+      "options": {
+        "slow": "Sekin (0.5x)",
+        "mediumSlow": "O'rta-sekin (0.75x)",
+        "normal": "Normal (1x)",
+        "fast": "Tez (1.25x)",
+        "veryFast": "Juda tez (1.5x)"
+      }
+    },
+    "voiceNav": {
+      "label": "Ovozli navigatsiya",
+      "description": "Ovoz buyruqlari bilan boshqarish"
+    },
+    "dwellClick": {
+      "label": "Ko'z bilan bosish",
+      "description": "Kursorni ushlab turish orqali bosish"
+    },
+    "largeTargets": {
+      "label": "Katta bosish maydonlari",
+      "description": "Barcha tugmalar va havolalarni kattalashtiradi"
+    },
+    "inputMethod": {
+      "label": "Asosiy boshqarish usuli",
+      "options": {
+        "keyboard": "Klaviatura",
+        "voice": "Ovoz",
+        "sign_language": "Imo-ishora tili",
+        "switch": "Switch qurilma",
+        "eye_tracking": "Ko'z bilan boshqarish"
+      }
+    },
+    "simpleLanguage": {
+      "label": "Sodda til rejimi",
+      "description": "Barcha matnlarni sodda tilda ko'rsatadi"
+    },
+    "readingGuide": {
+      "label": "O'qish yo'riqnomasi",
+      "description": "Satrlarni ajratib ko'rsatuvchi chiziq"
+    },
+    "hideDistractions": {
+      "label": "Chalg'ituvchi elementlarni yashirish",
+      "description": "Ortiqcha animatsiyalarni olib tashlaydi"
+    },
+    "readingLevel": {
+      "label": "O'qish darajasi",
+      "options": {
+        "simple": "Sodda",
+        "standard": "Standart",
+        "advanced": "Ilg'or"
+      }
+    },
+    "ttsVoice": {
+      "label": "Ovoz shaxsiyati",
+      "options": {
+        "uz-female-1": "Malika — iliq ayol ovozi",
+        "uz-male-1": "Botir — do'stona erkak ovozi",
+        "uz-female-2": "Gulnora — professional ayol",
+        "uz-male-2": "Shavkat — ishonchli erkak",
+        "neutral": "Neytral — standart robot"
+      }
+    }
+  },
+  "voiceFirst": {
+    "enable": {
+      "label": "Ovoz rejimini yoqish",
+      "description": "Alt+V tugmasini bosib ham yoqishingiz mumkin"
+    },
+    "tip": "Maslahat: buyruqlar ro'yxati uchun \"Yordam\" deb ayting. Alt+V — tezkor yoqish/o'chirish.",
+    "activate": "Ovoz rejimini sozlash va yoqish"
+  }
+}

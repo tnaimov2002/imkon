@@ -159,6 +159,58 @@ export class VoiceFormFiller {
     return { hasPrev: false, label: 'Bu birinchi maydon' };
   }
 
+  /**
+   * Actually submit the form the user has been filling by voice.
+   *
+   * Resolution order:
+   *   1. The <form> that owns the current/first detected field — use
+   *      form.requestSubmit() so native validation + the submit event fire.
+   *   2. A submit button inside that form (requestSubmit(button)) when present,
+   *      so the correct submitter/value is used.
+   *   3. Fallback: the page's primary submit button (click()).
+   *
+   * Returns whether a submit was actually triggered. The caller must only
+   * announce success when `submitted` is true.
+   */
+  submit(): { submitted: boolean; reason: 'requested' | 'clicked' | 'no_form' | 'no_submitter' } {
+    const owningForm = this.findOwningForm();
+
+    if (owningForm) {
+      const submitter = this.findSubmitButton(owningForm);
+      try {
+        if (typeof owningForm.requestSubmit === 'function') {
+          // requestSubmit triggers native validation + the submit event,
+          // unlike form.submit() which bypasses both.
+          if (submitter) {
+            owningForm.requestSubmit(submitter);
+          } else {
+            owningForm.requestSubmit();
+          }
+          this.stop();
+          return { submitted: true, reason: 'requested' };
+        }
+        // Older engines: click the submit button so the submit event fires.
+        if (submitter) {
+          submitter.click();
+          this.stop();
+          return { submitted: true, reason: 'clicked' };
+        }
+      } catch {
+        // fall through to global fallback below
+      }
+    }
+
+    // Fallback: a primary submit control anywhere on the page.
+    const globalSubmit = this.findGlobalSubmitButton();
+    if (globalSubmit) {
+      globalSubmit.click();
+      this.stop();
+      return { submitted: true, reason: 'clicked' };
+    }
+
+    return { submitted: false, reason: owningForm ? 'no_submitter' : 'no_form' };
+  }
+
   /** Stop form filling mode */
   stop(): void {
     this.isActive = false;
@@ -233,6 +285,45 @@ export class VoiceFormFiller {
     el.checked = shouldCheck;
     el.dispatchEvent(new Event('change', { bubbles: true }));
     return { success: true, label: `${fieldLabel}: ${shouldCheck ? 'belgilandi' : 'olib tashlandi'}` };
+  }
+
+  /** The <form> that owns the field we are filling (or the first field). */
+  private findOwningForm(): HTMLFormElement | null {
+    const anchor = this.currentField ?? this.fields[0] ?? null;
+    if (!anchor) return null;
+    const el = anchor.element;
+    // The .form property is the authoritative owner (respects the form="" attr).
+    if (el.form) return el.form;
+    return el.closest('form');
+  }
+
+  /** A submit-capable control inside the given form. */
+  private findSubmitButton(form: HTMLFormElement): HTMLButtonElement | HTMLInputElement | null {
+    const explicit = form.querySelector<HTMLButtonElement | HTMLInputElement>(
+      'button[type="submit"]:not([disabled]), input[type="submit"]:not([disabled])'
+    );
+    if (explicit) return explicit;
+    // A <button> with no type defaults to submit inside a form.
+    const candidates = Array.from(form.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
+    const implicit = candidates.find((b) => {
+      const type = (b.getAttribute('type') ?? '').toLowerCase();
+      return type === '' || type === 'submit';
+    });
+    return implicit ?? null;
+  }
+
+  /** A visible primary submit control anywhere on the page (last resort). */
+  private findGlobalSubmitButton(): HTMLButtonElement | HTMLInputElement | null {
+    const candidates = Array.from(
+      document.querySelectorAll<HTMLButtonElement | HTMLInputElement>(
+        'button[type="submit"]:not([disabled]), input[type="submit"]:not([disabled])'
+      )
+    );
+    const visible = candidates.find((el) => {
+      const rect = el.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    });
+    return visible ?? null;
   }
 
   private focusCurrentField(): void {

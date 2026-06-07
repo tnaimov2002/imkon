@@ -1,98 +1,212 @@
-import { useState } from 'react';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ArrowLeft, AlertTriangle, Building2, MapPin, Volume2 } from 'lucide-react';
+import {
+  getBuildings,
+  getWaypoints,
+  localized,
+  type ArnBuilding,
+  type ArnWaypoint,
+} from './arNavigationApi';
 
-interface Props { onBack: () => void; }
+interface Props {
+  onBack: () => void;
+  onGoAudio: () => void;
+  initialBuildingId?: string | null;
+}
 
-const FLOORS = [
-  { floor: 1, name: "1-qavat", rooms: ['Qabul', 'Kutish zali', 'Hojatxona ♿', 'Dorixona', 'Lift', 'Rampa'], a11y: ['♿ Rampa', '🛗 Lift'] },
-  { floor: 2, name: "2-qavat", rooms: ['Pediatriya', 'Terapiya', 'Laboratoriya', 'Lift'], a11y: ['🛗 Lift', '📏 Keng koridor'] },
-  { floor: 3, name: "3-qavat", rooms: ['Jarrohlik', 'Rentgen', 'MRT', 'Lift'], a11y: ['🛗 Lift'] },
-];
+type LoadState = 'loading' | 'ready' | 'error' | 'unavailable';
 
-const BUILDINGS = [
-  { emoji: '🏥', name: "Toshkent shahar poliklinikasi", floors: 3, a11y_score: 4.2 },
-  { emoji: '🏫', name: "TDPU Bosh binosi", floors: 4, a11y_score: 3.8 },
-  { emoji: '🏢', name: "Huquqni himoya qilish markazi", floors: 2, a11y_score: 4.5 },
-  { emoji: '🏬', name: "Tashkent City Mall", floors: 5, a11y_score: 4.7 },
-];
+function waypointTypeLabel(type: string | null, t: (k: string) => string): string {
+  switch (type) {
+    case 'entrance': return t('indoor.typeEntrance');
+    case 'reception': return t('indoor.typeReception');
+    case 'room': return t('indoor.typeRoom');
+    case 'elevator': return t('indoor.typeElevator');
+    case 'platform': return t('indoor.typePlatform');
+    default: return t('indoor.typeWaypoint');
+  }
+}
 
-export function IndoorNavigation({ onBack }: Props) {
-  const [selectedBuilding, setSelectedBuilding] = useState<number | null>(null);
-  const [selectedFloor, setSelectedFloor] = useState(0);
+function waypointEmoji(type: string | null): string {
+  switch (type) {
+    case 'entrance': return '🚪';
+    case 'reception': return '🛎️';
+    case 'elevator': return '🛗';
+    case 'platform': return '🚉';
+    default: return '📍';
+  }
+}
+
+export function IndoorNavigation({ onBack, onGoAudio, initialBuildingId }: Props) {
+  const { t, i18n } = useTranslation('ar-navigation');
+
+  const [buildingsState, setBuildingsState] = useState<LoadState>('loading');
+  const [buildings, setBuildings] = useState<ArnBuilding[]>([]);
+  const [selectedBuildingId, setSelectedBuildingId] = useState<string | null>(initialBuildingId ?? null);
+
+  const [waypointsState, setWaypointsState] = useState<LoadState>('loading');
+  const [waypoints, setWaypoints] = useState<ArnWaypoint[]>([]);
+  const [selectedFloor, setSelectedFloor] = useState<number | null>(null);
+
+  const loadBuildings = useCallback(async () => {
+    setBuildingsState('loading');
+    const res = await getBuildings();
+    if (res.backendMissing) { setBuildingsState('unavailable'); return; }
+    if (res.error) { setBuildingsState('error'); return; }
+    setBuildings(res.items.filter((b) => b.has_indoor_nav !== false));
+    setBuildingsState('ready');
+  }, []);
+
+  useEffect(() => { loadBuildings(); }, [loadBuildings]);
+
+  const loadWaypoints = useCallback(async (buildingId: string) => {
+    setWaypointsState('loading');
+    const res = await getWaypoints(buildingId);
+    if (res.backendMissing) { setWaypointsState('unavailable'); return; }
+    if (res.error) { setWaypointsState('error'); return; }
+    setWaypoints(res.items);
+    const floors = Array.from(new Set(res.items.map((w) => w.floor_number))).sort((a, b) => a - b);
+    setSelectedFloor(floors[0] ?? null);
+    setWaypointsState('ready');
+  }, []);
+
+  useEffect(() => {
+    if (selectedBuildingId) loadWaypoints(selectedBuildingId);
+  }, [selectedBuildingId, loadWaypoints]);
+
+  const selectedBuilding = buildings.find((b) => b.id === selectedBuildingId) ?? null;
+
+  const floors = useMemo(
+    () => Array.from(new Set(waypoints.map((w) => w.floor_number))).sort((a, b) => a - b),
+    [waypoints],
+  );
+  const floorWaypoints = waypoints.filter((w) => w.floor_number === selectedFloor);
+
+  const floorLabel = (n: number): string => (n < 0 ? t('indoor.basement') : t('indoor.floor', { number: n }));
 
   return (
     <div>
-      <button className="ar-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-      <h1 className="ar-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>🏢 Bino ichidagi navigatsiya</h1>
-      <p style={{ color: '#6b7280', fontSize: '0.82rem', marginBottom: '1.5rem' }}>Qavatma-qavat xarita va yo'nalishlar</p>
+      <button className="ar-back" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" /> {t('indoor.back')}</button>
+      <h1 className="ar-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>🏢 {t('indoor.title')}</h1>
+      <p style={{ color: '#6b7280', fontSize: '0.82rem', marginBottom: '1.5rem' }}>{t('indoor.subtitle')}</p>
 
-      {selectedBuilding === null ? (
+      {selectedBuildingId === null ? (
         <div className="ar-section">
-          <h2 className="ar-section-title" style={{ fontSize: '0.95rem' }}>🏗️ Binoni tanlang</h2>
-          {BUILDINGS.map((b, i) => (
-            <button key={b.name} className="ar-topic-row" onClick={() => setSelectedBuilding(i)} style={{ width: '100%', textAlign: 'left' }}>
-              <div style={{ fontSize: '1.8rem' }}>{b.emoji}</div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#111827' }}>{b.name}</div>
-                <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{b.floors} qavat</div>
+          <h2 className="ar-section-title" style={{ fontSize: '0.95rem' }}>🏗️ {t('indoor.chooseBuilding')}</h2>
+
+          {buildingsState === 'loading' && <div aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="ar-skeleton-card" />)}</div>}
+
+          {(buildingsState === 'unavailable' || buildingsState === 'error') && (
+            <div className="ar-state" role={buildingsState === 'error' ? 'alert' : 'status'}>
+              <AlertTriangle size={28} aria-hidden="true" />
+              <p>{buildingsState === 'unavailable' ? t('common.unavailable') : t('common.error')}</p>
+              <button className="ar-btn ar-btn-outline" onClick={loadBuildings}>{t('common.retry')}</button>
+            </div>
+          )}
+
+          {buildingsState === 'ready' && (
+            buildings.length === 0 ? (
+              <p className="ar-state" role="status"><Building2 size={28} aria-hidden="true" />{t('indoor.noBuildings')}</p>
+            ) : (
+              <div role="list">
+                {buildings.map((b) => {
+                  const name = localized(b.name, i18n.language);
+                  return (
+                    <button key={b.id} type="button" role="listitem" className="ar-topic-row" onClick={() => setSelectedBuildingId(b.id)}>
+                      <div style={{ fontSize: '1.8rem' }} aria-hidden="true">🏢</div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#111827' }}>{name}</div>
+                        {typeof b.floor_count === 'number' && <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{t('indoor.floorCount', { count: b.floor_count })}</div>}
+                      </div>
+                      {typeof b.a11y_score === 'number' && (
+                        <div style={{ textAlign: 'right' }}>
+                          <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#0e7490' }} aria-label={`${t('indoor.a11yScore')}: ${b.a11y_score.toFixed(1)}`}>♿ {b.a11y_score.toFixed(1)}</div>
+                          <div style={{ fontSize: '0.65rem', color: '#6b7280' }}>{t('indoor.a11yScore')}</div>
+                        </div>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#0e7490' }}>♿ {b.a11y_score}</div>
-                <div style={{ fontSize: '0.65rem', color: '#9ca3af' }}>qulaylik</div>
-              </div>
-            </button>
-          ))}
+            )
+          )}
         </div>
       ) : (
         <>
-          <button className="ar-back" onClick={() => setSelectedBuilding(null)} style={{ marginBottom: '0.5rem' }}>
-            <ArrowLeft size={14} /> {BUILDINGS[selectedBuilding]?.name}
+          <button className="ar-back" onClick={() => { setSelectedBuildingId(null); setWaypoints([]); }} style={{ marginBottom: '0.5rem' }}>
+            <ArrowLeft size={14} aria-hidden="true" /> {selectedBuilding ? localized(selectedBuilding.name, i18n.language) : t('indoor.back')}
           </button>
 
-          {/* Floor selector */}
-          <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '1rem' }}>
-            {FLOORS.map((f, i) => (
-              <button key={f.floor} className={`ar-btn ${selectedFloor === i ? 'ar-btn-primary' : 'ar-btn-outline'}`} onClick={() => setSelectedFloor(i)} style={{ flex: 1, fontSize: '0.8rem', padding: '0.5rem' }}>{f.name}</button>
-            ))}
-          </div>
+          {waypointsState === 'loading' && <div aria-busy="true">{[0, 1].map((i) => <div key={i} className="ar-skeleton-card" />)}</div>}
 
-          {/* Indoor Map */}
-          <div className="ar-map">
-            <div className="ar-map-header">
-              <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>{FLOORS[selectedFloor]?.name} — {BUILDINGS[selectedBuilding]?.name}</span>
-              <span className="ar-badge ar-badge-neon">Jonli</span>
+          {(waypointsState === 'unavailable' || waypointsState === 'error') && (
+            <div className="ar-state" role={waypointsState === 'error' ? 'alert' : 'status'}>
+              <AlertTriangle size={28} aria-hidden="true" />
+              <p>{waypointsState === 'unavailable' ? t('common.unavailable') : t('common.error')}</p>
+              <button className="ar-btn ar-btn-outline" onClick={() => selectedBuildingId && loadWaypoints(selectedBuildingId)}>{t('common.retry')}</button>
             </div>
-            <div className="ar-map-body">
-              {/* Simulated floor plan */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem' }}>
-                {FLOORS[selectedFloor]?.rooms.map((room, i) => (
-                  <div key={room} style={{ background: room.includes('Lift') ? 'linear-gradient(135deg, #dbeafe, #bfdbfe)' : room.includes('♿') ? 'linear-gradient(135deg, #d1fae5, #a7f3d0)' : '#f8fafc', borderRadius: '10px', padding: '0.75rem', textAlign: 'center', border: '1px solid #e5e7eb', cursor: 'pointer', transition: 'all 0.2s' }}>
-                    <div style={{ fontSize: '1.2rem', marginBottom: '0.2rem' }}>{room.includes('Lift') ? '🛗' : room.includes('♿') ? '♿' : room.includes('Rampa') ? '📐' : '🚪'}</div>
-                    <div style={{ fontWeight: 600, fontSize: '0.72rem', color: '#374151' }}>{room}</div>
+          )}
+
+          {waypointsState === 'ready' && (
+            waypoints.length === 0 ? (
+              <p className="ar-state" role="status"><MapPin size={28} aria-hidden="true" />{t('indoor.noWaypoints')}</p>
+            ) : (
+              <>
+                {/* Floor selector */}
+                {floors.length > 1 && (
+                  <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '1rem', flexWrap: 'wrap' }} role="tablist" aria-label={t('indoor.title')}>
+                    {floors.map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        role="tab"
+                        aria-selected={selectedFloor === f}
+                        className={`ar-btn ${selectedFloor === f ? 'ar-btn-primary' : 'ar-btn-outline'}`}
+                        onClick={() => setSelectedFloor(f)}
+                        style={{ fontSize: '0.8rem', padding: '0.5rem 0.9rem' }}
+                      >
+                        {floorLabel(f)}
+                      </button>
+                    ))}
                   </div>
-                ))}
-              </div>
+                )}
 
-              {/* Path visualization */}
-              <div style={{ marginTop: '1rem', display: 'flex', alignItems: 'center', gap: '0.3rem', justifyContent: 'center' }}>
-                <div className="ar-path-point ar-path-start" style={{ position: 'static' }} />
-                <div style={{ height: 2, flex: 1, background: 'linear-gradient(90deg, #10b981, #22d3ee)', maxWidth: 120, borderRadius: 1 }} />
-                <div className="ar-path-point ar-path-waypoint" style={{ position: 'static' }} />
-                <div style={{ height: 2, flex: 1, background: 'linear-gradient(90deg, #22d3ee, #ef4444)', maxWidth: 120, borderRadius: 1 }} />
-                <div className="ar-path-point ar-path-end" style={{ position: 'static' }} />
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', color: '#9ca3af', marginTop: '0.25rem' }}>
-                <span>Kirish</span><span>Lift</span><span>Manzil</span>
-              </div>
-            </div>
-          </div>
+                {/* Real waypoint list for the selected floor */}
+                <div className="ar-map">
+                  <div className="ar-map-header">
+                    <span style={{ fontWeight: 700, fontSize: '0.85rem' }}>
+                      {selectedFloor !== null ? floorLabel(selectedFloor) : ''} — {selectedBuilding ? localized(selectedBuilding.name, i18n.language) : ''}
+                    </span>
+                  </div>
+                  <div className="ar-map-body" style={{ minHeight: 'auto' }}>
+                    <h2 className="ar-section-title" style={{ fontSize: '0.85rem', marginBottom: '0.6rem' }}>{t('indoor.waypointsHeading')}</h2>
+                    <div role="list">
+                      {floorWaypoints.map((w) => {
+                        const name = localized(w.name, i18n.language);
+                        return (
+                          <div key={w.id} className="ar-topic-row" role="listitem" style={{ cursor: 'default' }}>
+                            <div style={{ fontSize: '1.4rem' }} aria-hidden="true">{waypointEmoji(w.waypoint_type)}</div>
+                            <div style={{ flex: 1 }}>
+                              <div style={{ fontWeight: 700, fontSize: '0.85rem', color: '#111827' }}>{name || waypointTypeLabel(w.waypoint_type, t)}</div>
+                              <div style={{ fontSize: '0.72rem', color: '#6b7280' }}>{waypointTypeLabel(w.waypoint_type, t)}</div>
+                            </div>
+                            <span className={`ar-badge ${w.is_accessible !== false ? 'ar-badge-green' : 'ar-badge-amber'}`}>
+                              {w.is_accessible !== false ? `♿ ${t('indoor.accessible')}` : t('indoor.notAccessible')}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
 
-          {/* Accessibility features */}
-          <div style={{ marginTop: '1rem', display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-            {FLOORS[selectedFloor]?.a11y.map(a => <span key={a} className="ar-badge ar-badge-green">{a}</span>)}
-          </div>
-
-          <button className="ar-btn ar-btn-neon" style={{ width: '100%', marginTop: '1rem' }}>📸 AR navigatsiyani boshlash</button>
+                <button className="ar-btn ar-btn-neon" style={{ width: '100%', marginTop: '1rem' }} onClick={onGoAudio}>
+                  <Volume2 size={16} aria-hidden="true" /> {t('indoor.startAudio')}
+                </button>
+              </>
+            )
+          )}
         </>
       )}
     </div>

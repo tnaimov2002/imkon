@@ -1,1 +1,198 @@
-{ "live": "Live Translation", "dictionary": "Sign Dictionary", "textToSign": "Text → Sign", "learn": "Learn", "chat": "Two-way Chat", "about": "About USL" }
+{
+  "live": "Live Translation",
+  "dictionary": "Sign Dictionary",
+  "textToSign": "Text → Sign",
+  "learn": "Learn",
+  "chat": "Two-way Chat",
+  "about": "About USL",
+  "back": "Back",
+  "hero": {
+    "badge": "IMKON Sign Language Translator",
+    "title": "Uzbek Sign Language Translator",
+    "subtitle": "Learn sign language, browse the dictionary, and try the live translation mode through your camera.",
+    "ctaLive": "Live Translation",
+    "ctaDict": "Sign Dictionary"
+  },
+  "demoBanner": {
+    "title": "Demo mode",
+    "body": "The camera stream is real, but the AI sign-recognition model is still in development. No automatic recognition is performed.",
+    "badge": "Demo"
+  },
+  "featuresTitle": "Key features",
+  "features": {
+    "liveDesc": "Camera-based sign mode (demo)",
+    "dictDesc": "Browse dictionary signs by category",
+    "textToSignDesc": "Match text against dictionary signs",
+    "learnDesc": "Learn sign language step by step",
+    "chatDesc": "Written communication between deaf and hearing people",
+    "aboutDesc": "Information about Uzbek Sign Language"
+  },
+  "badges": {
+    "demo": "Demo",
+    "real": "From dictionary",
+    "dictionary": "Dictionary",
+    "learn": "Lessons",
+    "chat": "Chat",
+    "info": "Info"
+  },
+  "stats": {
+    "signs": "Signs",
+    "categories": "Categories",
+    "lessonsCompleted": "Lessons completed",
+    "signsLearned": "Signs learned"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Failed to load data",
+    "retry": "Retry",
+    "empty": "No data found",
+    "saved": "Saved",
+    "saveFailed": "Failed to save",
+    "signInRequired": "Sign in to continue",
+    "videoPending": "Video pending recording",
+    "demoMode": "Demo mode"
+  },
+  "liveScreen": {
+    "title": "Live Translation",
+    "subtitle": "Camera-based sign mode — demo",
+    "enableCamera": "Enable the camera",
+    "enableHint": "In demo mode the camera stream is shown. Automatic recognition is not available yet.",
+    "start": "Enable camera",
+    "stop": "Stop",
+    "requesting": "Requesting camera permission...",
+    "active": "Camera enabled (demo)",
+    "activeHint": "The AI sign-recognition model is in development — enter results manually.",
+    "denied": "Camera permission denied. Allow access in your browser settings.",
+    "unsupported": "This browser does not support the camera.",
+    "errorTitle": "Could not enable the camera",
+    "manualTitle": "Add a sign from the dictionary",
+    "manualHint": "In demo mode, pick results from the dictionary manually.",
+    "addSign": "Add",
+    "resultTitle": "Session result",
+    "resultEmpty": "Selected signs will appear here",
+    "speak": "Speak aloud",
+    "saveSession": "Save session",
+    "sessionSaved": "Session saved",
+    "clear": "Clear"
+  },
+  "dictScreen": {
+    "title": "Sign Dictionary",
+    "subtitle": "Dictionary signs — by category",
+    "searchPlaceholder": "Search a sign...",
+    "searchLabel": "Search a sign",
+    "allCategories": "All categories",
+    "signCount": "{{count}} signs",
+    "noResults": "No signs match your search",
+    "detailTitle": "Sign details",
+    "handShape": "Hand shape",
+    "movement": "Movement",
+    "location": "Location",
+    "difficulty": "Level",
+    "frequency": "Usage frequency",
+    "speak": "Speak the word"
+  },
+  "categories": {
+    "greetings": "Greetings",
+    "family": "Family",
+    "needs": "Needs",
+    "emergency": "Emergency"
+  },
+  "difficulty": {
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced"
+  },
+  "textScreen": {
+    "title": "Text → Sign",
+    "subtitle": "Match text or voice against dictionary signs",
+    "inputLabel": "Enter text",
+    "inputPlaceholder": "Enter text...",
+    "voiceInput": "Voice input",
+    "listening": "Listening...",
+    "voiceUnsupported": "This browser does not support voice input",
+    "voiceDenied": "Microphone permission denied",
+    "translate": "Match to signs",
+    "outputLabel": "Signs",
+    "outputEmpty": "Matched signs will appear here",
+    "matched": "Found in dictionary",
+    "notFound": "This word is not in the dictionary yet",
+    "suggestTitle": "Suggest a new sign",
+    "suggestHint": "Suggest a new sign for words missing from the dictionary.",
+    "suggestWord": "Word",
+    "suggestDescription": "Description (optional)",
+    "suggestCategory": "Category",
+    "submitSuggestion": "Submit suggestion",
+    "suggestionSent": "Suggestion sent. Thank you!",
+    "examplesTitle": "Example phrases",
+    "examples": {
+      "greeting": "Hello thanks",
+      "help": "Need help",
+      "yesNo": "Yes no",
+      "sorry": "Sorry did not understand",
+      "doctor": "Doctor help"
+    }
+  },
+  "learnScreen": {
+    "title": "Learning mode",
+    "subtitle": "Learn sign language step by step",
+    "progressTitle": "Your progress",
+    "progressSummary": "{{completed}} lessons completed · {{signs}} signs learned",
+    "noProgress": "No lessons started yet. Start below.",
+    "levelBeginner": "Beginner",
+    "levelIntermediate": "Intermediate",
+    "lessonSigns": "{{count}} signs",
+    "start": "Start",
+    "started": "Started",
+    "completed": "Completed",
+    "continue": "Continue",
+    "lessonTitle": "Lesson: {{category}}",
+    "lessonIntro": "Learn the following signs and listen to each one.",
+    "markComplete": "Complete lesson",
+    "lessonCompleted": "Lesson completed!",
+    "startFailed": "Could not start the lesson",
+    "backToLessons": "Back to lessons"
+  },
+  "chatScreen": {
+    "title": "Two-way Chat",
+    "subtitle": "Written communication between deaf and hearing people",
+    "hearing": "Hearing",
+    "deaf": "Deaf",
+    "inputPlaceholder": "Type a message...",
+    "send": "Send",
+    "speak": "Speak",
+    "empty": "Write a message to start the conversation",
+    "saveTitle": "Save conversation",
+    "saveSession": "Save conversation",
+    "saved": "Conversation saved",
+    "deafHint": "In deaf mode, messages are marked as signs (matched against the dictionary)."
+  },
+  "aboutScreen": {
+    "title": "About Uzbek Sign Language",
+    "subtitle": "USL — the sign language of Uzbekistan",
+    "sourceNote": "The information below is provided for general description.",
+    "history": {
+      "title": "History",
+      "body": "Uzbek Sign Language has developed since the last century and is the means of communication for the local deaf community."
+    },
+    "structure": {
+      "title": "Structure",
+      "body": "Each sign is made up of hand shape, movement, location, and facial expression."
+    },
+    "law": {
+      "title": "Law",
+      "body": "Sign language is recognized at the state level and supported in government services."
+    },
+    "education": {
+      "title": "Education",
+      "body": "Sign language is taught in special educational institutions and online courses. IMKON provides free learning."
+    },
+    "ai": {
+      "title": "Technology",
+      "body": "IMKON is developing an automatic sign-recognition model. For now the live mode is in a demo state."
+    },
+    "community": {
+      "title": "Community",
+      "body": "The community of deaf and hard-of-hearing people in Uzbekistan works to preserve and develop sign language."
+    }
+  }
+}

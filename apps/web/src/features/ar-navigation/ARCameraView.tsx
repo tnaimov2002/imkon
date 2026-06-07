@@ -1,95 +1,213 @@
-import { useState } from 'react';
-import { ArrowLeft, Navigation, Wifi, Battery, Volume2, RotateCcw } from 'lucide-react';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ArrowLeft, Volume2, RotateCcw, AlertTriangle, Camera } from 'lucide-react';
+import { useAuth } from '@/features/auth/AuthProvider';
+import {
+  getBuildings,
+  startNavigationSession,
+  completeNavigationSession,
+  localized,
+  type ArnBuilding,
+} from './arNavigationApi';
+import { useSpeech } from './useSpeech';
 
 interface Props { onBack: () => void; }
 
-export function ARCameraView({ onBack }: Props) {
-  const [isActive, setIsActive] = useState(false);
-  const [destination, setDestination] = useState('');
+type LoadState = 'loading' | 'ready' | 'error' | 'unavailable';
+type CamState = 'idle' | 'starting' | 'live' | 'denied' | 'unsupported' | 'error';
 
-  const DESTINATIONS = [
-    { emoji: '🏥', name: "Toshkent shahar poliklinikasi", distance: "350m", time: "5 daqiqa" },
-    { emoji: '🏫', name: "TDPU Bosh binosi", distance: "800m", time: "12 daqiqa" },
-    { emoji: '🏪', name: "Korzinka supermarketi", distance: "200m", time: "3 daqiqa" },
-    { emoji: '🏦', name: "Ipoteka banki filiali", distance: "500m", time: "7 daqiqa" },
-    { emoji: '🚇', name: "Amir Temur metro bekati", distance: "600m", time: "9 daqiqa" },
-  ];
+export function ARCameraView({ onBack }: Props) {
+  const { t, i18n } = useTranslation('ar-navigation');
+  const { user } = useAuth();
+  const speech = useSpeech();
+
+  const [loadState, setLoadState] = useState<LoadState>('loading');
+  const [buildings, setBuildings] = useState<ArnBuilding[]>([]);
+  const [destinationId, setDestinationId] = useState<string | null>(null);
+  const [camState, setCamState] = useState<CamState>('idle');
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const sessionIdRef = useRef<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoadState('loading');
+    const res = await getBuildings();
+    if (res.backendMissing) { setLoadState('unavailable'); return; }
+    if (res.error) { setLoadState('error'); return; }
+    setBuildings(res.items);
+    setLoadState('ready');
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  const destination = buildings.find((b) => b.id === destinationId) ?? null;
+  const destinationName = destination ? localized(destination.name, i18n.language) : '';
+
+  const stopCamera = useCallback(() => {
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  }, []);
+
+  const startCamera = useCallback(async () => {
+    if (!destination) return;
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
+      setCamState('unsupported');
+      return;
+    }
+    setCamState('starting');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+        audio: false,
+      });
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play().catch(() => undefined);
+      }
+      setCamState('live');
+
+      // Real session telemetry (best-effort) — honest, never fabricated.
+      if (user?.id) {
+        const sess = await startNavigationSession(user.id, {
+          navigation_mode: 'camera',
+          route_type: destination.building_type ?? undefined,
+          to_location: { building_id: destination.id, name: destination.name },
+          distance_meters: null,
+        });
+        if (sess.data) sessionIdRef.current = sess.data.id;
+      }
+    } catch (err) {
+      const name = (err as DOMException)?.name;
+      setCamState(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : 'error');
+    }
+  }, [destination, user?.id]);
+
+  const finish = useCallback(() => {
+    stopCamera();
+    if (sessionIdRef.current) {
+      completeNavigationSession(sessionIdRef.current);
+      sessionIdRef.current = null;
+    }
+    setCamState('idle');
+    onBack();
+  }, [stopCamera, onBack]);
+
+  const restart = useCallback(() => {
+    stopCamera();
+    setCamState('idle');
+  }, [stopCamera]);
+
+  // Cleanup on unmount.
+  useEffect(() => () => { stopCamera(); }, [stopCamera]);
+
+  const speakDirection = useCallback(() => {
+    if (!destinationName) return;
+    speech.speak(`${t('camera.destinationLabel')}: ${destinationName}`, 'normal', i18n.language);
+  }, [speech, destinationName, t, i18n.language]);
 
   return (
     <div>
-      <button className="ar-back" onClick={onBack}><ArrowLeft size={16} /> Orqaga</button>
-      <h1 className="ar-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>📸 AR Kamera ko'rinishi</h1>
-      <p style={{ color: '#6b7280', fontSize: '0.82rem', marginBottom: '1rem' }}>Kamerangiz orqali real vaqtda yo'nalishlarni ko'ring</p>
+      <button className="ar-back" onClick={onBack}><ArrowLeft size={16} aria-hidden="true" /> {t('camera.back')}</button>
+      <h1 className="ar-section-title" style={{ fontSize: '1.3rem', marginBottom: '0.25rem' }}>📸 {t('camera.title')}</h1>
+      <p style={{ color: '#6b7280', fontSize: '0.82rem', marginBottom: '1rem' }}>{t('camera.subtitle')}</p>
 
-      {!isActive ? (
+      {camState === 'idle' || camState === 'starting' || camState === 'denied' || camState === 'unsupported' || camState === 'error' ? (
         <>
-          {/* Destination selector */}
-          <div className="ar-section">
-            <h2 className="ar-section-title" style={{ fontSize: '0.95rem' }}>📍 Manzilni tanlang</h2>
-            {DESTINATIONS.map(d => (
-              <button key={d.name} className={`ar-topic-row ${destination === d.name ? 'selected' : ''}`} onClick={() => setDestination(d.name)} style={{ width: '100%', textAlign: 'left', ...(destination === d.name ? { borderColor: '#22d3ee', background: '#ecfeff' } : {}) }}>
-                <div style={{ fontSize: '1.5rem' }}>{d.emoji}</div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#111827' }}>{d.name}</div>
-                  <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{d.distance} · {d.time}</div>
-                </div>
-                {destination === d.name && <span className="ar-badge ar-badge-cyan">✓ Tanlangan</span>}
+          {loadState === 'loading' && (
+            <div aria-busy="true">{[0, 1, 2].map((i) => <div key={i} className="ar-skeleton-card" />)}</div>
+          )}
+
+          {(loadState === 'unavailable' || loadState === 'error') && (
+            <div className="ar-state" role={loadState === 'error' ? 'alert' : 'status'}>
+              <AlertTriangle size={28} aria-hidden="true" />
+              <p>{loadState === 'unavailable' ? t('common.unavailable') : t('common.error')}</p>
+              <button className="ar-btn ar-btn-outline" onClick={load}>{t('common.retry')}</button>
+            </div>
+          )}
+
+          {loadState === 'ready' && (
+            <>
+              <div className="ar-section">
+                <h2 className="ar-section-title" style={{ fontSize: '0.95rem' }}>📍 {t('camera.chooseDestination')}</h2>
+                {buildings.length === 0 ? (
+                  <p className="ar-state" role="status">{t('camera.noBuildings')}</p>
+                ) : (
+                  <div role="list">
+                    {buildings.map((b) => {
+                      const name = localized(b.name, i18n.language);
+                      const selected = destinationId === b.id;
+                      return (
+                        <button
+                          key={b.id}
+                          type="button"
+                          role="listitem"
+                          className={`ar-topic-row ${selected ? 'selected' : ''}`}
+                          aria-pressed={selected}
+                          onClick={() => setDestinationId(b.id)}
+                        >
+                          <div style={{ fontSize: '1.5rem' }} aria-hidden="true">🏢</div>
+                          <div style={{ flex: 1 }}>
+                            <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#111827' }}>{name}</div>
+                            {b.address && <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{b.address}</div>}
+                          </div>
+                          {selected && <span className="ar-badge ar-badge-cyan">✓ {t('common.selected')}</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <p style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: '0.5rem' }}>{t('camera.permissionHint')}</p>
+
+              {camState === 'denied' && <div className="ar-state" role="alert"><AlertTriangle size={24} aria-hidden="true" /><p>{t('camera.cameraDenied')}</p></div>}
+              {camState === 'unsupported' && <div className="ar-state" role="alert"><AlertTriangle size={24} aria-hidden="true" /><p>{t('camera.cameraUnsupported')}</p></div>}
+              {camState === 'error' && <div className="ar-state" role="alert"><AlertTriangle size={24} aria-hidden="true" /><p>{t('camera.cameraError')}</p></div>}
+
+              <button
+                className="ar-btn ar-btn-primary"
+                style={{ width: '100%' }}
+                disabled={!destinationId || camState === 'starting'}
+                onClick={startCamera}
+              >
+                <Camera size={16} aria-hidden="true" /> {camState === 'starting' ? t('camera.starting') : t('camera.start')}
               </button>
-            ))}
-          </div>
-          <button className="ar-btn ar-btn-primary" style={{ width: '100%' }} disabled={!destination} onClick={() => setIsActive(true)}>📸 AR navigatsiyani boshlash</button>
+            </>
+          )}
         </>
       ) : (
         <>
-          {/* AR Viewport Simulation */}
-          <div className="ar-viewport">
-            <div className="ar-viewport-grid" />
-            <div style={{ position: 'relative', zIndex: 1, textAlign: 'center' }}>
-              <div className="ar-direction-arrow">⬆️</div>
-              <div className="ar-waypoint" style={{ margin: '1rem auto' }}>
-                <Navigation size={20} style={{ color: '#00f5d4' }} />
-              </div>
-              <p style={{ fontSize: '1.2rem', fontWeight: 800, marginBottom: '0.25rem' }}>To'g'riga yuring</p>
-              <p style={{ fontSize: '0.85rem', opacity: 0.7 }}>120m keyin chapga buriling</p>
-            </div>
+          {/* Real live camera feed */}
+          <div className="ar-camera-shell">
+            <video
+              ref={videoRef}
+              className="ar-camera-feed"
+              playsInline
+              muted
+              aria-label={`${t('camera.livePreview')} — ${destinationName}`}
+            />
+            {/* Honest pending-AR note over the live feed */}
+            <div className="ar-camera-overlay-note" role="note">{t('camera.overlayPending')}</div>
+          </div>
 
-            {/* HUD */}
-            <div className="ar-hud">
-              <div>
-                <div style={{ fontSize: '0.7rem', opacity: 0.5 }}>Manzil</div>
-                <div style={{ fontWeight: 700, fontSize: '0.82rem' }}>{destination.split(' ').slice(0, 2).join(' ')}</div>
-              </div>
-              <div style={{ textAlign: 'center' }}>
-                <div style={{ fontWeight: 800, fontSize: '1.1rem', color: '#00f5d4' }}>350m</div>
-                <div style={{ fontSize: '0.65rem', opacity: 0.5 }}>qoldi</div>
-              </div>
-              <div style={{ textAlign: 'right' }}>
-                <div style={{ fontSize: '0.7rem', opacity: 0.5 }}>Vaqt</div>
-                <div style={{ fontWeight: 700, fontSize: '0.82rem' }}>~5 daq</div>
-              </div>
+          {/* Honest destination + status (no fabricated GPS/battery/distance) */}
+          <div className="ar-topic-row" style={{ marginTop: '1rem' }}>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: '0.7rem', color: '#6b7280' }}>{t('camera.destinationLabel')}</div>
+              <div style={{ fontWeight: 700, fontSize: '0.9rem', color: '#111827' }}>{destinationName}</div>
             </div>
           </div>
 
-          {/* AR Controls */}
+          {/* AR controls — all functional */}
           <div style={{ display: 'flex', gap: '0.5rem', marginTop: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <button className="ar-btn ar-btn-outline" onClick={() => setIsActive(false)}><RotateCcw size={14} /> Boshidan</button>
-            <button className="ar-btn ar-btn-outline"><Volume2 size={14} /> Ovozli</button>
-            <button className="ar-btn ar-btn-primary" onClick={onBack}>✓ Tugatish</button>
-          </div>
-
-          {/* AR Info */}
-          <div style={{ marginTop: '1rem', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '0.5rem' }}>
-            {[
-              { icon: <Wifi size={14} />, label: 'GPS', value: 'Yaxshi' },
-              { icon: <Battery size={14} />, label: 'Batareya', value: '78%' },
-              { icon: <Navigation size={14} />, label: 'Kompas', value: 'Shimol' },
-            ].map(s => (
-              <div key={s.label} style={{ background: '#f8fafc', borderRadius: '10px', padding: '0.5rem', textAlign: 'center', fontSize: '0.72rem' }}>
-                <div style={{ color: '#0e7490', display: 'flex', justifyContent: 'center', marginBottom: '0.2rem' }}>{s.icon}</div>
-                <div style={{ color: '#9ca3af' }}>{s.label}</div>
-                <div style={{ fontWeight: 700, color: '#111827' }}>{s.value}</div>
-              </div>
-            ))}
+            <button className="ar-btn ar-btn-outline" onClick={restart}><RotateCcw size={14} aria-hidden="true" /> {t('camera.restart')}</button>
+            {speech.supported && (
+              <button className="ar-btn ar-btn-outline" onClick={speakDirection}><Volume2 size={14} aria-hidden="true" /> {t('camera.speakDirection')}</button>
+            )}
+            <button className="ar-btn ar-btn-primary" onClick={finish}>✓ {t('camera.finish')}</button>
           </div>
         </>
       )}

@@ -41,18 +41,29 @@
       "test_button": "Sinash",
       "preview_button": "Tinglash",
       "complete": "Tayyor!",
+      "complete_disabled_hint": "Davom etish uchun kamida bitta iborani muvaffaqiyatli sinab ko'ring.",
       "back": "Orqaga",
       "next": "Davom etish",
       "slow": "Sekin",
-      "fast": "Tez"
+      "fast": "Tez",
+      "preview_text": "Salom! Men sizning ovozli yordamchingizman. IMKON platformasida sizga yordam beraman.",
+      "test_listening": "Tinglayapman... iborani ayting.",
+      "test_listening_short": "Tinglayapman...",
+      "test_heard": "Eshitildi: \"{{text}}\" — to'g'ri!",
+      "test_mismatch": "Eshitildi: \"{{text}}\". Mos kelmadi, qayta urinib ko'ring.",
+      "test_error": "Mikrofon ishlamadi. Ruxsatni tekshiring va qayta urinib ko'ring."
     },
 
     "overlay": {
+      "panel_label": "Ovoz boshqarish paneli",
       "hearing": "Eshitilmoqda:",
       "last_command": "Oxirgi buyruq:",
       "help": "Yordam",
       "close": "Ovoz rejimini o'chirish",
-      "minimize": "Kichraytirish"
+      "minimize": "Kichraytirish",
+      "start_listening": "Tinglashni boshlash",
+      "stop_listening": "Tinglashni to'xtatish",
+      "speak_hint": "Gapiring... yoki \"Yordam\" deng"
     },
 
     "help": {
@@ -64,27 +75,36 @@
       "category_forms": "Formalar",
       "category_system": "Tizim",
       "category_search": "Qidirish",
-      "category_ai": "AI yordamchi"
+      "category_ai": "AI yordamchi",
+      "always_help": "Bu panelni ochish",
+      "always_where": "Joriy sahifani aytish",
+      "always_back": "Orqaga qaytish",
+      "always_home": "Bosh sahifaga",
+      "always_stop": "Ovoz rejimini yopish",
+      "always_shortcut": "Klaviatura orqali yoqish/o'chirish"
     },
 
     "numbering": {
-      "instruction": "Raqamni ayting yoki bosing",
-      "elements_counted": "{count} ta element raqamlandi. Raqamni ayting.",
-      "not_found": "Raqam {num} topilmadi",
-      "clicked": "{label} bosildi"
+      "instruction": "Raqamni ayting (masalan: \"Raqam 3\") yoki bosing",
+      "elements_counted": "{{count}} ta element raqamlandi. Raqamni ayting.",
+      "not_found": "Raqam {{num}} topilmadi",
+      "clicked": "{{label}} bosildi",
+      "badge_label": "Raqam {{number}}: {{label}}"
     },
 
     "forms": {
-      "fields_found": "{count} ta maydon topildi. Birinchisi: {label}",
+      "fields_found": "{{count}} ta maydon topildi. Birinchisi: {{label}}",
       "no_forms": "Bu sahifada forma topilmadi.",
-      "field_filled": "{label}: \"{value}\" kiritildi",
-      "field_error": "{label} maydoniga yozib bo'lmadi",
+      "field_filled": "{{label}}: \"{{value}}\" kiritildi",
+      "field_error": "{{label}} maydoniga yozib bo'lmadi",
       "all_complete": "Barcha maydonlar to'ldirildi",
       "mandatory": "(majburiy)",
-      "selected": "{label}: \"{value}\" tanlandi",
-      "not_found": "\"{value}\" topilmadi. Variantlar: {options}",
-      "checked": "{label}: belgilandi",
-      "unchecked": "{label}: olib tashlandi"
+      "selected": "{{label}}: \"{{value}}\" tanlandi",
+      "not_found": "\"{{value}}\" topilmadi. Variantlar: {{options}}",
+      "checked": "{{label}}: belgilandi",
+      "unchecked": "{{label}}: olib tashlandi",
+      "submitted": "Forma yuborildi.",
+      "submit_failed": "Formani yuborib bo'lmadi. Yuborish tugmasi topilmadi."
     },
 
     "reading": {
@@ -114,9 +134,11 @@
 
     "confirmation": {
       "ask_yes_no": "Ha yoki Yo'q deb javob bering",
-      "navigate_confirm": "{target} sahifasiga o'tishni xohlaysizmi?",
+      "navigate_confirm": "{{target}} sahifasiga o'tishni xohlaysizmi?",
       "not_understood": "Tushunmadim, iltimos qaytaring.",
-      "not_supported": "Bu buyruq hali qo'llab-quvvatlanmaydi."
+      "not_supported": "Bu buyruq hali qo'llab-quvvatlanmaydi.",
+      "submit_confirm": "Formani yuborishni tasdiqlaysizmi? \"Ha\" yoki \"Yo'q\" deng.",
+      "action_confirm": "Ushbu amalni tasdiqlaysizmi? \"Ha\" yoki \"Yo'q\" deng."
     },
 
     "errors": {
