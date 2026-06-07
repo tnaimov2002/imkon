@@ -93,6 +93,20 @@ Post-fix security advisors: **97 findings, 0 ERROR** (remaining: 88 definer-func
 Populated: education.courses **88**, education.institutions 20, employment.vacancies **60**, employment.organizations 20, social_support.fundraising_campaigns 13, social_support.volunteers 20, identity.users **15** (demo users), public.courses 10 / institutions 10 / vacancies 8 / events 4 / podcast_episodes 5 / research_projects 3 / platform_statistics 15.
 Empty (will need additive catalog seeds when pages are wired): health.facilities, health.medications, culture.*, sports.*, tourism.*, housing.*, marketplace.*, mental_health.therapists, parenting.resources, documents.templates, predictive_health.*, usl_translator.signs, public.user_profiles.
 
+### Batch 1–2+ enablement migrations (2026-06-07, additive)
+| Migration | Contents |
+|---|---|
+| `handle_new_user_also_creates_public_profile` | Trigger also creates `public.user_profiles`; 15 users backfilled (15/15 ✓) |
+| `create_public_notifications_for_realtime_bell` | `public.notifications` + RLS + realtime publication + REPLICA IDENTITY FULL |
+| `bridge_views_mental_health_predictive_health` | 14 `mh_*`/`ph_*` security_invoker views + schema/table/view grants |
+| `create_emergency_alerts_and_shelters` | `emergency_alerts` (empty by design) + `emergency_shelters` (5 rows) |
+| `seed_mental_health_and_health_catalogs` | 5 therapists, 4 support groups, 6 facilities, 8 medications |
+| `bridge_views_documents_and_gov_data_rights_tables` | 5 `doc_*` views; `federated_identities`, `export_requests`, `deletion_requests` |
+| `seed_document_templates` | 6 verified-official Uzbek form templates |
+| `bridge_views_marketplace_culture_sports_tourism_housing_parenting` | 39 `mk_*`/`cul_*`/`sp_*`/`tour_*`/`hou_*`/`par_*` security_invoker views + grants |
+
+Advisors after all of the above: **98 findings, 0 ERROR, no new lint types** (Δ from 97: +1 definer-fn [get_public_profiles, intended], +1 always-true [audit partition INSERT mirror, intended], −1 INFO [partition no-policy resolved]).
+
 ## 5. Remaining DB backlog
 - [ ] Phase 4: create missing relations wired by code (`notifications` shim or repoint code to a new public notifications table; `chat_messages`; forum comments naming) — additive tables + RLS.
 - [ ] Phase 5 (perf): `auth_rls_initplan` rewrite ×197, consolidate `multiple_permissive_policies` ×122, add 70 FK indexes.
