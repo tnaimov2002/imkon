@@ -1,0 +1,53 @@
+/* Emergency Response — distress-grade, accessible styling. */
+
+.em-panel,
+.em-respond,
+.em-operator {
+  --em-danger: #b00020;
+}
+
+/* Visible, high-contrast focus for every interactive emergency control. */
+.em-panel a:focus-visible,
+.em-panel button:focus-visible,
+.em-panel input:focus-visible,
+.em-respond a:focus-visible,
+.em-respond button:focus-visible,
+.em-operator a:focus-visible,
+.em-operator button:focus-visible {
+  outline: 3px solid #ff6b00;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.em-call-link,
+.em-beacon-btn,
+.em-type-chip,
+.em-import-chip {
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+
+.em-call-link:hover { filter: brightness(1.07); }
+.em-beacon-btn:not(:disabled):hover { filter: brightness(1.06); }
+.em-beacon-btn:not(:disabled):active { transform: scale(0.99); }
+
+/* Respect reduced motion: no pulsing/animation, no transform jumps. */
+@media (prefers-reduced-motion: reduce) {
+  .em-panel *,
+  .em-respond *,
+  .em-operator * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+html[data-reduceMotion='true'] .em-beacon-btn .lucide-siren,
+html[data-reduce-motion='true'] .em-beacon-btn .lucide-siren {
+  animation: none !important;
+}
+
+/* Larger tap targets when the user has requested them. */
+html[data-largeTargets='true'] .em-call-link,
+html[data-largeTargets='true'] .em-beacon-btn {
+  min-height: 60px;
+}

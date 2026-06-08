@@ -58,6 +58,8 @@ const EmbedWidgetsPage = lazy(() => import('@/features/embed-widgets/EmbedWidget
 const MultiAccountPage = lazy(() => import('@/features/multi-account/MultiAccountPage').then(m => ({ default: m.MultiAccountPage })));
 const DataPortabilityPage = lazy(() => import('@/features/data-portability/DataPortabilityPage').then(m => ({ default: m.DataPortabilityPage })));
 const MyGovSSOPage = lazy(() => import('@/features/mygov-sso/MyGovSSOPage').then(m => ({ default: m.MyGovSSOPage })));
+const EmergencyRespondPage = lazy(() => import('@/features/emergency/EmergencyRespondPage').then(m => ({ default: m.EmergencyRespondPage })));
+const EmergencyOperatorDashboard = lazy(() => import('@/features/emergency/EmergencyOperatorDashboard').then(m => ({ default: m.EmergencyOperatorDashboard })));
 const EImzoPage = lazy(() => import('@/features/e-imzo/EImzoPage').then(m => ({ default: m.EImzoPage })));
 const GovStatisticsPage = lazy(() => import('@/features/gov-statistics/GovStatisticsPage').then(m => ({ default: m.GovStatisticsPage })));
 const ArtisanalMarketplacePage = lazy(() => import('@/features/artisanal/ArtisanalMarketplacePage').then(m => ({ default: m.ArtisanalMarketplacePage })));
@@ -240,6 +242,8 @@ export default function App() {
             <Route path="time-bank" element={<TimeBankPage />} />
             <Route path="research" element={<ResearchLabPage />} />
             <Route path="crisis" element={<CrisisResponsePage />} />
+            <Route path="emergency/respond/:eventId" element={<EmergencyRespondPage />} />
+            <Route path="emergency/operator" element={<EmergencyOperatorDashboard />} />
             <Route path="animals" element={<PetTherapyPage />} />
             <Route path="estate" element={<EstatePlanningPage />} />
           </Route>

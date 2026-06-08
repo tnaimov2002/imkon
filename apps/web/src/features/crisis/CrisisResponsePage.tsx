@@ -4,8 +4,7 @@ import { ShieldAlert, FileText, Bell, Shield } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { HelpBeacon } from './HelpBeacon';
-import { EmergencyContactsList } from './EmergencyContactsList';
+import { EmergencyPanel } from '@/features/emergency/EmergencyPanel';
 import { AlertsSection } from './AlertsSection';
 import { EmergencyPlanSection } from './EmergencyPlanSection';
 import { EmergencyKitSection } from './EmergencyKitSection';
@@ -73,11 +72,9 @@ export function CrisisResponsePage() {
         </div>
       </div>
 
-      {/* Help Beacon — the primary life-saving control */}
-      <HelpBeacon />
-
-      {/* Emergency contacts (notified during a crisis) */}
-      <EmergencyContactsList />
+      {/* Emergency response — Tier 0 call-first + Tier 1 trusted-contact alerts,
+          live truthful status, and emergency-contact management. */}
+      <EmergencyPanel />
 
       {/* Active alerts */}
       <AlertsSection ref={alertsRef} />
