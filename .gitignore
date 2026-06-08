@@ -44,6 +44,9 @@ desktop.ini
 # Testing
 playwright-report/
 test-results/
+e2e/p0-safety/report/
+e2e/p0-safety/.auth/
+.p0_token*.txt
 
 # Supabase
 supabase/.temp/
