@@ -1,0 +1,6 @@
+# Files in dist/ that Cloudflare Workers should NOT upload as public assets.
+# Vite copies this file into dist/ on every build; `wrangler deploy` reads it.
+# Source maps carry no secrets but expose proprietary source — keep them off the
+# public Workers endpoint. (The Vite build and the Vercel deployment are
+# unaffected; this only governs the Cloudflare asset upload.)
+*.map

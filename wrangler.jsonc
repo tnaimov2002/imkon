@@ -1,0 +1,19 @@
+{
+  // IMKON web app — Cloudflare Workers Static Assets deployment.
+  //
+  // This app is a Vite + React SPA (NOT Next.js), so it deploys as static
+  // assets served by a Worker with a single-page-application fallback. There is
+  // no server runtime here: Supabase is the backend and all privileged logic
+  // lives in Supabase Edge Functions. Consequently there are NO runtime secrets
+  // on this Worker — the only client config (Supabase URL + anon key) is baked
+  // into the bundle at build time from VITE_* env vars. Service-role / Eskiz /
+  // AI keys never reach this bundle (Vite only exposes VITE_-prefixed vars).
+  //
+  // Vercel remains the live production target; this is a parallel deployment.
+  "name": "imkon",
+  "compatibility_date": "2026-06-09",
+  "assets": {
+    "directory": "./apps/web/dist",
+    "not_found_handling": "single-page-application"
+  }
+}

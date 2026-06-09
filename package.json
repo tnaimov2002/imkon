@@ -21,12 +21,15 @@
     "test:e2e": "turbo run test:e2e",
     "clean": "turbo run clean",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
-    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,css,md}\""
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
+    "cf:deploy": "pnpm --filter @imkon/web build && wrangler deploy",
+    "cf:dev": "wrangler dev"
   },
   "devDependencies": {
     "@playwright/test": "1.49.1",
     "prettier": "^3.4.0",
     "prettier-plugin-tailwindcss": "^0.6.0",
-    "turbo": "^2.9.6"
+    "turbo": "^2.9.6",
+    "wrangler": "^4.97.0"
   }
 }
