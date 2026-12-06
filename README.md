@@ -4,12 +4,28 @@
 
 **IMKON** unifies education, employment, healthcare, social support, and adaptive UX into a single integrated platform designed around WCAG 2.2 AAA accessibility standards.
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![CI](https://github.com/tnaimov2002/imkon/actions/workflows/ci.yml/badge.svg)](https://github.com/tnaimov2002/imkon/actions/workflows/ci.yml)
 [![Deploy Status](https://img.shields.io/badge/Vercel-Live-brightgreen)](https://web-97722yptm-tnaimov2002-2343s-projects.vercel.app)
 [![Tests](https://img.shields.io/badge/Tests-29%2F29%20Pass-brightgreen)]()
 [![Bundle](https://img.shields.io/badge/Bundle-420KB-blue)]()
 [![Tables](https://img.shields.io/badge/DB%20Tables-125-purple)]()
 [![i18n](https://img.shields.io/badge/i18n-26%20namespaces-orange)]()
+
+---
+
+## 🌍 Mission and community impact
+
+IMKON (Inclusive Opportunities Platform) aims to reduce digital inequality and improve independent access to education, employment, health information, rehabilitation, and social support for people with disabilities in Uzbekistan and the wider Central Asian region.
+
+The project addresses accessibility and language barriers through an integrated, multilingual platform designed for people with visual, hearing, motor, and cognitive disabilities. It is also intended to help families, caregivers, educators, and accessibility-focused organizations find and share relevant resources.
+
+The public repository is an early-stage foundation for community collaboration. The project welcomes accessibility feedback, translations, documentation, testing, and code contributions. The technical metrics below describe the documented implementation, not verified user adoption or independent accessibility certification. IMKON targets WCAG 2.2 AAA; full conformance requires further testing and validation with people with disabilities.
+
+- Web application: [imkon-web.vercel.app](https://imkon-web.vercel.app)
+- Share feedback or report an issue: [GitHub Issues](https://github.com/tnaimov2002/imkon/issues)
+- Learn how to contribute: [Contributing guide](./CONTRIBUTING.md)
+- Planned development: [Public roadmap](./ROADMAP.md)
 
 ---
 
@@ -27,7 +43,7 @@
 | Monorepo | pnpm workspaces + Turborepo |
 | Hosting | Vercel (production) |
 
-## 📊 Production Metrics
+## 📊 Documented implementation metrics
 
 | Metric | Value |
 |--------|-------|
@@ -156,7 +172,7 @@ npx vitest run
 
 ## ♿ Accessibility
 
-IMKON is designed accessibility-first for WCAG 2.2 AAA compliance:
+IMKON is designed accessibility-first, targeting WCAG 2.2 AAA. The following features are documented in the project; their coverage and conformance should be verified through automated and manual testing:
 
 - **Visual:** High contrast modes, font scaling (100%–300%), color-blind safe palette
 - **Motor:** Voice navigation, dwell clicking, switch control, 44px+ touch targets
@@ -175,10 +191,16 @@ IMKON is designed accessibility-first for WCAG 2.2 AAA compliance:
 
 - [Technical Architecture](./IMKON_TECHNICAL_ARCHITECTURE.md)
 - [Implementation Plan](./IMKON_IMPLEMENTATION_PLAN.md)
+- [Contributing Guide](./CONTRIBUTING.md)
+- [Public Roadmap](./ROADMAP.md)
 
 ## 📄 License
 
-License pending — see [LICENSE](./LICENSE) file.
+IMKON is open-source software distributed under the [MIT License](./LICENSE) (SPDX: MIT).
+
+Copyright (c) 2026 Naimov To'lqinjon Akramovich.
+
+Third-party dependencies remain subject to their respective licenses.
 
 ## 👤 Author
 

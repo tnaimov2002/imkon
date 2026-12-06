@@ -4,7 +4,7 @@
   "private": true,
   "description": "IMKON — Inclusive AI-Powered Ecosystem for Persons with Disabilities in Uzbekistan",
   "author": "Naimov To'lqinjon Akramovich",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "engines": {
     "node": ">=20.0.0",
     "pnpm": ">=9.0.0"
